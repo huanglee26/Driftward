@@ -10,7 +10,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
-2. **[Claude, next]** The 50x world, what is left: villages and camps between towns, travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
+2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: villages and camps between towns, travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
 3. Armor and accessories, and more weapons (Claude, after the world)
 4. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
 5. Monster passives, and more control over the party
