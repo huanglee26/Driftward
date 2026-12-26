@@ -11,7 +11,8 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
-2. Armor and accessories, and more weapons (next, Claude)
+2. **[Claude, 26 Dec, in progress]** The 50x world: step 1 bigger Earth (map data, `engine.js` terrain, towns, travel, map panel), step 2 things to find between cities, step 3 travel. Please do not edit the terrain, towns or map code until this is done
+3. Armor and accessories, and more weapons (Claude, after the world)
 3. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`)
 4. Monster passives, and more control over the party
 5. Dungeons: 5 to 10 minute runs, hidden theme and rarity, pick 1 of 3 power-ups between floors
