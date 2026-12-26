@@ -39,7 +39,7 @@ feats=json.load(open(NE+'/geojson/ne_10m_populated_places_simple.geojson'))['fea
 P=[]
 for f in feats:
     p={k.lower():v for k,v in f['properties'].items()};lo,la=f['geometry']['coordinates'][:2]
-    P.append((p['scalerank'],-(p.get('pop_max') or 0),p['name'],la,lo,1 if (p.get('featurecla') or '').startswith('Admin-0 capital') else 0,p['adm0name']))
+    P.append((p['scalerank'],-(p.get('pop_max') or 0),p['name'],la,lo,1 if (p.get('featurecla') or '').startswith('Admin-0 capital') else 0,p['adm0name'].replace('Necw','New')))
 P.sort(key=lambda p:(-p[5],p[0],p[1]));out=[];grid={}
 for sr,pop,n,la,lo,cap,adm in P:
     x,y=(lo+180)*8,(90-la)*8;g=(int(x//4),int(y//4))

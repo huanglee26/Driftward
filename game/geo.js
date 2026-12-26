@@ -60,14 +60,15 @@ const townOf=(x,y)=>{const l=townsAt(x,y);if(!l)return null;let b=null,q=1;for(c
 const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(x,y,_w);const bx=mod(_w[0],WW),by=clamp(_w[1],1,WH-1);
   let s=shoreD(bx,by),d=s/48;if(abs(s)<SHMAX)d+=noise(x/150,y/150,1)*.34+noise(x/58,y/58,2)*.17+noise(x/25,y/25,3)*.07;
   let e=-.07+(d>0?min(d*.06,.2):max(d*.045,-.5));const sea=cfg.sea,bed=sea-.045;
+  const l=townsAt(x,y),built=l&&l.some(t=>hypot(x-t.x,(y-t.y)*1.12)<t.rad*.8);
   if(d>.5){const m=bil(RM,x,y)/255;let dry=RB[floor(y/CELL)*RW+floor(x/CELL)]===4||y>WH*5/6;
     if(m>.04){const r=1-abs(noise(x/1500,y/1500,11)+noise(x/420,y/420,12)*.42+noise(x/130,y/130,68)*.2)*2.5,gap=clamp((noise(x/620,y/620,69)+.34)*4,0,1);e+=m*min(1,(d-.5)/4)*(.1+.42*r*gap)}else e+=noise(x/90,y/90,13)*.02;
-    if(!dry&&m<.5){const st=abs(noise(x/5200,y/5200,14)+noise(x/1100,y/1100,70)*.16),w=.0075;if(st<w&&e>bed){const c=1-st/w;e-=(e-bed)*min(1,c*2.6)}
+    if(!dry&&!built&&m<.5){const st=abs(noise(x/5200,y/5200,14)+noise(x/1100,y/1100,70)*.16),w=.0075;if(st<w&&e>bed){const c=1-st/w;e-=(e-bed)*min(1,c*2.6)}
       const p=noise(x/820,y/820,71);if(p>.58&&e>bed-.05)e-=(e-bed+.05)*min(1,(p-.58)*14)}}
   if(d>-1){const r=lineD(0,bx,by);if(r<16){const deep=r<-24?.05:0;const to=bed-deep;if(e>to)e-=(e-to)*min(1,(16-r)/26)}}
   if(d>.2){const r=roadAt(x,y);if(r<14){const k=min(1,(14-r)/12);e+=(clamp(e,sea+.06,.22)-e)*k}}
   // cities are level and dry at the heart, and avenues bridge rivers
-  const l=townsAt(x,y);if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);const u=abs(x-t.x),v=abs(y-t.y);if(hypot(u,v*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
+  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);const u=abs(x-t.x),v=abs(y-t.y);if(hypot(u,v*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
   return e};
 /* Climate comes from the raster, with ragged edges and pockets of a neighbouring kind so long walks keep changing. */
 const POCKET=[1,0,0,7,2,6,5,1];
@@ -77,9 +78,9 @@ const biomeE=(x,y)=>{const a=x+noise(x/5200,y/5200,15)*2300+noise(x/1300,y/1300,
 /* ---------- cities: a grid of streets around a square ---------- */
 const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* 0 none, 1 square, 2 avenue, 3 street, 4 yard */
-const cityPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;if(abs(u)<15||abs(v)<13)return 2;const a=mod(u,BX),b=mod(v,BY);return a<11||a>BX-11||b<10||b>BY-10?3:4};
+const cityPart=(t,q,x,y)=>{if(t.size>=5)return bigPart(t,q,x,y);const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;if(abs(u)<15||abs(v)<13)return 2;const a=mod(u,BX),b=mod(v,BY);return a<11||a>BX-11||b<10||b>BY-10?3:4};
 /* the houses, lamps and gardens of the blocks that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>{const h=(k,a,b)=>H(t.i*131+a,b,k);
+const cityProps=(t,x0,y0,x1,y1,out)=>{if(t.size>=5)return bigProps(t,x0,y0,x1,y1,out);const reg=loreRegion(t);const h=(k,a,b)=>H(t.i*131+a,b,k);
   if(t.x>=x0&&t.x<x1&&t.y>=y0&&t.y<y1)out.push({k:'town',x:t.x,y:t.y,s:t.cap||t.size>5?TOWER:WELL,r:t.cap||t.size>5?8:7,dep:6});
   for(const s of[-1,1]){const x=t.x+s*(t.core-10),y=t.y+10;if(x>=x0&&x<x1&&y>=y0&&y<y1)out.push({k:'town',x,y,s:LAMP,r:3,dep:3,lamp:1})}
   const dry=(x,y)=>height(x,y)>cfg.sea+.02&&height(x-14,y)>cfg.sea+.01&&height(x+14,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-12,y-8)&&!solidGround(x+12,y-8);
@@ -89,5 +90,5 @@ const cityProps=(t,x0,y0,x1,y1,out)=>{const h=(k,a,b)=>H(t.i*131+a,b,k);
     if((i+j&1)===0)put({k:'town',x:round(t.x+i*BX+13),y:round(t.y+j*BY+14),s:LAMP,r:3,dep:3,lamp:1});
     for(const[a,b]of[[-20,-3],[20,-3],[-20,31],[20,31]]){const r=h(211+a,i,j*3+b),v=h(202+a,i,j*3+b),x=round(cx+a+(v-.5)*5),y=round(cy+b);
       if(park||r>.96-.42*q){if(r>.5||park){const bi=biomeAt(x,y),s=TREES[bi][v<.6?0:1];put({k:'tree',x,y:y-4,s:s.c,ph:v*9,r:5,t:s.t})}else if(v<.12)put({k:'town',x,y,s:WELL,r:6,dep:6});continue}
-      const set=snow?SNOWH:HOUSES[floor((hue*.7+v*.3)*5)],s=set[t.size>4&&q<.6&&v>.45||v>.86?2:v>.4?1:0];put({k:'town',x,y,s,r:s.width/2-1,dep:11,win:1})}}
+      const s=cityHouse(reg,v>.4?30:24,v>.8?2:1,floor(v*97),floor(hue*9),snow,r<.12?{smoke:1}:null);put({k:'town',x,y,s,r:s.width/2-1,dep:11,win:1,smoke:r<.12})}}
   return out};

@@ -22,6 +22,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Design of large cities and ten regional building styles (Claude, 26 Dec 2026)
 - The 50x Earth, cities, roads, wayside places, sky view, zoomable map (Claude, 26 Dec 2026)
 - Stamina for physical skills (Claude, 26 Dec 2026)
 - Mana, base stats for all 20 classes, stat points (Claude, 26 Dec 2026)

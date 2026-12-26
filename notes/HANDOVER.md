@@ -24,8 +24,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, combat, skilldata, classdata, monskills, skills, stats, classes, wayside, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, combat, skilldata, classdata, monskills, skills, stats, classes, city, wayside, rpg |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
+| `game/city.js` | The plan of large cities, ten regional building styles, great halls, street furniture |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
 | `game/combat.js` | Weapon types and combos, monster attacks, shots, warnings, shields, smithies |
@@ -56,6 +57,10 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **Chunks** are 128 x 128 art pixels, built in small steps (`chunkWork` yields) within `budget` milliseconds a frame, and cached. Anything that changes terrain must clear `chunks` and `work`. Same seed, same world.
 
 **Towns.** 7,122 real places. `settle(place)` must run before you read `place.x` and `place.y`; `townsNear(x, y, r)` does it and returns towns whose ground comes within `r`. `nearTown` returns `{t, d, e}`: distance to the middle and to the edge (negative inside). `t.rad` is the city's radius (84 to 2300), `t.core` the square's. `cityPart` gives square, avenue, street or yard; `cityProps` the houses, made block by block. The heart of a town is free of monsters, the outskirts are not. **Never change the order of `PLACE_ROWS`**: saves refer to towns by number.
+
+**Large cities (`city.js`).** Towns of size 5 and up (about 1,900) follow one plan, from the middle out: the square with the region's great hall and market stalls; the walled old town with four gates (radius `R1`); a boulevard; six quarters (market, craft, scholars, garden, temple, travellers), each with its own square, and a harbour near water; the ring road (`R2`); farms and windmills. `cityPlan(t)` holds the plan, `bigPart` says what a spot is, `cityGround` colours it, `bigProps` builds the blocks, `districtAt(t, x, y)` names the quarter (shown under the city's name).
+- *Styles:* `loreRegion(t)` gives a town one of the ten lore regions (`REGIONS`), and **townsfolk and quests should use it too**. `STYLES` holds each region's roof shape, walls, roofs and paving; `cityHouse` draws and caches a house, `greatHall` the landmark, `CITYART` stalls, fountains, cranes, walls and so on. All drawn in code. Small towns use the same houses.
+- Quests can point at a quarter, a great hall or a gate. Keep the four avenues free: they are the only sure way through the wall.
 
 **Between towns (`wayside.js`, from the lore).** One place may stand in each 1920-pixel square: inn (Rest), shrine (Pray: heal and +20% damage for 2 minutes, every 10 minutes), light vein (Touch: mana and stamina, every 5 minutes), old ruins (a weekly chest) and blighted grove. `siteAt(i, j)`, `sitesNear(x, y, r)`, `siteUse(site)`; `G.sites` remembers them and `G.found` counts them. Lore quests can use these now. Monsters keep away from inns and shrines.
 
@@ -146,6 +151,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude: large cities have a plan (walled old town, six quarters, harbour, farms) and every town is built in the style of its lore region.
 - 26 Dec 2026, Claude: closed the two gaps in `notes/PROMPT_CHECKS.md`: GitHub now checks every script and looks for clashing names. Added the text sweep.
 - 26 Dec 2026, Claude: the world is 50 times bigger, with exact shores, rivers and roads, 7,122 towns with streets, places between towns from the lore, and flight above the map. Added the owner's plan for updates, offline and online (section 4).
 - 26 Dec 2026, Claude (Wake Me There chat): added `notes/PROMPT_CHECKS.md`, the owner's 27-point bug and UI checklist filled in for Driftward, and a line in `CLAUDE.md` to follow it before every push. It lists two gaps to close: CI's syntax check names files one by one, and nothing checks for duplicate global names.

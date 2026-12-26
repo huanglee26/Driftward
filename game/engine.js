@@ -126,8 +126,8 @@ function*chunkWork(cx,cy){
       else if(e<sea+.012)c=WET;
       else if(e<sea+.05+noise(wx/40,wy/40,34)*.02)c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0];
       else{const n=gAt(LAWN,x,y)+(r-.5)*.12;c=b.g[n<-.14?0:n<.2?1:2];if(r>.985)c=b.f;}
-      if(RD&&e>=sea&&!(d&&d<=FACE)){let z=0,sz=0;for(let k=0;k<towns.length;k++)if(TX[k]){const p=cityPart(towns[k],gAt(TQ[k],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[k].size}}
-        if(z===1||z===2){c=(((wx+(wy>>2&1)*4)>>3)+(wy>>2)&1)?PAVE[0]:PAVE[1];if(!(wy&3)||!((wx+(wy>>2&1)*4)&7))c=PAVE[2]}else if(z===3)c=sz>4?((wx>>2)+(wy>>2)*3+(H(wx>>2,wy>>2,45)*3|0))%5<1||!(wx&3)&&!(wy&3)?COBB[1]:COBB[0]:DIRT[r>.5?1:0];
+      if(RD&&e>=sea&&!(d&&d<=FACE)){let z=0,sz=0;for(let k=0;k<towns.length;k++)if(TX[k]){const p=cityPart(towns[k],gAt(TQ[k],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[k]}}
+        if(z){const g=cityGround(sz,z,wx,wy,r);if(g)c=g}
         else if(SITES.length&&(z=SITES.reduce((q,s)=>q||siteGround(s,wx,wy,r),null)))c=z;
         else if(!z&&road){const rd=rdAt(x,y)+(r-.5)*3;if(rd<0){if(riverAt(wx,wy)<2)c=(wx+wy*2)%7<1?PLANK[1]:PLANK[0];else c=rd>-3?ROADC[2]:abs(rd+9)<1.6&&r<.7?ROADC[1]:ROADC[0]}}}
       if(d>FACE)c=c.map(v=>v*.78)}
