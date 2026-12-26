@@ -14,9 +14,9 @@ Last updated 26 Dec 2026. Keep this file true: when you change how something wor
 
 ## 2. State today
 
-Working and tested: walking, rolling, sword, four spell elements, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
+Working and tested: walking, rolling, ten weapon types (55 weapons) with combos, eight spell elements that unlock by level, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
 
-Not started: classes, skill tree, gear, loot, quests, monster passives, dungeons, bosses with their own fights, card game, music and sound, story, Android app.
+Not started: classes, skill tree, armor and accessories, a full loot table, quests, monster passives, dungeons, bosses with their own fights, card game, music and sound, story, Android app.
 
 It has only been tested in a simulated phone browser, not on a real phone.
 
@@ -24,8 +24,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the four scripts in order: data, art, engine, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, engine, combat, rpg |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
+| `game/combat.js` | Weapon types and combos, monster attacks, shots, warnings, shields, smithies, element picker |
 | `game/rpg.js` | Save data, monsters, towns, recruits, chests, spawning, flying, weather and light, panels, the main loop, boot |
 | `game/data.js` | Generated. Monsters, home lands, recruits, dialogue, cities |
 | `game/art.js` | Generated. World map, rivers and monster atlas, as text |
@@ -49,7 +50,11 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Loop.** `step(dt)` runs rules and animation, `slow()` runs five times a second (spawning, on-screen info, the Seal and Talk button), `draw()` only draws. Smoothing is always `value += (target - value) * ease(rate, dt)`, so 30 and 60 fps feel the same.
 
-**Combat.** `act('strike' | 'cast' | 'roll')` starts a move. `DUR` is its length and `HITAT` the moment it lands. All damage to monsters goes through `strikeFoe`, all damage to the hero through `hitHero`. A monster warns with "!" for 0.5 s, then lunges; rolling avoids it.
+**Combat.** `act('strike' | 'cast' | 'roll')` starts a move. `WT` in `combat.js` holds each weapon type: its combo, and per hit the length `d`, the moment it lands `h`, reach, width, damage and knockback. All damage to monsters goes through `strikeFoe`, all damage to the hero through `hitHero`.
+- *Monster attacks:* `MOVES` lists them by body shape and `pickMove` chooses by distance. Each one warns first (a "!", a marked circle, line or cone), and at most two monsters wind up at once. To add one: name it in `MOVES`, `FAR` and the times in `pickMove`, then give it an effect in `releaseMove` or as a `zone`.
+- *Shields:* the blue pips under a health bar, from Wake Me There's `sh`. A weakness hit removes one (axe, gun and hammer two). At zero the monster is stunned for 2.6 s and takes 1.5x damage.
+- *Perfect dodge:* rolling through an attack removes a shield point and makes the next hit a sure crit.
+- *Balance, from simulated even-level fights:* Common 2 to 4 s, Dangerous 4 s, Great and Legendary about 70 s. A player who never dodges loses to Great and Legendary monsters; one who rolls away from most attacks wins. Keep that.
 
 **Numbers.** XP for a level is `40 * level^1.6`, as in Wake Me There. Monster HP grows 22% a level and attack 14%. `levelFor` and `zoneOf` set levels by place; `sealChance` sets the seal odds.
 
@@ -91,4 +96,5 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude: renamed the game to Driftward on screen (the save key stays `windmere-2`, so progress is kept). Added weapons, monster attacks, shields, perfect dodge, four more elements and smithies. Fly moved to the menu; its old button now swaps weapons.
 - 26 Dec 2026, Claude: first commit from the Windmere prototype. Removed the wake-up bell and screen; flying is now plain travel. Fixed: the Talk button replaced Seal when an adventurer stood near a weakened monster.

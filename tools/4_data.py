@@ -53,3 +53,10 @@ J=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
 rows=lambda v:'[\n'+',\n'.join(J(r) for r in v)+'\n]'
 open(os.path.join(ROOT,'game','data.js'),'w').write('// Taken from Wake Me There (monsters, lands, recruits, dialogue) and Natural Earth (places, public domain).\n'
  '// id, name, area, tier, hp, atk, def, weak to, flags (c cozy, n night, d day, r rare, s special), land, shape, [atlas x,y,w,h], date window, lore\nconst MON_ROWS='+rows(M)+';\n// land, south, west, north, east\nconst LANDS='+rows(R)+';\n// id, name, job, [skin, hair, hair colour, outfit], mission kind, amount, personality\nconst FOLK_ROWS='+rows(F)+';\nconst PERSONA_NAME='+J({k:v['name'] for k,v in o['persona'].items()})+';\nconst LINES='+J(PL)+';\nconst COUNTRY='+J(adms)+';\n// name, latitude, longitude, size 0-9, capital, country\nconst PLACE_ROWS='+rows(out)+';\n')
+
+# weapons: id, name, type, attack, magic, element, price, rarity
+W={};src=re.sub(r'"\s*\n\s*\+\s*"','',open(A+'java/app/wakemethere/Hero.java').read())
+for m in re.finditer(r'\\"(w_\w+)\\":(\{\\"kind\\":\\"weapon\\".*?\})(?=,\\"|\})',src): W[m.group(1)]=json.loads(m.group(2).replace('\\"','"'))
+w=[[k,v['name'],v['type'],v['atk'],v.get('mag',0),v.get('elem',''),v['price'],v.get('rar',0)] for k,v in W.items()]
+print(len(w),'weapons')
+open(os.path.join(ROOT,'game','data.js'),'a').write('// id, name, type, attack, magic, element, price (0: found, not sold), rarity\nconst WEAPON_ROWS='+rows(w)+';\n// shield points that a weakness wears down\nconst SHIELDS='+J({k:mons[k].get('sh',3) for k in sorted(mons)})+';\n')
