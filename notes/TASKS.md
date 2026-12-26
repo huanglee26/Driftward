@@ -11,7 +11,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
-2. Classes, skill tree, armor and accessories, with real-time skills
+2. **[Claude, 26 Dec, in progress: classes and skill tree]** Classes, skill tree, armor and accessories, with real-time skills
 3. Loot, shops and quests
 4. Monster passives, and more control over the party
 5. Dungeons: 5 to 10 minute runs, hidden theme and rarity, pick 1 of 3 power-ups between floors
