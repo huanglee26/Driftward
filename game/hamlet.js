@@ -39,8 +39,9 @@ const HMART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   A.pool=mk(74,40,f=>{el(f,37,20,36,18,'#7f9a4c');el(f,37,20,34,17,INK);el(f,37,20,33,16,'#d8b678');el(f,37,21,30,13,'#43a9b3');el(f,34,20,22,8,'#5cc0bd');f(20,16,9,1,'#d8fbf7');f(40,24,11,1,'#d8fbf7');for(const x of[6,9,62,66]){f(x,8,1,11,'#3a7a44');f(x,5,1,4,'#8a5236')}});
   A.net=mk(24,16,f=>{f(1,0,2,16,INK);f(21,0,2,16,INK);for(let i=0;i<9;i++)for(let x=3;x<21;x++)if((x+i)%4===0||(x-i+40)%4===0)f(x,2+i,1,1,'#d8c49a');f(2,1,20,1,INK);f(6,11,3,3,'#e0563f');f(14,11,3,3,'#ffd25e')});
   A.well2=mk(16,13,f=>{el(f,8,7,8,5,INK);el(f,8,6,7,4,'#a19aa1');el(f,8,6,5,2,'#2a7d9d');f(1,8,14,3,'#7d7684')});
-  A.oak=blob(56,50,[[28,28,20],[14,30,13],[42,30,13],[28,14,14]],['#2f6b3a','#3f8542','#5aa24a','#86c25a'],'#1f4433');
-  A.acacia=blob(66,30,[[33,14,13],[16,17,11],[50,17,11],[8,19,7],[58,19,7]],['#6f7a34','#8b9440','#a9ae50','#cfcb6e'],'#3d3f2c');
+  A.oak=flOn(flCrown(62,50,[[14,36,12],[48,36,12],[31,38,13],[10,25,10],[52,24,10],[22,18,13],[41,17,13],[31,26,14]],FLP.oak,'#16352c',{seed:3}),flTrunk(10,14));
+  A.acacia=flOn(flCrown(72,30,[[10,18,9,.65],[62,17,9,.65],[23,11,12,.62],[49,11,12,.62],[36,15,14,.6]],FLP.sav,'#33361d',{seed:5}),flTrunk(6,16,['#d9b98a','#a98a62','#7a6248']));
+  for(const k of['ice','pool'])flNone.add(A[k]);flNone.add(MDART.pond);
   return A})();
 /* a small shrine or chapel under the region's own roof */
 const HMSHR={},hmShrine=(reg,snow)=>HMSHR[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=38,h=54,[c,g]=cv(w,h),f=boxer(g),wa=S.w[0],r=snow?SNOWROOF:S.r[0],k=S.k;
@@ -54,7 +55,7 @@ const HMST=new Map(),hmStilt=(reg,w,wi,ri)=>{const k=reg+w+wi%9+'_'+ri%9;let s=H
 const hmPlan=t=>{const h=(k,a=0)=>H(t.i,a,1600+k),R=t.rad,X0=t.x,Y0=t.y,Re=R*.86,reg=loreRegion(t),b=biomeAt(X0,Y0),big=t.size===2,seg=[],spots=[],homes=[],lamps=[],trees=[],fields=[],fence=[];
   const polar=(a,r)=>[cos(a)*r,sin(a)*r/1.08],gap=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
   // roads that come in, and the way to the water
-  const E=[];{let run=[];for(let i=0;i<=48;i++){const a=i/48*TAU,q=polar(a,Re);if(i<48&&roadAt(X0+q[0],Y0+q[1])<0)run.push(a);else if(run.length){const m=run[run.length>>1];if(!E.some(e=>gap(e,m)<.5)&&E.length<4)E.push(m);run=[]}}}
+  const E=[];{let run=[];for(let i=0;i<=90;i++){const a=i/90*TAU,q=polar(a,Re);if(i<90&&roadAt(X0+q[0],Y0+q[1])<0)run.push(a);else if(run.length){const m=(run[0]+run[run.length-1])/2;if(!E.some(e=>gap(e,m)<.5)&&E.length<4)E.push(m);run=[]}}}
   let wd=1e9,wa=0;for(let i=0;i<24;i++){const a=i/24*TAU,c=cos(a),s=sin(a);for(let r=48;r<R*1.12;r+=12)if(shoreAt(X0+c*r,Y0+s*r)<4||riverAt(X0+c*r,Y0+s*r)<-3){if(r<wd){wd=r;wa=a}break}}
   const p={R,Re,reg,b,hm:1,snow:b===3||b===7,seg,spots,homes,lamps,trees,fields,fence,boats:[],grid:new Map(),a:0,E,roads:E.length,center:null,sq:null,ground:'dirt',crowd:.5};
   p.kind=hmPick(t,{water:wd<R*1.12,b,reg,hill:bil(RM,X0,Y0)/255>.2,h});p.name=HMNAME[p.kind];
@@ -115,12 +116,12 @@ const hmPlan=t=>{const h=(k,a=0)=>H(t.i,a,1600+k),R=t.rad,X0=t.x,Y0=t.y,Re=R*.86
 /* the part of a spot: as in midtown.js, and 12 for a trodden yard */
 const hmPart=(t,p,q,u,v)=>{if(q>=1.34)return 0;const n=mdNear(p,u,v);if(n[0]<0)return n[1];if(p.sq){const k=p.sq(u,v);if(k)return k}for(const f of p.fields)if(abs(u-f.u)<f.w/2+noise(v/9,f.u,1604)*3&&abs(v-f.v)<f.h/2+noise(u/9,f.v,1604)*3)return 8;return q<1?4:0};
 /* ground: some villages have paved streets, most have trodden earth in the colour of their land */
-const HMDIRT=[DIRT,DIRT,[[196,158,100],[208,172,114]],[[206,212,216],[188,196,204]],[[214,176,118],[224,188,132]],[[170,124,84],[184,138,94]],[[186,142,88],[200,156,100]],[[168,152,130],[182,166,142]]];
+const HMDIRT=[DIRT,DIRT,[[196,158,100],[208,172,114]],[[186,194,206],[172,182,196]],[[190,148,96],[202,162,108]],[[170,124,84],[184,138,94]],[[186,142,88],[200,156,100]],[[168,152,130],[182,166,142]]];
 const hmGround=(t,p,z,x,y,r)=>{if(z===8){const u=x-t.x,v=y-t.y;for(const f of p.fields)if(abs(u-f.u)<f.w/2+4&&abs(v-f.v)<f.h/2+4){const c=CROPS[f.c];return mod(f.x?u:v,8)<4?c[0]:c[1]}return null}
   if(z===2&&p.ground==='brick'){const P=STYLES[p.reg].p;return!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1]}const g=H(x>>1,y>>1,1605);return g>.985?RXSTONE[1]:HMDIRT[p.b][noise(x/17,y/13,1606)+r*.25>.1?1:0]};
 const hmProps=(t,p,x0,y0,x1,y1,out)=>{const{reg,snow}=p,A=CITYART,h=(k,a,b=0)=>H(t.i*131+a,b,1650+k),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w)=>height(x,y)>cfg.sea+.015&&height(x-w,y)>cfg.sea+.008&&height(x+w,y)>cfg.sea+.008&&!solidGround(x,y)&&!solidGround(x-w+2,y-8)&&!solidGround(x+w-2,y-8);
-  const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&(o.wet||dry(x,y,min(14,s.width/2))))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=i==='palm'?TREES[5][1]:TREES[biomeAt(x,y)][i];out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
+  const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&(o.wet||dry(x,y,min(14,s.width/2))))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=i==='palm'?TREES[5][1]:flTree(biomeAt(x,y),x,y);out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   const c=p.center;if(t.cap)add(TOWER,0,0,8);else if(c==='well')add(t.i%3?WELL:HMART.well2,0,0,7);else if(c==='fire')add(HMART.fire,0,2,7,{lamp:1,smoke:1});else if(c==='sign')add(SPR.sign,0,0,4,{dep:3});else if(c==='bell')add(SPR.bell,0,0,5);else if(c==='statue')add(A.statue,0,2,9,{dep:9});else if(c==='cart')add(HMART.cart,0,0,9);else if(c==='pond')add(MDART.pond,0,8,22,{dep:18});else if(c==='oak'){const x=round(t.x),y=round(t.y);if(inside(x,y))out.push({k:'tree',x,y,s:snow?TREES[3][0].c:p.b===4||p.b===6?HMART.acacia:HMART.oak,ph:t.i,r:7,t:1})}
   for(const o of p.fence)add(o.s,o.u,o.v,o.r,{dep:o.dep,win:o.win,lamp:o.lamp});
   for(const o of p.spots)add(o.s,o.u,o.v,o.r,{dep:o.dep,win:o.win,lamp:o.lamp});

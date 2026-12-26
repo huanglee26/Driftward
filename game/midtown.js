@@ -22,7 +22,7 @@ const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.cl
   const curve=(a,b,amp,s)=>{const l=hypot(b[0]-a[0],b[1]-a[1]),n=max(2,Math.ceil(l/24)),nx=-(b[1]-a[1])/(l||1),ny=(b[0]-a[0])/(l||1),P=[];for(let i=0;i<=n;i++){const q=i/n,o=(noise(q*l/95+s*7.3,t.i*.37+s,1451)*amp+noise(q*l/210+s*3.1,t.i*.61,1452)*amp*1.6)*min(1,q*(1-q)*5);P.push([a[0]+(b[0]-a[0])*q+nx*o,a[1]+(b[1]-a[1])*q+ny*o])}return P};
   const polar=(a,r)=>[cos(a)*r,sin(a)*r/1.08],gap=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
   // where country roads come in
-  let E=[];{let run=[];const end=()=>{if(run.length)E.push(run[run.length>>1]);run=[]};for(let i=0;i<=72;i++){const a=i/72*TAU,q=polar(a,Re);if(i<72&&roadAt(X0+q[0],Y0+q[1])<0)run.push(a);else end()}E=E.filter((a,i)=>!E.slice(0,i).some(c=>gap(a,c)<.45)).slice(0,5)}
+  let E=[];{let run=[];const end=()=>{if(run.length)E.push((run[0]+run[run.length-1])/2);run=[]};for(let i=0;i<=144;i++){const a=i/144*TAU,q=polar(a,Re);if(i<144&&roadAt(X0+q[0],Y0+q[1])<0)run.push(a);else end()}E=E.filter((a,i)=>!E.slice(0,i).some(c=>gap(a,c)<.45)).slice(0,5)}
   const roads=E.length;
   // water near by
   let wn=0,wx=0,wy=0,sea=0;for(let i=0;i<20;i++){const a=i/20*TAU;for(const f of[.45,.62,.78]){const q=polar(a,R*f),s=shoreAt(X0+q[0],Y0+q[1]);if(s<8||riverAt(X0+q[0],Y0+q[1])<0){wn++;wx+=cos(a);wy+=sin(a);if(s<8)sea++;break}}}
@@ -71,7 +71,7 @@ const mdSquare=(t,p,u,v)=>{const c=t.core;if(p.kind==='green')return hypot(u,v*1
   let m=0;for(const e of p.cor)m=max(m,-(cos(e)*u+sin(e)*v));return m<c*.55&&hypot(u,v)<c*1.25};
 const MDGX=92,MDGY=74;
 const mdPlot=(t,p,i,j)=>{p.plots??=new Map();const k=i*999+j;let r=p.plots.get(k);if(r===undefined){const u=(i+.5)*MDGX,v=(j+.5)*MDGY;r=H(t.i*131+i,j,1470)<.36&&townQ(t,t.x+u,t.y+v)>.62&&[[0,0],[-34,-25],[34,-25],[-34,25],[34,25]].every(([a,b])=>mdNear(p,u+a,v+b)[0]>4)&&shoreAt(t.x+u,t.y+v)>90;p.plots.set(k,r)}return r};
-const mdPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y,p=mdPlan(t);if(p.hm)return hmPart(t,p,q,u,v);if(q>=1&&hypot(u,v*1.2)>t.core){if(p.kind!=='quay'||q>1.1)return 0;const n=mdNear(p,u,v);return n[0]<0&&n[1]===11?11:0}if(mdSquare(t,p,u,v))return 1;const n=mdNear(p,u,v),d=n[0];if(d<0)return n[1];
+const mdPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y,p=mdPlan(t);if(p.hm)return hmPart(t,p,q,u,v);if(q>=1&&hypot(u,v*1.2)>t.core){const n=mdNear(p,u,v);return n[0]<0&&(n[1]===2&&hypot(u,v)<p.Re+12||n[1]===11&&q<1.1)?n[1]:0}if(mdSquare(t,p,u,v))return 1;const n=mdNear(p,u,v),d=n[0];if(d<0)return n[1];
   // garden plots on the outskirts
   if(q>.6&&d>9&&!p.snow){const i=floor(u/MDGX),j=floor(v/MDGY),a=u-i*MDGX,b=v-j*MDGY;if(a>9&&a<MDGX-9&&b>8&&b<MDGY-8&&mdPlot(t,p,i,j))return 8}return 4};
 /* for height(): is this a main street or a pier, which must stay above water? */
@@ -106,7 +106,7 @@ const MDM=150,mdBlock=(t,p,i,j)=>{const key=i+','+j;p.blocks??=new Map();let L=p
 const mdHallAt=(t,p)=>{if(p.hall!==undefined)return p.hall;p.hall=null;for(const r of[1,1.25,1.5,1.8,2.2])for(let i=0;i<16;i++){const a=-Math.PI/2+(i&1?1:-1)*((i+1)>>1)/16*TAU,u=round(cos(a)*t.core*r),v=round(sin(a)*t.core*r);if(mdFree(t,p,u,v,29,3,20)&&!(p.kind==='green'&&hypot(u,v)<t.core+30)){p.hall=[u,v];return p.hall}}return null};
 const mdProps=(t,x0,y0,x1,y1,out)=>{const p=mdPlan(t);if(p.hm)return hmProps(t,p,x0,y0,x1,y1,out);const{reg,snow}=p,A=CITYART,h=(k,a,b=0)=>H(t.i*131+a,b,1480+k),hall=mdHallAt(t,p),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w)=>height(x,y)>cfg.sea+.02&&height(x-w,y)>cfg.sea+.01&&height(x+w,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-w+2,y-8)&&!solidGround(x+w-2,y-8);
-  const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,min(14,s.width/2)))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=TREES[biomeAt(x,y)][i];out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
+  const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,min(14,s.width/2)))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=flTree(biomeAt(x,y),x,y);out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   const part=(u,v)=>mdPart(t,min(.99,townQ(t,t.x+u,t.y+v)),t.x+u,t.y+v),c=t.core;
   if(p.statue&&!t.cap)add(A.statue,0,4,9,{dep:9});else if(p.kind==='green'||p.kind==='quay'||t.cap)add(t.cap?TOWER:WELL,0,0,t.cap?8:7);else add(t.i&1?A.fountain:WELL,0,p.kind==='high'?-6:0,t.i&1?19:7,{dep:t.i&1?14:6});
   if(hall)add(mdHall(reg,snow),hall[0],hall[1],28,{dep:15,win:1});

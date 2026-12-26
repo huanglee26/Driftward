@@ -22,6 +22,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Trees and shrubs for every climate, shadows, roads that lead into towns, houses seen from above (Claude, Vibecoding chat, 26 Dec 2026)
 - Small towns: fourteen kinds of village (Claude, Vibecoding chat, 26 Dec 2026)
 - Medium cities: four layouts that follow the land (Claude, Vibecoding chat, 26 Dec 2026)
 - Winding roads, side lanes, rock paths, bent town streets, soft ground edges (Claude, Vibecoding chat, 26 Dec 2026)

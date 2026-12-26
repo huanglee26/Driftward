@@ -38,7 +38,7 @@ const shoreIn=(b,x,y)=>{let D=1e18,s=1;for(let i=0;i<b.length;i+=10){const ax=b[
 /* Distance to the edge of the nearest river (0) or road (1): negative on it. Far away it is 999. */
 const RIVW=[95,95,78,62,50,40,32,26,22,18,15,13,13],ROADW=r=>r<=4?17:r<=6?14:r<=8?12:10;
 const lineD=(w,x,y)=>{const bi=Math.floor(x/GB),bj=Math.floor(y/GB),key=bj*GBX+bi,M=LNB[w];let b=M.get(key);
-  if(b===undefined){const cx=(bi+.5)*GB,cy=(bj+.5)*GB,o=w?geo.road:geo.river,l=[],seen=new Set();around(o,cx,cy,(k,q,off)=>{if(q<0||seen.has(k))return;seen.add(k);const c=o.cls[o.of[k]],h=w?ROADW(c):RIVW[c],R=HALF+h+60;if(segD(cx,cy,o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q])<R*R)l.push(o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q],h)});b=l.length?Float64Array.from(l):null;trim(M,6000);M.set(key,b)}
+  if(b===undefined){const cx=(bi+.5)*GB,cy=(bj+.5)*GB,o=w?geo.road:geo.river,l=[],seen=new Set();around(o,cx,cy,(k,q,off)=>{if(q<0||seen.has(k))return;seen.add(k);const c=o.cls[o.of[k]],h=w?ROADW(c):RIVW[c],R=HALF+h+60;if(segD(cx,cy,o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q])<R*R)l.push(o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q],h)});if(w)for(const q of linksNear(cx,cy,HALF+72))l.push(q[0],q[1],q[2],q[3],11);b=l.length?Float64Array.from(l):null;trim(M,6000);M.set(key,b)}
   if(!b)return 999;let D=999;for(let i=0;i<b.length;i+=5){const d=Math.sqrt(segD(x,y,b[i],b[i+1],b[i+2],b[i+3]))-b[i+4];if(d<D)D=d}return D};
 /* land as a canvas path, for the map: sx, sy turn world positions into canvas ones */
 const shorePath=(g,x0,y0,x1,y1,z,step)=>{const o=geo.shore,{X,Y,start,box}=o;g.beginPath();for(const off of[-WW,0,WW]){if(off+WW<x0||off>x1)continue;for(let l=0;l<o.L;l++){const a=l*4;if(box[a+2]+off<x0||box[a]+off>x1||box[a+3]<y0||box[a+1]>y1||Math.max(box[a+2]-box[a],box[a+3]-box[a+1])<z*.8)continue;
@@ -52,8 +52,15 @@ const bend=(x,y,out)=>{const a=noise(x/900,y/900,61),b=noise(x/900,y/900,62),c=n
 const _w=[0,0],shoreAt=(x,y)=>{bend(x,y,_w);return shoreD(mod(_w[0],WW),clamp(_w[1],1,WH-1))},riverAt=(x,y)=>{bend(x,y,_w);return lineD(0,mod(_w[0],WW),clamp(_w[1],1,WH-1))};
 /* roads have their own bend, long curves with small ones on top. Everything that meets a road uses it (roads.js). */
 const _rw=[0,0],roadBend=(x,y)=>{_rw[0]=x+noise(x/760,y/760,65)*70+noise(x/250,y/250,79)*34;_rw[1]=y+noise(x/760,y/760,66)*70+noise(x/250,y/250,80)*34;return _rw};
+/* The road data ends where a town is on the map, but towns move to dry ground (settle), and some never had a road. A town that no road reaches
+   gets a link: a lane from its middle to the nearest road that can be reached over land. Kept per town; [ax, ay, bx, by] in the roads' bent space, or null. */
+const LINKR=3200,lnkMemo=new Map(),roadLink=t=>{let l=lnkMemo.get(t.i);if(l===undefined){const p=settle(PLACES[t.i]);roadBend(p.x,p.y);const a=mod(_rw[0],WW),c=_rw[1],o=geo.road,C=[];l=null;around(o,a,c,(k,q,off)=>{if(q<0)return;const ax=o.X[k]+off,ay=o.Y[k],dx=o.X[q]-o.X[k],dy=o.Y[q]-o.Y[k],u=Math.max(0,Math.min(1,((a-ax)*dx+(c-ay)*dy)/(dx*dx+dy*dy||1))),x=ax+dx*u,y=ay+dy*u,d=Math.hypot(x-a,y-c);if(d<LINKR)C.push([d,x,y])});C.sort((x,y)=>x[0]-y[0]);
+    if(C.length&&C[0][0]>p.rad*.45)for(let i=0;i<C.length&&i<40&&!l;i+=i<4?1:4){const[d,x,y]=C[i],n=Math.ceil(d/50);let wet=0;for(let k=1;k<n;k++)if(shoreAt(p.x+(x-a)*k/n,p.y+(y-c)*k/n)<14)wet++;if(!wet)l=[a,c,x,y]}lnkMemo.set(t.i,l)}
+  return l};
+/* the links near a spot of the bent space, shifted to its side of the date line */
+const linksNear=(x,y,R)=>{const out=[];for(const t of townsNear(x,y,LINKR+260)){const l=roadLink(t);if(!l)continue;const o=Math.round((x-l[0])/WW)*WW;if(segD(x,y,l[0]+o,l[1],l[2]+o,l[3])<R*R)out.push([l[0]+o,l[1],l[2]+o,l[3]])}return out};
 /* most ground has no road anywhere near: remembered per bucket, so that height() can skip the bend there */
-const NRB=new Map(),noRoad=(x,y)=>{const bi=Math.floor(mod(x,WW)/GB),bj=Math.floor(y/GB),key=bj*GBX+bi;let n=NRB.get(key);if(n===undefined){n=1;const cx=(bi+.5)*GB,cy=(bj+.5)*GB,o=geo.road,R=(HALF+260)**2;around(o,cx,cy,(k,q,off)=>{if(n&&q>=0&&segD(cx,cy,o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q])<R)n=0});trim(NRB,9000);NRB.set(key,n)}return n};
+const NRB=new Map(),noRoad=(x,y)=>{const bi=Math.floor(mod(x,WW)/GB),bj=Math.floor(y/GB),key=bj*GBX+bi;let n=NRB.get(key);if(n===undefined){n=1;const cx=(bi+.5)*GB,cy=(bj+.5)*GB,o=geo.road,R=(HALF+260)**2;around(o,cx,cy,(k,q,off)=>{if(n&&q>=0&&segD(cx,cy,o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q])<R)n=0});if(n&&linksNear(cx,cy,HALF+260).length)n=0;trim(NRB,9000);NRB.set(key,n)}return n};
 const roadAt=(x,y)=>{if(noRoad(x,y))return 999;roadBend(x,y);return lineD(1,mod(_rw[0],WW),clamp(_rw[1],1,WH-1))};
 /* towns whose ground reaches this spot, cached per bucket */
 const TWB=new Map();
@@ -84,6 +91,9 @@ const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* the part of a town at a spot: city.js for large cities, midtown.js for medium ones, hamlet.js for small ones. 0 is outside */
 const cityPart=(t,q,x,y)=>mdPlanned(t)?mdPart(t,q,x,y):bigPart(t,q,x,y);
 /* the houses, lamps and so on that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--)if(out[i].win&&!out[i].wet&&!footOk(t,out[i]))out.splice(i,1);return out};
-/* the foot of a building never covers water or a country road (check 18a) */
-const footOk=(t,p)=>{const re=mdPlanned(t)&&mdPlan(t).Re;for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a,y=p.y+b;if(height(x,y)<cfg.sea+.004||re&&hypot(x-t.x,y-t.y)>re-6&&roadAt(x,y)<2)return false}return true};
+const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--){const p=out[i];if(p.win&&!p.wet&&!footOk(t,p)||!p.win&&p.r&&!p.wet&&hypot(p.x-t.x,p.y-t.y)>(mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20)&&roadAt(p.x,p.y)<4)out.splice(i,1)}
+  // a tree in front of a house or on the near side of a street would hide it: a shrub grows there instead
+  for(let i=n;i<out.length;i++){const p=out[i];if(p.k!=='tree'||p.x===round(t.x)&&p.y===round(t.y))continue;const w=p.s.width*.42,hides=out.some(o=>o.win&&p.y>o.y&&p.y<o.y+p.s.height+4&&abs(o.x-p.x)<w+(o.r||8))||[14,24].some(d=>{const z=cityPart(t,min(.99,townQ(t,p.x,p.y-d)),p.x,p.y-d);return z>0&&z<4});if(hides)out[i]={k:'bush',x:p.x,y:p.y,s:flBush(biomeAt(p.x,p.y),p.x,p.y),ph:p.ph}}
+  return out};
+/* the foot of a building never covers water or a country road (check 18a). Country roads run in as far as a town's own streets */
+const footOk=(t,p)=>{const re=mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20;for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a,y=p.y+b;if(height(x,y)<cfg.sea+.004||re&&hypot(x-t.x,y-t.y)>re-6&&roadAt(x,y)<2)return false}return true};

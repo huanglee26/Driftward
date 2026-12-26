@@ -24,8 +24,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, midtown, hamlet, wayside, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, flora, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, midtown, hamlet, wayside, rpg |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
+| `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
 | `game/roads.js` | Road surfaces, side lanes, rock paths, bent town streets, and the soft edges between kinds of ground |
 | `game/city.js` | The plan of large cities, ten regional building styles, great halls, street furniture |
 | `game/midtown.js` | Medium cities: four layouts, the market hall, piers and boats |
@@ -75,6 +76,12 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - `hmPick` gives each kind a chance from the land, climate, water, mountains and lore region. Each layout then turns, mirrors, sizes and colours itself from the town's number. To add a kind: `HMNAME`, a chance in `hmPick`, a layout in `hmPlan`.
 - Keep `HMOPEN` (just below the middle) free: people stand and arrive there. Part 12 is a trodden yard.
 - `cityPart` and `cityProps` in `geo.js` only choose the right file by town size.
+
+**Plants and shadows (`flora.js`, names start with `fl`).** `TREES[biome]` and `BUSH[biome]` list the kinds of each climate and `FLW` how common they are. Get one with `flTree(biome, x, y)` or `flBush(...)`, never by index. A crown may carry its own trunk (`tr`, `lift`).
+- `flShade` draws one shadow layer before anything that stands: each sprite's own outline, flattened and slanted to the right (`flShadow`). New standing props get a shadow by themselves; put flat ones (ponds) in `flNone`.
+- `cityProps` turns a tree into a shrub where its crown would hide a house or a street.
+
+**Roads reach towns.** The road data ends where a town is on the map, but `settle` moves towns. `roadLink(t)` in `geo.js` adds a lane from a town no road reaches to the nearest road over land; `roadAt` includes it, so ground, streets and houses follow. In large cities the country road runs through the farms to the ring road. Islands and very remote towns have none.
 
 **Roads and soft edges (`roads.js`, names start with `rx`).**
 - *Country roads:* `roadBend` (in `geo.js`) gives roads their curves; use it for anything that must meet a road. Surface follows size: paved, packed earth with ruts, or a lane. `rxSide` sends a lane out that joins again.
@@ -171,6 +178,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: new trees and shrubs for every climate, one shadow layer for all ground props, and roads that lead into towns (about 900 links).
 - 26 Dec 2026, Claude (Wake Me There chat): added check 18a to `notes/PROMPT_CHECKS.md`: depth order (what stands higher is drawn behind what stands lower, also across texture seams) and spacing of houses, which never cover a road, river or water. No code changed.
 - 26 Dec 2026, Claude (Vibecoding chat): all houses, market halls, barns and shrines are drawn partly from above, after the owner's sketch in Wake Me There.
 - 26 Dec 2026, Claude (Vibecoding chat): small towns come in fourteen kinds of village (`game/hamlet.js`), chosen by the land; the old street grid for small towns is gone. Snow on mountains now fades in instead of ending at a chunk border.
