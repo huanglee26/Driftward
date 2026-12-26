@@ -16,11 +16,8 @@ a check is failing or was skipped without saying so.
    `test-shots/`. Run it before every push. Write long test output to a file instead of piping it (pipes buffer and look
    like hangs).
 2. **Every automatic check in CI.** `.github/workflows/test.yml` runs a syntax check and the smoke test on every push.
-   Known gaps to close the first time you work through this list (claim it in `notes/TASKS.md` first):
-   - the syntax check lists the script files by name, so a new file in `game/` is never checked. Check every
-     `game/*.js` instead;
-   - there is no check for two scripts declaring the same top-level name (item 3). Add one (Wake Me There's
-     `tools/check_globals.py` is a working example) and run it in CI before the smoke test.
+   It checks every `game/*.js`, looks for clashing top-level names (`node tools/check_globals.js`), and runs the smoke test
+   and the text sweep (`python3 tests/text_sweep.py`). Add a new check there whenever you write one.
 
 ## Code checks (every change)
 3. **Name clashes.** All scripts share one global scope (handover section 3), so no two files may declare the same

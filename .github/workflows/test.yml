@@ -9,9 +9,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - run: for f in geo wayside geodata engine combat skilldata classdata monskills skills stats classes rpg data art; do node --check game/$f.js; done
+      - run: for f in game/*.js; do node --check $f; done
+      - run: node tools/check_globals.js
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python3 tests/smoke.py
+      - run: python3 tests/text_sweep.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: test-shots }

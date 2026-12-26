@@ -37,6 +37,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/data.js` | Generated. Monsters, home lands, recruits, dialogue, cities |
 | `game/art.js` | Generated. World map, rivers and monster atlas, as text |
 | `tools/1_` to `8_` | Make the generated files. Never edit those by hand |
+| `tests/text_sweep.py`, `tools/check_globals.js` | Text checks on every panel, and a check that no two scripts declare the same name. Both run on GitHub |
 | `tests/smoke.py` | Plays the game and checks it, with screenshots |
 
 Plain scripts, no libraries and no build step. All scripts share one global scope, so **every new top-level name must be unique**. Put a new system in a new file (for example `game/gear.js`), loaded before `rpg.js` because that file starts the game, with its own name prefix.
@@ -145,6 +146,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude: closed the two gaps in `notes/PROMPT_CHECKS.md`: GitHub now checks every script and looks for clashing names. Added the text sweep.
 - 26 Dec 2026, Claude: the world is 50 times bigger, with exact shores, rivers and roads, 7,122 towns with streets, places between towns from the lore, and flight above the map. Added the owner's plan for updates, offline and online (section 4).
 - 26 Dec 2026, Claude (Wake Me There chat): added `notes/PROMPT_CHECKS.md`, the owner's 27-point bug and UI checklist filled in for Driftward, and a line in `CLAUDE.md` to follow it before every push. It lists two gaps to close: CI's syntax check names files one by one, and nothing checks for duplicate global names.
 - 26 Dec 2026, Claude (Wake Me There chat): added `notes/PROMPT_LORE_QUESTS.md`, a step-by-step prompt for building townsfolk, lore talk and quests from `notes/lore_history.json`. No code changed.
