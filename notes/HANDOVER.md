@@ -75,7 +75,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *Damage:* `powOf` is two thirds the attack stat (ATK or MAG) and one third the class's main stats, so tanks and healers can win alone. Staff attacks use the better of ATK and MAG. Healing grows with MAG.
 - *Mana and stamina (the owner's rule):* magic skills cost mana, physical skills cost stamina, a basic attack costs a little stamina (about 1 to 2, `payStrike`) and rolling nothing. `isPhys` decides: weapon skills, stances, traps and tricks are physical; spells, healing and magical wards are not. `skCost` comes from the cooldown, 25% less for physical skills.
 - *Tired (the owner's rule):* a skill you cannot afford still works. It takes what is left, everything it does is halved (damage, healing, wards), and it recharges 25% slower. `pay` returns a copy with `tired: 1`. Its button shows ½. Basic attacks without stamina keep full damage.
-- *Hard work (hidden, the owner's rule):* spending a pool while it is low trains it, and its skills cost less for good: about 2% after 10 emptied pools, 25% after 200, at most 40%. `G.toil`, `toil`, `toilOff`. Tired skills train 1.5 times as well. **Never show, name or explain it in the game or in player-facing text.** Class changes and resets must not touch it.
+- *Hard work (hidden, the owner's rule):* spending a pool while it is low trains it, and its skills cost less for good: 10% after 1 hour of nonstop boss fighting on an empty bar, 20% after 4, 30% after 13, 40% after 40, and 50%, the most, after 5 days (120 h). The owner set the first and last; players should feel it over time, not see it. `TOIL_H` is one such hour, measured by simulation: measure it again if costs, cooldowns or regeneration change. `G.toil`, `toil`, `toilOff`. Tired skills train 1.5 times as well. **Never show, name or explain it in the game or in player-facing text.** Class changes and resets must not touch it.
 - *Stamina* returns 24% a second, starting 0.8 s after the last attack or skill, and **never while attacking**. Its maximum is 70% ST and 30% HP.
 - *Mana* returns 1.8% a second in a fight, 13% outside, plus 3 per weapon hit and 10 for a perfect dodge. Its maximum is 70% MP and 30% MAG. The tree's old SP nodes are now mana.
 
@@ -127,6 +127,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude: hidden training now follows the owner's pace: 10% in an hour, 50% in 5 days of nonstop boss fighting.
 - 26 Dec 2026, Claude: basic attacks use a little stamina; skills still work without mana or stamina, at half power.
 - 26 Dec 2026, Claude: stamina for physical skills, mana for magic skills only, and hidden training that lowers skill costs.
 - 26 Dec 2026, Claude: mana, calibrated base stats for all 20 classes, and stat points. All classes were simulated at Lv 1, 10, 30, 60 and 100.

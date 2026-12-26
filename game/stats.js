@@ -58,17 +58,23 @@ const maxSt=()=>round((100+.5*(LV-1))*(statOf('st')*.7+statOf('hp')*.3));
 /* weapon skills, stances, traps and tricks are physical; spells, healing and magical wards are not */
 const PHYS={},isPhys=s=>PHYS[s.id]??=(()=>{if(s.ty==='attack'||WT[s.el]||s.el==='weapon')return true;if(s.ty==='magic'||s.shape==='heal'||/^(barrier|revive)$/.test(s.id))return false;const o=(SKILL_OWN[s.id]||[]).filter(k=>BASE[k]);return o.length?o.every(k=>BASE[k].atk>BASE[k].mag):s.ty==='ailment'&&s.el==='dark'})();
 /* Hard work pays off: draining a pool trains it for good, and its skills cost less. HIDDEN: never show or explain this in the game.
-   G.toil counts pools emptied, [mana, stamina]. Skills spent on a low pool count for more, and practice outside a fight counts for half.
-   10 pools save 2%, 50 save 9%, 200 save 25%, and it never passes 40%. */
-const toilOff=s=>.4*(1-Math.exp(-G.toil[isPhys(s)?1:0]/200));
-const toil=(i,cost,left,full)=>{G.toil[i]+=2*min(1,cost/full)*clamp(1-left/full,0,1)*(time-max(foughtAt,hurtAt)<6?1:.5)};
-const skCost=s=>max(1,round((s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(isPhys(s)?.75:1)*(1-min(.5,M('cost')))*(1-toilOff(s))));
+   G.toil counts [mana, stamina] spent, in hundreds, before this discount. Skills spent on a low pool count for more, and practice
+   outside a fight counts for half. TOIL_H of it is one hour of nonstop boss fighting on an empty bar.
+   The owner's pace: 10% after 1 hour, 50% after 5 days (120 h), which is the most. Each 10% takes about 3 times as long as the last:
+   10% 1 h, 20% 4 h, 30% 13 h, 40% 40 h, 50% 120 h. */
+const TOIL_H=700,TOIL_X=2.992;
+const toilAt=h=>min(.5,.1*Math.log(1+(TOIL_X-1)*h)/Math.log(TOIL_X));
+const toilOff=s=>toilAt(G.toil[isPhys(s)?1:0]/TOIL_H);
+const toil=(i,cost,left,full)=>{G.toil[i]+=cost/50/(1-toilAt(G.toil[i]/TOIL_H))*clamp(1-left/full,0,1)*(time-max(foughtAt,hurtAt)<6?1:.5)};
+/* what is paid is exact, so training is felt smoothly; what is shown is rounded */
+const exactCost=s=>max(1,(s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(isPhys(s)?.75:1)*(1-min(.5,M('cost')))*(1-toilOff(s)));
+const skCost=s=>round(exactCost(s));
 const costText=s=>skCost(s)+(isPhys(s)?' stamina':' mana');
 const addMp=n=>{G.mp=clamp(G.mp+n,0,maxMp())},addSt=n=>{G.st=clamp(G.st+n,0,maxSt())};
-const canPay=s=>(isPhys(s)?G.st:G.mp)>=skCost(s);
+const canPay=s=>(isPhys(s)?G.st:G.mp)>=exactCost(s);
 /* Pays for a skill. With too little left it still works, but tired: it takes what is left, deals half, recharges 25% slower,
    and trains the pool 1.5 times as well as the same skill at full cost. Returns the skill as it will be cast. */
-const pay=s=>{const c=skCost(s),p=isPhys(s)?1:0,ok=canPay(s);p?addSt(-c):addMp(-c);toil(p,ok?c:c*1.5,p?G.st:G.mp,p?maxSt():maxMp());if(ok)return s;if(time-tiredAt>3){tiredAt=time;fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:1,n:p?'Tired: half power':'No mana: half power',c:p?'#a5ec8f':'#9fd0ff'})}return{...s,tired:1}};
+const pay=s=>{const c=exactCost(s),p=isPhys(s)?1:0,ok=canPay(s);p?addSt(-c):addMp(-c);toil(p,ok?c:c*1.5,p?G.st:G.mp,p?maxSt():maxMp());if(ok)return s;if(time-tiredAt>3){tiredAt=time;fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:1,n:p?'Tired: half power':'No mana: half power',c:p?'#a5ec8f':'#9fd0ff'})}return{...s,tired:1}};
 let tiredAt=-99;
 /* a basic attack takes a little stamina, more for slow weapons. Without stamina it still hits in full. */
 const payStrike=d=>{if(G.st<=0)return;const c=min(G.st,4.2*d*(1-toilOff({id:'slash'})));addSt(-c);toil(1,c,G.st,maxSt())};
