@@ -24,7 +24,7 @@ const HMART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   A.saw=mk(26,16,f=>{for(const x of[3,19])f(x,8,2,8,INK),f(x+3,8,2,8,INK);f(0,5,26,5,INK);f(1,6,24,3,'#a9713c');f(1,6,4,3,'#e0b87c');f(12,0,2,11,'#c8c2bd');f(10,0,6,2,INK)});
   A.mine=mk(52,42,f=>{for(let i=0;i<41;i++){const h=round(25*sqrt(1-((40-i)/41)**2.2));f(26-h-1,i+1,h*2+2,1,INK);if(i)for(let x=26-h;x<26+h;x+=2)f(x,i+1,2,1,(x*5+i*7)%11<3?'#7d7684':x+i*.6>34?'#5f5969':'#8f8794')}f(14,16,24,26,INK);f(17,19,18,23,'#1b1424');f(15,17,3,25,'#a9713c');f(34,17,3,25,'#a9713c');f(13,14,26,5,INK);f(14,15,24,3,'#c98f52');f(24,20,4,5,'#ffe08a')});
   A.cart=mk(22,17,f=>{f(1,2,20,10,INK);f(2,5,18,6,'#8a5a38');f(2,5,18,1,'#c98f52');for(const[x,c]of[[4,'#8ff4ff'],[8,'#ffd25e'],[12,'#a19aa1'],[15,'#8ff4ff']])f(x,1,4,4,INK),f(x+1,2,2,2,c);for(const x of[3,13]){f(x,10,6,6,INK);f(x+2,12,2,2,'#a19aa1')}});
-  A.barn=mk(48,44,f=>{f(3,26,42,18,INK);f(4,27,40,16,'#b5493c');f(37,27,7,16,'#8a3630');for(let x=8;x<44;x+=6)f(x,27,1,16,'#8a3630');topRoof(f,0,1,48,30,'tall',['#8f7064','#6d5148','#ab8b7c'],1,['#b5493c','#8a3630']);f(16,29,16,15,INK);f(17,30,14,14,'#8a5236');for(let i=0;i<14;i++)f(17+i,30+i,1,1,'#fff6e0'),f(30-i,30+i,1,1,'#fff6e0');f(17,30,14,1,'#fff6e0')});
+  A.barn=mk(48,44,f=>{f(3,26,42,18,INK);f(4,27,40,16,'#b5493c');f(37,27,7,16,'#8a3630');for(let x=8;x<44;x+=6)f(x,27,1,16,'#8a3630');f(4,31,40,2,SHD);topRoof(f,0,1,48,30,'tall',['#8f7064','#6d5148','#ab8b7c'],1,['#b5493c','#8a3630']);f(16,29,16,15,INK);f(17,30,14,14,'#8a5236');for(let i=0;i<14;i++)f(17+i,30+i,1,1,'#fff6e0'),f(30-i,30+i,1,1,'#fff6e0');f(17,30,14,1,'#fff6e0')});
   A.pen=mk(18,11,f=>{f(0,2,18,3,INK);f(0,6,18,3,INK);f(0,3,18,1,'#c98f52');f(0,7,18,1,'#a9713c');f(7,0,4,11,INK);f(8,1,2,9,'#c98f52')});
   A.stake=mk(14,24,f=>{for(const[x,y]of[[0,2],[5,0],[10,3]]){f(x,y+2,5,22-y,INK);f(x+1,y,3,3,INK);f(x+1,y+3,3,21-y,'#a9713c');f(x+3,y+3,1,21-y,'#7b4b3a');f(x+2,y+1,1,2,'#c98f52')}f(0,12,14,2,'#5b3f2c')});
   A.scare=mk(20,26,f=>{f(9,8,2,18,INK);f(1,10,18,4,INK);f(2,11,16,2,'#4f79ad');f(6,9,8,10,INK);f(7,10,6,8,'#4f79ad');f(6,3,8,7,INK);f(7,4,6,5,'#e6bd60');f(4,2,12,2,INK);f(7,0,6,3,INK);f(8,1,4,1,'#c4553f');f(8,6,1,1,INK);f(11,6,1,1,INK)});
@@ -44,7 +44,7 @@ const HMART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   return A})();
 /* a small shrine or chapel under the region's own roof */
 const HMSHR={},hmShrine=(reg,snow)=>HMSHR[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=38,h=54,[c,g]=cv(w,h),f=boxer(g),wa=S.w[0],r=snow?SNOWROOF:S.r[0],k=S.k;
-  f(5,h-20,28,18,INK);f(6,h-19,26,16,wa[0]);f(27,h-19,5,16,wa[1]);topRoof(f,1,h-46,36,28,k,r,k==='tall'||k==='gable'?1:0,wa);
+  f(5,h-20,28,18,INK);f(6,h-19,26,16,wa[0]);f(27,h-19,5,16,wa[1]);f(6,h-18,26,2,SHD);topRoof(f,1,h-46,36,28,k,r,k==='tall'||k==='gable'?1:0,wa);
   if(k==='curve'||k==='steep')topRoof(f,9,h-51,20,14,k,r,0,wa);else if(k==='tall'||k==='gable'||k==='hip'){f(13,h-50,12,14,INK);f(14,h-42,10,5,wa[0]);f(17,h-41,4,4,'#ffe08a');topRoof(f,12,h-52,14,11,'hip',r,0,wa)}
   f(14,h-15,10,13,INK);f(15,h-14,8,11,'#8a5236');f(18,h-14,1,11,INK);{const z=/^(flat|flat2|domed|thatch)$/.test(k)?k==='thatch'?8:0:-1;if(z<0){f(18,0,2,4,INK);f(18,0,2,1,'#ffd25e')}else if(z){f(18,z,2,5,INK);f(18,z,2,1,'#ffd25e')}}f(11,h-3,16,3,INK);f(12,h-3,14,1,'#e6dccb');return c})();
 /* a house on legs, over water */

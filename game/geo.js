@@ -84,4 +84,6 @@ const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* the part of a town at a spot: city.js for large cities, midtown.js for medium ones, hamlet.js for small ones. 0 is outside */
 const cityPart=(t,q,x,y)=>mdPlanned(t)?mdPart(t,q,x,y):bigPart(t,q,x,y);
 /* the houses, lamps and so on that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>mdPlanned(t)?mdProps(t,x0,y0,x1,y1,out):bigProps(t,x0,y0,x1,y1,out);
+const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--)if(out[i].win&&!out[i].wet&&!footOk(t,out[i]))out.splice(i,1);return out};
+/* the foot of a building never covers water or a country road (check 18a) */
+const footOk=(t,p)=>{const re=mdPlanned(t)&&mdPlan(t).Re;for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a,y=p.y+b;if(height(x,y)<cfg.sea+.004||re&&hypot(x-t.x,y-t.y)>re-6&&roadAt(x,y)<2)return false}return true};

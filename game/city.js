@@ -35,40 +35,50 @@ const roofOn=(f,x,y,w,rh,k,r)=>{const straw=k==='thatch'||k==='steep';
   if(k==='curve'){f(x-1,y+rh-4,2,3,INK);f(x+w-1,y+rh-4,2,3,INK);f(x+w*.36,y-1,w*.28,2,INK)}if(k==='thatch')for(let s=1;s<w-1;s+=2)f(x+s,y+rh,1,1+(s*5%3>1?1:0),r[1])};
 const ROOFH={steep:15,curve:11,domed:7,flat:7,thatch:15,tall:17,gable:12,hip:9,flat2:7};
 /* Houses are seen partly from above, as in Wake Me There (the owner's sketch): mostly roof, with a short front wall and a door.
+   Light comes from the left: left slopes are lit, right ones dark, and eaves, chimneys and roof windows cast a shadow (SHD).
    topRoof draws a roof w wide and d deep whose back left corner is x, y. v picks a variant, so a street is never one house over and over.
    shapes: long (ridge from side to side), front (ridge from back to front, with a gable), hip (four slopes), round (thatch), terrace (flat, lived on) */
+const SHD='rgba(35,28,58,.34)',SHD2='rgba(35,28,58,.2)',tint=(c,k)=>'#'+[1,3,5].map(i=>clamp(round(parseInt(c.slice(i,i+2),16)*k),0,255).toString(16).padStart(2,'0')).join('');
 const ROOFV={gable:['long','front','long'],tall:['front','long','front'],hip:['hip','hip','long'],curve:['hip','hip','long'],steep:['long','front','hip'],thatch:['round','round','hip'],flat:['terrace','terrace','terrace'],flat2:['terrace','front','hip'],domed:['dome','terrace','dome']},ROOFD={gable:21,tall:22,hip:20,curve:21,steep:22,thatch:23,flat:19,flat2:20,domed:20};
 const roofShape=(k,v)=>ROOFV[k][v%3];
-const topRoof=(f,x,y,w,d,k,r,v,wall)=>{const sh=roofShape(k,v),straw=k==='thatch'||k==='steep',px=(a,b,c)=>f(x+a,y+b,1,1,c);
-  // surface of a slope: tiles in rows, tiles in columns, or straw
-  const skin=(a,b,t)=>{const m=t>0?r[2]:t<0?r[1]:r[0],q=t>0?r[0]:t<0?r[1]:r[1];if(straw)return(a*7+b*5+(a*b)%3)%7<2?q:(a*3+b)%11<1?r[2]:m;if(k==='curve'||k==='hip')return a%3===0?q:m;return b%3===2&&(a+(b/3|0)*2)%5?q:m};
-  if(sh==='round'){const rx=w/2,ry=d/2;for(let b=0;b<d;b++){const u=(b+.5-ry)/ry,h=round(rx*sqrt(max(0,1-u*u)));if(h<1)continue;f(x+rx-h,y+b,h*2,1,INK);for(let a=-h+1;a<h-1;a++){const an=atan2(b-ry*.8,a),s=floor(an*5.5)&1,l=-a*.02-(b-ry)*.045+(s?.12:-.08),e=hypot(a/rx,u);px(rx+a,b,e>.84?r[1]:l>.12?r[2]:l<-.16?r[1]:r[0])}}
-    for(let a=2;a<w-2;a+=2){const u=(a-rx)/rx,b=round(ry+ry*sqrt(max(0,1-u*u)));px(a,b,INK);px(a,b-1,r[a%4?1:0])}f(x+rx-3,y+ry*.8-3,6,5,INK);f(x+rx-2,y+ry*.8-2,4,3,r[2]);f(x+rx-1,y+ry*.8-4,2,2,INK);return}
+const topRoof=(f,x,y,w,d,k,r,v,wall)=>{const sh=roofShape(k,v),straw=k==='thatch'||k==='steep',px=(a,b,c)=>f(x+a,y+b,1,1,c),dk=tint(r[1],.8);
+  // surface of a slope, t: 1 lit, 0 middle, -1 dark. Tiles in rows, tiles in columns, or straw
+  const skin=(a,b,t)=>{const m=t>0?r[2]:t<0?r[1]:r[0],q=t>0?r[0]:t<0?dk:r[1];if(straw)return(a*7+b*5+(a*b)%3)%7<2?q:(a*3+b)%11<1?(t<0?r[0]:r[2]):m;if(k==='curve'||k==='hip')return a%3===0?q:m;return b%3===2&&(a+(b/3|0)*2)%5?q:m};
+  if(sh==='round'){const rx=w/2,ry=d/2,in_=(a,b)=>{const u=(a+.5-rx)/rx,z=(b+.5-ry)/ry;return u*u+z*z<=1};
+    for(let b=0;b<d;b++)for(let a=0;a<w;a++){if(!in_(a,b))continue;if(!in_(a-1,b)||!in_(a+1,b)||!in_(a,b-1)||!in_(a,b+1)){px(a,b,INK);continue}
+      // straw in three layers around the tip, each with a dark lower edge
+      const u=(a+.5-rx)/rx,z=(b+.5-ry*.78)/(z0=>z0<0?ry*.78:ry*1.22)(b+.5-ry*.78),e=hypot(u,z),ring=e*3%1,lay=floor(e*3),l=-u*.75-z*.55,st=(floor((atan2(z,u)+lay*.35)*7)&1)*.16;px(a,b,e<.13?r[2]:ring>.8&&e<.9?(l>.1?r[1]:dk):l+st>.42?r[2]:l+st<-.3?(l<-.62?dk:r[1]):r[0])}
+    const cy=round(ry*.78);f(x+rx-2,y+cy-3,4,1,INK);f(x+rx-1,y+cy-4,2,1,INK);f(x+rx-1,y+cy-3,1,1,r[2]);px(rx-3,cy-2,dk);px(rx-2,cy-2,r[2]);px(rx-1,cy-2,r[2]);px(rx,cy-2,r[0]);px(rx+1,cy-2,dk);px(rx+2,cy-1,dk);return}
   f(x,y,w,d,INK);
-  if(sh==='terrace'||sh==='dome'){f(x+1,y+1,w-2,d-2,r[2]);f(x+3,y+3,w-6,d-6,INK);f(x+3,y+4,w-6,d-7,wall[0]);f(x+3,y+4,w-6,2,wall[1]);f(x+3,y+4,2,d-7,wall[1]);for(let a=5;a<w-4;a+=4)for(let b=7;b<d-4;b+=4)px(a+(b>>2&1)*2,b,wall[1]);f(x+1,y+d-3,w-2,2,r[0]);f(x+1,y+d-2,w-2,1,r[1]);
+  if(sh==='terrace'||sh==='dome'){f(x+1,y+1,w-2,d-2,r[2]);f(x+3,y+3,w-6,d-6,INK);f(x+3,y+4,w-6,d-7,wall[0]);for(let a=6;a<w-4;a+=4)for(let b=8;b<d-4;b+=4)px(a+(b>>2&1)*2,b,wall[1]);f(x+3,y+4,w-6,2,SHD2);f(x+3,y+4,3,d-7,SHD2);f(x+w-3,y+1,2,d-2,r[0]);f(x+1,y+d-3,w-2,2,r[0]);f(x+1,y+d-2,w-2,1,r[1]);
     if(k==='flat')for(let a=1;a<w-3;a+=5){f(x+a,y-2,3,3,INK);px(a+1,-1,r[2])}
-    if(sh==='dome'){const R=min(8,floor(d*.4)),cx=w>>1,cy=(d>>1)+1;for(let b=-R;b<=R*.45;b++){const u=b<0?b/(R+.3):b/(R*.5),h=round(R*sqrt(max(0,1-u*u)));if(h<1)continue;f(x+cx-h-1,y+cy+b,h*2+2,1,INK);for(let a=-h;a<h;a++){const l=-a*.09-b*.07;px(cx+a,cy+b,l>.4?r[2]:l<-.35?r[1]:r[0])}}f(x+cx-1,y+cy-R-3,2,4,INK);px(cx-1,cy-R-3,'#ffd25e');return}
-    const s=v*5+(w>>1)&3;if(s<2||w>40){const a=s?w-15:5;f(x+a,y+2,10,9,INK);f(x+a+1,y+3,8,3,r[2]);f(x+a+1,y+6,8,4,wall[0]);f(x+a+3,y+6,4,4,'#5b3a2a')}
-    if(s!==1){const a=w-13,c=['#c4553f','#3f7fb5','#7a5aa0'][v%3];f(x+a,y+d-11,8,5,c);for(let q=0;q<8;q+=2)px(a+q,d-9,'#ffd25e')}else{f(x+5,y+d-9,4,4,INK);f(x+6,y+d-8,2,2,'#5aa24a');f(x+11,y+d-8,3,3,INK);px(12,d-7,'#e0563f')}return}
-  if(sh==='long'){const g=round(d*(k==='tall'?.32:.38));for(let b=1;b<d-1;b++)for(let a=1;a<w-1;a++)px(a,b,b===g?INK:b===g+1?r[2]:b===d-2?r[1]:skin(a,b,b<g?1:0));f(x+1,y+1,1,d-2,r[2]);f(x+w-2,y+1,1,d-2,r[1]);
-    if(k==='steep')for(const a of[0,w-3]){f(x+a,y+g-3,1,3,INK);f(x+a+2,y+g-3,1,3,INK);f(x+a+1,y+g-1,1,1,INK)}return}
-  if(sh==='front'){const m=w>>1,h=round(w*(k==='tall'?.34:.28));for(let b=1;b<d-1;b++)for(let a=1;a<w-1;a++)px(a,b,a===m||a===m-1?INK:a===m+1?r[2]:skin(b,a<m?a:w-a,a<m?-1:a>m?1:0));for(let i=0;i<=h;i++){const q=round(i*(m-2)/h),b=d-h-1+i;f(x+m-q-2,y+b,q*2+3,1,INK);if(i>1)f(x+m-q,y+b,q*2-1,1,wall[0])}f(x+m-2,y+d-5,3,4,INK);f(x+m-1,y+d-4,1,2,'#ffe08a');if(k==='steep')f(x+m-2,y-3,1,4,INK),f(x+m+1,y-3,1,4,INK);return}
-  const g=d*.42,mm=min(w*.32,k==='curve'?w*.22:d*.6);for(let b=1;b<d-1;b++)for(let a=1;a<w-1;a++){const s=[b/g,(d-1-b)/(d-1-g),a/mm,(w-1-a)/mm],z=min(...s),i=s.indexOf(z),t=s.filter(q=>q<z+.09).length>1||z>.93;px(a,b,t?r[2]:i===0?skin(a,b,1):i===1?skin(a,b,0):i===2?(b%3?r[0]:r[2]):b%3?r[1]:r[0])}
-  const c0=round(mm),c1=round(w-mm);f(x+c0-1,y+round(g)-1,c1-c0+2,3,INK);f(x+c0,y+round(g),c1-c0,1,r[2]);
-  if(k==='curve'){for(const a of[-2,w]){f(x+a,y+d-4,2,3,INK);f(x+a,y-1,2,3,INK)}f(x+c0-2,y+round(g)-3,2,4,INK);f(x+c1,y+round(g)-3,2,4,INK);f(x+1,y+d-2,w-2,1,r[1])}};
+    if(sh==='dome'){const R=min(8,floor(d*.4)),cx=w>>1,cy=(d>>1)+1;for(let b=-1;b<=R*.45+2;b++){const h=round((R+1)*sqrt(max(0,1-((b-1)/(R*.55+1))**2)));if(h>0)f(x+cx-h+3,y+cy+b+1,h*2,1,SHD2)}for(let b=-R;b<=R*.45;b++){const u=b<0?b/(R+.3):b/(R*.5),h=round(R*sqrt(max(0,1-u*u)));if(h<1)continue;f(x+cx-h-1,y+cy+b,h*2+2,1,INK);for(let a=-h;a<h;a++){const l=-a*.09-b*.07;px(cx+a,cy+b,l>.4?r[2]:l<-.6?dk:l<-.3?r[1]:r[0])}}f(x+cx-1,y+cy-R-3,2,4,INK);px(cx-1,cy-R-3,'#ffd25e');return}
+    const s=v*5+(w>>1)&3;if(s<2||w>40){const a=s?w-16:5;f(x+a+10,y+5,3,7,SHD);f(x+a,y+2,10,9,INK);f(x+a+1,y+3,8,3,r[2]);f(x+a+1,y+6,8,4,wall[0]);f(x+a+3,y+6,4,4,'#5b3a2a')}
+    if(s!==1){const a=w-14,c=['#c4553f','#3f7fb5','#7a5aa0'][v%3];f(x+a+1,y+d-10,8,5,SHD2);f(x+a,y+d-11,8,5,c);for(let q=0;q<8;q+=2)px(a+q,d-9,'#ffd25e')}else{f(x+6,y+d-6,6,2,SHD2);f(x+5,y+d-9,4,4,INK);f(x+6,y+d-8,2,2,'#5aa24a');f(x+11,y+d-8,3,3,INK);px(12,d-7,'#e0563f')}return}
+  if(sh==='long'){const g=round(d*(k==='tall'?.32:.38));for(let b=1;b<d-1;b++)for(let a=1;a<w-1;a++)px(a,b,b===g?dk:b===g-1?r[2]:b===d-2?dk:skin(a,b,b<g?1:0));f(x+1,y+g+1,w-2,1,SHD2);f(x+w-3,y+1,2,d-2,SHD2);
+    if(k==='steep')for(const a of[1,w-4]){f(x+a,y+g-4,1,3,INK);f(x+a+2,y+g-4,1,3,INK);f(x+a,y+g-1,3,2,INK)}return}
+  if(sh==='front'){const m=w>>1,h=round(w*(k==='tall'?.34:.28)),hw=m-3;for(let b=1;b<d-1;b++)for(let a=1;a<w-1;a++)px(a,b,a===m?dk:a===m-1?r[2]:skin(b,a<m?m-a:a-m,a<m?1:-1));
+    // the gable: the front wall runs up to a point under the two slopes, which throw a shadow on it
+    for(let i=0;i<=h;i++){const q=round(i*hw/h),b=d-h-1+i;f(x+m-q-2,y+b,q*2+4,1,INK);if(i>1){f(x+m-q,y+b,q*2,1,wall[0]);f(x+m-q,y+b,min(3,q),1,wall[1]);f(x+m+q-min(3,q),y+b,min(3,q),1,wall[1])}}
+    f(x+m-2,y+d-6,4,5,INK);f(x+m-1,y+d-5,2,3,'#ffe08a');px(m-1,d-5,'#fff6d0');if(k==='steep'){f(x+m-3,y-3,1,3,INK);f(x+m+2,y-3,1,3,INK);f(x+m-2,y-1,4,1,INK)}return}
+  const g=d*.42,mm=min(w*.32,k==='curve'?w*.22:d*.6);for(let b=1;b<d-1;b++)for(let a=1;a<w-1;a++){const s=[b/g,(d-1-b)/(d-1-g),a/mm,(w-1-a)/mm],z=min(...s),i=s.indexOf(z),t=s.filter(q=>q<z+.09).length>1||z>.93;px(a,b,b===d-2?dk:t?(a<w/2?r[2]:r[1]):i===0?skin(a,b,1):i===1?skin(a,b,0):i===2?(b%3?r[0]:r[2]):b%3?r[1]:dk)}
+  const c0=round(mm),c1=round(w-mm);f(x+c0-1,y+round(g)-1,c1-c0+2,3,INK);f(x+c0,y+round(g),c1-c0,1,r[2]);f(x+c0,y+round(g)+2,c1-c0,1,SHD);
+  if(k==='curve'){for(const a of[-1,w-1]){f(x+a,y+d-4,2,3,INK);f(x+a,y-1,2,3,INK)}f(x+c0-2,y+round(g)-3,2,4,INK);f(x+c1,y+round(g)-3,2,4,INK)}};
 /* a house: w wide, fl floors, v variant. o: {smoke chimney, shop awning} */
-const bHouse=(S,w,fl,wi,ri,snow,o={},v=0)=>{const wall=S.w[wi%S.w.length],roof=snow?SNOWROOF:S.r[ri%S.r.length],sh=roofShape(S.k,v),rd=sh==='round',ov=S.k==='curve'?3:S.k==='flat'||S.k==='domed'||S.k==='flat2'?1:2,d=ROOFD[S.k]-(fl-1)+(w>40?7:0),top=o.smoke?5:3,bh=12+(fl-1)*6,lap=rd?6:1,y=top+d-lap,h=y+bh,[c,g]=cv(w+ov*2,h),f=boxer(g),in_=rd?4:1,x0=ov+in_,ww=w-in_*2,mid=ov+(w>>1);
-  f(x0,y-2,ww,bh+2,INK);f(x0+1,y,ww-2,bh-1,wall[0]);f(x0+1,h-4,ww-2,3,wall[1]);f(x0+ww-4,y,3,bh-1,wall[1]);f(x0+1,y+lap-1,ww-2,2,wall[1]);
-  if(S.beam)for(let q=x0+1;q<x0+ww-2;q+=max(6,floor((ww-3)/4)))f(q,y+1,1,bh-1,'#6b4433');
-  const cols=[];for(let q=x0+3;q<x0+ww-7;q+=8)cols.push(q);const sl=floor((x0+ww-3-(cols[cols.length-1]+5))/2);
-  for(let q=0;q<fl;q++)for(const a of cols){const X0=a+sl,Y0=y+lap+1+q*6;if(q===fl-1&&abs(X0+2-mid)<7)continue;f(X0,Y0,5,5,INK);f(X0+1,Y0+1,3,3,'#ffe08a');f(X0+1,Y0+1,1,1,'#fff6d0')}
+const bHouse=(S,w,fl,wi,ri,snow,o={},v=0)=>{const wall=S.w[wi%S.w.length],roof=snow?SNOWROOF:S.r[ri%S.r.length],sh=roofShape(S.k,v),rd=sh==='round',d=ROOFD[S.k]-(fl-1)+(w>40?7:0),top=o.smoke?5:3,bh=12+(fl-1)*6+(rd?3:0)+(o.shop?4:0),lap=rd?7:1,y=top+d-lap,h=y+bh,[c,g]=cv(w+2,h),f=boxer(g),in_=rd?4:1,x0=1+in_,ww=w-in_*2,mid=1+(w>>1),yw=y+lap;
+  f(x0,y-2,ww,bh+2,INK);f(x0+1,y-1,ww-2,bh,wall[0]);f(x0+1,h-3,ww-2,2,wall[1]);f(x0+ww-3,y-1,2,bh,wall[1]);
+  const cols=[];for(let q=x0+3;q<x0+ww-7;q+=8)cols.push(q);if(!cols.length)cols.push(x0+3);const sl=floor((x0+ww-3-(cols[cols.length-1]+5))/2);
+  // timber frame: posts at the corners and between windows, a beam between floors
+  if(S.beam){const T='#7b5140';for(let q=1;q<fl;q++)f(x0+1,yw+q*6+1,ww-2,1,T);for(const q of[x0+1,x0+ww-2,...cols.slice(0,-1).map(a=>a+sl+6)])if(fl>1||abs(q-mid)>5)f(q,y,1,(fl>1&&abs(q-mid)<6?bh-9:bh-1),T)}
+  for(let q=0;q<fl;q++)for(const a of cols){const X0=a+sl,Y0=yw+2+q*6+(o.shop?4:0);if(o.shop&&(Y0<yw+6||Y0+5>h-6&&a===cols[0])||Y0+5>h-10&&X0+5>mid-5&&X0<mid+4||Y0+5>h-1||rd&&w<28)continue;f(X0,Y0,5,5,INK);f(X0+1,Y0+1,3,3,'#ffe08a');f(X0+1,Y0+1,1,1,'#fff6d0')}
   f(mid-4,h-9,7,9,INK);f(mid-3,h-8,5,8,'#8a5236');f(mid-3,h-8,2,8,'#a9713c');f(mid,h-4,1,1,'#ffd25e');
-  if(o.smoke){const a=ov+w-10,b=0;f(a,b,6,top+8,INK);f(a+1,b+1,4,3,'#5f5257');f(a+1,b+4,4,top+3,'#8f7d78');f(a+3,b+4,2,top+3,'#75656a')}
-  topRoof(f,ov===3?3:0,top,ov===3?w:w+ov*2,d,S.k,roof,v,wall);
-  if(o.smoke){const a=ov+w-10;f(a,0,6,top+6,INK);f(a+1,1,4,2,'#b3a29b');f(a+2,1,2,1,'#3a2f38');f(a+1,3,4,top+2,'#8f7d78');f(a+3,3,2,top+2,'#75656a')}
+  // the roof's shadow on the wall
+  if(rd){const rx=(w+2)/2,ry=d/2;for(let a=x0+1;a<x0+ww-1;a++){const u=(a+.5-rx)/rx,b=top+ry+ry*sqrt(max(0,1-u*u));f(a,floor(b)-1,1,4,SHD)}}else if(sh==='front'){f(x0+1,yw,2,1,SHD);f(x0+ww-3,yw,2,1,SHD)}else f(x0+1,yw,ww-2,2,SHD);
+  topRoof(f,S.k==='curve'?1:0,top,S.k==='curve'?w:w+2,d,S.k,roof,v,wall);
   // two and three floors have a window in the roof
-  if(fl>1&&sh==='long'&&S.k!=='curve')for(const a of w>40?[.25,.5,.75]:[.5]){const q=ov+round(w*a)-4,b=top+round(d*.5);f(q,b,8,8,INK);f(q+1,b+1,6,2,roof[2]);f(q+1,b+3,6,4,wall[0]);f(q+2,b+4,4,2,'#ffe08a')}
-  if(o.shop){const b=y+lap;for(let i=0;i<ww-2;i+=4){const q=(i>>2)%2?'#fff6e0':o.shop;f(x0+1+i,b,min(4,ww-2-i),4,q);f(x0+1+i,b+4,min(3,ww-2-i),1,q);}f(x0,b-1,ww,1,INK);f(x0+3,h-5,6,4,INK);f(x0+4,h-4,4,1,'#c98f52');f(x0+4,h-5,1,1,'#ffd25e');f(x0+6,h-5,1,1,'#e06a5a')}
+  if(fl>1&&sh==='long'&&S.k!=='curve')for(const a of w>40?[.25,.5,.75]:[.5]){const q=1+round(w*a)-4,b=top+round(d*.5);f(q+8,b+2,3,7,SHD);f(q+1,b+8,8,1,SHD);f(q,b,8,8,INK);f(q+1,b+1,6,2,roof[2]);f(q+1,b+3,6,4,wall[0]);f(q+2,b+4,4,2,'#ffe08a')}
+  if(o.smoke){const a=w-10,u=rd?a-4:a;f(u+6,3,4,top+5,SHD);f(u,0,6,top+6,INK);f(u+1,1,4,2,'#b3a29b');f(u+2,1,2,1,'#3a2f38');f(u+1,3,4,top+2,'#8f7d78');f(u+3,3,2,top+2,'#75656a')}
+  if(o.shop){for(let i=0;i<ww-2;i+=4){const q=(i>>2)%2?'#fff6e0':o.shop,n=min(4,ww-2-i);f(x0+1+i,yw,n,4,q);f(x0+1+i,yw,n,1,SHD2);f(x0+1+i,yw+4,min(3,n),1,q)}f(x0,yw-1,ww,1,INK);f(x0+1,yw+5,ww-2,1,SHD);f(x0+2,h-5,6,4,INK);f(x0+3,h-4,4,2,'#c98f52');f(x0+3,h-5,1,1,'#ffd25e');f(x0+5,h-5,1,1,'#e06a5a')}
   return c};
 const HMEMO=new Map(),cityHouse=(reg,w,fl,wi,ri,snow,o)=>{const S=STYLES[reg],v=fl>1&&S.k==='thatch'?2:(wi*2+ri+(w>>1))%3,k=[reg,w,fl,wi%S.w.length,ri%S.r.length,snow?1:0,o?.smoke?1:0,o?.shop||'',v].join();let s=HMEMO.get(k);if(!s)HMEMO.set(k,s=bHouse(S,w,fl,wi,ri,snow,o||{},v));return s};
 /* the great hall of each region, a landmark at the head of the square */
