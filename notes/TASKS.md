@@ -12,7 +12,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
 2. Armor and accessories, and more weapons (next, Claude)
-3. Loot, shops and quests
+3. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`)
 4. Monster passives, and more control over the party
 5. Dungeons: 5 to 10 minute runs, hidden theme and rarity, pick 1 of 3 power-ups between floors
 6. Bosses with their own fights
