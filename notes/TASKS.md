@@ -11,7 +11,6 @@ To claim one, write your name and the date after it and push. When it is done, m
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
 2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: villages and camps between towns, travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
-   - **[Claude, Vibecoding chat, 26 Dec, in progress]** Designs of their own for medium cities (sizes 3 and 4, done, waiting for the owner) and small towns (sizes 0 to 2)
 3. Armor and accessories, and more weapons (Claude, after the world)
 4. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
 5. Monster passives, and more control over the party
@@ -23,6 +22,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Small towns: fourteen kinds of village (Claude, Vibecoding chat, 26 Dec 2026)
 - Medium cities: four layouts that follow the land (Claude, Vibecoding chat, 26 Dec 2026)
 - Winding roads, side lanes, rock paths, bent town streets, soft ground edges (Claude, Vibecoding chat, 26 Dec 2026)
 - Design of large cities and ten regional building styles (Claude, 26 Dec 2026)

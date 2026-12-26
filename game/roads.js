@@ -5,7 +5,7 @@
    - Rock paths: winding trails that cross the land and the roads, and a branch from each road to the places beside it.
    - Towns: streets bend, some are closed or are only a footpath (so there are T-junctions), some crossings are small roundabouts, and lanes run askew.
    - rxGround builds one chunk's roads and paving with a margin, so that rxBlend can fade every edge without seams between chunks.
-   Nothing here changes height or collision, except that rxStreet decides where a house may stand. */
+   Nothing here changes height or collision, except that streets decide where a house may stand. */
 const RXP=4,RXN=C=>C+RXP*2;                    // margin around a chunk, in art pixels
 const rxNear=[0,0,0];                          // [distance to the middle of the nearest road (signed by side), its half width, 1 if any]
 /* like roadAt, but tells the side and the width too */
@@ -38,22 +38,17 @@ const rxStone=(x,y,lay,memo)=>{const i=floor(x/RXS),j=floor(y/RXS);let A=1e9,B=1
 
 /* ---------- streets ---------- */
 const _rb=[0,0];
-/* streets bend: moves a spot (offset from the town's middle) into the straight plan. Nothing bends near the square, the old town or the ring road. */
-const rxBend=(t,u,v)=>{let k;if(t.size>=5){const p=cityPlan(t),r=hypot(u,v*1.12);k=clamp(min(r-p.R1-64,p.R2-10-r)/70,0,1)}else k=clamp((hypot(u,v)-t.core)/90,0,1);
+/* the streets of large cities bend: moves a spot (offset from the town's middle) into the straight plan. Nothing bends near the square, the old town or the ring road. */
+const rxBend=(t,u,v)=>{const p=cityPlan(t),r=hypot(u,v*1.12),k=clamp(min(r-p.R1-64,p.R2-10-r)/70,0,1);
   _rb[0]=u;_rb[1]=v;if(k){_rb[0]+=noise(u/230+t.i,v/230,1411)*34*k;_rb[1]+=noise(u/230+t.i,v/230,1412)*28*k}return _rb};
 /* where a spot of the straight plan really is (the bend is gentle, so one step back is close enough) */
 const rxUnbend=(t,u,v)=>{const b=rxBend(t,u,v),a=u*2-b[0],c=v*2-b[1],e=rxBend(t,a,c);return[a+u-e[0],c+v-e[1]]};
 const rxOpen=(t,k,i,j)=>H(t.i*131+i,j,1420+k)>.24;
-const rxPark=(t,i,j)=>H(t.i*131+i,j,210);
 /* street plan at a bent spot: 3 street, 10 rock footpath, 4 the block itself */
 const rxStreet=(t,u,v)=>{const i=round(u/BX),j=round(v/BY),a=u-i*BX,b=v-j*BY,bi=floor(u/BX),bj=floor(v/BY);
   if(i&&j&&H(t.i*131+i,j,1424)<.16){const k=hypot(a,b*1.12);if(k<9)return 4;if(k<23)return 3}
   const h=abs(b)<10,w=abs(a)<11,ho=!j||rxOpen(t,0,bi,j),wo=!i||rxOpen(t,1,i,bj);if(h&&ho||w&&wo)return 3;if(h&&abs(b+sin(u/17)*2)<6||w&&abs(a+sin(v/17)*2)<6)return 10;
-  const lu=u-(bi+.5)*BX,lv=v-(bj+.5)*BY,p=H(t.i*131+bi,bj,1426);if(t.size<5&&rxPark(t,bi,bj)<.07){if(abs(lu*BY/BX-lv*(p<.5?1:-1)+sin(lu/9)*4)<7)return 10}else if(p<.3&&abs(lu)<5.5)return 10;return 4};
-/* a lane or two that cut askew through small towns */
-const rxAskew=(t,u,v)=>{if(t.size<2||t.size>=5)return false;for(let k=0;k<2;k++){if(k&&t.size<3)break;const a=(H(t.i,k,1430)*.5+.25+floor(H(t.i,9,1431)*4)+k*2)*Math.PI/2,c=cos(a),s=sin(a);if(u*c+v*s>0&&abs(u*s-v*c)<9)return true}return false};
-/* may a house of half width w stand at this offset in a small town? */
-const rxFree=(t,u,v,w)=>{for(const a of[-w,0,w])for(const b of[-1,-11]){const x=t.x+u+a,y=t.y+v+b;if(cityPart(t,min(.99,townQ(t,x,y)),x,y)!==4)return false}return true};
+  const lu=u-(bi+.5)*BX,p=H(t.i*131+bi,bj,1426);if(p<.3&&abs(lu)<5.5)return 10;return 4};
 
 /* ---------- one chunk of roads and paving ---------- */
 /* kinds: 0 land, 1 road, 2 town paving, 3 street or yard, 4 field, 5 a place's ground, 6 stones, 7 earth between stones */
@@ -65,9 +60,9 @@ function*rxGround(ox,oy,towns,sites,C){const N=RXN(C),n=(N>>2)+2,K=new Uint8Arra
   const lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
   if(road||side||path||any||sites.length)for(let y=0;y<N;y++){if(y%10===9)yield;for(let x=0;x<N;x++){const wx=x0+x,wy=y0+y,o=y*N+x;let c=null,k=0,z=0,sz=null,r=-1;
     if(any)for(let q=0;q<towns.length;q++)if(TX[q]){const p=cityPart(towns[q],at(TQ[q],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[q]}}
-    const T0=sz;if(z===11)plank[o]=1;if(z===4&&T0.size<5&&(!mdIs(T0)||hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re))z=0;
+    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re)z=0;
     if(z===10){const T=sz,s=rxStone(wx,wy,(a,b,h)=>h<.93&&cityPart(T,min(.99,townQ(T,a,b)),a,b)===10,memoT);if(s===1)k=7;else if(s){c=s;k=6}}
-    else if(z){r=H(wx,wy,20);c=cityGround(sz,z,wx,wy,r);if(c)k=z===8?4:z===3||z===6||z===9?3:2}
+    else if(z){r=H(wx,wy,20);c=cityGround(sz,z,wx,wy,r);if(c)k=z===8?4:z===3||z===6||z===9||z===12?3:2}
     else{if(sites.length){r=H(wx,wy,20);for(const s of sites)if(c=siteGround(s,wx,wy,r)){k=5;break}}
       if(!c&&(road||side)){const wob=noise(wx/21,wy/21,88)*3.2,d=road?at(R,x,y)+wob:99,e=side?at(RS_,x,y)+wob:99;
         if(d<0||e<0){r=r<0?H(wx,wy,20):r;k=1;const h=RH_[(y>>2)*n+(x>>2)],m=at(RM_,x,y);

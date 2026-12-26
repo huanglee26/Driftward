@@ -7,10 +7,14 @@
    - fork:  a three-cornered market where roads meet, fork, and join up again
    Main streets start where real country roads come in. A plan is a list of street pieces in offsets from the town's middle, made once and
    kept; everything depends only on the town, so a city is always the same. Plans must not call height(): height() asks them. */
-const mdIs=t=>t.size===3||t.size===4,MDNAME={quay:'Waterside town',harbour:'Harbour town',high:'Market town',green:'Garden town',fork:'Crossroads town'};
+const mdIs=t=>t.size===3||t.size===4,mdPlanned=t=>t.size<5,MDNAME={quay:'Waterside town',harbour:'Harbour town',high:'Market town',green:'Garden town',fork:'Crossroads town'};
 const MDB=48,mdMemo=new Map();
+/* street pieces by square, for quick look-ups */
+const mdIndex=p=>{
+  p.seg.forEach(s=>{const m=s[4]+50,put=(i,j)=>{const k=i+','+j;let l=p.grid.get(k);if(!l)p.grid.set(k,l=[]);l.push(s)};for(let j=floor((min(s[1],s[3])-m)/MDB);j<=floor((max(s[1],s[3])+m)/MDB);j++)for(let i=floor((min(s[0],s[2])-m)/MDB);i<=floor((max(s[0],s[2])+m)/MDB);i++){const c=(i+.5)*MDB,d=(j+.5)*MDB;if(segD(c,d,s[0],s[1],s[2],s[3])<(m+MDB*.71)**2)put(i,j)}});
+  p.flat=[];for(const[k,l]of p.grid){const[i,j]=k.split(',').map(Number);p.flat[(j+40)*80+i+40]=l}};
 /* parts, as in city.js: 1 square, 2 main street, 3 lane, 4 yard, 8 garden plot, 10 rock footpath, 11 pier */
-const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.clear();
+const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.clear();if(hmIs(t)){mdMemo.set(t.i,p=hmPlan(t));return p}
   const h=(k,a=0)=>H(t.i,a,1500+k),R=t.rad,Re=R*.8,big=t.size===4,X0=t.x,Y0=t.y,core=t.core,seg=[],lamps=[],trees=[],spots=[],reg=loreRegion(t),b=biomeAt(X0,Y0);
   p={R,Re,reg,snow:b===3||b===7,dry:b===4,seg,lamps,trees,spots,grid:new Map(),boats:[],a:0};
   const add=(P,w,k)=>{for(let i=1;i<P.length;i++)seg.push([P[i-1][0],P[i-1][1],P[i][0],P[i][1],w,k]);return P};
@@ -58,9 +62,7 @@ const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.cl
     p.cor=arms.slice(0,3).map(m=>m.e);p.statue=1}
   if(p.kind==='quay')p.front.forEach((q,i)=>{if(i%3===1)lamps.push([q[0]-cos(p.a)*19,q[1]-sin(p.a)*19])});
   p.lamps=lamps.filter(l=>!spots.some(s=>abs(l[0]-s[1])<s[3]+8&&abs(l[1]-s[2])<s[3]+14));
-  // street pieces by square, for quick look-ups
-  seg.forEach(s=>{const m=s[4]+50,put=(i,j)=>{const k=i+','+j;let l=p.grid.get(k);if(!l)p.grid.set(k,l=[]);l.push(s)};for(let j=floor((min(s[1],s[3])-m)/MDB);j<=floor((max(s[1],s[3])+m)/MDB);j++)for(let i=floor((min(s[0],s[2])-m)/MDB);i<=floor((max(s[0],s[2])+m)/MDB);i++){const c=(i+.5)*MDB,d=(j+.5)*MDB;if(segD(c,d,s[0],s[1],s[2],s[3])<(m+MDB*.71)**2)put(i,j)}});
-  p.flat=[];for(const[k,l]of p.grid){const[i,j]=k.split(',').map(Number);p.flat[(j+40)*80+i+40]=l}
+  mdIndex(p);
   p.roads=roads;mdMemo.set(t.i,p);return p};
 /* [distance to the edge of the nearest street (negative on it, at most 50), its part]. The main street wins where streets cross. */
 const _md=[0,0],mdNear=(p,u,v)=>{const l=p.flat[(floor(v/MDB)+40)*80+floor(u/MDB)+40];_md[0]=50;_md[1]=0;if(!l||abs(u)>1900||abs(v)>1900)return _md;let on=99;for(const s of l){const d=sqrt(segD(u,v,s[0],s[1],s[2],s[3]))-s[4];if(d<0){if(s[5]<on)on=s[5];if(d<_md[0])_md[0]=d}else if(d<_md[0]){_md[0]=d;_md[1]=s[5]}}if(on<99)_md[1]=on;return _md};
@@ -69,7 +71,7 @@ const mdSquare=(t,p,u,v)=>{const c=t.core;if(p.kind==='green')return hypot(u,v*1
   let m=0;for(const e of p.cor)m=max(m,-(cos(e)*u+sin(e)*v));return m<c*.55&&hypot(u,v)<c*1.25};
 const MDGX=92,MDGY=74;
 const mdPlot=(t,p,i,j)=>{p.plots??=new Map();const k=i*999+j;let r=p.plots.get(k);if(r===undefined){const u=(i+.5)*MDGX,v=(j+.5)*MDGY;r=H(t.i*131+i,j,1470)<.36&&townQ(t,t.x+u,t.y+v)>.62&&[[0,0],[-34,-25],[34,-25],[-34,25],[34,25]].every(([a,b])=>mdNear(p,u+a,v+b)[0]>4)&&shoreAt(t.x+u,t.y+v)>90;p.plots.set(k,r)}return r};
-const mdPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y,p=mdPlan(t);if(q>=1&&hypot(u,v*1.2)>t.core){if(p.kind!=='quay'||q>1.1)return 0;const n=mdNear(p,u,v);return n[0]<0&&n[1]===11?11:0}if(mdSquare(t,p,u,v))return 1;const n=mdNear(p,u,v),d=n[0];if(d<0)return n[1];
+const mdPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y,p=mdPlan(t);if(p.hm)return hmPart(t,p,q,u,v);if(q>=1&&hypot(u,v*1.2)>t.core){if(p.kind!=='quay'||q>1.1)return 0;const n=mdNear(p,u,v);return n[0]<0&&n[1]===11?11:0}if(mdSquare(t,p,u,v))return 1;const n=mdNear(p,u,v),d=n[0];if(d<0)return n[1];
   // garden plots on the outskirts
   if(q>.6&&d>9&&!p.snow){const i=floor(u/MDGX),j=floor(v/MDGY),a=u-i*MDGX,b=v-j*MDGY;if(a>9&&a<MDGX-9&&b>8&&b<MDGY-8&&mdPlot(t,p,i,j))return 8}return 4};
 /* for height(): is this a main street or a pier, which must stay above water? */
@@ -103,7 +105,7 @@ const MDM=150,mdBlock=(t,p,i,j)=>{const key=i+','+j;p.blocks??=new Map();let L=p
     L.push(r<.4?{u,v,k:'tree',i:h(15,i*4+a,j*4+b)<.6?0:1}:{u,v,k:r<.48?'hedge':r<.56?'fence':r<.61?(townQ(t,t.x+u,t.y+v)>.6?'hay':'barrels'):r<.63?'well':'hedge'})}
   return L};
 const mdHallAt=(t,p)=>{if(p.hall!==undefined)return p.hall;p.hall=null;for(const r of[1,1.25,1.5,1.8,2.2])for(let i=0;i<16;i++){const a=-Math.PI/2+(i&1?1:-1)*((i+1)>>1)/16*TAU,u=round(cos(a)*t.core*r),v=round(sin(a)*t.core*r);if(mdFree(t,p,u,v,29,3,20)&&!(p.kind==='green'&&hypot(u,v)<t.core+30)){p.hall=[u,v];return p.hall}}return null};
-const mdProps=(t,x0,y0,x1,y1,out)=>{const p=mdPlan(t),{reg,snow}=p,A=CITYART,h=(k,a,b=0)=>H(t.i*131+a,b,1480+k),hall=mdHallAt(t,p),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
+const mdProps=(t,x0,y0,x1,y1,out)=>{const p=mdPlan(t);if(p.hm)return hmProps(t,p,x0,y0,x1,y1,out);const{reg,snow}=p,A=CITYART,h=(k,a,b=0)=>H(t.i*131+a,b,1480+k),hall=mdHallAt(t,p),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w)=>height(x,y)>cfg.sea+.02&&height(x-w,y)>cfg.sea+.01&&height(x+w,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-w+2,y-8)&&!solidGround(x+w-2,y-8);
   const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,min(14,s.width/2)))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=TREES[biomeAt(x,y)][i];out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   const part=(u,v)=>mdPart(t,min(.99,townQ(t,t.x+u,t.y+v)),t.x+u,t.y+v),c=t.core;

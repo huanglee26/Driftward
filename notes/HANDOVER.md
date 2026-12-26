@@ -24,11 +24,12 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, midtown, wayside, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, midtown, hamlet, wayside, rpg |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/roads.js` | Road surfaces, side lanes, rock paths, bent town streets, and the soft edges between kinds of ground |
 | `game/city.js` | The plan of large cities, ten regional building styles, great halls, street furniture |
 | `game/midtown.js` | Medium cities: four layouts, the market hall, piers and boats |
+| `game/hamlet.js` | Small towns: fourteen kinds of village, their dwellings, animals and odds and ends |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
 | `game/combat.js` | Weapon types and combos, monster attacks, shots, warnings, shields, smithies |
@@ -61,17 +62,22 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **Towns.** 7,122 real places. `settle(place)` must run before you read `place.x` and `place.y`; `townsNear(x, y, r)` does it and returns towns whose ground comes within `r`. `nearTown` returns `{t, d, e}`: distance to the middle and to the edge (negative inside). `t.rad` is the city's radius (84 to 2300), `t.core` the square's. `cityPart` gives square, avenue, street or yard; `cityProps` the houses, made block by block. The heart of a town is free of monsters, the outskirts are not. **Never change the order of `PLACE_ROWS`**: saves refer to towns by number.
 
 **Large cities (`city.js`).** Towns of size 5 and up (about 1,900) follow one plan, from the middle out: the square with the region's great hall and market stalls; the walled old town with four gates (radius `R1`); a boulevard; six quarters (market, craft, scholars, garden, temple, travellers), each with its own square, and a harbour near water; the ring road (`R2`); farms and windmills. `cityPlan(t)` holds the plan, `bigPart` says what a spot is, `cityGround` colours it, `bigProps` builds the blocks, `districtAt(t, x, y)` names the quarter (shown under the city's name).
-- *Styles:* `loreRegion(t)` gives a town one of the ten lore regions (`REGIONS`), and **townsfolk and quests should use it too**. `STYLES` holds each region's roof shape, walls, roofs and paving; `cityHouse` draws and caches a house, `greatHall` the landmark, `CITYART` stalls, fountains, cranes, walls and so on. All drawn in code. Small towns use the same houses.
+- *Styles:* `loreRegion(t)` gives a town one of the ten lore regions (`REGIONS`), and **townsfolk and quests should use it too**. `STYLES` holds each region's roof shape, walls, roofs and paving; `cityHouse` draws and caches a house, `greatHall` the landmark, `CITYART` stalls, fountains, cranes, walls and so on. All drawn in code. Medium and small towns use the same houses.
 - Quests can point at a quarter, a great hall or a gate. Keep the four avenues free: they are the only sure way through the wall.
 
 **Medium cities (`midtown.js`, sizes 3 and 4, about 3,900 of them, names start with `md`).** `mdPlan(t)` makes and keeps a list of street pieces. `kind` is one of four: `quay` (when water is near: promenade, piers, boats, terraces), `high` (a long high street with back lanes), `green` (ring lanes around a village green) and `fork` (a market where roads fork). Main streets start where country roads come in.
 - `mdPart` gives the part of a spot (as in `city.js`, plus 11 for a pier), `mdNear` the distance to the nearest street, `mdDry` keeps main streets and piers above water. **Plans must not call `height()`**, because `height()` asks them.
 - `mdBlock` packs houses along every lane in squares of 150 pixels, `mdProps` adds the market hall, stalls, lamps and boats. The kind shows under the city's name ("Harbour town") and the main streets show on the map. Quests can use `mdPlan(t).kind`.
 
+**Small towns (`hamlet.js`, sizes 0 to 2, about 1,300 of them, names start with `hm`).** `mdPlan(t)` hands these to `hmPlan`. Fourteen kinds: `fish stilt row green ring farm oasis camp winter fort mill shrine mine wood`.
+- `hmPick` gives each kind a chance from the land, climate, water, mountains and lore region. Each layout then turns, mirrors, sizes and colours itself from the town's number. To add a kind: `HMNAME`, a chance in `hmPick`, a layout in `hmPlan`.
+- Keep `HMOPEN` (just below the middle) free: people stand and arrive there. Part 12 is a trodden yard.
+- `cityPart` and `cityProps` in `geo.js` only choose the right file by town size.
+
 **Roads and soft edges (`roads.js`, names start with `rx`).**
 - *Country roads:* `roadBend` (in `geo.js`) gives roads their curves; use it for anything that must meet a road. Surface follows size: paved, packed earth with ruts, or a lane. `rxSide` sends a lane out that joins again.
 - *Rock paths:* `rxTrail` winds over the land, `rxBranch(site)` leads from a wayside place to the nearest road or trail, `rxPath` is the distance to either. They are only drawn: they change neither height nor collision.
-- *Town streets:* `rxBend` bends the street plan and `rxUnbend` goes back, so houses follow. `rxStreet` closes some streets (T-junctions), turns some into rock footpaths (part 10) and makes small roundabouts. The avenues of large cities stay straight.
+- *Large-city streets:* `rxBend` bends the street plan and `rxUnbend` goes back, so houses follow. `rxStreet` closes some streets (T-junctions), turns some into rock footpaths (part 10) and makes small roundabouts. The avenues of large cities stay straight.
 - *Fades:* `rxGround` builds a chunk's roads and paving with a 4-pixel margin, `rxBlend` fades their edges, `rxLand` mixes biomes and `rxMix` sand and grass. Give any new ground its own kind in `rxGround` and it fades too. Everything must depend on the spot, never on the chunk, or seams appear (the test checks).
 
 **Between towns (`wayside.js`, from the lore).** One place may stand in each 1920-pixel square: inn (Rest), shrine (Pray: heal and +20% damage for 2 minutes, every 10 minutes), light vein (Touch: mana and stamina, every 5 minutes), old ruins (a weekly chest) and blighted grove. `siteAt(i, j)`, `sitesNear(x, y, r)`, `siteUse(site)`; `G.sites` remembers them and `G.found` counts them. Lore quests can use these now. Monsters keep away from inns and shrines.
@@ -164,6 +170,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 ## 9. Log (newest first)
 
 - 26 Dec 2026, Claude (Wake Me There chat): added check 18a to `notes/PROMPT_CHECKS.md`: depth order (what stands higher is drawn behind what stands lower, also across texture seams) and spacing of houses, which never cover a road, river or water. No code changed.
+- 26 Dec 2026, Claude (Vibecoding chat): small towns come in fourteen kinds of village (`game/hamlet.js`), chosen by the land; the old street grid for small towns is gone. Snow on mountains now fades in instead of ending at a chunk border.
 - 26 Dec 2026, Claude (Vibecoding chat): medium cities have a design of their own, in four layouts that follow the land (`game/midtown.js`).
 - 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: winding roads with side lanes, rock paths, bent town streets with T-junctions and roundabouts, and faded edges between all kinds of ground (`game/roads.js`). Building a chunk takes about a quarter longer, in the same small steps.
 - 26 Dec 2026, Claude: large cities have a plan (walled old town, six quarters, harbour, farms) and every town is built in the style of its lore region.

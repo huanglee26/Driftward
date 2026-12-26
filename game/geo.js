@@ -72,27 +72,16 @@ const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(
   if(d>-1){const r=lineD(0,bx,by);if(r<16){const deep=r<-24?.05:0;const to=bed-deep;if(e>to)e-=(e-to)*min(1,(16-r)/26)}}
   if(d>.2){const r=roadAt(x,y);if(r<14){const k=min(1,(14-r)/12);e+=(clamp(e,sea+.06,.22)-e)*k}}
   // cities are level and dry at the heart, and avenues bridge rivers
-  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);let u=abs(x-t.x),v=abs(y-t.y);if(mdIs(t)){const k=hypot(u,v*1.2)<t.core+34?.06:q<1.1&&d>-3?mdDry(t,x,y):0;if(k)e=max(e,sea+k);continue}if(q<1&&t.size<5&&(u<54||v<48)){const b=rxBend(t,x-t.x,y-t.y);u=abs(b[0]);v=abs(b[1])}if(hypot(x-t.x,(y-t.y)*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
+  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.35){if(e>.22&&q<1.06)e+=(.22-e)*min(1,(1.06-q)*9);const u=abs(x-t.x),v=abs(y-t.y);if(hypot(u,v*1.2)<t.core+34)e=max(e,sea+.06);else if(mdPlanned(t)){const k=d>-3?mdDry(t,x,y):0;if(k)e=max(e,sea+k)}else if(q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
   return e};
 /* Climate comes from the raster, with ragged edges and pockets of a neighbouring kind so long walks keep changing. */
 const POCKET=[1,0,0,7,2,6,5,1];
 const biomeE=(x,y)=>{const a=x+noise(x/5200,y/5200,15)*2300+noise(x/1300,y/1300,72)*620+noise(x/240,y/240,17)*90,c=y+noise(x/5200,y/5200,16)*2300+noise(x/1300,y/1300,73)*620+noise(x/240,y/240,18)*90;
   const b=RB[clamp(floor(c/CELL),0,RH-1)*RW+mod(floor(a/CELL),RW)];if(y>WH*5/6)return b;const p=noise(x/2600,y/2600,74)+noise(x/400,y/400,75)*.16;return p>(b===3||b===4?.5:.34)?POCKET[b]:b};
 
-/* ---------- cities: a grid of streets around a square ---------- */
+/* ---------- cities ---------- */
 const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
-/* 0 none, 1 square, 2 avenue, 3 street, 4 yard */
-const cityPart=(t,q,x,y)=>{if(t.size>=5)return bigPart(t,q,x,y);if(mdIs(t))return mdPart(t,q,x,y);const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const s=rxBend(t,u,v),a=s[0],b=s[1];if(abs(a)<15||abs(b)<13)return 2;return rxAskew(t,a,b)?3:rxStreet(t,a,b)};
-/* the houses, lamps and gardens of the blocks that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>{if(t.size>=5)return bigProps(t,x0,y0,x1,y1,out);if(mdIs(t))return mdProps(t,x0,y0,x1,y1,out);const reg=loreRegion(t);const h=(k,a,b)=>H(t.i*131+a,b,k);
-  if(t.x>=x0&&t.x<x1&&t.y>=y0&&t.y<y1)out.push({k:'town',x:t.x,y:t.y,s:t.cap||t.size>5?TOWER:WELL,r:t.cap||t.size>5?8:7,dep:6});
-  for(const s of[-1,1]){const x=t.x+s*(t.core-10),y=t.y+10;if(x>=x0&&x<x1&&y>=y0&&y<y1)out.push({k:'town',x,y,s:LAMP,r:3,dep:3,lamp:1})}
-  const dry=(x,y)=>height(x,y)>cfg.sea+.02&&height(x-14,y)>cfg.sea+.01&&height(x+14,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-12,y-8)&&!solidGround(x+12,y-8);
-  for(let j=floor((y0-t.y-40)/BY);j<=floor((y1-t.y+40)/BY);j++)for(let i=floor((x0-t.x-40)/BX);i<=floor((x1-t.x+40)/BX);i++){const cx=t.x+(i+.5)*BX,cy=t.y+(j+.5)*BY,q=townQ(t,cx,cy);if(q>=1.02)continue;
-    const own=townOf(cx,cy);if(own&&own.t.i!==t.i)continue;const snow=/^(3|7)$/.test(biomeAt(cx,cy)),park=h(210,i,j)<.07+(q>.7?.1:0),hue=h(203,i>>2,j>>2);
-    const put=(p)=>{if(p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1&&hypot(p.x-t.x,(p.y-t.y)*1.2)>t.core+(p.s.width>20?20:4)&&dry(p.x,p.y))out.push(p)};
-    if((i+j&1)===0){const l=rxUnbend(t,i*BX+15,j*BY+15);put({k:'town',x:round(t.x+l[0]),y:round(t.y+l[1]),s:LAMP,r:3,dep:3,lamp:1})}
-    for(const[a,b]of[[-20,-3],[20,-3],[-20,31],[20,31]]){const r=h(211+a,i,j*3+b),v=h(202+a,i,j*3+b),l=rxUnbend(t,cx-t.x+a+(v-.5)*5,cy-t.y+b),x=round(t.x+l[0]),y=round(t.y+l[1]);if(x<x0||x>=x1||y<y0||y>=y1)continue;
-      if(park||r>.96-.42*q){if((r>.5||park)&&rxFree(t,x-t.x,y-t.y,5)){const bi=biomeAt(x,y),s=TREES[bi][v<.6?0:1];put({k:'tree',x,y:y-4,s:s.c,ph:v*9,r:5,t:s.t})}else if(v<.12&&rxFree(t,x-t.x,y-t.y,6))put({k:'town',x,y,s:WELL,r:6,dep:6});continue}
-      const s=cityHouse(reg,v>.4?30:24,v>.8?2:1,floor(v*97),floor(hue*9),snow,r<.12?{smoke:1}:null);if(!rxFree(t,x-t.x,y-t.y,s.width/2-1))continue;put({k:'town',x,y,s,r:s.width/2-1,dep:11,win:1,smoke:r<.12})}}
-  return out};
+/* the part of a town at a spot: city.js for large cities, midtown.js for medium ones, hamlet.js for small ones. 0 is outside */
+const cityPart=(t,q,x,y)=>mdPlanned(t)?mdPart(t,q,x,y):bigPart(t,q,x,y);
+/* the houses, lamps and so on that touch a square of ground */
+const cityProps=(t,x0,y0,x1,y1,out)=>mdPlanned(t)?mdProps(t,x0,y0,x1,y1,out):bigProps(t,x0,y0,x1,y1,out);

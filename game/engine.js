@@ -110,14 +110,14 @@ function*chunkWork(cx,cy){
   const LD=rxLand(ox,oy,C);yield;
   const[base,bg]=cv(C,C),im=bg.createImageData(C,C),D=im.data,foam=[],fi=[];let wet=false;
   for(let k=0;k<FR;k++){const[c,g]=cv(C,C);foam.push(c);fi.push([g,g.createImageData(C,C)])}
-  const pk=peakAt(),sea=cfg.sea,towns=cfg.mode==='earth'?townsNear(ox+64,oy+64,110):[],lat=cfg.mode==='earth'?abs(latOf(oy)):0,cap=lat>24&&bilM(ox+64,oy+64)>.62;
+  const pk=peakAt(),sea=cfg.sea,towns=cfg.mode==='earth'?townsNear(ox+64,oy+64,110):[],lat=cfg.mode==='earth'?abs(latOf(oy)):0,capAt=(x,y)=>lat>22?(bilM(x,y)+min(0,(lat-25)*.05)+noise(x/90,y/90,38)*.05-.62)/.03+.5:0; // snow on high mountains, faded in
   // slow fields are sampled every 4 pixels and blended
   const grid=f=>{const a=new Float32Array(33*33);for(let j=0;j<33;j++)for(let i=0;i<33;i++)a[j*33+i]=f(ox+i*4,oy+j*4);return a},gAt=(a,x,y)=>{const i=x>>2,j=y>>2,u=(x&3)/4,v=(y&3)/4,q=j*33+i;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+33]*(1-u)+a[q+34]*u)*v};
   const LAWN=grid((x,y)=>noise(x/46,y/38,36)+noise(x/13,y/11,37)*.35);yield;
   const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[],GR=cfg.mode==='earth'?yield*rxGround(ox,oy,towns,SITES,C):null;
   for(let y=0;y<C;y++){if(y%10===9)yield;for(let x=0;x<C;x++){
     const wx=ox+x,wy=oy+y,p=(y+pad)*hW+x,e=F[p],r=H(wx,wy,20),r2=r*97%1,b=BIOMES[LD.one||e<=pk&&r<=.985&&F[p-hW]<=pk&&F[p-hW*4]<=pk&&F[p-hW*8]<=pk&&F[p-hW*FACE]<=pk?LD.b0:LD.kind(x,y,r2)],o=(y*C+x)*4;let c;
-    if(e>pk){const n=noise(wx/22,wy/22,30);c=(cap?BIOMES[3]:b).top[n+r*.25>.15?1:0];if(F[p+hW]<=pk||F[p+hW*2]<=pk)c=b.f}
+    if(e>pk){const n=noise(wx/22,wy/22,30);const s=n+r*.25>.15?1:0,w=capAt(wx,wy);c=b.top[s];if(w>.1)c=rxMix(c,BIOMES[3].top[s],w,r).slice();if(F[p+hW]<=pk||F[p+hW*2]<=pk)c=b.f}
     else{let d=0;for(let q=1;q<=FACE+3;q++)if(F[p-q*hW]>pk){d=q;break}
       if(d&&d<=FACE){const col=H(floor(wx/3),floor((wy+d)/7),31);c=b.face[(col>.5?1:0)];if(d<3)c=b.top[0];if(d===FACE)c=b.face[0].map(v=>v*.7)}
       else if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];
