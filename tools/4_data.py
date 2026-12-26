@@ -45,7 +45,12 @@ for sr,pop,n,la,lo,cap,adm in P:
     x,y=(lo+180)*8,(90-la)*8;g=(int(x//4),int(y//4))
     if any((x-a)**2+(y-b)**2<3.6**2 for i in(-1,0,1) for j in(-1,0,1) for a,b in grid.get((g[0]+i,g[1]+j),[])): continue
     if la<-60 or len(out)>=3600: continue
-    grid.setdefault(g,[]).append((x,y));out.append([n,round(la,2),round(lo,2),min(9,max(0,round(math.log10(max(1,-pop))*1.6-4))),cap,adm])
+    grid.setdefault(g,[]).append((x,y));out.append([n,round(la,3),round(lo,3),min(9,max(0,round(math.log10(max(1,-pop))*1.6-4))),cap,adm])
+# the 50x world has room for the rest: every place at least 1.1 cells (15 km) from its neighbours. Appended, so saved town numbers stay right.
+for sr,pop,n,la,lo,cap,adm in P:
+    x,y=(lo+180)*8,(90-la)*8;g=(int(x//4),int(y//4))
+    if la<-60 or any((x-a)**2+(y-b)**2<1.1**2 for i in(-1,0,1) for j in(-1,0,1) for a,b in grid.get((g[0]+i,g[1]+j),[])): continue
+    grid.setdefault(g,[]).append((x,y));out.append([n,round(la,3),round(lo,3),min(9,max(0,round(math.log10(max(1,-pop))*1.6-4))),cap,adm])
 adms=sorted({p[5] for p in out});
 for p in out:p[5]=adms.index(p[5])
 print(len(M),len(R),len(F),len(out),[p[0] for p in out if adms[p[5]]=='Philippines'][:60])

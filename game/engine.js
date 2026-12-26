@@ -12,7 +12,7 @@ for(const g of[FEEL,WORLD])for(const k in g)cfg[k]=g[k][4];
 const KEY='windmere-2';
 const saved=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}return window.claude?.hot?.data||o||{}})();
 for(const k in cfg)if(k in saved&&(typeof saved[k]===typeof cfg[k]||(k==='x'||k==='y')&&Number.isFinite(saved[k])))cfg[k]=saved[k];
-const state=()=>({...cfg,x:hero.x,y:hero.y,G});
+const state=()=>({...cfg,x:hero.x,y:hero.y,scale:50,G});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
 
 /* ---------- noise and world fields (positions are in art pixels) ---------- */
@@ -24,7 +24,7 @@ const grad=(ix,iy,k,dx,dy)=>{const a=H(ix,iy,k)*TAU;return cos(a)*dx+sin(a)*dy};
 const noise=(x,y,k)=>{const ix=floor(x),iy=floor(y),fx=x-ix,fy=y-iy,u=fade(fx),v=fade(fy);
   const a=grad(ix,iy,k,fx,fy),b=grad(ix+1,iy,k,fx-1,fy),c=grad(ix,iy+1,k,fx,fy-1),d=grad(ix+1,iy+1,k,fx-1,fy-1);
   return(a+(b-a)*u+(c+(d-c)*u-a-(b-a)*u)*v)*1.5};
-const WADE=.07,PAVE=[[201,184,160],[190,171,148],[163,143,126]],DIRT=[[190,150,104],[204,165,117]];const bilM=(x,y)=>bil(RM,x,y)/255;
+const WADE=.07,PAVE=[[201,184,160],[190,171,148],[163,143,126]],DIRT=[[190,150,104],[204,165,117]],ROADC=[[198,164,118],[178,142,100],[160,128,92]],COBB=[[186,172,154],[168,153,136]],PLANK=[[150,102,66],[112,74,50]];const bilM=(x,y)=>bil(RM,x,y)/255;
 const heightR=(x,y)=>{
   let e=noise(x/620,y/620,1)*.72+noise(x/260,y/260,2)*.3+noise(x/110,y/110,3)*.12+noise(x/45,y/45,4)*.04;
   const r=abs(noise(x/800,y/800,5)+noise(x/170,y/170,6)*.12),bed=cfg.sea-.05;
@@ -32,19 +32,13 @@ const heightR=(x,y)=>{
   return e};
 const peakAt=()=>.62-cfg.peak*.5;
 const FACE=12;
-/* The real Earth: rasters made from Natural Earth. One cell is 1/8 degree and 48 art pixels wide. */
-const RW=2880,RH=1440,CELL=48,WW=RW*CELL,WH=RH*CELL;let RS,RM,RB,RV;
+/* The real Earth: coarse rasters made from Natural Earth, one cell is 1/8 degree. Shores, rivers and roads are in geo.js. */
+const RW=2880,RH=1440,CELL=2400,WW=RW*CELL,WH=RH*CELL;let RS,RM,RB;
 const mod=(a,n)=>((a%n)+n)%n;
 const bil=(A,x,y)=>{const fx=x/CELL-.5,fy=clamp(y/CELL-.5,0,RH-1.001),ix=floor(fx),iy=floor(fy),u=fx-ix,v=fy-iy,a=mod(ix,RW),b=(a+1)%RW,p=iy*RW,q=p+RW;return(A[p+a]*(1-u)+A[p+b]*u)*(1-v)+(A[q+a]*(1-u)+A[q+b]*u)*v};
-const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);
-  const d=bil(RS,x,y)/255*12-6+noise(x/150,y/150,1)*.34+noise(x/58,y/58,2)*.17+noise(x/25,y/25,3)*.07;
-  let e=-.07+(d>0?min(d*.06,.2):max(d*.045,-.5));
-  if(d>.5){const m=bil(RM,x,y)/255;if(m>.04){const r=1-abs(noise(x/180,y/180,11)+noise(x/64,y/64,12)*.4)*2.3;e+=m*min(1,(d-.5)/1.5)*(.12+.4*r)}else e+=noise(x/90,y/90,13)*.02}
-  const r=bil(RV,x,y)/255*4+noise(x/70,y/70,14)*.1,bed=cfg.sea-.045;if(r<.5&&e>bed){const c=1-r/.5;e-=(e-bed)*min(1,c*3)}
-  return e};
 const height=(x,y)=>cfg.mode==='earth'?heightE(x,y):heightR(x,y);
 const latOf=y=>90-y/CELL/8,lonOf=x=>mod(x,WW)/CELL/8-180,xOf=lon=>(lon+180)*8*CELL,yOf=lat=>(90-lat)*8*CELL;
-const biomeAt=(x,y)=>cfg.mode==='earth'?RB[clamp(floor((y+noise(x/110,y/110,16)*42+noise(x/30,y/30,17)*10)/CELL),0,RH-1)*RW+mod(floor((x+noise(x/110,y/110,15)*42+noise(x/30,y/30,18)*10)/CELL),RW)]:biomeR(x,y);
+const biomeAt=(x,y)=>cfg.mode==='earth'?biomeE(x,y):biomeR(x,y);
 const biomeR=(x,y)=>{const t=noise(x/1100,y/1100,7)+noise(x/90,y/90,9)*.05,m=noise(x/760,y/760,8)+noise(x/80,y/80,10)*.06;
   return t<-.2?3:t>.3&&m<-.04?4:t>.16&&m>.12?5:m>.1?1:t>.16?2:0};
 const BIOMES=[
@@ -105,17 +99,24 @@ const SHELL=blob(34,22,[[17,13,12],[9,14,8],[25,14,8]],['#4d5a4e','#66785a','#84
 
 /* ---------- chunks ---------- */
 const C=128,FR=8,chunks=new Map();
-const makeChunk=(cx,cy)=>{
-  if(cfg.mode==='earth'){const m=mod(cx,WW/C);if(m!==cx){const c=makeChunk(m,cy),o=(cx-m)*C;for(const p of c.props)p.x+=o;return c}}
+/* One chunk is built in small steps (it yields between them), so that new ground never stops the game on a slow phone. */
+const makeChunk=(cx,cy)=>{const g=chunkWork(cx,cy);let r;do r=g.next();while(!r.done);return r.value};
+function*chunkWork(cx,cy){
+  if(cfg.mode==='earth'){const m=mod(cx,WW/C);if(m!==cx){const c=yield*chunkWork(m,cy),o=(cx-m)*C;for(const p of c.props)p.x+=o;return c}}
   const ox=cx*C,oy=cy*C,G=4,pad=FACE+4,gw=C/G+1,gh=(C+pad)/G+2,E=new Float32Array(gw*gh);
-  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++)E[j*gw+i]=height(ox+i*G,oy-pad+j*G);
+  for(let j=0;j<gh;j++){for(let i=0;i<gw;i++)E[j*gw+i]=height(ox+i*G,oy-pad+j*G);if(j%6===5)yield}
   const hW=C,F=new Float32Array(C*(C+pad+1));
   for(let y=0;y<C+pad+1;y++){const j=y>>2,v=(y&3)/4;for(let x=0;x<C;x++){const i=x>>2,u=(x&3)/4,q=j*gw+i,a=E[q],b=E[q+1],c=E[q+gw],d=E[q+gw+1];F[y*hW+x]=(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}}
-  const B=new Uint8Array(33*33);for(let j=0;j<33;j++)for(let i=0;i<33;i++)B[j*33+i]=biomeAt(ox+i*4,oy+j*4);
+  const B=new Uint8Array(33*33);for(let j=0;j<33;j++){for(let i=0;i<33;i++)B[j*33+i]=biomeAt(ox+i*4,oy+j*4);if(j%11===10)yield}
   const[base,bg]=cv(C,C),im=bg.createImageData(C,C),D=im.data,foam=[],fi=[];let wet=false;
   for(let k=0;k<FR;k++){const[c,g]=cv(C,C);foam.push(c);fi.push([g,g.createImageData(C,C)])}
-  const pk=peakAt(),sea=cfg.sea,towns=townsNear(ox+64,oy+64,190),lat=cfg.mode==='earth'?abs(latOf(oy)):0,cap=lat>24&&bilM(ox+64,oy+64)>.62;
-  for(let y=0;y<C;y++)for(let x=0;x<C;x++){
+  const pk=peakAt(),sea=cfg.sea,towns=cfg.mode==='earth'?townsNear(ox+64,oy+64,110):[],lat=cfg.mode==='earth'?abs(latOf(oy)):0,cap=lat>24&&bilM(ox+64,oy+64)>.62;
+  // slow fields are sampled every 4 pixels and blended
+  const grid=f=>{const a=new Float32Array(33*33);for(let j=0;j<33;j++)for(let i=0;i<33;i++)a[j*33+i]=f(ox+i*4,oy+j*4);return a},gAt=(a,x,y)=>{const i=x>>2,j=y>>2,u=(x&3)/4,v=(y&3)/4,q=j*33+i;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+33]*(1-u)+a[q+34]*u)*v};
+  const LAWN=grid((x,y)=>noise(x/46,y/38,36)+noise(x/13,y/11,37)*.35);yield;const RD=cfg.mode==='earth'?grid(roadAt):null;yield;const TQ=[];for(const t of towns){TQ.push(grid((x,y)=>townQ(t,x,y)));yield}
+  const TX=towns.map((t,k)=>TQ[k].some(q=>q<1.02)||hypot(t.x-ox-64,t.y-oy-64)<t.core+100),road=RD&&RD.some(v=>v<6),rdAt=(x,y)=>gAt(RD,x,y);
+  const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];
+  for(let y=0;y<C;y++){if(y%10===9)yield;for(let x=0;x<C;x++){
     const wx=ox+x,wy=oy+y,p=(y+pad)*hW+x,e=F[p],r=H(wx,wy,20),b=BIOMES[B[((y+(r*4|0))>>2)*33+((x+(r*16%4|0))>>2)]],o=(y*C+x)*4;let c;
     if(e>pk){const n=noise(wx/22,wy/22,30);c=(cap?BIOMES[3]:b).top[n+r*.25>.15?1:0];if(F[p+hW]<=pk||F[p+hW*2]<=pk)c=b.f}
     else{let d=0;for(let q=1;q<=FACE+3;q++)if(F[p-q*hW]>pk){d=q;break}
@@ -124,22 +125,29 @@ const makeChunk=(cx,cy)=>{
         const m=(sea-e)/WADE,steep=abs(F[p+4*hW>=F.length?p:p+4*hW]-F[p-4*hW])+abs(F[p+(x<C-4?4:0)]-F[p-(x>3?4:0)])>.007;for(let k=0;k<FR;k++){const ph=1.7*(1-k/FR),w=.05+.12*k/FR;if((steep&&abs(m-ph)<w&&H(floor(wx/2),floor(wy/2),40)>.2+.4*(1-k/FR))||m<.06){const Q=fi[k][1].data;Q[o]=240;Q[o+1]=252;Q[o+2]=246;Q[o+3]=m<.06?210:60+150*k/FR}}}
       else if(e<sea+.012)c=WET;
       else if(e<sea+.05+noise(wx/40,wy/40,34)*.02)c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0];
-      else{const n=noise(wx/46,wy/38,36)+noise(wx/13,wy/11,37)*.35+(r-.5)*.12;c=b.g[n<-.14?0:n<.2?1:2];if(r>.985)c=b.f;for(const t of towns){const q=hypot(wx-t.x,(wy-t.y)*1.25)+noise(wx/14,wy/14,44)*14;if(q<t.rad*.62){c=(((wx+(wy>>2&1)*4)>>3)+(wy>>2)&1)?PAVE[0]:PAVE[1];if(!(wy&3)||!((wx+(wy>>2&1)*4)&7))c=PAVE[2]}else if(q<t.rad*.78)c=DIRT[r>.5?1:0]}}
+      else{const n=gAt(LAWN,x,y)+(r-.5)*.12;c=b.g[n<-.14?0:n<.2?1:2];if(r>.985)c=b.f;}
+      if(RD&&e>=sea&&!(d&&d<=FACE)){let z=0,sz=0;for(let k=0;k<towns.length;k++)if(TX[k]){const p=cityPart(towns[k],gAt(TQ[k],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[k].size}}
+        if(z===1||z===2){c=(((wx+(wy>>2&1)*4)>>3)+(wy>>2)&1)?PAVE[0]:PAVE[1];if(!(wy&3)||!((wx+(wy>>2&1)*4)&7))c=PAVE[2]}else if(z===3)c=sz>4?((wx>>2)+(wy>>2)*3+(H(wx>>2,wy>>2,45)*3|0))%5<1||!(wx&3)&&!(wy&3)?COBB[1]:COBB[0]:DIRT[r>.5?1:0];
+        else if(SITES.length&&(z=SITES.reduce((q,s)=>q||siteGround(s,wx,wy,r),null)))c=z;
+        else if(!z&&road){const rd=rdAt(x,y)+(r-.5)*3;if(rd<0){if(riverAt(wx,wy)<2)c=(wx+wy*2)%7<1?PLANK[1]:PLANK[0];else c=rd>-3?ROADC[2]:abs(rd+9)<1.6&&r<.7?ROADC[1]:ROADC[0]}}}
       if(d>FACE)c=c.map(v=>v*.78)}
-    D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}
-  bg.putImageData(im,0,0);if(wet)for(const[g,m]of fi)g.putImageData(m,0,0);
-  const props=[];for(const t of towns)for(const h of townProps(t))if(floor(h.x/C)===cx&&floor(h.y/C)===cy)props.push({...h});
-  for(let j=0;j<8;j++)for(let i=0;i<8;i++){const tx=cx*8+i,ty=cy*8+j,x=tx*T+3+floor(H(tx,ty,50)*10),y=ty*T+4+floor(H(tx,ty,51)*10),e=height(x,y);
-    if(e<sea+.045||solidGround(x,y)||solidGround(x,y-6)||towns.some(t=>hypot(x-t.x,(y-t.y)*1.2)<t.rad+8))continue;
-    const b=biomeAt(x,y),r=H(tx,ty,52),v=H(tx,ty,53),dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6);
+    D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}}
+  yield;bg.putImageData(im,0,0);if(wet)for(const[g,m]of fi)g.putImageData(m,0,0);yield;
+  const props=[],sites=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];for(const s of sites)for(const q of siteProps(s))if(q.x>=ox&&q.x<ox+C&&q.y>=oy&&q.y<oy+C)props.push(q);for(const t of towns){cityProps(t,ox,oy,ox+C,oy+C,props);yield}const roadside=(x,y)=>RD&&rdAt(clamp(x-ox,0,127),clamp(y-oy,0,127))<9,inCity=(x,y)=>towns.some(t=>townQ(t,x,y)<1.03||hypot(x-t.x,(y-t.y)*1.2)<t.core+8)||sites.some(s=>hypot(x-s.x,(y-s.y)*1.2)<(s.kind==='blight'?78:62));
+  for(let j=0;j<8;j++){yield;for(let i=0;i<8;i++){const tx=cx*8+i,ty=cy*8+j,x=tx*T+3+floor(H(tx,ty,50)*10),y=ty*T+4+floor(H(tx,ty,51)*10),e=height(x,y);
+    if(e<sea+.045||solidGround(x,y)||solidGround(x,y-6)||roadside(x,y)||inCity(x,y))continue;
+    const b=biomeAt(x,y),r=H(tx,ty,52),v=H(tx,ty,53),dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(RD?1+noise(x/1700,y/1700,55)*1.3:1);
     if(r<dens&&!((tx+ty)&1&&dens>.3)){const s=TREES[b][v<.55?0:1];props.push({k:'tree',x,y,s:s.c,ph:v*9,r:5,t:s.t})}
     else if(r<dens+.025)props.push({k:'rock',x,y,s:ROCK[v<.5?0:1],r:v<.5?6:5});
     else if(r<dens+.06)props.push({k:'bush',x,y,s:BUSH[b],ph:v*9});
-    else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy))continue;
-      props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:FLOWER[floor(v*4)],ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}
-  return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}};
-let budget=0,frame=0;
-const chunk=(cx,cy,force)=>{const k=cx+','+cy;let c=chunks.get(k);if(!c&&(force||budget>0)){budget--;c=makeChunk(cx,cy);chunks.set(k,c)}if(c)c.used=frame;return c};
+    else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy)||RD&&rdAt(clamp(gx-ox,0,127),clamp(gy-oy,0,127))<2)continue;
+      props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:FLOWER[floor(v*4)],ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
+  return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}}
+let budget=0,frame=0,lamps=[];
+/* budget: milliseconds left this frame for building ground. work: chunks begun but not finished. */
+const work=new Map();
+const chunk=(cx,cy,force)=>{const k=cx+','+cy;let c=chunks.get(k);if(!c&&(force||budget>0)){let g=work.get(k);if(!g){g=chunkWork(cx,cy);work.set(k,g);if(work.size>24)work.delete(work.keys().next().value)}
+    const t=performance.now();let r;do r=g.next();while(!r.done&&(force||performance.now()-t<budget));if(!force)budget-=performance.now()-t;if(r.done){c=r.value;chunks.set(k,c);work.delete(k)}}if(c)c.used=frame;return c};
 // mode 0: land walkers, 1: the hero (deep water means the boat), 2: swimmers, 3: fliers
 const blocked=(x,y,hw=4,mode=0)=>{
   if(cfg.mode==='earth'&&(y<CELL*4||y>WH-CELL*6))return true;if(mode===3)return false;
@@ -214,7 +222,7 @@ const scarfStep=dt=>{const h=hero,ax=h.x+(h.dir===2?-h.flip*2:h.dir===1?0:-3),ay
   for(let i=1;i<7;i++){const p=scarf[i],q=scarf[i-1];p.vx+=(w+sin(time*9-i)*cfg.wind*14)*dt*4;p.vy+=60*dt;const f=exp(-7*dt);p.vx*=f;p.vy*=f;const px=p.x,py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
     let x=p.x-q.x,y=p.y-q.y,l=hypot(x,y)||1;if(l>2.1){p.x=q.x+x/l*2.1;p.y=q.y+y/l*2.1}p.y=min(p.y,h.y);if(dt>0){p.vx=clamp((p.x-px)/dt,-200,200);p.vy=clamp((p.y-py)/dt,-200,200)}}};
 
-const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else heroStep(dt);wrapWorld();for(const s of foes){ailStep(s,dt);foeStep(s,dt*(s.slow>0?.5:1)*(s.up?.spd>0?1.35:1))}for(const f of fish)fishStep(f,dt);for(const s of striders)striderStep(s,dt);scarfStep(dt);lifeStep(dt);classStep(dt);powerStep(dt);combatStep(dt);skillStep(dt);
+const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else heroStep(dt);wrapWorld();for(const s of foes){ailStep(s,dt);foeStep(s,dt*(s.slow>0?.5:1)*(s.up?.spd>0?1.35:1))}for(const f of fish)fishStep(f,dt);for(const s of striders)striderStep(s,dt);scarfStep(dt);lifeStep(dt);classStep(dt);powerStep(dt);sparkStep(dt);combatStep(dt);skillStep(dt);
   bolts=bolts.filter(b=>{b.t+=dt;if(b.g&&b.g.hp>0){let x=b.g.x-b.x,y=b.g.y-b.y,l=hypot(x,y)||1,k=ease(14,dt);b.dx+=(x/l-b.dx)*k;b.dy+=(y/l-b.dy)*k;
       if(l<max(9,(b.v||230)*dt*.6)){if(b.o?.sk)skHit(b.g,b.o.sk,b.m,b.dx,b.dy,{...b.o,el:b.el===b.o.sk.el?b.o.el:undefined,kind:b.el});else strikeFoe(b.g,b.m,b.el,b.dx,b.dy,b.c,!b.ally,b.o||{ally:b.ally});if(!b.str)fx.push({k:'column',x:b.g.x,y:b.g.y,t:0,l:.45,c:b.c});return false}}
     if(!b.g||b.g.hp<=0){b.g=null;for(const s of foes)if(s.hp>0&&!s.gone&&hypot(s.x-b.x,s.y-b.y)<s.r+9){b.g=s;break}}b.x+=b.dx*(b.v||230)*dt;b.y+=b.dy*(b.v||230)*dt;b.em=(b.em||0)+dt*(b.str?0:90);while(b.em>1){b.em--;parts.push({x:b.x+random()*4-2,y:b.y,z:b.z+random()*4-2,vx:-b.dx*20,vy:0,vz:4,g:0,t:0,l:.25+random()*.25,c:b.c[1+(random()*2|0)],s:random()<.5?2:1})}
@@ -267,7 +275,7 @@ const drawStrider=s=>{shade(SH.l,s.x,s.y,.25);const by=s.y-21-s.bob;const legs=b
     line(hx,hy,kx,ky,4,'#2d2f3d');line(kx,ky,fx2,fy,3,'#2d2f3d');line(hx,hy,kx,ky,2,back?'#5c5552':'#87796a');line(kx,ky,fx2,fy,1,back?'#5c5552':'#a3927c');dot(fx2-2,fy-1,4,'#2d2f3d')});
   legs(true);const hx=s.x+s.flip*15,hy=by+2+(cfg.calm?0:sin(time*1.6+s.f[0].sx)*1);line(s.x+s.flip*9,by+3,hx,hy,5,'#2d2f3d');line(s.x+s.flip*9,by+3,hx,hy,3,'#87796a');dot(hx-4,hy-4,8,'#2d2f3d');dot(hx-3,hy-3,6,'#a3927c');dot(hx+s.flip*1-(s.flip<0?1:0),hy-1,2,'#ffe27a');
   spr(SHELL,s.x-17,by-13);const w=round(sin(time*1.7)*cfg.wind);line(s.x,by-11,s.x+w,by-17,1,'#3d6b3d');dot(s.x+w-3,by-19,3,'#8ed06a');dot(s.x+w+1,by-20,3,'#b6e67e');legs(false)};
-const clouds=(()=>{const N=64,[c,g]=cv(N,N),im=g.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(const[f,a]of[[1,1],[2,.6],[3,.4]])v+=a*sin((x*f/N)*TAU+f*2+sin(y*f/N*TAU+f)*1.1)*cos((y*f/N)*TAU+f*3+sin(x/N*TAU)*.9);const o=(y*N+x)*4;im.data[o]=35;im.data[o+1]=28;im.data[o+2]=70;im.data[o+3]=v>.75?44:v>.55?24:0}g.putImageData(im,0,0);return c})();
+const clouds=(()=>{const N=256,[c,g]=cv(N,N),im=g.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(const[f,a]of[[1,1],[2,.6],[3,.4]])v+=a*sin((x*f/N)*TAU+f*2+sin(y*f/N*TAU+f)*1.1)*cos((y*f/N)*TAU+f*3+sin(x/N*TAU)*.9);const o=(y*N+x)*4;im.data[o]=35;im.data[o+1]=28;im.data[o+2]=70;im.data[o+3]=v+((x^y)&1)*.03>.75?44:v+((x^y)&1)*.03>.55?24:0}g.putImageData(im,0,0);return c})();
 const drawProp=p=>{const wt=cfg.wind*(cfg.calm?.4:1);
   if(p.k==='tuft'){const gust=sin(time*2.2-p.x*.03+p.y*.012+p.ph*.05)*1.4*wt+wt*.5;let push=0;const dx=p.x-hero.x,dy=p.y-hero.y,d=hypot(dx,dy*1.4);if(d<13)push=(dx>=0?1:-1)*(13-d)/13*4;p.bend+=(gust+push-p.bend)*ease(push?18:5,lastDt);spr(TUFT[p.b][clamp(round(p.bend),-3,3)+3],p.x-6,p.y-7);return}
   if(p.k==='flower'){spr(p.s,p.x-1+(sin(time*2-p.x*.03)*wt>.5?1:0),p.y-5);return}
@@ -277,13 +285,14 @@ const drawProp=p=>{const wt=cfg.wind*(cfg.calm?.4:1);
   if(p.k==='town'){drawTownProp(p);return}shade(SH.l,p.x,p.y,.26);if(p.t===1)spr(TRUNK,p.x-3,p.y-5);const w=s.width,h=s.height,x=p.x-w/2,y=p.y-(p.t===1?3:0)-h,hide=hero.y<p.y&&hero.y>p.y-h-6&&abs(hero.x-p.x)<w/2+2;p.al=(p.al??1)+((hide?.45:1)-(p.al??1))*ease(10,lastDt);ctx.globalAlpha=p.al;
   const cut=floor(h*.45),o1=round(p.t?sw*1.6:0),o2=p.t===1?round(sw*.7):0;ctx.drawImage(s,0,0,w,cut,X(x+o1),Y(y),w*K,cut*K);ctx.drawImage(s,0,cut,w,h-cut,X(x+o2),Y(y+cut),w*K,(h-cut)*K);ctx.globalAlpha=1};
 let lastDt=.016;
-const draw=()=>{frame++;budget=hero.fly?4:2;const sh=cam.shake>.1?cam.shake:0;OX=cam.x-VW/2+sin(time*70)*sh;OY=cam.y-VH/2+cos(time*83)*sh;
+const draw=()=>{frame++;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.1?cam.shake:0;OX=cam.x-VW/2+sin(time*70)*sh;OY=cam.y-VH/2+cos(time*83)*sh;
   const x0=floor((OX-20)/C),x1=floor((OX+VW+20)/C),y0=floor((OY-8)/C),y1=floor((OY+VH+36)/C),list=[],fr=floor(time*4.2)%FR;
+  if(sky>=1){const g=auto&&goal();if(g&&g.d<9000)for(let j=-2;j<=2&&budget>0;j++)for(let i=-1;i<=1&&budget>0;i++)chunk(floor(g.x/C)+i,floor(g.y/C)+j);drawSky();return}
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const c=chunk(i,j,frame<3),x=X(i*C),y=Y(j*C);if(!c){ctx.fillStyle='#43a9b3';ctx.fillRect(x,y,C*K,C*K);continue}
     ctx.drawImage(c.base,x,y,C*K,C*K);if(c.foam)ctx.drawImage(c.foam[fr],x,y,C*K,C*K);
-    for(const p of c.props)if(p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40)list.push(p)}
-  // one chunk ahead of the walk, so edges never pop in
-  chunk(floor((cam.x+hero.vx*1.6+(hero.vx>0?VW:-VW)/2)/C),floor(cam.y/C));chunk(floor(cam.x/C),floor((cam.y+hero.vy*1.6+(hero.vy>0?VH:-VH)/2)/C));
+    for(const p of c.props)if(p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40){list.push(p);if(p.lamp||p.win)lamps.push(p)}}
+  // the edge ahead of the walk is built early, so it never pops in
+  if(budget>0&&hypot(hero.vx,hero.vy)>12){const ax=abs(hero.vx)>12?(hero.vx>0?floor((OX+VW+20+hero.vx*1.5)/C):floor((OX-20+hero.vx*1.5)/C)):null,ay=abs(hero.vy)>12?(hero.vy>0?floor((OY+VH+36+hero.vy*1.5)/C):floor((OY-8+hero.vy*1.5)/C)):null;if(ax!==null)for(let j=y0;j<=y1&&budget>0;j++)chunk(ax,j);if(ay!==null)for(let i=x0;i<=x1&&budget>0;i++)chunk(i,ay)}
   if(chunks.size>70)for(const[k,c]of chunks)if(c.used<frame-120)chunks.delete(k);
   ctx.globalAlpha=.8;for(const f of fish)for(let i=5;i>=0;i--){const p=f.p[i],s=[3,4,4,3,2,3][i];dot(p.x-s/2,p.y-s/2,s,i%3===1?f.c[1]:f.c[0])}ctx.globalAlpha=1;
   for(const r of rings){ctx.globalAlpha=.8*(1-r.t/.8);oval(r.x,r.y-1,3+r.t*r.r*1.6,1.4+r.t*r.r*.7,'#effffb')}ctx.globalAlpha=1;
@@ -295,7 +304,7 @@ const draw=()=>{frame++;budget=hero.fly?4:2;const sh=cam.shake>.1?cam.shake:0;OX
   for(const f of fx){const q=f.t/f.l;if(f.k==='mote'){const e=q*q;dot(f.x+(hero.x-f.x)*e,f.y+(hero.y-10-f.y)*e,2,f.c[1])}
     if(f.k==='column'){const w=round(10*(1-q)),h=46;ctx.globalAlpha=.75*(1-q);ctx.fillStyle=f.c[1];ctx.fillRect(X(f.x-w),Y(f.y-h),w*2*K,h*K);ctx.fillStyle=f.c[0];ctx.fillRect(X(f.x-w/2),Y(f.y-h-6),w*K,(h+6)*K);ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*9,3.2+q*3.6,f.c[0],1,50);ctx.globalAlpha=1}
     drawFx(f,q)}
-  const cs=64*8,sx=OX-time*9*cfg.wind,sy=OY-time*3*cfg.wind;for(let y=floor(sy/cs)*cs;y<sy+VH;y+=cs)for(let x=floor(sx/cs)*cs;x<sx+VW;x+=cs)ctx.drawImage(clouds,round((x-sx)*K),round((y-sy)*K),cs*K,cs*K);overlay()};
+  const cs=512,sx=OX-time*9*cfg.wind,sy=OY-time*3*cfg.wind;for(let y=floor(sy/cs)*cs;y<sy+VH;y+=cs)for(let x=floor(sx/cs)*cs;x<sx+VW;x+=cs)ctx.drawImage(clouds,round((x-sx)*K),round((y-sy)*K),cs*K,cs*K);overlay();if(sky>0)drawSky()};
 
 /* ---------- input ---------- */
 const aim={x:0,y:0},keys=new Set(),stick=$('stick'),knob=$('knob');let sp=null;

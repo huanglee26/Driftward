@@ -7,7 +7,7 @@ const CKEYS=Object.keys(CLASSES).sort((a,b)=>CLASSES[a].ring-CLASSES[b].ring);
 const RANKS=['Novice','Class','Master','Legend'],RANK_LV=[1,10,30,60],TREE_CAP=300;
 /* trials: what each rank asks for, counted from the moment you took the rank before */
 const TRIALS=[null,[['wins',25,'Defeat 25 monsters']],[['big',5,'Defeat 5 Great or Legendary monsters'],['seals',10,'Seal 10 cards']],[['leg',5,'Defeat 5 Legendary monsters'],['opened',10,'Open 10 treasure chests']]];
-const FEATS=[['seen','Towns visited',[3,8,15,30,50,80,120,200]],['wins','Monsters defeated',[50,150,400,800,1500,3000,5000,9000]],['kinds','Kinds sealed',[5,15,30,60,100,160,230,340]],['opened','Chests opened',[3,10,25,50,80,120,180,250]],['trips','Destinations reached',[2,6,12,25,40,60,90,130]]];
+const FEATS=[['seen','Towns visited',[3,8,15,30,50,80,120,200]],['wins','Monsters defeated',[50,150,400,800,1500,3000,5000,9000]],['kinds','Kinds sealed',[5,15,30,60,100,160,230,340]],['opened','Chests opened',[3,10,25,50,80,120,180,250]],['found','Places found',[3,10,25,50,90,140,200,300]],['trips','Destinations reached',[2,6,12,25,40,60,90,130]]];
 const featNow=k=>k==='seen'?Object.keys(G.seen).length:k==='kinds'?Object.keys(G.cards).filter(i=>MONS[i]).length:G[k];
 const featPts=()=>FEATS.reduce((n,f)=>n+f[2].filter(q=>featNow(f[0])>=q).length*2.5,0);
 const treePts=()=>floor(min(TREE_CAP,min(LV,100)*2+floor(max(0,LV-100)/2)+featPts()));

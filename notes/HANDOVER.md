@@ -14,7 +14,7 @@ Last updated 26 Dec 2026. Keep this file true: when you change how something wor
 
 ## 2. State today
 
-Working and tested: walking, rolling, ten weapon types (55 weapons) with combos, 798 skills in 12 slots with touch gestures, 20 classes with ranks and a skill tree, subclasses and 190 hybrids, ailments, monsters with 692 skills of their own, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
+Working and tested: walking, rolling, ten weapon types (55 weapons) with combos, 798 skills in 12 slots with touch gestures, 20 classes with ranks and a skill tree, subclasses and 190 hybrids, ailments, monsters with 692 skills of their own, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 7,122 real towns, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
 
 Not started: classes, skill tree, armor and accessories, a full loot table, quests, monster passives, dungeons, bosses with their own fights, card game, music and sound, story, Android app.
 
@@ -24,7 +24,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, engine, combat, skilldata, classdata, monskills, skills, stats, classes, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, combat, skilldata, classdata, monskills, skills, stats, classes, wayside, rpg |
+| `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
+| `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
 | `game/combat.js` | Weapon types and combos, monster attacks, shots, warnings, shields, smithies |
 | `game/skills.js` | Skills, ailments, monster casting, the 12 slots, touch gestures, icons, the Skills panel |
@@ -43,14 +45,22 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Units.** One tile is 16 art pixels. Positions are in art pixels. `K` is the number of screen pixels per art pixel and is always whole. Draw with `X()`, `Y()`, `spr()` and `dot()` so everything stays on the grid.
 
-**World.** The Earth raster is 2880 x 1440 cells, 1/8 degree each, and one cell is 48 art pixels. `xOf(lon)`, `yOf(lat)`, `lonOf(x)`, `latOf(y)` convert. The world wraps at the date line (`wrapWorld` shifts everything that has a position, so **add any new list of moving things there**). Coast distance, mountains, climate and rivers come from the raster; noise adds the fine shape.
-- `height(x, y)` compared with `cfg.sea`: below `sea - WADE` is deep water (boat), up to `sea` is wading, above `peakAt()` is cliff.
-- `biomeAt`: 0 meadow, 1 deepwood, 2 steppe, 3 snow, 4 desert, 5 jungle, 6 savanna, 7 tundra. The climate zones are hand-drawn approximations in `tools/3_earth.py`.
+**World: 50 times the first map (`geo.js`).** One tile is about 93 m at the equator; walking around the planet takes a day. The world is `WW` x `WH` = 6,912,000 x 3,456,000 art pixels. `xOf(lon)`, `yOf(lat)`, `lonOf(x)`, `latOf(y)` convert. It wraps at the date line (`wrapWorld` shifts everything that has a position, so **add any new list of moving things there**).
+- *Exact lines:* shores, lakes, rivers and roads are Natural Earth 1:10m lines in `geodata.js`. `shoreAt(x, y)` is the distance to the shore in art pixels (positive on land, at most 640), `riverAt` and `roadAt` the distance to the nearest edge (negative on it, 999 when far). They look things up in cached 256-pixel buckets, so they are cheap to call. The tool joins towns to the road network.
+- *Coarse raster* (`art.js`, 1/8 degree, one cell is `CELL` = 2400 pixels): climate `RB`, mountains `RM`, and a rough shore distance `RS` used far from any coast and in the sky view.
+- `height(x, y)` compared with `cfg.sea`: below `sea - WADE` is deep water (boat), up to `sea` is wading, above `peakAt()` is cliff. Roads cut through mountains and bridge rivers. Noise adds streams, ponds, valleys and passes. It is called thousands of times a frame: keep it fast.
+- `biomeAt`: 0 meadow, 1 deepwood, 2 steppe, 3 snow, 4 desert, 5 jungle, 6 savanna, 7 tundra, with pockets of a neighbouring kind.
 - `blocked(x, y, halfWidth, mode)`: mode 0 walkers, 1 hero, 2 swimmers, 3 fliers.
 
-**Chunks** are 128 x 128 art pixels, made on demand and cached. Anything that changes terrain must clear `chunks`. Same seed, same world.
+**Chunks** are 128 x 128 art pixels, built in small steps (`chunkWork` yields) within `budget` milliseconds a frame, and cached. Anything that changes terrain must clear `chunks` and `work`. Same seed, same world.
 
-**Towns.** `settle(place)` must run before you read `place.x` and `place.y`: it moves a city to dry, open ground. `townsNear` does it for you.
+**Towns.** 7,122 real places. `settle(place)` must run before you read `place.x` and `place.y`; `townsNear(x, y, r)` does it and returns towns whose ground comes within `r`. `nearTown` returns `{t, d, e}`: distance to the middle and to the edge (negative inside). `t.rad` is the city's radius (84 to 2300), `t.core` the square's. `cityPart` gives square, avenue, street or yard; `cityProps` the houses, made block by block. The heart of a town is free of monsters, the outskirts are not. **Never change the order of `PLACE_ROWS`**: saves refer to towns by number.
+
+**Between towns (`wayside.js`, from the lore).** One place may stand in each 1920-pixel square: inn (Rest), shrine (Pray: heal and +20% damage for 2 minutes, every 10 minutes), light vein (Touch: mana and stamina, every 5 minutes), old ruins (a weekly chest) and blighted grove. `siteAt(i, j)`, `sitesNear(x, y, r)`, `siteUse(site)`; `G.sites` remembers them and `G.found` counts them. Lore quests can use these now. Monsters keep away from inns and shrines.
+
+**Lore in the land:** a new hero wakes on a beach by a town bell (`drifterStart`); the Rime Line is 60 degrees south; the aurora shows south of 48 (`drawAurora`); sparks drift on the Ring Current (`sparkStep`); Windmere lies under the North Sea (`overWindmere`).
+
+**Flying** speeds up the longer it goes. Above 420 pixels a second it rises (`sky` 0 to 1) and `drawSky` shows the world as a map instead of chunks. Long trips take about 25 seconds. The map panel (`paintEarth`) draws exact shores, rivers and roads at ten zoom levels.
 
 **Loop.** `step(dt)` runs rules and animation, `slow()` runs five times a second (spawning, on-screen info, the Seal and Talk button), `draw()` only draws. Smoothing is always `value += (target - value) * ease(rate, dt)`, so 30 and 60 fps feel the same.
 
@@ -89,7 +99,15 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Numbers.** XP for a level is `40 * level^1.6`, as in Wake Me There. Monster HP grows 22% a level and attack 14%. `levelFor` and `zoneOf` set levels by place; `sealChance` sets the seal odds.
 
-**Saving.** `G` is the player's progress, `cfg` the settings, both in localStorage under `windmere-2`. A new field needs a default in `G`, and old saves must still load. Do not rename the key without converting old saves.
+**Saving.** `scale: 50` marks saves from this map; older ones are moved once at start. `G` is the player's progress, `cfg` the settings, both in localStorage under `windmere-2`. A new field needs a default in `G`, and old saves must still load. Do not rename the key without converting old saves.
+
+**Size, updates, offline and online (the owner's plan, 26 Dec 2026; not built yet).** The game may grow large as long as it is optimized. It should update the way modern gacha games do, and the future build plays both offline and online. How to get there:
+- *Small app, separate packs:* the app holds the player code and a starter pack that plays offline at once. Everything else is packs: code, monsters, map by region, music, voices.
+- *Manifest:* one small file lists every pack with its version, size and SHA-256. At start the app compares it with what is stored, shows the total size, asks before using mobile data, then downloads only what changed, with progress, resume and a check of each file. A new version is switched in only when it is complete, so a broken download never breaks the game.
+- *Offline:* with no connection the stored version starts as it is. Saves live on the device and must never depend on a download.
+- *Online:* accounts, cloud saves, co-op and events come later and must be optional. Anything competitive has to be checked by a server.
+- *Rules now:* keep data in its own files, away from code; load what is needed when it is needed; never put secrets or signing keys in a pack. Updates to code must follow the store's rules if the game is sold there.
+- The other AI owns the Android app, so agree on the pack format in this section before building either side.
 
 ## 5. Making the data again
 
@@ -97,7 +115,7 @@ Needs Python with numpy, scipy, opencv and Pillow, plus Node, and clones of `hua
 
 ```
 export WMT=../wake-me-there NE=../natural-earth-vector
-for f in 1_catalog 2_sprites 3_earth 4_data 5_pack 6_skills 7_monster_skills 8_classes; do python3 tools/$f.py; done
+for f in 1_catalog 2_sprites 3_earth 3b_geo 4_data 5_pack 6_skills 7_monster_skills 8_classes; do python3 tools/$f.py; done
 ```
 
 Checked on 26 Dec against Wake Me There `2948362` (v0.71): the result was identical to the files here.
@@ -127,6 +145,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude: the world is 50 times bigger, with exact shores, rivers and roads, 7,122 towns with streets, places between towns from the lore, and flight above the map. Added the owner's plan for updates, offline and online (section 4).
 - 26 Dec 2026, Claude (Wake Me There chat): added `notes/PROMPT_CHECKS.md`, the owner's 27-point bug and UI checklist filled in for Driftward, and a line in `CLAUDE.md` to follow it before every push. It lists two gaps to close: CI's syntax check names files one by one, and nothing checks for duplicate global names.
 - 26 Dec 2026, Claude (Wake Me There chat): added `notes/PROMPT_LORE_QUESTS.md`, a step-by-step prompt for building townsfolk, lore talk and quests from `notes/lore_history.json`. No code changed.
 - 26 Dec 2026, Claude (Wake Me There chat): added the world's lore: `notes/LORE.md` (shared with Wake Me There), `notes/lore_history.json` (46 timeline events with tellers, NPC lines and quest seeds) and `notes/LORE_DRIFTWARD.md` (what changes here: the hero is a Drifter washed ashore, no alarm or GPS). Story and quest work should start from these.
