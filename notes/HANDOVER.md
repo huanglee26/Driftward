@@ -73,8 +73,9 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *Base stats:* `BASE_ROWS`, 100 is average. Every class has the same budget: eight stats plus 5 per critical point above 5 make 800, and MP plus ST is always 200. The test enforces it, so to raise one number, lower another.
 - *Stat points:* 5 at the start, 3 a level, 5 more every 10 levels, 10 per rank. Each adds 1% of the average (CRIT 0.3%). The price rises by 1 every 10 steps, every 15 for the class's three main stats. `G.pts[class]`; each class keeps its own.
 - *Damage:* `powOf` is two thirds the attack stat (ATK or MAG) and one third the class's main stats, so tanks and healers can win alone. Staff attacks use the better of ATK and MAG. Healing grows with MAG.
-- *Mana and stamina (the owner's rule):* magic skills cost mana, physical skills cost stamina, basic attacks and rolling cost nothing. `isPhys` decides: weapon skills, stances, traps and tricks are physical; spells, healing and magical wards are not. `skCost` comes from the cooldown, 25% less for physical skills.
-- *Hard work (hidden, the owner's rule):* spending a pool while it is low trains it, and its skills cost less for good: about 2% after 10 emptied pools, 25% after 200, at most 40%. `G.toil`, `toil`, `toilOff`. **Never show, name or explain it in the game or in player-facing text.** Class changes and resets must not touch it.
+- *Mana and stamina (the owner's rule):* magic skills cost mana, physical skills cost stamina, a basic attack costs a little stamina (about 1 to 2, `payStrike`) and rolling nothing. `isPhys` decides: weapon skills, stances, traps and tricks are physical; spells, healing and magical wards are not. `skCost` comes from the cooldown, 25% less for physical skills.
+- *Tired (the owner's rule):* a skill you cannot afford still works. It takes what is left, everything it does is halved (damage, healing, wards), and it recharges 25% slower. `pay` returns a copy with `tired: 1`. Its button shows ½. Basic attacks without stamina keep full damage.
+- *Hard work (hidden, the owner's rule):* spending a pool while it is low trains it, and its skills cost less for good: about 2% after 10 emptied pools, 25% after 200, at most 40%. `G.toil`, `toil`, `toilOff`. Tired skills train 1.5 times as well. **Never show, name or explain it in the game or in player-facing text.** Class changes and resets must not touch it.
 - *Stamina* returns 24% a second, starting 0.8 s after the last attack or skill, and **never while attacking**. Its maximum is 70% ST and 30% HP.
 - *Mana* returns 1.8% a second in a fight, 13% outside, plus 3 per weapon hit and 10 for a perfect dodge. Its maximum is 70% MP and 30% MAG. The tree's old SP nodes are now mana.
 
@@ -126,6 +127,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude: basic attacks use a little stamina; skills still work without mana or stamina, at half power.
 - 26 Dec 2026, Claude: stamina for physical skills, mana for magic skills only, and hidden training that lowers skill costs.
 - 26 Dec 2026, Claude: mana, calibrated base stats for all 20 classes, and stat points. All classes were simulated at Lv 1, 10, 30, 60 and 100.
 - 26 Dec 2026, Claude: classes, ranks, class tree, subclasses, 190 hybrids and 627 more skills. Any skill works for anyone, weaker outside your classes. Monsters toughen with level to match.

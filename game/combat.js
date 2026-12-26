@@ -23,7 +23,7 @@ const cap1=s=>s[0].toUpperCase()+s.slice(1);
 const elemOf=k=>ELEM.find(e=>e.k===k);
 
 /* ---------- hero attacks ---------- */
-const startStrike=a=>{const W=curW(),t=WT[W.type],i=time-(hero.cAt??-9)<.42&&hero.cW===W.id?(hero.ci+1)%t.hits.length:0;a.mv=t.hits[i];a.i=i;a.last=i===t.hits.length-1;{const q=(hero.haste>0?.75:1)/atkRate();a.d=a.mv.d*q;a.h=a.mv.h*q}a.W=W;hero.ci=i;hero.cW=W.id;return t.far||a.mv.r+4};
+const startStrike=a=>{const W=curW(),t=WT[W.type],i=time-(hero.cAt??-9)<.42&&hero.cW===W.id?(hero.ci+1)%t.hits.length:0;a.mv=t.hits[i];a.i=i;a.last=i===t.hits.length-1;{const q=(hero.haste>0?.75:1)/atkRate();a.d=a.mv.d*q;a.h=a.mv.h*q}a.W=W;hero.ci=i;hero.cW=W.id;payStrike(a.mv.d);return t.far||a.mv.r+4};
 const poseT=a=>a.n==='roll'?a.show:a.n==='cast'?(a.show<a.h?a.show/a.h*.24:.24+(a.show-a.h)/(a.d-a.h)*.3):a.show<a.h?a.show/a.h*.1:.1+(a.show-a.h)/(a.d-a.h)*.25;
 const swing=a=>{const h=hero,v=a.mv,t=WT[a.W.type],ang=atan2(h.dy,h.dx),el1=a.W.elem&&elemOf(a.W.elem),cols=el1?el1.c:['#ffffff','#ff9db5','#a8325e'],o={el:a.W.elem,phys:true,basic:true,brk:1+(t.brk||0),crit:t.crit||0,kb:v.kb};
   if(t.far){const g=a.t0&&a.t0.hp>0?a.t0:null;bolts.push({x:h.x+h.dx*9,y:h.y+h.dy*6,z:8,dx:h.dx,dy:h.dy,t:0,g,m:v.m,el:a.W.type,str:a.W.type,v:t.v,c:cols,o});h.vx-=h.dx*(a.W.type==='gun'?110:30);h.vy-=h.dy*(a.W.type==='gun'?110:30);if(a.W.type==='gun'){puff(h.x+h.dx*16,h.y+h.dy*10-6,9,'#ffe9b0',45,14);if(!cfg.calm)cam.shake=1.6}return}

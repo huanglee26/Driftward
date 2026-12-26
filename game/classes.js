@@ -31,7 +31,7 @@ const maxHp0=()=>round(100*(1+.14*(LV-1))*rawStat('hp')*(1+(MODS.hp||[]).concat(
 /* ---------- limits for skills and weapons outside your classes ---------- */
 const inClass=id=>{if(!G.cls)return false;const o=SKILL_OWN[id]||[],s=mySub();return o.includes(G.cls)||!!s&&TREEF.sub&&o.includes(s)||!!TREEF.hyb&&HYBRIDS[TREEF.hyb]&&(HYBRIDS[TREEF.hyb][5].includes(id)||HYBRIDS[TREEF.hyb][6]===id)};
 const OFF_POW=[.75,.88,1],OFF_CD=[1.25,1.12,1],OFF_ARM=[.6,.8,1];
-const skMul=s=>{const t=SKTREE[s.id],r=t?.rank||1,f=G.forks[s.id];return(inClass(s.id)?1:OFF_POW[TREEF.gen])*(r>2?1.3:r>1?1.15:1)*(f==='p'&&t?.fork?1.25:1)*(s.ult?1+TREEF.ultPow:1)*(t?.part||1)};
+const skMul=s=>{const t=SKTREE[s.id],r=t?.rank||1,f=G.forks[s.id];return(inClass(s.id)?1:OFF_POW[TREEF.gen])*(r>2?1.3:r>1?1.15:1)*(f==='p'&&t?.fork?1.25:1)*(s.ult?1+TREEF.ultPow:1)*(t?.part||1)*(s.tired?.5:1)};
 const skCd=s=>{const t=SKTREE[s.id],r=t?.rank||1,q=TREEF.quick&&t?.sub?.9:1;return(inClass(s.id)?1:OFF_CD[TREEF.gen])*(r>2?.85:r>1?.92:1)*q*(s.ult?1-TREEF.ultCd:1)*(1-min(.4,M('cdr')))};
 const armMul=type=>{if(!G.cls)return 1;const s=TREEF.sub?mySub():'';return CLASSES[G.cls].arms.includes(type)?1:s&&CLASSES[s].arms.includes(type)?(TREEF.twin?1.1:1):OFF_ARM[TREEF.arms]};
 let EFF={};const effSkill=id=>{const s=SKILLS[id];if(!s||G.forks[id]!=='r'||!SKTREE[id]?.fork)return s;return EFF[id]??={...s,size:/arc|bolt|fan|barrage|chain|flurry/.test(s.shape)?s.size:s.size*1.3,range:s.range*1.2}};

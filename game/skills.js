@@ -58,10 +58,10 @@ const learnSkills=quiet=>{const fresh=[];for(const s of Object.values(SKILLS).so
 
 /* ---------- casting ---------- */
 let pz=[],lockT=null,atkHeld=false,aiming=null;
-const useSkill=(id,o)=>{const s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;if(hail.silence>0&&!s.cure){say('Silenced: you cannot use skills.',1200);return}if(cdLeft(id)>0){const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}return}if(!canPay(s)){cantPay(s);return}
+const useSkill=(id,o)=>{let s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;if(hail.silence>0&&!s.cure){say('Silenced: you cannot use skills.',1200);return}if(cdLeft(id)>0){const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}return}
   if(hero.act&&hero.act.n!=='strike'||hero.dash||hero.leap){hero.next={id,o,t:.35};return}
-  const c=(WT[curW().type].cast||1)*(hero.haste>0?.75:1),a=hero.act={n:'cast',t:0,show:0,hold:0,done:false,s,c:skCols(s),d:(s.ult?.66:.4)*c,h:(s.ult?.34:.16)*c,W:curW()};
-  pay(s);cds[id]=time+(cdMax[id]=s.cd*skCd(s));const reach=s.range||s.size;let t=o?null:target(max(reach,60));
+  s=pay(s);const c=(WT[curW().type].cast||1)*(hero.haste>0?.75:1),a=hero.act={n:'cast',t:0,show:0,hold:0,done:false,s,c:skCols(s),d:(s.ult?.66:.4)*c,h:(s.ult?.34:.16)*c,W:curW()};
+  cds[id]=time+(cdMax[id]=s.cd*skCd(s)*(s.tired?1.25:1));const reach=s.range||s.size;let t=o?null:target(max(reach,60));
   if(o){a.ang=atan2(o.dy,o.dx);a.dist=clamp(o.mag,0,1)*s.range;a.t0=null}
   else if(t){a.t0=t;a.ang=atan2(t.y-hero.y,t.x-hero.x);a.dist=min(s.range,hypot(t.x-hero.x,t.y-hero.y))}else{a.ang=atan2(hero.dy,hero.dx);a.dist=s.range*.55}
   a.px=hero.x+cos(a.ang)*a.dist;a.py=hero.y+sin(a.ang)*a.dist;
@@ -100,7 +100,7 @@ const castSkill=a=>{const s=a.s,h=hero,c=a.c,ux=cos(a.ang),uy=sin(a.ang);if(a.t0
     case'buff':boons(s);puff(h.x,h.y,20,c[1],30,60);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:.9,n:s.name,c:c[1]})}
   if(!/heal|buff/.test(s.shape))boons(s)};
 /* what a skill grants you, whatever its shape */
-const boons=s=>{const h=hero,p=skMul(s),l=1+M('buffLen');if(s.haste)h.haste=s.haste*l;if(s.ward){h.ward=maxHp()*s.ward[0]*p;h.wardT=s.ward[1]*l;h.thorns=!!s.thorns}if(s.might){h.might=1+(s.might[0]-1)*p;h.mightT=s.might[1]*l}if(s.focus)h.focus=1+(s.focus-1)*p;if(s.life){h.life=s.life[0];h.lifeT=s.life[1]}if(s.regen){h.regen=s.regen[0]/s.regen[1]*p*healPow();h.regenT=s.regen[1]*l}if(s.cure)for(const k in hail)hail[k]=0;
+const boons=s=>{const h=hero,p=skMul(s),l=1+M('buffLen');if(s.haste)h.haste=s.haste*l*(s.tired?.5:1);if(s.ward){h.ward=maxHp()*s.ward[0]*p;h.wardT=s.ward[1]*l;h.thorns=!!s.thorns}if(s.might){h.might=1+(s.might[0]-1)*p;h.mightT=s.might[1]*l}if(s.focus)h.focus=1+(s.focus-1)*p;if(s.life){h.life=s.life[0];h.lifeT=s.life[1]}if(s.regen){h.regen=s.regen[0]/s.regen[1]*p*healPow();h.regenT=s.regen[1]*l}if(s.cure)for(const k in hail)hail[k]=0;
   if(s.mend){const n=maxHp()*s.mend*p*healPow();G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'})}
   if(s.reload)for(const id in cds)if(id!==s.id&&!SKILLS[id].ult)cds[id]=0;if(s.call){for(const o of mates){o.cd=0;o.calls=3}if(!mates.length)say('You have no party to call.')}};
 const skillStep=dt=>{const h=hero;hailStep(dt);h.mightT=max(0,(h.mightT||0)-dt);h.lifeT=max(0,(h.lifeT||0)-dt);h.regenT=max(0,(h.regenT||0)-dt);if(h.regenT>0&&G.hp>0)G.hp=min(maxHp(),G.hp+maxHp()*h.regen*dt);h.haste=max(0,(h.haste||0)-dt);h.wardT=max(0,(h.wardT||0)-dt);if(!h.wardT)h.ward=0;
@@ -182,7 +182,7 @@ const switchSkill=(i,j)=>{const c=G.skills[i];[c[0],c[j]]=[c[j],c[0]];skillButto
 for(let i=0;i<4;i++){const b=$('s'+i);let g=null;
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(g||hero.fly)return;try{b.setPointerCapture(e.pointerId)}catch{}g={id:e.pointerId,x:e.clientX,y:e.clientY,aim:false};b.classList.add('down');
     g.timer=setTimeout(()=>{if(!g||g.aim)return;const l=reserveList(i);if(!l.length){if(!G.skills[i][0])return;say('No reserve skill here yet. Set them under Skills.');g.dead=true;return}g.bub=true;openBubbles(b,l,innerHeight<520?84:92,i===3?1.75:i===2?1.95:2.2,.88)},300)});
-  b.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,m=Math.hypot(dx,dy);if(g.bub){pickBubble(dx,dy,26);return}if(!g.dead&&m>14&&!g.aim){clearTimeout(g.timer);const s=effSkill(G.skills[i][0]);if(!s||cdLeft(s.id)>0||!canPay(s)){g.dead=true;if(s&&cdLeft(s.id)<=0)cantPay(s);return}g.aim=true;$('no').hidden=false;b.classList.add('held');aiming={s,dx:1,dy:0,mag:0,x:false}}
+  b.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,m=Math.hypot(dx,dy);if(g.bub){pickBubble(dx,dy,26);return}if(!g.dead&&m>14&&!g.aim){clearTimeout(g.timer);const s=effSkill(G.skills[i][0]);if(!s||cdLeft(s.id)>0){g.dead=true;return}g.aim=true;$('no').hidden=false;b.classList.add('held');aiming={s,dx:1,dy:0,mag:0,x:false}}
     if(g.aim&&aiming){aiming.dx=dx/(m||1);aiming.dy=dy/(m||1);aiming.mag=min(1,m/62);aiming.x=overX(e);$('no').classList.toggle('on',aiming.x)}});
   const end=(e,cancel)=>{if(!g||e.pointerId!==g.id)return;clearTimeout(g.timer);const q=g,A=aiming;g=null;aiming=null;$('no').hidden=true;$('no').classList.remove('on');b.classList.remove('down','held');if(q.bub){const p=closeBubbles();if(p&&!cancel)switchSkill(i,p.j);return}if(cancel||q.dead)return;const id=G.skills[i][0];if(!id){if(i<3)open('skillSheet');return}if(q.aim){if(A&&!A.x)useSkill(id,A)}else useSkill(id)};
   b.addEventListener('pointerup',e=>end(e,false));b.addEventListener('pointercancel',e=>end(e,true));b.addEventListener('click',e=>{if(e.detail===0&&G.skills[i][0])useSkill(G.skills[i][0])})}

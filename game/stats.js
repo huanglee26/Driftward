@@ -66,9 +66,13 @@ const skCost=s=>max(1,round((s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(isPhys(s
 const costText=s=>skCost(s)+(isPhys(s)?' stamina':' mana');
 const addMp=n=>{G.mp=clamp(G.mp+n,0,maxMp())},addSt=n=>{G.st=clamp(G.st+n,0,maxSt())};
 const canPay=s=>(isPhys(s)?G.st:G.mp)>=skCost(s);
-const pay=s=>{const c=skCost(s);if(isPhys(s)){addSt(-c);toil(1,c,G.st,maxSt())}else{addMp(-c);toil(0,c,G.mp,maxMp())}};
+/* Pays for a skill. With too little left it still works, but tired: it takes what is left, deals half, recharges 25% slower,
+   and trains the pool 1.5 times as well as the same skill at full cost. Returns the skill as it will be cast. */
+const pay=s=>{const c=skCost(s),p=isPhys(s)?1:0,ok=canPay(s);p?addSt(-c):addMp(-c);toil(p,ok?c:c*1.5,p?G.st:G.mp,p?maxSt():maxMp());if(ok)return s;if(time-tiredAt>3){tiredAt=time;fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:1,n:p?'Tired: half power':'No mana: half power',c:p?'#a5ec8f':'#9fd0ff'})}return{...s,tired:1}};
+let tiredAt=-99;
+/* a basic attack takes a little stamina, more for slow weapons. Without stamina it still hits in full. */
+const payStrike=d=>{if(G.st<=0)return;const c=min(G.st,4.2*d*(1-toilOff({id:'slash'})));addSt(-c);toil(1,c,G.st,maxSt())};
 const refill=()=>{G.hp=maxHp();G.mp=maxMp();G.st=maxSt()};
-const cantPay=s=>{const b=$('s'+G.skills.findIndex(c=>c[0]===s.id)),p=isPhys(s);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:.8,n:p?'Not enough stamina':'Not enough mana',c:p?'#a5ec8f':'#9fd0ff'})};
 /* mana returns slowly in a fight and fast outside one. Stamina returns fast, but only when you stop attacking. */
 const powerStep=dt=>{addMp(maxMp()*(time-max(foughtAt,hurtAt)<4?.018:.13)*dt);if(hero.act&&hero.act.n!=='roll'||hero.dash||hero.leap)struckAt=time;else if(time-struckAt>.8)addSt(maxSt()*.24*dt)};
 const paintPower=()=>{$('mpb').style.width=clamp(G.mp/maxMp()*100,0,100)+'%';$('stb').style.width=clamp(G.st/maxSt()*100,0,100)+'%';for(let i=0;i<4;i++){const s=SKILLS[G.skills[i][0]];$('s'+i).classList.toggle('dry',!!s&&!canPay(s))}};
