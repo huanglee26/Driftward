@@ -3,8 +3,9 @@
 To claim one, write your name and the date after it and push. When it is done, move it to Done.
 
 ## Improve what is there
+- **[Claude, 26 Dec, in progress]** Skill buttons: 4 buttons with 3 skills each, tap to cast, drag to aim, hold to switch; hold Attack to change weapon or target.
 1. Try it on a real phone: smoothness (night is the heaviest to draw), stick, button reach, text size.
-2. Party members stand on top of the hero when he stops, and large ones hide him. Spread them out.
+2. **[Claude, 26 Dec, in progress]** Party members stand on top of the hero when he stops, and large ones hide him. Spread them out.
 3. Cloud shadows look blocky up close.
 4. Names overlap when people and monsters stand together.
 5. Shiny cards follow the hero in normal colours.
