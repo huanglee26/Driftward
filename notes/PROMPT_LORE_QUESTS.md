@@ -81,6 +81,7 @@ Today the only people in towns are the 27 recruits (`FOLK` in `rpg.js`). Add ord
 - Never tell the Drifter whether they are one of the Undying.
 
 ## 5. Checks (add to `tests/smoke.py`)
+Go through the full checklist in `notes/PROMPT_CHECKS.md` too. These are the checks this work adds:
 - Every non-secret event can be told by at least one spawned role at some rank.
 - No secret text reaches the game: a test that searches `game/` for the secret events' titles and the words in
   `LORE.md` section 14 and fails if it finds them.
