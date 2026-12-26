@@ -1,0 +1,652 @@
+{
+ "about": "One entry per character; gen.py draws them in this order (8 to a sheet row). Fields: README.md.",
+ "characters": [
+  {
+   "id": "hero",
+   "skin": "light",
+   "hair": "spiky",
+   "fringe": "spiky",
+   "haircol": "#e8662a",
+   "eyes": "#3b9fd4",
+   "outfit": "tunic",
+   "cloth": "#3b6fc4",
+   "trim": "#f3d288",
+   "pants": "#5a4a3a",
+   "boots": "#6b3b2e",
+   "hat": "headband",
+   "hatc": "#d9503f",
+   "extras": [
+    "scarf"
+   ],
+   "scarfc": "#d9503f"
+  },
+  {
+   "id": "heroine",
+   "skin": "light",
+   "hair": "pony",
+   "fringe": "swept",
+   "haircol": "#e8662a",
+   "eyes": "#3b9fd4",
+   "outfit": "tunic",
+   "cloth": "#3b6fc4",
+   "trim": "#f3d288",
+   "pants": "#5a4a3a",
+   "boots": "#6b3b2e",
+   "hat": "headband",
+   "hatc": "#d9503f",
+   "extras": [
+    "scarf"
+   ],
+   "scarfc": "#d9503f"
+  },
+  {
+   "id": "brom",
+   "skin": "tan",
+   "hair": "short",
+   "fringe": "part",
+   "haircol": "#6b4a2e",
+   "eyes": "#4a6b3a",
+   "outfit": "armor",
+   "cloth": "#9aa6b4",
+   "pants": "#4a4a5c",
+   "boots": "#5a5a68",
+   "hat": "helmet",
+   "plume": "#d9503f",
+   "cape": "#b03a3a"
+  },
+  {
+   "id": "lira",
+   "skin": "fair",
+   "hair": "pony",
+   "fringe": "swept",
+   "haircol": "#e9c46a",
+   "eyes": "#3f9a52",
+   "outfit": "vest",
+   "cloth": "#3f8542",
+   "trim": "#c9a25a",
+   "pants": "#6b5a3a",
+   "boots": "#5a3a2e",
+   "hat": "hood",
+   "hatc": "#4f9140",
+   "extras": [
+    "elf"
+   ]
+  },
+  {
+   "id": "sela",
+   "skin": "fair",
+   "hair": "long",
+   "fringe": "straight",
+   "haircol": "#9fd8ff",
+   "eyes": "#7a5ad4",
+   "outfit": "robe",
+   "cloth": "#5b4a9a",
+   "trim": "#f3d288",
+   "hat": "witch",
+   "hatc": "#4a3a8a",
+   "belt": true,
+   "beltc": "#f3d288"
+  },
+  {
+   "id": "tomas",
+   "skin": "light",
+   "hair": "bald",
+   "fringe": "open",
+   "haircol": "#8a6a4a",
+   "eyes": "#6b4a2e",
+   "outfit": "robe",
+   "cloth": "#c9a25a",
+   "trim": "#fff3d6",
+   "belt": true,
+   "beltc": "#6b4a2e",
+   "collar": "#fff3d6",
+   "extras": [
+    "beard"
+   ]
+  },
+  {
+   "id": "kaya",
+   "skin": "brown",
+   "hair": "medium",
+   "fringe": "spiky",
+   "haircol": "#2b2b3d",
+   "eyes": "#d9503f",
+   "outfit": "armor",
+   "cloth": "#b03a3a",
+   "pants": "#4a3f5c",
+   "boots": "#3a2e3e",
+   "hat": "headband",
+   "hatc": "#f3d288"
+  },
+  {
+   "id": "mira",
+   "skin": "fair",
+   "hair": "bob",
+   "fringe": "swept",
+   "haircol": "#5a3a6b",
+   "eyes": "#e0566a",
+   "outfit": "vest",
+   "cloth": "#3a2e4a",
+   "trim": "#8a4a9a",
+   "pants": "#2e2a3a",
+   "boots": "#3a2e3e",
+   "extras": [
+    "scarf"
+   ],
+   "scarfc": "#8a4a9a"
+  },
+  {
+   "id": "garran",
+   "skin": "tan",
+   "hair": "short",
+   "fringe": "straight",
+   "haircol": "#3a2e2e",
+   "eyes": "#5a4a3a",
+   "outfit": "armor",
+   "cloth": "#6b7a8a",
+   "pants": "#3a3a4a",
+   "boots": "#4a4a5a",
+   "hat": "helmet",
+   "extras": [
+    "beard"
+   ]
+  },
+  {
+   "id": "oswin",
+   "skin": "light",
+   "hair": "long",
+   "fringe": "part",
+   "haircol": "#dfe4ea",
+   "eyes": "#5a7a9a",
+   "outfit": "robe",
+   "cloth": "#3b4f8a",
+   "trim": "#f3d288",
+   "hat": "witch",
+   "hatc": "#2e3f74",
+   "extras": [
+    "beard"
+   ],
+   "belt": true,
+   "beltc": "#f3d288"
+  },
+  {
+   "id": "ilse",
+   "skin": "light",
+   "hair": "bun",
+   "fringe": "part",
+   "haircol": "#c8c2bd",
+   "eyes": "#6b8a5a",
+   "outfit": "dress",
+   "cloth": "#8a5a7a",
+   "trim": "#fff3d6",
+   "collar": "#fff3d6",
+   "extras": [
+    "glasses"
+   ]
+  },
+  {
+   "id": "pip",
+   "skin": "tan",
+   "hair": "shaggy",
+   "fringe": "spiky",
+   "haircol": "#a0703a",
+   "eyes": "#4a6b3a",
+   "outfit": "rags",
+   "cloth": "#7a9a4a",
+   "pants": "#6b5a3a",
+   "boots": "#5a3a2e",
+   "hat": "bandana",
+   "hatc": "#d9a03a"
+  },
+  {
+   "id": "hob",
+   "skin": "tan",
+   "hair": "short",
+   "fringe": "part",
+   "haircol": "#5a3a2e",
+   "eyes": "#5a4a3a",
+   "outfit": "vest",
+   "cloth": "#7a5a3a",
+   "trim": "#c9a25a",
+   "pants": "#4a3f5c",
+   "boots": "#3a2e2e",
+   "extras": [
+    "goggles",
+    "beard"
+   ]
+  },
+  {
+   "id": "aveline",
+   "skin": "fair",
+   "hair": "long",
+   "fringe": "straight",
+   "haircol": "#f3d288",
+   "eyes": "#3b9fd4",
+   "outfit": "dress",
+   "cloth": "#e88aa8",
+   "trim": "#fff3d6",
+   "collar": "#fff3d6",
+   "hat": "crown"
+  },
+  {
+   "id": "morwen",
+   "skin": "pale",
+   "hair": "long",
+   "fringe": "part",
+   "haircol": "#2b2b3d",
+   "eyes": "#8a4ad4",
+   "outfit": "dress",
+   "cloth": "#4a2a5a",
+   "trim": "#c9a25a",
+   "collar": "#c9a25a",
+   "hat": "crown",
+   "cape": "#2e1f3d"
+  },
+  {
+   "id": "cedric",
+   "skin": "fair",
+   "hair": "medium",
+   "fringe": "swept",
+   "haircol": "#8a5a2e",
+   "eyes": "#3f6b9a",
+   "outfit": "coat",
+   "cloth": "#3b4f8a",
+   "trim": "#f3d288",
+   "pants": "#3a3a4a",
+   "boots": "#2e2a3a",
+   "cape": "#8a2a3a"
+  },
+  {
+   "id": "hana",
+   "skin": "light",
+   "hair": "pony",
+   "fringe": "straight",
+   "haircol": "#2b2b3d",
+   "eyes": "#5a3a2e",
+   "outfit": "vest",
+   "cloth": "#5a7a3a",
+   "trim": "#c9a25a",
+   "pants": "#4a5a3a",
+   "boots": "#5a3a2e",
+   "hat": "headband",
+   "hatc": "#d9503f"
+  },
+  {
+   "id": "vlad",
+   "skin": "pale",
+   "hair": "medium",
+   "fringe": "part",
+   "haircol": "#2b2b3d",
+   "eyes": "#d9303f",
+   "outfit": "suit",
+   "cloth": "#2e2a3a",
+   "trim": "#b03a3a",
+   "pants": "#2e2a3a",
+   "boots": "#1f1a28",
+   "cape": "#8a1f2e"
+  },
+  {
+   "id": "ruka",
+   "skin": "brown",
+   "hair": "shaggy",
+   "fringe": "spiky",
+   "haircol": "#d9a03a",
+   "eyes": "#e8973a",
+   "outfit": "rags",
+   "cloth": "#8a6a3a",
+   "pants": "#5a4a3a",
+   "boots": "#4a3a2e",
+   "extras": [
+    "catears"
+   ]
+  },
+  {
+   "id": "goldie",
+   "skin": "light",
+   "hair": "bob",
+   "fringe": "swept",
+   "haircol": "#f3c24a",
+   "eyes": "#c98a2a",
+   "outfit": "coat",
+   "cloth": "#c98a2a",
+   "trim": "#fff3d6",
+   "pants": "#6b4a2e",
+   "boots": "#5a3a2e",
+   "hat": "beret",
+   "hatc": "#8a3a2a"
+  },
+  {
+   "id": "fenna",
+   "skin": "fair",
+   "hair": "twin",
+   "fringe": "straight",
+   "haircol": "#7ac25a",
+   "eyes": "#3f8542",
+   "outfit": "dress",
+   "cloth": "#6bb061",
+   "trim": "#fff3d6",
+   "collar": "#fff3d6",
+   "extras": [
+    "flower"
+   ]
+  },
+  {
+   "id": "jax",
+   "skin": "deep",
+   "hair": "short",
+   "fringe": "open",
+   "haircol": "#2b2b3d",
+   "eyes": "#5a4a3a",
+   "outfit": "coat",
+   "cloth": "#5a5a4a",
+   "trim": "#c9a25a",
+   "pants": "#3a3a3a",
+   "boots": "#2e2a2a",
+   "extras": [
+    "eyepatch"
+   ]
+  },
+  {
+   "id": "sterling",
+   "skin": "light",
+   "hair": "short",
+   "fringe": "part",
+   "haircol": "#8a8a9a",
+   "eyes": "#5a6b7a",
+   "outfit": "suit",
+   "cloth": "#3a3f5a",
+   "trim": "#b03a3a",
+   "pants": "#3a3f5a",
+   "boots": "#1f1a28",
+   "hat": "tophat",
+   "hatc": "#2e2a3a",
+   "extras": [
+    "glasses"
+   ]
+  },
+  {
+   "id": "bjorn",
+   "skin": "light",
+   "hair": "shaggy",
+   "fringe": "part",
+   "haircol": "#c8642a",
+   "eyes": "#3f6b9a",
+   "outfit": "vest",
+   "cloth": "#6b4a2e",
+   "trim": "#8a8a9a",
+   "pants": "#4a3f3a",
+   "boots": "#3a2e2e",
+   "extras": [
+    "beard"
+   ]
+  },
+  {
+   "id": "tala",
+   "skin": "brown",
+   "hair": "long",
+   "fringe": "swept",
+   "haircol": "#2e6a9a",
+   "eyes": "#4ac0d4",
+   "outfit": "robe",
+   "cloth": "#2e8a9a",
+   "trim": "#fff3d6",
+   "belt": true,
+   "beltc": "#f3d288",
+   "extras": [
+    "flower"
+   ]
+  },
+  {
+   "id": "dayang",
+   "skin": "tan",
+   "hair": "long",
+   "fringe": "straight",
+   "haircol": "#dfe4ea",
+   "eyes": "#7a9ad4",
+   "outfit": "armor",
+   "cloth": "#4a5a8a",
+   "pants": "#3a3f5a",
+   "boots": "#2e2a3a",
+   "hat": "headband",
+   "hatc": "#f3d288",
+   "cape": "#2e3a6b"
+  },
+  {
+   "id": "lumi",
+   "skin": "fair",
+   "hair": "bob",
+   "fringe": "straight",
+   "haircol": "#fff3d6",
+   "eyes": "#e8a83a",
+   "outfit": "robe",
+   "cloth": "#f3e6c8",
+   "trim": "#e8a83a",
+   "belt": true,
+   "beltc": "#e8a83a",
+   "hat": "hood",
+   "hatc": "#e9dcc0"
+  },
+  {
+   "id": "kit",
+   "skin": "light",
+   "hair": "medium",
+   "fringe": "spiky",
+   "haircol": "#d9503f",
+   "eyes": "#3b9fd4",
+   "outfit": "coat",
+   "cloth": "#8a3a2a",
+   "trim": "#f3d288",
+   "pants": "#4a3f3a",
+   "boots": "#3a2e2e",
+   "hat": "tricorn",
+   "hatc": "#3a2e3e",
+   "goggles": true
+  },
+  {
+   "id": "rosalind",
+   "skin": "fair",
+   "hair": "twin",
+   "fringe": "swept",
+   "haircol": "#e88aa8",
+   "eyes": "#d4508a",
+   "outfit": "dress",
+   "cloth": "#fff3d6",
+   "trim": "#e88aa8",
+   "collar": "#e88aa8",
+   "hat": "ribbon",
+   "hatc": "#e0566a"
+  }
+ ],
+ "classes": {
+  "W": {
+   "outfit": "armor",
+   "cloth": "#9aa6b4",
+   "pants": "#4a4a5c",
+   "boots": "#5a5a68",
+   "cape": "#b03a3a"
+  },
+  "M": {
+   "outfit": "robe",
+   "cloth": "#4a3a8a",
+   "trim": "#f3d288",
+   "hat": "witch",
+   "hatc": "#3a2e74",
+   "belt": true,
+   "beltc": "#f3d288"
+  },
+  "T": {
+   "outfit": "vest",
+   "cloth": "#3a2e4a",
+   "trim": "#8a4a9a",
+   "pants": "#2e2a3a",
+   "boots": "#3a2e3e",
+   "extras": [
+    "scarf"
+   ],
+   "scarfc": "#5a3a6b"
+  },
+  "C": {
+   "outfit": "robe",
+   "cloth": "#fff3d6",
+   "trim": "#e8a83a",
+   "collar": "#e8a83a",
+   "belt": true,
+   "beltc": "#e8a83a",
+   "hat": "hood",
+   "hatc": "#e9dcc0"
+  },
+  "AR": {
+   "outfit": "vest",
+   "cloth": "#3f8542",
+   "trim": "#c9a25a",
+   "pants": "#6b5a3a",
+   "hat": "hood",
+   "hatc": "#4f9140"
+  },
+  "VA": {
+   "outfit": "suit",
+   "cloth": "#2e2a3a",
+   "trim": "#b03a3a",
+   "pants": "#2e2a3a",
+   "boots": "#1f1a28",
+   "cape": "#8a1f2e"
+  },
+  "TA": {
+   "outfit": "rags",
+   "cloth": "#8a6a3a",
+   "pants": "#5a4a3a",
+   "extras": [
+    "catears"
+   ]
+  },
+  "ME": {
+   "outfit": "coat",
+   "cloth": "#c98a2a",
+   "trim": "#fff3d6",
+   "pants": "#6b4a2e",
+   "hat": "beret",
+   "hatc": "#8a3a2a"
+  },
+  "AP": {
+   "outfit": "dress",
+   "cloth": "#6bb061",
+   "trim": "#fff3d6",
+   "collar": "#fff3d6",
+   "extras": [
+    "flower",
+    "glasses"
+   ]
+  },
+  "GU": {
+   "outfit": "coat",
+   "cloth": "#5a5a4a",
+   "trim": "#c9a25a",
+   "pants": "#3a3a3a",
+   "hat": "tricorn",
+   "hatc": "#3a2e3e",
+   "goggles": true
+  },
+  "BS": {
+   "outfit": "vest",
+   "cloth": "#6b4a2e",
+   "trim": "#8a8a9a",
+   "pants": "#4a3f3a",
+   "extras": [
+    "goggles"
+   ]
+  },
+  "GD": {
+   "outfit": "armor",
+   "cloth": "#c9a25a",
+   "pants": "#5a4a3a",
+   "boots": "#6b5a3a",
+   "hat": "helmet",
+   "plume": "#3b6fc4"
+  },
+  "CA": {
+   "outfit": "coat",
+   "cloth": "#3f6b5a",
+   "trim": "#f3d288",
+   "pants": "#5a4a3a",
+   "hat": "beret",
+   "hatc": "#2e5a4a",
+   "extras": [
+    "scarf"
+   ],
+   "scarfc": "#e8973a"
+  },
+  "WF": {
+   "outfit": "coat",
+   "cloth": "#8a6a4a",
+   "trim": "#c9a25a",
+   "pants": "#5a4a3a",
+   "cape": "#5a4a3a",
+   "hat": "hood",
+   "hatc": "#6b5a4a"
+  },
+  "SG": {
+   "outfit": "robe",
+   "cloth": "#2e3f74",
+   "trim": "#f3d288",
+   "belt": true,
+   "beltc": "#f3d288",
+   "hat": "witch",
+   "hatc": "#1f2a5a",
+   "cape": "#1f2a5a"
+  },
+  "GE": {
+   "outfit": "robe",
+   "cloth": "#7a6a3a",
+   "trim": "#7ac25a",
+   "belt": true,
+   "beltc": "#4a6b3a",
+   "extras": [
+    "flower"
+   ]
+  },
+  "CH": {
+   "outfit": "robe",
+   "cloth": "#5a3a6b",
+   "trim": "#9fd8ff",
+   "belt": true,
+   "beltc": "#9fd8ff",
+   "hat": "hood",
+   "hatc": "#3a2a4a",
+   "extras": [
+    "glasses"
+   ]
+  },
+  "HE": {
+   "outfit": "rags",
+   "cloth": "#8a8a7a",
+   "pants": "#5a5a4a",
+   "hat": "hood",
+   "hatc": "#6b6b5a",
+   "extras": [
+    "beard"
+   ]
+  },
+  "PI": {
+   "outfit": "robe",
+   "cloth": "#e9dcc0",
+   "trim": "#8a6a4a",
+   "belt": true,
+   "beltc": "#8a6a4a",
+   "hat": "headband",
+   "hatc": "#e8a83a",
+   "cape": "#8a6a4a"
+  },
+  "BA": {
+   "outfit": "coat",
+   "cloth": "#b03a5a",
+   "trim": "#f3d288",
+   "pants": "#4a3a5a",
+   "hat": "beret",
+   "hatc": "#3b6fc4",
+   "extras": [
+    "scarf"
+   ],
+   "scarfc": "#f3d288"
+  }
+ }
+}
