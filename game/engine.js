@@ -90,6 +90,7 @@ function*chunkWork(cx,cy){
   if(cfg.mode==='earth'){const m=mod(cx,WW/C);if(m!==cx){const c=yield*chunkWork(m,cy),o=(cx-m)*C;for(const p of c.props)p.x+=o;return c}}
   const ox=cx*C,oy=cy*C,G=4,pad=FACE+4,gw=C/G+1,gh=(C+pad)/G+2,E=new Float32Array(gw*gh);
   for(let j=0;j<gh;j++){for(let i=0;i<gw;i++)E[j*gw+i]=height(ox+i*G,oy-pad+j*G);if(j%6===5)yield}
+  const BK=yield*rxBank(ox,oy,E,gw,gh,pad);
   const hW=C,F=new Float32Array(C*(C+pad+1));
   for(let y=0;y<C+pad+1;y++){const j=y>>2,v=(y&3)/4;for(let x=0;x<C;x++){const i=x>>2,u=(x&3)/4,q=j*gw+i,a=E[q],b=E[q+1],c=E[q+gw],d=E[q+gw+1];F[y*hW+x]=(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}}
   const LD=rxLand(ox,oy,C);yield;
@@ -111,7 +112,11 @@ function*chunkWork(cx,cy){
       else{const sh=sea+.05+noise(wx/40,wy/40,34)*.02,sw=(e-sh)/.03+.5;
         if(sw<1.15){c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0]}
         if(sw>-.15){const n=gAt(LAWN,x,y)+(r-.5)*.12,g=LD.grass(x,y,n<-.14?0:n<.2?1:2,r,r2);c=sw<1.15?rxMix(c,g,sw,r2):r>.985?b.f:g}}
-      if(GR&&GR.used&&!(d&&d<=FACE)&&(e>=sea-.045||GR.plank[(y+RXP)*GR.N+x+RXP])){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g)c=g}
+      // the bank: its width wavers, and it fades into the land
+      let bd=99,bw=0;if(BK&&e>=sea&&!(d&&d<=FACE)){bd=BK.d(x,y);if(bd<13.5){bw=7.5+noise(wx/26,wy/26,1903)*4.5;const k=(bw-bd)/3+.5;if(k>0){const q=rxBankC(LD.one?LD.b0:LD.kind(x,y,r2),BK.sea(x,y),bd,wx,wy,r);c=k>=1.15?q.slice():rxMix(c,q,k,r2).slice()}}}
+      if(GR&&GR.used&&!(d&&d<=FACE)&&(e>=sea-.045||GR.plank[(y+RXP)*GR.N+x+RXP])){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g){const k=GR.K[(y+RXP)*GR.N+x+RXP];if(bd<13.5&&k!==1&&k!==6&&!GR.plank[(y+RXP)*GR.N+x+RXP]){
+        // fields and yards stop before the bank, paving ends in a stone edge
+        if(k===2||k===3)c=bd<2?[118,104,98]:bd<3.4?[206,196,184]:g;else c=rxMix(c,g,(bd-bw-1)/3,r2).slice()}else c=g}}
       if(d>FACE)c=[c[0]*.78,c[1]*.78,c[2]*.78]}
     D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}}
   yield;bg.putImageData(im,0,0);if(wet)for(const[g,m]of fi)g.putImageData(m,0,0);yield;

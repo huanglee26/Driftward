@@ -93,3 +93,14 @@ const rxLand=(ox,oy,C)=>{const n=(C>>3)+5,B=new Uint8Array(n*n);for(let j=0;j<n;
     grass:(x,y,s,r,r2)=>{if(one)return BIOMES[B[0]].g[s];mix(x,y);let q=r2,pick=B[0];for(let i=0;i<8;i++){q-=W[i];if(q<0){pick=i;break}}const c=BIOMES[pick].g[s];out[0]=c[0]*.3;out[1]=c[1]*.3;out[2]=c[2]*.3;for(let i=0;i<8;i++)if(W[i]>0){const g=BIOMES[i].g[s];out[0]+=g[0]*W[i]*.7;out[1]+=g[1]*W[i]*.7;out[2]+=g[2]*W[i]*.7}return out}}};
 /* two colours, stepped with grain: w 0 gives a, 1 gives b */
 const _rm=[0,0,0],rxMix=(a,b,w,r)=>{w=clamp(floor((w+(r-.5)*.3)*5+.5)/5,0,1);for(let v=0;v<3;v++)_rm[v]=a[v]+(b[v]-a[v])*w;return _rm};
+
+/* ---------- banks ---------- */
+/* The owner's rule: sand or dirt surrounds every body of water. rxBank measures how far each spot of a chunk is from water (up to 12 pixels), from the
+   heights already sampled (E, gw wide, starting at oy - pad) and a ring of new ones, so that banks also meet across chunks. null when there is no water. */
+function*rxBank(ox,oy,E,gw,gh,pad){const M=3,n=33+M*2,A=new Float32Array(n*n),sea=cfg.sea;let wet=false;for(let j=0;j<n;j++){for(let i=0;i<n;i++){const a=i-M,b=(j-M)+pad/4,v=a>=0&&a<gw&&b>=0&&b<gh?E[b*gw+a]:height(ox+(i-M)*4,oy+(j-M)*4);A[j*n+i]=v;if(v<sea)wet=true}if(j%8===7)yield}
+  if(!wet)return null;const D=new Float32Array(33*33).fill(14),S=new Float32Array(33*33);for(let j=0;j<33;j++){for(let i=0;i<33;i++){const o=(j+M)*n+i+M,v=A[o];let d=14;if(v<sea)d=0;else for(let b=-M;b<=M;b++)for(let a=-M;a<=M;a++){const w=A[o+b*n+a];if(w<sea)d=min(d,hypot(a,b)*4*(v-sea+1e-5)/(v-w+1e-5))}D[j*33+i]=d}if(j%11===10)yield}
+  for(let j=0;j<33;j+=4)for(let i=0;i<33;i+=4)S[j*33+i]=cfg.mode==='earth'?clamp((260-abs(shoreAt(ox+i*4,oy+j*4)))/90,0,1):1;yield;const at=(G,x,y)=>{const i=x>>2,j=y>>2,u=(x&3)/4,v=(y&3)/4,q=j*33+i;return(G[q]*(1-u)+G[q+1]*u)*(1-v)+(G[q+33]*(1-u)+G[q+34]*u)*v};
+  const sAt=(x,y)=>{const i=x>>4,j=y>>4,u=(x&15)/16,v=(y&15)/16,q=(j*33+i)*4;return(S[q]*(1-u)+S[q+4]*u)*(1-v)+(S[q+132]*(1-u)+S[q+136]*u)*v};return{d:(x,y)=>at(D,x,y),sea:sAt}}
+/* what banks are made of: sand by the sea and in open country, earth in woods and cold lands. [wet edge, dark, light] */
+const RXBK=[[[186,150,104],[206,174,122],[224,196,146]],[[110,82,60],[138,104,74],[160,124,90]],[[178,132,78],[204,158,98],[222,180,118]],[[150,160,176],[178,188,202],[204,214,226]],[[201,170,116],[227,201,141],[239,217,160]],[[120,84,56],[150,108,72],[174,132,92]],[[166,130,82],[192,158,104],[212,180,124]],[[128,118,106],[152,142,126],[174,164,146]]];
+const _bk=[0,0,0],rxBankC=(b,sea,d,x,y,r)=>{const B=RXBK[b],n=noise(x/14,y/9,1901)+r*.35>.18?2:1,k=d<2.6?0:n,q=k?SAND[k-1]:WET;if(H(floor(x/3),floor(y/3),1902)>.982)return r<.5?[172,166,160]:[146,140,138];for(let i=0;i<3;i++)_bk[i]=B[k][i]+(q[i]-B[k][i])*sea;return _bk};

@@ -73,10 +73,9 @@ const MDGX=92,MDGY=74;
 const mdPlot=(t,p,i,j)=>{p.plots??=new Map();const k=i*999+j;let r=p.plots.get(k);if(r===undefined){const u=(i+.5)*MDGX,v=(j+.5)*MDGY;r=H(t.i*131+i,j,1470)<.36&&townQ(t,t.x+u,t.y+v)>.62&&[[0,0],[-34,-25],[34,-25],[-34,25],[34,25]].every(([a,b])=>mdNear(p,u+a,v+b)[0]>4)&&shoreAt(t.x+u,t.y+v)>90;p.plots.set(k,r)}return r};
 const mdPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y,p=mdPlan(t);if(p.hm)return hmPart(t,p,q,u,v);if(q>=1&&hypot(u,v*1.2)>t.core){const n=mdNear(p,u,v);return n[0]<0&&(n[1]===2&&hypot(u,v)<p.Re+12||n[1]===11&&q<1.1)?n[1]:0}if(mdSquare(t,p,u,v))return 1;const n=mdNear(p,u,v),d=n[0];if(d<0)return n[1];
   // garden plots on the outskirts
-  if(q>.6&&d>9&&!p.snow){const i=floor(u/MDGX),j=floor(v/MDGY),a=u-i*MDGX,b=v-j*MDGY;if(a>9&&a<MDGX-9&&b>8&&b<MDGY-8&&mdPlot(t,p,i,j))return 8}return 4};
+  if(q>.55&&d>3&&!p.snow){const i=floor(u/MDGX),j=floor(v/MDGY),a=u-i*MDGX,b=v-j*MDGY;if(a>9&&a<MDGX-9&&b>8&&b<MDGY-8&&mdPlot(t,p,i,j))return 8}return 4};
 /* for height(): is this a main street or a pier, which must stay above water? */
 const mdDry=(t,x,y)=>{const n=mdNear(mdPlan(t),x-t.x,y-t.y);return n[0]<3&&n[1]===2?.06:n[0]<0&&n[1]===11?.002:0};
-const mdCrop=(t,x,y)=>{const u=x-t.x,v=y-t.y,c=CROPS[floor(H(t.i*131+floor(u/MDGX),floor(v/MDGY),1471)*CROPS.length)];return(H(t.i,floor(u/MDGX),1472)<.5?mod(v,8):mod(u,8))<4?c[0]:c[1]};
 
 /* ---------- things drawn in code ---------- */
 const MDART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el=(f,cx,cy,rx,ry,c)=>{for(let i=-ry;i<=ry;i++){const h=round(rx*sqrt(1-(i/(ry+.5))**2));f(cx-h,cy+i,h*2,1,c)}},A={};

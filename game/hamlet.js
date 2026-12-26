@@ -72,7 +72,7 @@ const hmPlan=t=>{const h=(k,a=0)=>H(t.i,a,1600+k),R=t.rad,X0=t.x,Y0=t.y,Re=R*.86
   const line=(P,step,o={})=>{let k=0;for(const s of[-1,1])for(let i=1+(s>0?1:0);i<P.length-(o.end??0);i+=step){if(h(12,k+++s*50)<(o.skip??.12))continue;beside(P,i,s,o.home)}};
   const put=(s,u,v,r,dep=5,o={})=>{u=round(u);v=round(v);if(!o.force&&!clear(u,v,r,dep,o.m??2))return false;spots.push({s,u,v,r,dep,...o});return true},far=(k,r0,r1)=>{const a=h(13,k)*TAU,r=R*(r0+h(14,k)*(r1-r0));return polar(a,r)};
   const scatter=(s,n,k,r,dep,r0=.3,r1=1,o)=>{for(let i=0,j=0;i<n*4&&j<n;i++){const q=far(k*40+i,r0,r1);if(put(Array.isArray(s)?s[floor(h(15,k*40+i)*s.length)]:s,q[0],q[1],r,dep,o))j++}};
-  const field=(u,v,w,d)=>{const n=fields.length;if(!HMOPEN(u,v+d/2,w/2,d)&&hypot(u,v)<R*1.05&&!homes.some(o=>abs(u-o.u)<w/2+o.r+3&&v+d/2>o.v-24&&v-d/2<o.v+5)&&!fields.some(o=>abs(u-o.u)<(w+o.w)/2+5&&abs(v-o.v)<(d+o.h)/2+5)&&!spots.some(o=>abs(u-o.u)<w/2+o.r+2&&v+d/2>o.v-o.dep-4&&v-d/2<o.v+4)&&[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1]].every(([a,c])=>near(u+a*w/2,v+c*d/2)>3)){fields.push({u,v,w,h:d,c:floor(h(16,n)*CROPS.length),x:h(17,n)<.5});return true}return false};
+  const field=(u,v,w,d)=>{const n=fields.length;if(!HMOPEN(u,v+d/2,w/2,d)&&hypot(u,v)<R*1.2&&!(hypot(u,v)>Re-w/2&&[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].some(([a,c])=>roadAt(X0+u+a*w/2,Y0+v+c*d/2)<5))&&![[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].some(([a,c])=>shoreAt(X0+u+a*w/2,Y0+v+c*d/2)<30||riverAt(X0+u+a*w/2,Y0+v+c*d/2)<16)&&!homes.some(o=>abs(u-o.u)<w/2+o.r+3&&v+d/2>o.v-24&&v-d/2<o.v+5)&&!fields.some(o=>abs(u-o.u)<(w+o.w)/2+5&&abs(v-o.v)<(d+o.h)/2+5)&&!spots.some(o=>abs(u-o.u)<w/2+o.r+2&&v+d/2>o.v-o.dep-4&&v-d/2<o.v+4)&&[[0,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1]].every(([a,c])=>near(u+a*w/2,v+c*d/2)>3)){fields.push({u,v,w,h:d,x:h(17,n)<.5});return true}return false};
   const roads=(w,k,to=()=>[0,0])=>E.map((e,i)=>lane(curve(polar(e,Re+5),to(e),R*.12,20+i),w,k)),yard=(rx,ry,k=12,u0=0,v0=4)=>{p.sq=(u,v)=>((u-u0)/rx)**2+((v-v0)/ry)**2<1+noise(u/14+t.i,v/14,1601)*.45?k:0},open=(n,k=0)=>{const L=[...E];while(L.length<n){const s=L.map(a=>mod(a,TAU)).sort((a,b)=>a-b);let g=0,at=h(18,k)*TAU;s.forEach((a,i)=>{const d=(i+1<s.length?s[i+1]:s[0]+TAU)-a;if(d>g){g=d;at=a+d*(.38+h(19,k+L.length)*.24)}});L.push(at)}return L};
   const A=HMART,C=CITYART,n0=big?1:t.size?.7:.5,flip=h(20)<.5?-1:1;
   ({
@@ -111,13 +111,15 @@ const hmPlan=t=>{const h=(k,a=0)=>H(t.i,a,1600+k),R=t.rad,X0=t.x,Y0=t.y,Re=R*.86
   for(let i=homes.length-1;i>=0;i--)if(homes[i].k!=='stilt'&&onLane(homes[i],1))homes.splice(i,1);for(let i=spots.length-1;i>=0;i--)if(!spots[i].force&&spots[i].m===undefined&&near(spots[i].u,spots[i].v-2)<1)spots.splice(i,1);
   // every village has a few homes
   for(let i=0;i<40&&homes.length<(big?9:t.size?6:4);i++){const q=far(400+i,.35,.95);home(q[0],q[1],p.kind==='camp'?{...homes[0],u:undefined,v:undefined}:{})}
+  // farm villages fill the land around them with fields, others keep a few
+  {const want={farm:big?9:t.size?6:4,mill:big?6:4,row:big?4:2,green:big?3:2,ring:3,oasis:2,fort:big?4:2,shrine:2,fish:1}[p.kind]||0;for(let i=0;i<90&&fields.length<want;i++){const q=far(600+i,p.kind==='fort'?1.02:.42,p.kind==='fort'?1.22:1.12),z=h(34,i);field(round(q[0]),round(q[1]),z<.35?64:z<.75?50:38,z<.3?46:z<.7?38:30)}}
   for(const o of homes)if(o.k==='yurt'||o.k==='tent')o.fl=0;
   mdIndex(p);return p};
 /* the part of a spot: as in midtown.js, and 12 for a trodden yard */
 const hmPart=(t,p,q,u,v)=>{if(q>=1.34)return 0;const n=mdNear(p,u,v);if(n[0]<0)return n[1];if(p.sq){const k=p.sq(u,v);if(k)return k}for(const f of p.fields)if(abs(u-f.u)<f.w/2+noise(v/9,f.u,1604)*3&&abs(v-f.v)<f.h/2+noise(u/9,f.v,1604)*3)return 8;return q<1?4:0};
 /* ground: some villages have paved streets, most have trodden earth in the colour of their land */
 const HMDIRT=[DIRT,DIRT,[[196,158,100],[208,172,114]],[[186,194,206],[172,182,196]],[[190,148,96],[202,162,108]],[[170,124,84],[184,138,94]],[[186,142,88],[200,156,100]],[[168,152,130],[182,166,142]]];
-const hmGround=(t,p,z,x,y,r)=>{if(z===8){const u=x-t.x,v=y-t.y;for(const f of p.fields)if(abs(u-f.u)<f.w/2+4&&abs(v-f.v)<f.h/2+4){const c=CROPS[f.c];return mod(f.x?u:v,8)<4?c[0]:c[1]}return null}
+const hmGround=(t,p,z,x,y,r)=>{if(z===8){const f=fdAt(t,x,y);return f&&fdPix(f,x,y,r)}
   if(z===2&&p.ground==='brick'){const P=STYLES[p.reg].p;return!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1]}const g=H(x>>1,y>>1,1605);return g>.985?RXSTONE[1]:HMDIRT[p.b][noise(x/17,y/13,1606)+r*.25>.1?1:0]};
 const hmProps=(t,p,x0,y0,x1,y1,out)=>{const{reg,snow}=p,A=CITYART,h=(k,a,b=0)=>H(t.i*131+a,b,1650+k),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w)=>height(x,y)>cfg.sea+.015&&height(x-w,y)>cfg.sea+.008&&height(x+w,y)>cfg.sea+.008&&!solidGround(x,y)&&!solidGround(x-w+2,y-8)&&!solidGround(x+w-2,y-8);

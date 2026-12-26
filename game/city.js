@@ -99,7 +99,6 @@ const CITYART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g),g);return c
   A.statue=mk(22,40,f=>{f(1,28,20,12,INK);f(2,29,18,10,'#a19aa1');f(2,35,18,4,'#8f8794');f(7,31,8,3,'#ffd25e');f(6,8,10,21,INK);f(7,14,8,14,'#7fa595');f(12,14,3,14,'#5f8576');f(8,6,6,7,INK);f(9,7,4,5,'#8fb5a5');f(15,3,2,18,INK);f(15,1,2,3,'#c9fbff');f(4,15,3,9,INK)});
   A.crates=mk(26,20,f=>{const b=(x,y,s)=>{f(x,y,s,s,INK);f(x+1,y+1,s-2,s-2,'#c98f52');f(x+1,y+s-4,s-2,2,'#9a6a3a');f(x+(s>>1),y+1,1,s-2,'#9a6a3a')};b(0,8,12);b(13,8,12);b(7,0,10)});
   A.barrels=mk(20,14,f=>{for(const x of[0,10]){f(x+1,0,8,14,INK);f(x,2,10,10,INK);f(x+1,2,8,10,'#a9713c');f(x+1,4,8,1,'#5f5969');f(x+1,9,8,1,'#5f5969');f(x+3,1,2,11,'#c98f52')}});
-  A.hay=mk(22,16,f=>{for(let i=0;i<15;i++){const h=round(10*sqrt(1-((14-i)/15)**2));f(11-h-1,i+1,h*2+2,1,INK);if(i)f(11-h,i+1,h*2,1,i%3===2?'#c9973f':'#e6bd60')}});
   A.bench=mk(18,9,f=>{f(0,0,18,5,INK);f(1,1,16,1,'#c98f52');f(1,3,16,1,'#9a6a3a');f(2,5,2,4,INK);f(14,5,2,4,INK)});
   A.hedge=mk(24,12,f=>{f(0,1,24,11,INK);f(1,2,22,5,'#5aa04f');f(1,7,22,4,'#3a7a44');for(let i=2;i<22;i+=5)f(i,3+(i%2),2,1,'#86c25a');f(6,5,1,1,'#ff8fa3');f(16,4,1,1,'#fff3d6')});
   A.anvil=mk(16,12,f=>{f(0,1,16,5,INK);f(1,2,14,2,'#8f8794');f(1,4,14,1,'#6d6577');f(5,5,6,4,INK);f(3,9,10,3,INK);f(4,10,8,1,'#7b4b3a')});
@@ -122,12 +121,11 @@ const bigPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 
   if(r>p.R1){if(r<p.R1+12)return 5;if(r<p.R1+56)return 2;if(r<p.R2){for(const c of p.cs)if(hypot(u-c.u,(v-c.v)*1.2)<50)return 7;if(abs(abs(u)-abs(v)*1.12)<18)return 2}else if(r<p.R2+26)return 2;
     else if(p.farm){const a=mod(u,BX*2),b=mod(v,BY*2);return a<8||a>BX*2-8||b<7||b>BY*2-7?9:H(floor(u/BX/2),floor(v/BY/2),1210+t.i)<.62?8:4}}
   const s=rxBend(t,u,v),z=rxStreet(t,s[0],s[1]);return r<p.R1&&(z===4||z===10&&hypot(u,v*1.2)<t.core+70)?6:z};
-const CROPS=[[[214,176,84],[190,150,66]],[[120,168,78],[104,122,62]],[[168,122,196],[116,150,84]],[[150,112,74],[128,94,62]],[[196,110,86],[112,136,70]]];
 /* ground colour for a part of any town, or null for the land itself */
 const cityGround=(t,z,x,y,r)=>{if(z===4||!z)return null;if(hmIs(t)&&z!==11)return hmGround(t,mdPlan(t),z,x,y,r);const P=STYLES[isBig(t)?cityPlan(t).reg:loreRegion(t)].p,brick=()=>!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1];
-  if(z===1||z===2)return brick();if(z===3){if(t.size===3)return DIRT[r>.5?1:0];const row=floor(y/5),o=mod(x+(row&1)*3,7);if(!mod(y,5)||!o)return P[1].map(k=>k-13);const k=H(floor((x+(row&1)*3)/7),row,45);return k<.3?P[0]:k<.75?P[1]:P[1].map(k=>k-6)}
-  if(z===5)return PAVE[2];if(z===11)return PLANK[mod(y,5)<1?1:0];if(z===8&&mdIs(t))return mdCrop(t,x,y);if(z===6)return(x>>3)+(y>>3)&1?P[0]:P[1].map(v=>v+5);if(z===7){const u=x-t.x,v=y-t.y,d=floor(hypot(u,v*1.2)/7)&1;for(const c of cityPlan(t).cs){const k=hypot(u-c.u,(v-c.v)*1.2);if(k<50)return k>46?P[2]:floor(k/8)&1?P[0]:P[1]}return d?P[0]:P[1]}
-  if(z===9)return DIRT[r>.5?1:0];const c=CROPS[floor(H(floor((x-t.x)/BX/2),floor((y-t.y)/BY/2),1220+t.i)*CROPS.length)];return(y&7)<4?c[0]:c[1]};
+  if(z===1||z===2)return brick();if(z===3){if(t.size===3)return fdDirt(x,y,r);const row=floor(y/5),o=mod(x+(row&1)*3,7);if(!mod(y,5)||!o)return P[1].map(k=>k-13);const k=H(floor((x+(row&1)*3)/7),row,45);return k<.3?P[0]:k<.75?P[1]:P[1].map(k=>k-6)}
+  if(z===5)return PAVE[2];if(z===11)return PLANK[mod(y,5)<1?1:0];if(z===8){const f=fdAt(t,x,y);return f&&fdPix(f,x,y,r)}if(z===6)return(x>>3)+(y>>3)&1?P[0]:P[1].map(v=>v+5);if(z===7){const u=x-t.x,v=y-t.y,d=floor(hypot(u,v*1.2)/7)&1;for(const c of cityPlan(t).cs){const k=hypot(u-c.u,(v-c.v)*1.2);if(k<50)return k>46?P[2]:floor(k/8)&1?P[0]:P[1]}return d?P[0]:P[1]}
+  if(!fdLane(t,x,y))return null;const a=mod(x-t.x+20,BX*2)-20,b=mod(y-t.y+20,BY*2)-20;return fdDirt(x,y,r,abs(a)<9&&abs(b)>12?a:abs(b)<8&&abs(a)>12?b:99)};
 const waterNear=(x,y)=>shoreAt(x,y)<240||riverAt(x,y)<110;
 /* the name of the part of a large city around a spot, for the screen */
 const districtAt=(t,x,y)=>{if(mdPlanned(t))return mdPlan(t).name;if(!isBig(t))return'';const u=x-t.x,v=y-t.y,p=cityPlan(t),r=hypot(u,v*1.12);return QUARTERS[r<p.R1?'old':r>p.R2+26?'farm':waterNear(x,y)?'harbour':quarterOf(p,u,v)]};

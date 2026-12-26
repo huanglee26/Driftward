@@ -97,3 +97,6 @@ a check is failing or was skipped without saying so.
 - Player text: crisp classic fantasy, cozy, short, with numbers.
 - Old saves must still load (the key is `windmere-2`); every new field in `G` has a default.
 - Battle sounds are real recorded sounds, softened; no synth tones.
+- Sand or dirt surrounds every body of water: sea, lakes, rivers, streams and ponds (the owner, 26 Dec 2026).
+- Ground textures (fields, paving, paths) are never cut off: a pattern ends at its own border, not at a town's edge, a cliff,
+  water or the side of a chunk (the owner, 26 Dec 2026).
