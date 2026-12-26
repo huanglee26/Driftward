@@ -1,31 +1,31 @@
 'use strict';
-/* Base stats by class, stat points, and mana. Loaded after skills.js and before classes.js.
-   100 is the average hero. Every class has the same budget: its seven stats plus 5 for each point of critical chance
-   above 5% come to 700, so classes differ in shape, never in total. Change a row only if it still adds up (the test checks). */
-const SKEYS=['hp','mp','atk','def','mag','mdef','spd','crit'];
-const BASE_ROWS={ //   HP  MP ATK DEF MAG MDEF SPD CRIT
-  W:['Frontline fighter',130,75,128,118,65,92,92,5],
-  GD:['Tank',138,75,95,145,65,104,78,5],
-  BS:['Armoured bruiser',122,78,126,126,68,95,85,5],
-  GU:['Burst marksman',90,85,142,88,75,85,100,12],
-  AR:['Quick marksman',93,90,122,88,78,90,114,10],
-  CA:['Swift scout',90,95,115,88,82,102,118,7],
-  WF:['Hardy skirmisher',118,88,118,100,72,92,112,5],
-  T:['Fast striker',88,88,120,85,78,88,128,10],
-  VA:['Blade and blood magic',102,96,110,90,110,85,107,5],
-  SG:['Long-range caster',80,125,65,78,142,122,88,5],
-  M:['Pure caster',82,130,65,76,150,108,89,5],
-  GE:['Sturdy caster',108,102,72,118,130,92,78,5],
-  CH:['Quick caster',84,122,70,78,128,96,122,5],
-  HE:['Magic-proof survivor',105,109,82,95,112,116,81,5],
-  C:['Healer',98,118,74,92,112,122,84,5],
-  PI:['Holy bruiser',120,96,108,100,84,110,82,5],
-  AP:['Potion caster',95,118,72,92,124,104,95,5],
-  TA:['Party leader',114,95,105,106,88,92,100,5],
-  BA:['Quick support',88,125,78,82,115,92,120,5],
-  ME:['Balanced trader',105,90,110,102,80,88,110,8]};
+/* Base stats by class, stat points, mana and stamina. Loaded after skills.js and before classes.js.
+   100 is the average hero. Every class has the same budget: its eight stats plus 5 for each point of critical chance
+   above 5% come to 800, and mana plus stamina is always 200, so classes differ in shape, never in total. Change a row only if it still adds up (the test checks). */
+const SKEYS=['hp','mp','st','atk','def','mag','mdef','spd','crit'];
+const BASE_ROWS={ //   HP  MP  ST ATK DEF MAG MDEF SPD CRIT
+  W:['Frontline fighter',128,75,125,124,114,60,88,86,5],
+  GD:['Tank',136,75,125,90,142,60,100,72,5],
+  BS:['Armoured bruiser',118,78,122,122,122,64,92,82,5],
+  GU:['Burst marksman',88,85,115,138,85,72,82,100,12],
+  AR:['Quick marksman',90,90,110,122,85,75,87,116,10],
+  CA:['Swift scout',89,95,105,114,87,82,101,117,7],
+  WF:['Hardy skirmisher',116,88,112,116,98,70,90,110,5],
+  T:['Fast striker',85,88,112,117,82,78,86,127,10],
+  VA:['Blade and blood magic',102,96,104,109,89,110,84,106,5],
+  SG:['Long-range caster',86,125,75,66,82,146,128,92,5],
+  M:['Pure caster',88,130,70,66,82,156,114,94,5],
+  GE:['Sturdy caster',109,102,98,72,119,130,92,78,5],
+  CH:['Quick caster',88,122,78,72,82,132,100,126,5],
+  HE:['Magic-proof survivor',108,109,91,82,97,114,118,81,5],
+  C:['Healer',102,118,82,74,96,116,126,86,5],
+  PI:['Holy bruiser',119,96,104,107,99,84,109,82,5],
+  AP:['Potion caster',99,118,82,72,96,128,108,97,5],
+  TA:['Party leader',113,95,105,104,105,87,92,99,5],
+  BA:['Quick support',92,125,75,78,87,122,97,124,5],
+  ME:['Balanced trader',102,90,110,108,101,80,86,108,8]};
 const BASE={};for(const k in BASE_ROWS){const[r,...v]=BASE_ROWS[k];BASE[k]={role:r};SKEYS.forEach((s,i)=>BASE[k][s]=v[i])}
-const STAT={hp:['HP','How much damage you can take'],mp:['MP','Mana for skills, and how fast it returns'],atk:['ATK','Weapon attacks and weapon skills'],def:['DEF','Less damage from attacks'],mag:['MAG','Magic, staff attacks and healing'],mdef:['MDEF','Less damage from monster skills'],spd:['SPD','Faster attacks and movement'],crit:['CRIT','Chance of a critical hit']};
+const STAT={hp:['HP','Health. Adds a little stamina'],mp:['MP','Mana, for magic skills'],st:['ST','Stamina, for physical skills'],atk:['ATK','Weapon attacks and weapon skills'],def:['DEF','Less damage from attacks'],mag:['MAG','Magic, healing, a little mana'],mdef:['MDEF','Less damage from monster skills'],spd:['SPD','Faster attacks and movement'],crit:['CRIT','Chance of a critical hit']};
 const baseOf=k=>G.cls?BASE[G.cls][k]:k==='crit'?5:100;
 
 /* ---------- stat points: 5 to start, 3 a level, 5 more every 10 levels, 10 for each rank ---------- */
@@ -43,29 +43,42 @@ const autoPts=()=>{for(let i=0;i<2000;i++){const l=CLASSES[G.cls].stats.slice().
 const rawStat=k=>(baseOf(k)+ptsIn(k))/100;
 const critOf=()=>(baseOf('crit')+ptsIn('crit')*.3)/100;
 /* the number shown: attack and defence grow with level, as they do in battle */
-const showStat=k=>k==='hp'?maxHp():k==='mp'?maxMp():k==='crit'?round(min(.75,critOf()+M('crit'))*1000)/10+'%':k==='spd'?round(statOf('spd')*100):round(10*statOf(k)*(1+(/def/.test(k)?.14:.22)*(LV-1)));
+const showStat=k=>k==='hp'?maxHp():k==='mp'?maxMp():k==='st'?maxSt():k==='crit'?round(min(.75,critOf()+M('crit'))*1000)/10+'%':k==='spd'?round(statOf('spd')*100):round(10*statOf(k)*(1+(/def/.test(k)?.14:.22)*(LV-1)));
 /* what damage is based on. A third comes from the class's main stats, so tanks and healers can win a fight too. */
 const mainAvg=()=>{const l=CLASSES[G.cls].stats;return l.reduce((n,k)=>n+(k==='crit'?1.15+ptsIn(k)/100:statOf(k)),0)/l.length};
 const powOf=k=>G.cls?statOf(k)*.67+mainAvg()*.33:1;
 const healPow=()=>(1+M('heal'))*(.7+.3*statOf('mag'));
 const atkRate=()=>clamp(1+(statOf('spd')-1)*.6,.85,1.8),moveRate=()=>clamp(1+(statOf('spd')-1)*.35,.88,1.4);
 
-/* ---------- mana ---------- */
-let foughtAt=-99;
-const maxMp=()=>round((100+.5*(LV-1))*statOf('mp'));
-const mpCost=s=>max(1,round((s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(1-min(.5,M('cost')))));
-const addMp=n=>{G.mp=clamp(G.mp+n,0,maxMp())};
-const canPay=s=>G.mp>=mpCost(s);
-const noMana=id=>{const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:.8,n:'Not enough MP',c:'#9fd0ff'})};
-const manaStep=dt=>{addMp(maxMp()*(time-max(foughtAt,hurtAt)<4?.018:.13)*dt)};
-const paintMp=()=>{$('mpb').style.width=clamp(G.mp/maxMp()*100,0,100)+'%';for(let i=0;i<4;i++){const s=SKILLS[G.skills[i][0]];$('s'+i).classList.toggle('dry',!!s&&!canPay(s))}};
+/* ---------- mana for magic, stamina for physical skills ---------- */
+let foughtAt=-99,struckAt=-99;
+/* mana also grows with MAG, stamina with HP */
+const maxMp=()=>round((100+.5*(LV-1))*(statOf('mp')*.7+statOf('mag')*.3));
+const maxSt=()=>round((100+.5*(LV-1))*(statOf('st')*.7+statOf('hp')*.3));
+/* weapon skills, stances, traps and tricks are physical; spells, healing and magical wards are not */
+const PHYS={},isPhys=s=>PHYS[s.id]??=(()=>{if(s.ty==='attack'||WT[s.el]||s.el==='weapon')return true;if(s.ty==='magic'||s.shape==='heal'||/^(barrier|revive)$/.test(s.id))return false;const o=(SKILL_OWN[s.id]||[]).filter(k=>BASE[k]);return o.length?o.every(k=>BASE[k].atk>BASE[k].mag):s.ty==='ailment'&&s.el==='dark'})();
+/* Hard work pays off: draining a pool trains it for good, and its skills cost less. HIDDEN: never show or explain this in the game.
+   G.toil counts pools emptied, [mana, stamina]. Skills spent on a low pool count for more, and practice outside a fight counts for half.
+   10 pools save 2%, 50 save 9%, 200 save 25%, and it never passes 40%. */
+const toilOff=s=>.4*(1-Math.exp(-G.toil[isPhys(s)?1:0]/200));
+const toil=(i,cost,left,full)=>{G.toil[i]+=2*min(1,cost/full)*clamp(1-left/full,0,1)*(time-max(foughtAt,hurtAt)<6?1:.5)};
+const skCost=s=>max(1,round((s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(isPhys(s)?.75:1)*(1-min(.5,M('cost')))*(1-toilOff(s))));
+const costText=s=>skCost(s)+(isPhys(s)?' stamina':' mana');
+const addMp=n=>{G.mp=clamp(G.mp+n,0,maxMp())},addSt=n=>{G.st=clamp(G.st+n,0,maxSt())};
+const canPay=s=>(isPhys(s)?G.st:G.mp)>=skCost(s);
+const pay=s=>{const c=skCost(s);if(isPhys(s)){addSt(-c);toil(1,c,G.st,maxSt())}else{addMp(-c);toil(0,c,G.mp,maxMp())}};
+const refill=()=>{G.hp=maxHp();G.mp=maxMp();G.st=maxSt()};
+const cantPay=s=>{const b=$('s'+G.skills.findIndex(c=>c[0]===s.id)),p=isPhys(s);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:.8,n:p?'Not enough stamina':'Not enough mana',c:p?'#a5ec8f':'#9fd0ff'})};
+/* mana returns slowly in a fight and fast outside one. Stamina returns fast, but only when you stop attacking. */
+const powerStep=dt=>{addMp(maxMp()*(time-max(foughtAt,hurtAt)<4?.018:.13)*dt);if(hero.act&&hero.act.n!=='roll'||hero.dash||hero.leap)struckAt=time;else if(time-struckAt>.8)addSt(maxSt()*.24*dt)};
+const paintPower=()=>{$('mpb').style.width=clamp(G.mp/maxMp()*100,0,100)+'%';$('stb').style.width=clamp(G.st/maxSt()*100,0,100)+'%';for(let i=0;i<4;i++){const s=SKILLS[G.skills[i][0]];$('s'+i).classList.toggle('dry',!!s&&!canPay(s))}};
 
 /* ---------- panels ---------- */
 /* small bars for the class picker, where 100 is the middle */
 const statBars=k=>{const g=E('div','sbars');for(const s of SKEYS){const v=BASE[k][s],d=E('div'),b=E('i','sb'),f=E('u');f.style.width=clamp(s==='crit'?v/15*100:(v-50),4,100)+'%';if(CLASSES[k].stats.includes(s))d.className='main';b.append(f);d.append(E('span','',STAT[s][0]),b,E('b','',s==='crit'?v+'%':v));g.append(d)}return g};
 const statPanel=box=>{const h=E('div','thead'),l=E('div'),r=E('div','pts'),left=E('b');l.append(E('b','','Stats'),E('small','',G.cls?CLASSES[G.cls].name+', '+BASE[G.cls].role.toLowerCase():'Choose a class to spend stat points'));r.append(left,E('small','','stat points'));h.append(l);if(G.cls)h.append(r);box.append(h);const rows=[];
   const sync=()=>{left.textContent=freeStat();for(const f of rows)f()};
-  const done=()=>{G.hp=min(G.hp,maxHp());save();showDot();slow()};
+  const done=()=>{G.hp=min(G.hp,maxHp());paintPower();save();showDot();slow()};
   for(const k of SKEYS){const d=E('div','up srow'+(isMain(k)?' main':'')),t=E('div'),n=E('b'),a=E('em'),v=E('strong'),b=E('button');const top=E('div','stop');n.textContent=STAT[k][0];top.append(n,v,a);t.append(top,E('small','',STAT[k][1]));b.setAttribute('aria-label','Raise '+STAT[k][0]);
     rows.push(()=>{const p=ptsIn(k),c=stepCost(k,p);v.textContent=showStat(k);a.textContent=p?'+'+p:'';b.disabled=freeStat()<c;b.className=b.disabled?'':'go';b.textContent='';b.append(E('span','','+1'),E('small','',c+(c===1?' point':' points')))});
     let tm=0,held=false;const stop=()=>{clearInterval(tm);tm=0};b.onpointerdown=()=>{held=false;stop();const t0=performance.now();tm=setInterval(()=>{if(performance.now()-t0<380)return;held=true;if(!b.isConnected||!raise(k)){stop();done();return}sync()},55)};

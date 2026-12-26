@@ -21,6 +21,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 9. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Stamina for physical skills (Claude, 26 Dec 2026)
 - Mana, base stats for all 20 classes, stat points (Claude, 26 Dec 2026)
 - Classes, ranks, class tree, subclasses and hybrids (Claude, 26 Dec 2026)
 - Skill buttons with gestures, all skills in real time, monster skills, ailments, party spacing, shiny cards (Claude, 26 Dec 2026)

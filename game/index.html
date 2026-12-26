@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 #where{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tgt{display:block;margin-top:7px;font-size:13px;line-height:1.3;color:#ffe7a8}
 #fly[aria-pressed=true]{background:#d9d0ff}
-.bar{height:7px;background:#4a4168;margin-top:6px}.bar i{display:block;height:100%;background:var(--coral)}.bar.m{height:6px;margin-top:3px}.bar.m i{background:#6db4ff}.bar.x{height:4px;margin-top:3px}.bar.x i{background:#ffd25e}
+.bar{height:7px;background:#4a4168;margin-top:6px}.bar i{display:block;height:100%;background:var(--coral)}.bar.m{height:6px;margin-top:3px}.bar.m i{background:#6db4ff}.bar.s i{background:#7fdc6a}.bar.x{height:4px;margin-top:3px}.bar.x i{background:#ffd25e}
 #menu{position:fixed;top:12px;right:12px;display:grid;gap:8px}
 #menu button{width:80px;min-height:44px;border:0;border-radius:6px;background:var(--paper);box-shadow:0 3px 0 var(--ink);font:500 17px 'Pixelify Sans',monospace}
 #menu button:active,.act:active{transform:translateY(2px)}
@@ -48,7 +48,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 @media(max-height:520px) and (max-width:700px){#menu button{width:52px;font-size:14px}#chip{width:186px}}
 </style>
 <canvas id="view" aria-label="Game world"></canvas>
-<div id="chip"><div><b id="biome">Driftward</b><span id="lv"></span></div><span id="where"></span><div class="bar"><i id="hpb"></i></div><div class="bar m"><i id="mpb"></i></div><div class="bar x"><i id="xpb"></i></div><span id="tgt" hidden></span></div>
+<div id="chip"><div><b id="biome">Driftward</b><span id="lv"></span></div><span id="where"></span><div class="bar"><i id="hpb"></i></div><div class="bar m"><i id="mpb"></i></div><div class="bar m s"><i id="stb"></i></div><div class="bar x"><i id="xpb"></i></div><span id="tgt" hidden></span></div>
 <div id="menu"><button id="bMap">Map</button><button id="bSkills">Skills</button><button id="bCards">Cards</button><button id="bHero">Hero</button><button id="bSet">Setup</button><button id="fly">Fly</button></div>
 <div id="bub" hidden></div><div id="no" hidden></div>
 <div id="toast" role="status" hidden></div>
