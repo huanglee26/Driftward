@@ -1,0 +1,17 @@
+name: Test the game
+on:
+  push:
+  pull_request:
+permissions: { contents: read }
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: for f in engine rpg data art; do node --check game/$f.js; done
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 tests/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: test-shots }
