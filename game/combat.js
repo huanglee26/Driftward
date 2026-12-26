@@ -23,9 +23,9 @@ const cap1=s=>s[0].toUpperCase()+s.slice(1);
 const elemOf=k=>ELEM.find(e=>e.k===k);
 
 /* ---------- hero attacks ---------- */
-const startStrike=a=>{const W=curW(),t=WT[W.type],i=time-(hero.cAt??-9)<.42&&hero.cW===W.id?(hero.ci+1)%t.hits.length:0;a.mv=t.hits[i];a.i=i;a.last=i===t.hits.length-1;{const q=hero.haste>0?.75:1;a.d=a.mv.d*q;a.h=a.mv.h*q}a.W=W;hero.ci=i;hero.cW=W.id;return t.far||a.mv.r+4};
+const startStrike=a=>{const W=curW(),t=WT[W.type],i=time-(hero.cAt??-9)<.42&&hero.cW===W.id?(hero.ci+1)%t.hits.length:0;a.mv=t.hits[i];a.i=i;a.last=i===t.hits.length-1;{const q=(hero.haste>0?.75:1)/clamp(statOf('spd'),.9,1.25);a.d=a.mv.d*q;a.h=a.mv.h*q}a.W=W;hero.ci=i;hero.cW=W.id;return t.far||a.mv.r+4};
 const poseT=a=>a.n==='roll'?a.show:a.n==='cast'?(a.show<a.h?a.show/a.h*.24:.24+(a.show-a.h)/(a.d-a.h)*.3):a.show<a.h?a.show/a.h*.1:.1+(a.show-a.h)/(a.d-a.h)*.25;
-const swing=a=>{const h=hero,v=a.mv,t=WT[a.W.type],ang=atan2(h.dy,h.dx),el1=a.W.elem&&elemOf(a.W.elem),cols=el1?el1.c:['#ffffff','#ff9db5','#a8325e'],o={el:a.W.elem,phys:true,brk:1+(t.brk||0),crit:t.crit||0,kb:v.kb};
+const swing=a=>{const h=hero,v=a.mv,t=WT[a.W.type],ang=atan2(h.dy,h.dx),el1=a.W.elem&&elemOf(a.W.elem),cols=el1?el1.c:['#ffffff','#ff9db5','#a8325e'],o={el:a.W.elem,phys:true,basic:true,brk:1+(t.brk||0),crit:t.crit||0,kb:v.kb};
   if(t.far){const g=a.t0&&a.t0.hp>0?a.t0:null;bolts.push({x:h.x+h.dx*9,y:h.y+h.dy*6,z:8,dx:h.dx,dy:h.dy,t:0,g,m:v.m,el:a.W.type,str:a.W.type,v:t.v,c:cols,o});h.vx-=h.dx*(a.W.type==='gun'?110:30);h.vy-=h.dy*(a.W.type==='gun'?110:30);if(a.W.type==='gun'){puff(h.x+h.dx*16,h.y+h.dy*10-6,9,'#ffe9b0',45,14);if(!cfg.calm)cam.shake=1.6}return}
   const sd=(h.dir===2?h.flip:1)*(a.i%2?-1:1);
   if(t.slam){const x=h.x+h.dx*17,y=h.y+h.dy*13;fx.push({k:'ringfx',x,y,t:0,l:.4,c:cols[1]},{k:'crack',x,y,t:0,l:.7,s:floor(random()*99)});puff(x,y,14,'#fff1cf',70,40);if(!cfg.calm)cam.shake=2.6}
@@ -54,7 +54,7 @@ const drawThrust=f=>{const p=f.t/f.l,c=cos(f.a),s=sin(f.a)*.85,a=f.r*max(.1,(p-.
 const maxShield=m=>SHIELDS[m.id]||m.tier+1;
 const chipShield=(s,n)=>{if(s.broke>0||s.hp<=0||s.sh===undefined)return;s.sh=max(0,s.sh-n);if(s.sh)return;s.broke=2.6;s.wind=0;s.lunge=false;zones=zones.filter(z=>z.s!==s);fx.push({k:'num',x:s.x,y:s.y-s.m.box[3]-8,t:0,l:1,n:'Break!',c:'#9fe8ff'},{k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#9fe8ff'},{k:'star',x:s.x,y:s.y-s.m.box[3]*.5,t:0,l:.4,a:.2,c:'#9fe8ff',big:true});puff(s.x,s.y-8,16,'#9fe8ff',70,60);if(!cfg.calm)cam.shake=3};
 const learn=(m,k)=>{if(!m.weak.includes(k))return;const a=G.known[m.id]||(G.known[m.id]=[]);if(!a.includes(k))a.push(k)};
-const knows=(m,k)=>!!G.cards[m.id]||(G.known[m.id]||[]).includes(k);
+const knows=(m,k)=>!!G.cards[m.id]||M('reveal')>0||(G.known[m.id]||[]).includes(k);
 
 /* ---------- monster attacks ----------
    Every attack warns first. lunge: a jump at you. double: two in a row. charge: a straight rush along the marked line.
@@ -96,9 +96,9 @@ const stockOf=t=>{const n=t.cap?8:t.size>5?6:4,top=t.cap?999:t.size>5?560:360,a=
 const swapWeapon=()=>{if(!G.side){open('heroSheet');return}[G.main,G.side]=[G.side,G.main];hero.ci=9;showWeapon();fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:.7,n:curW().name,c:'#fff6e0'});save()};
 const showWeapon=()=>{$('strikeName').textContent=WT[curW().type].n};
 const weaponPanel=(b,again)=>{b.append(E('h3','','Weapons'),E('p','','Carry two. In a fight, hold the attack button and slide to the other weapon.'));
-  for(const w of G.weapons.map(i=>WEAP[i]).filter(Boolean).sort((x,y)=>y.atk-x.atk)){const r=E('div','up'),l=E('div'),q=E('div','two');l.append(E('b','',w.name),E('small','',wText(w)),E('small','',WT[w.type].t));for(const[k,n]of[['main','Main'],['side','Second']]){const u=E('button',G[k]===w.id?'on':'',n);u.setAttribute('aria-pressed',G[k]===w.id);u.onclick=()=>{const o=k==='main'?'side':'main';if(G[o]===w.id)G[o]=G[k];G[k]=w.id;if(!G.main)G.main=w.id;showWeapon();save();again()};q.append(u)}r.append(l,q);b.append(r)}
+  for(const w of G.weapons.map(i=>WEAP[i]).filter(Boolean).sort((x,y)=>y.atk-x.atk)){const r=E('div','up'),l=E('div'),q=E('div','two');l.append(E('b','',w.name),E('small','',wText(w)),E('small',armMul(w.type)<1?'weaker':'',armMul(w.type)<1?round(armMul(w.type)*100)+'% strength for your class':WT[w.type].t));for(const[k,n]of[['main','Main'],['side','Second']]){const u=E('button',G[k]===w.id?'on':'',n);u.setAttribute('aria-pressed',G[k]===w.id);u.onclick=()=>{const o=k==='main'?'side':'main';if(G[o]===w.id)G[o]=G[k];G[k]=w.id;if(!G.main)G.main=w.id;showWeapon();save();again()};q.append(u)}r.append(l,q);b.append(r)}
   const t=here&&here.d<here.t.rad+40&&!hero.fly?here.t:null;b.append(E('h3','',t?t.name+' smithy':'Smithy'));if(!t){b.append(E('p','','Each town sells different weapons. Visit one to buy.'));return}
-  for(const w of stockOf(t)){const r=E('div','up'),l=E('div');l.append(E('b','',w.name),E('small','',wText(w)),E('small','',WT[w.type].t));const have=owns(w.id),u=E('button',!have&&G.lum>=w.price?'go':'',have?'Owned':w.price+' Lumens');u.disabled=have||G.lum<w.price;u.onclick=()=>{G.lum-=w.price;takeWeapon(w.id);say('Bought '+w.name+'.');save();again()};r.append(l,u);b.append(r)}};
+  for(const w of stockOf(t)){const r=E('div','up'),l=E('div');l.append(E('b','',w.name),E('small','',wText(w)),E('small','',WT[w.type].t));const have=owns(w.id),pr=round(w.price*(1-min(.4,M('shop')))),u=E('button',!have&&G.lum>=pr?'go':'',have?'Owned':pr+' Lumens');u.disabled=have||G.lum<pr;u.onclick=()=>{G.lum-=pr;takeWeapon(w.id);say('Bought '+w.name+'.');save();again()};r.append(l,u);b.append(r)}};
 
 /* the line under the health bar: who you fight and what you know about it */
 const showTarget=()=>{let b=null,bd=150;for(const s of foes)if(s.mad&&s.hp>0&&!s.gone){const d=hypot(s.x-hero.x,s.y-hero.y);if(d<bd){bd=d;b=s}}const q=$('tgt');q.hidden=!b;if(b)q.textContent=b.m.name+': weak to '+b.m.weak.map(k=>knows(b.m,k)?(k==='thunder'?'storm':k):'?').join(', ')};

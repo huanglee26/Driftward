@@ -1,0 +1,116 @@
+'use strict';
+/* Classes, ranks, the class tree, subclasses and hybrids, after Wake Me There's design. Loaded before rpg.js, which starts the game.
+   Anyone can use any skill. Skills of your own classes are at full strength; others are weaker and recharge slower
+   until Skill Generalist and Skill Mastery. The same goes for weapons, with Jack of All Trades and Weapons Master. */
+
+const CKEYS=Object.keys(CLASSES).sort((a,b)=>CLASSES[a].ring-CLASSES[b].ring);
+const RANKS=['Novice','Class','Master','Legend'],RANK_LV=[1,10,30,60],TREE_CAP=300;
+/* trials: what each rank asks for, counted from the moment you took the rank before */
+const TRIALS=[null,[['wins',25,'Defeat 25 monsters']],[['big',5,'Defeat 5 Great or Legendary monsters'],['seals',10,'Seal 10 cards']],[['leg',5,'Defeat 5 Legendary monsters'],['opened',10,'Open 10 treasure chests']]];
+const FEATS=[['seen','Towns visited',[3,8,15,30,50,80,120,200]],['wins','Monsters defeated',[50,150,400,800,1500,3000,5000,9000]],['kinds','Kinds sealed',[5,15,30,60,100,160,230,340]],['opened','Chests opened',[3,10,25,50,80,120,180,250]],['trips','Destinations reached',[2,6,12,25,40,60,90,130]]];
+const featNow=k=>k==='seen'?Object.keys(G.seen).length:k==='kinds'?Object.keys(G.cards).filter(i=>MONS[i]).length:G[k];
+const featPts=()=>FEATS.reduce((n,f)=>n+f[2].filter(q=>featNow(f[0])>=q).length*2.5,0);
+const treePts=()=>floor(min(TREE_CAP,min(LV,100)*2+floor(max(0,LV-100)/2)+featPts()));
+const myRank=()=>G.ranks[G.cls]||0;
+const mySub=()=>G.subs[G.cls]||'';
+const ownNodes=()=>G.tree[G.cls]||[];
+const pairOf=(a,b)=>CLASSES[a].ring<CLASSES[b].ring?a+'|'+b:b+'|'+a;
+
+/* ---------- effects ---------- */
+const MTXT={hp:'HP',atk:'ATK',def:'DEF',mag:'MAG',mdef:'MDEF',spd:'SPD',crit:'Critical chance',all:'All stats',dmg:'Damage',basic:'Weapon attack damage',skill:'Skill damage',weak:'Weakness damage',critDmg:'Critical damage',opener:'Damage to foes at full HP',finish:'Damage to foes below 25% HP',marked:'Damage to marked foes',heal:'Healing',pet:'Party damage',xp:'EXP',lum:'Lumens found',seal:'Seal chance',buffLen:'Buff duration',ailRes:'Ailment resistance',stch:'Ailment chance',eva:'Evasion',counter:'Counterattack chance',steal:'Chance to steal Lumens',pierce:'DEF ignored',drops:'Weapon drop chance'};
+const WHEN={low:'below half HP',night:'at night',wet:'in rain or snow',ward:'while warded',pet:'with a monster in your party'};
+const pc=v=>{const n=round(v*1000)/10;return(n>=0?'+':'')+n+'%'};
+const mText=l=>l.map(([k,v,w])=>{const t=k==='cdr'?'Skill cooldowns −'+round(v*1000)/10+'%':k==='shop'?'Smithy prices −'+round(v*100)+'%':k==='refine'?'Training costs −'+round(v*100)+'%':k==='drain'?'Restores '+round(v*500)/1+'% of damage dealt as HP':k==='killHeal'?'Defeating a foe restores '+round(v*100)+'% HP':k==='killCd'?'Defeating a foe cuts cooldowns by 1 second':k==='regen'?'Restores '+round(v*1000)/10+'% HP each second':k==='surv'?'Endures one deadly blow every 60 seconds':k==='wind2'?'Restores '+round(v*100)+'% HP when below 30%, every 45 seconds':k==='reveal'?'Reveals every weakness':k==='firstcrit'?'The first hit on a foe is always critical':k==='shred'?'Critical hits break 1 more shield':k==='splash'?round(v*100)+'% of weapon damage splashes to nearby foes':k==='noBlind'?'Immune to Blind':k==='noSlow'?'Immune to Slow':k==='noSilence'?'Immune to Silence':(MTXT[k]||k)+' '+pc(v);return t+(w?' '+WHEN[w]:'')}).join('. ')+'.';
+const whenOn=w=>!w||(w==='low'?G.hp<maxHp0()*.5:w==='night'?isNight():w==='wet'?/rain|snow/.test(weatherNow().k):w==='ward'?hero.ward>0&&hero.wardT>0:w==='pet'?G.team.some(t=>t.k==='c'):true);
+let MODS={},SKTREE={},TREEF={gen:0,arms:0,hyb:'',ultPow:0,ultCd:0,twin:false};
+const M=k=>{let n=0;const l=MODS[k];if(l)for(const[v,w]of l)if(whenOn(w))n+=v;return n};
+const BIG7=new Set(['hp','atk','def','mag','mdef','spd']);
+const statOf=k=>(G.cls?CLASSES[G.cls].base[k]:1)*(1+M(k)+M('all')+(G.cls?myRank()*.04:0));
+const maxHp0=()=>round(100*(1+.14*(LV-1))*(G.cls?CLASSES[G.cls].base.hp:1)*(1+(MODS.hp||[]).concat(MODS.all||[]).reduce((n,[v,w])=>n+(w?0:v),0)+(G.cls?myRank()*.04:0)));
+
+/* ---------- limits for skills and weapons outside your classes ---------- */
+const inClass=id=>{if(!G.cls)return false;const o=SKILL_OWN[id]||[],s=mySub();return o.includes(G.cls)||!!s&&TREEF.sub&&o.includes(s)||!!TREEF.hyb&&HYBRIDS[TREEF.hyb]&&(HYBRIDS[TREEF.hyb][5].includes(id)||HYBRIDS[TREEF.hyb][6]===id)};
+const OFF_POW=[.75,.88,1],OFF_CD=[1.25,1.12,1],OFF_ARM=[.6,.8,1];
+const skMul=s=>{const t=SKTREE[s.id],r=t?.rank||1,f=G.forks[s.id];return(inClass(s.id)?1:OFF_POW[TREEF.gen])*(r>2?1.3:r>1?1.15:1)*(f==='p'&&t?.fork?1.25:1)*(s.ult?1+TREEF.ultPow:1)*(t?.part||1)};
+const skCd=s=>{const t=SKTREE[s.id],r=t?.rank||1,q=TREEF.quick&&t?.sub?.9:1;return(inClass(s.id)?1:OFF_CD[TREEF.gen])*(r>2?.85:r>1?.92:1)*q*(s.ult?1-TREEF.ultCd:1)*(1-min(.4,M('cdr')))};
+const armMul=type=>{if(!G.cls)return 1;const s=TREEF.sub?mySub():'';return CLASSES[G.cls].arms.includes(type)?1:s&&CLASSES[s].arms.includes(type)?(TREEF.twin?1.1:1):OFF_ARM[TREEF.arms]};
+let EFF={};const effSkill=id=>{const s=SKILLS[id];if(!s||G.forks[id]!=='r'||!SKTREE[id]?.fork)return s;return EFF[id]??={...s,size:/arc|bolt|fan|barrage|chain|flurry/.test(s.shape)?s.size:s.size*1.3,range:s.range*1.2}};
+
+/* ---------- the tree ---------- */
+const TX={j:46,t:124,y:202,r:280,st:358,sy:436},ROW=66;
+const statN=(k,v)=>k==='cdr'?['Cooldowns −'+round(v*70)/1+'%'.replace('%%','%'),[['cdr',v*.7]]]:[(MTXT[k]==='Critical chance'?'Critical':MTXT[k])+' +'+round(v*100)+'%',[[k,v]]];
+const nodeMemo={};
+const treeNodes=(main,sub)=>nodeMemo[main+sub]??=(()=>{const D=CLASSES[main],X=TX,out=[],add=(id,line,x,row,name,fx,cost,links,o={})=>out.push({id,line,x,row,name,fx,cost,links,need:0,...o});
+  const lines=(C,P,xt,xy,dr,root,lt,ly,half)=>{const cs=C.stats,pay=c=>half&&c?max(1,floor(c/2)):c,sn=(k,v)=>statN(k,v),S=C.skills.map(i=>SKILLS[i]);
+    const misc=[sn(cs[0],.03),sn(cs[1],.03),sn(cs[2],.03),C.sp[0],sn(cs[0],.05),sn(cs[1],.05),sn(cs[2],.05),C.sp[1],sn(cs[0],.08),sn(cs[1],.08),sn(cs[2],.08),[C.cap,[['all',.05]]]],mc=[0,2,2,3,2,2,3,3,3,3,3,5];
+    misc.forEach((m,i)=>add(P+'t'+(i+1),lt,xt,i+1+dr,m[0],mText(m[1]),pay(mc[i]),[i?P+'t'+i:root],{mods:m[1],special:i===3||i===7||i===11}));
+    const L=[[0,1,0],[0,2,2],[1,1,2],[1,2,2],[2,1,2],[2,2,2],[3,1,2],[3,2,2],[0,'f',3,2],[1,'f',3,2],[4,1,3],[4,2,2],[2,'f',3,2],[3,'f',3,2],[0,3,3,2],[1,3,3,2],[2,3,3,2],[3,3,3,2],[5,1,4,3],[5,2,3,3]];
+    L.forEach(([k,r,c,nd],i)=>{const s=S[k];add(P+'y'+(i+1),ly,xy,i+1+dr,r==='f'?s.name+' Evolution':s.name+(r>1?' '+'I'.repeat(r):''),r===1?s.text:r==='f'?'Choose one: 25% stronger, or wider and longer reach.':(r===2?'15% stronger, cooldown −8%.':'30% stronger, cooldown −15%.'),pay(c),[i?P+'y'+i:root],{need:nd||0,skill:s.id,rank:r})});
+    if(!half){add('y21',ly,xy,21,'Ultimate+','Your ultimates are 25% stronger.',4,['y20'],{need:3,ultPow:.25});add('y22',ly,xy,22,'Ultimate++','Your ultimates recharge 25% faster.',5,['y21'],{need:3,ultCd:.25})}
+    const xm=(xt+xy)/2,way=(id,row,n,fx,l,m,nd)=>add(P+id,'x',xm,row+dr,n,fx,1,l,{mods:m,need:nd||0});const w1=[[cs[0]==='cdr'?'cdr':cs[0],.02]],w2=[[cs[1],.02]];
+    way('x1',3.5,'First Waystone','A road between '+S[1].name+' and '+C.sp[0][0]+'. '+mText(w1),[P+'y3',P+'t4'],w1);way('x2',7.5,'Special Waystone','A road between '+S[3].name+' and '+C.sp[1][0]+'. '+mText(w2),[P+'y7',P+'t8'],w2);way('x5',15.5,'Legend Waystone','A road between '+C.cap+' and '+S[5].name+'. '+mText(w1),[P+'t12',P+'y19'],w1,3)};
+  add('w','w',X.y,0,D.name,'Your main class.',0,[],{root:1});lines(D,'',X.t,X.y,0,'w','t','y',false);
+  add('j1','j',X.j,2,'Skill Generalist','Skills outside your classes: 88% strength, cooldown +12%.',3,['w'],{gen:1});add('j2','j',X.j,5,'Jack of All Trades','Weapons outside your classes: 80% strength.',3,['j1'],{arms:1});add('j3','j',X.j,8,'Skill Mastery','Skills outside your classes work at full strength.',5,['j2'],{gen:2,need:2});add('j4','j',X.j,11,'Weapons Master','Every weapon works at full strength.',5,['j3'],{arms:2,need:2});
+  add('r1','r',X.r,1,'Adaptable','Subclass effects +5%.',0,['w'],{adapt:1});add('r2','r',X.r,2,'Quick Study','Subclass skill cooldowns −10%.',2,['r1'],{quick:1});add('r3','r',X.r,3,'Spirit Anchor','Binds one subclass to your class. Bind or change it in any town.',2,['r2'],{anchor:1});
+  const w3=[[D.stats[2],.02]];add('x3','x',(X.y+X.r)/2,4.5,'Anchor Waystone','A road between '+SKILLS[D.skills[2]].name+' II and the Spirit Anchor. '+mText(w3),1,['y6','r3'],{mods:w3});
+  if(sub){const B=CLASSES[sub],pk=pairOf(main,sub),h=HYBRIDS[pk],sp='s:'+sub+':',hp='h:'+pk+':';add(sp+'w','v',X.sy,3,B.name,'Your subclass. Its nodes cost half the points.',0,['r3'],{subroot:1});lines(B,sp,X.st,X.sy,3,sp+'w','v','v',true);
+    const st=v=>h[7].map(k=>[k,k==='cdr'?v*.7:v]),A=[[h[0],'Signature: '+mText(h[3]),0,{mods:h[3],special:1}],['Hybrid stats I',mText(st(.04)),1,{mods:st(.04)}],[SKILLS[h[5][0]].name,SKILLS[h[5][0]].text,2,{skill:h[5][0],rank:1}],[h[4][0][0],mText(h[4][0][1]),2,{mods:h[4][0][1]}],['Hybrid stats II',mText(st(.06)),1,{mods:st(.06)}],[SKILLS[h[5][1]].name,SKILLS[h[5][1]].text,2,{skill:h[5][1],rank:1,need:2}],[h[4][1][0],mText(h[4][1][1]),1,{mods:h[4][1][1]}],['Signature II','The signature is half again as strong.',2,{sig2:1}],[h[4][2][0],mText(h[4][2][1]),2,{mods:h[4][2][1],need:3}],[SKILLS[h[6]].name,'Legend ultimate. '+SKILLS[h[6]].text+' Title: '+h[1]+'.',3,{skill:h[6],rank:1,need:3,special:1}]];
+    A.forEach((m,i)=>add(hp+'b'+(i+1),'b',X.r,7+i,m[0],m[1],m[2],[i?hp+'b'+i:hp+'wb'],{hyb:pk,...m[3]}));
+    add(hp+'wb','x',(X.r+X.st)/2,7,'Bonded Path','Opens the '+h[0]+' hybrid. A road from '+B.name+'’s '+B.sp[0][0]+'.',3,[sp+'t4'],{bond:pk});add(hp+'wt','x',(X.y+X.r)/2,8.5,'Twin Arms',B.name+' weapons +10% strength. A road between '+SKILLS[D.skills[3]].name+' II and '+SKILLS[h[5][0]].name+'.',2,['y8',hp+'b3'],{twin:1});add(hp+'wk','x',(X.r+X.st)/2,9.5,'Kindred Spirit','Subclass stats and specials +50%. A road between '+B.name+' and '+h[4][0][0]+'.',3,[sp+'t6',hp+'b4'],{kin:1})}
+  return out})();
+const isFree=n=>!!n.root||n.cost===0&&/(^|:)(t1|y1|r1|w)$/.test(n.id)||/:b1$/.test(n.id);
+const hasNode=(n,own)=>{if(n.root)return true;if(n.subroot)return own.includes('r3');if(/:b1$/.test(n.id))return own.includes(n.id.replace(/b1$/,'wb'));if(isFree(n))return!/^s:/.test(n.id)||own.includes('r3');return own.includes(n.id)};
+const spentPts=()=>{if(!G.cls)return 0;const own=ownNodes(),seen=new Set();let n=0;const subs=new Set([mySub(),...own.filter(i=>/^[sh]:/.test(i)).map(i=>i[0]==='s'?i.split(':')[1]:i.split(':')[1].split('|').find(k=>k!==G.cls))]);for(const s of subs)for(const q of treeNodes(G.cls,s))if(!seen.has(q.id)&&!isFree(q)&&own.includes(q.id)){seen.add(q.id);n+=q.cost}return n};
+const freePts=()=>treePts()-spentPts();
+const neighbours=(n,all)=>[...n.links,...all.filter(q=>q.links.includes(n.id)).map(q=>q.id)];
+const canBuy=(n,all,own)=>!hasNode(n,own)&&!isFree(n)&&myRank()>=n.need&&n.cost<=freePts()&&neighbours(n,all).some(i=>{const q=all.find(q=>q.id===i);return q&&hasNode(q,own)});
+/* reads the whole tree into MODS (stats and passives), SKTREE (skills) and TREEF (rules) */
+const readTree=()=>{MODS={};SKTREE={};EFF={};TREEF={gen:0,arms:0,hyb:'',ultPow:0,ultCd:0,twin:false,quick:false,sub:false};if(!G.cls)return;const own=ownNodes(),sub=mySub(),put=(l,k=1)=>{for(const[a,v,w]of l||[])(MODS[a]??=[]).push([/surv|reveal|firstcrit|shred|killCd|^no/.test(a)?v:v*k,w])};
+  const subs=new Set([sub,...own.filter(i=>/^s:/.test(i)).map(i=>i.split(':')[1])].filter(Boolean)),main=treeNodes(G.cls,''),base=new Set(main.map(n=>n.id));
+  const kin=own.some(i=>/:wk$/.test(i)&&i.includes(pairOf(G.cls,sub||G.cls)));
+  const take=(n,k,isSub)=>{put(n.mods,k);if(n.skill){const t=SKTREE[n.skill]??={rank:0,fork:false,part:isSub&&k<1?.75:1,sub:isSub};if(n.rank==='f')t.fork=true;else t.rank=max(t.rank,n.rank)}if(n.gen)TREEF.gen=max(TREEF.gen,n.gen);if(n.arms)TREEF.arms=max(TREEF.arms,n.arms);if(n.ultPow)TREEF.ultPow+=n.ultPow;if(n.ultCd)TREEF.ultCd+=n.ultCd;if(n.quick)TREEF.quick=true;if(n.twin)TREEF.twin=true;if(n.bond)TREEF.hyb=n.bond};
+  for(const n of main)if(hasNode(n,own))take(n,1,false);
+  if(own.includes('r3'))for(const s of subs){const bound=s===sub;if(bound)TREEF.sub=true;for(const n of treeNodes(G.cls,s))if(!base.has(n.id)&&hasNode(n,own)){if(n.hyb||n.bond||n.twin||n.kin){if(bound)take(n,n.id.endsWith(':b1')&&own.includes(n.id.replace(/b1$/,'b8'))?1.5:1,false)}else if(bound||own.includes(n.id))take(n,bound?1.05*(kin?1.5:1):.75,true)}}
+  G.hp=min(G.hp,maxHp())};
+const treeKnows=id=>!!SKTREE[id]&&SKTREE[id].rank>0;
+
+/* ---------- ranks ---------- */
+const trialFor=()=>{if(!G.cls)return null;const r=myRank()+1;if(r>3)return null;const b=G.base[G.cls]||(G.base[G.cls]={wins:G.wins,big:G.big,leg:G.leg,seals:G.seals,opened:G.opened}),l=TRIALS[r].map(([k,n,t])=>({t,now:min(n,G[k]-b[k]),n}));return{r,lv:RANK_LV[r],list:l,ready:LV>=RANK_LV[r]&&l.every(q=>q.now>=q.n)}};
+const rankWaits=()=>{if(!G.cls)return LV>=10;const r=myRank()+1;return r<4&&LV>=RANK_LV[r]};
+const rankUp=()=>{const t=trialFor();if(!t?.ready)return;G.ranks[G.cls]=t.r;G.base[G.cls]={wins:G.wins,big:G.big,leg:G.leg,seals:G.seals,opened:G.opened};changed();G.hp=maxHp();fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1.2,c:['#ffffff','#ffd25e']});closeSheets();say(CLASSES[G.cls].name+' rank up: '+RANKS[t.r]+'! All stats +4%.',4200)};
+const changed=()=>{readTree();learnSkills(true);fixSlots();skillButtons();save();showDot()};
+const showDot=()=>{$('bSkills').classList.toggle('dot',!G.cls||freePts()>=2||!!trialFor()?.ready)};
+const inTown=()=>!!here&&here.d<here.t.rad+45&&!hero.fly;
+const setClass=k=>{const first=!G.cls,held=k in G.tree;if(k===G.cls)return;if(!first&&!inTown()){say('Change your class in a town.');return}const cost=first||held?0:1000;if(G.lum<cost){say('A new main class costs 1,000 Lumens.');return}G.lum-=cost;G.cls=k;G.tree[k]??=[];G.ranks[k]??=0;G.base[k]??={wins:G.wins,big:G.big,leg:G.leg,seals:G.seals,opened:G.opened};const s=CLASSES[k].skills[0];if(first&&G.skills[0][0]!==s&&!G.skills.flat().includes(s)&&!SKILLS[s].ult){G.skills[0]=[s,G.skills[0][0]||'',G.skills[0][1]||'']}readTree();changed();treeSel='w';skillTabTop='tree';skillPanel();say('You are now a '+CLASSES[k].name+'.',3000)};
+const bindSub=k=>{if(!inTown()){say('Bind a subclass in a town.');return}G.subs[G.cls]=k;treeSel='s:'+k+':w';changed();skillPanel();say(CLASSES[k].name+' bound. Your hybrid: '+HYBRIDS[pairOf(G.cls,k)][0]+'.',3600)};
+const buyNode=id=>{const all=treeNodes(G.cls,mySub()),n=all.find(n=>n.id===id);if(!n||!canBuy(n,all,ownNodes()))return;G.tree[G.cls].push(id);changed();if(n.skill&&n.rank===1){for(const c of(SKILLS[n.skill].ult?[3]:[0,1,2])){const j=G.skills[c].indexOf('');if(j>=0&&!G.skills.flat().includes(n.skill)){G.skills[c][j]=n.skill;break}}fixSlots();skillButtons();save()}skillPanel()};
+const resetTree=()=>{const c=LV<10?0:LV*20;if(G.lum<c){say('Resetting costs '+c+' Lumens.');return}G.lum-=c;G.tree[G.cls]=[];treeSel='w';changed();skillPanel()};
+
+/* ---------- in battle ---------- */
+let survAt=-99,w2At=-99;
+const classStep=dt=>{const r=M('regen');if(r&&G.hp>0)G.hp=min(maxHp(),G.hp+maxHp()*r*dt);if(G.hp>0&&G.hp<maxHp()*.3&&time>w2At){const w=M('wind2');if(w){w2At=time+45;const n=round(maxHp()*w*(1+M('heal')));G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:1.1,n:'Second Wind +'+n,c:'#a8f0a0'});puff(hero.x,hero.y,18,'#a8f0a0',30,60)}}};
+const onKill=()=>{const h=M('killHeal');if(h)G.hp=min(maxHp(),G.hp+maxHp()*h);if(M('killCd'))for(const id in cds)if(!SKILLS[id].ult)cds[id]-=1};
+const endures=()=>{if(M('surv')&&time>survAt){survAt=time+60;G.hp=max(1,round(maxHp()*.1));hero.flash=1.2;fx.push({k:'num',x:hero.x,y:hero.y-30,t:0,l:1.2,n:'Endured!',c:'#ffe27a'});return true}return false};
+
+/* ---------- panels ---------- */
+let freshTree=true,skillTabTop='slots',treeSel='w',pickCls='',subPick='';
+/* each class shows a skill icon that no other class uses */
+const CFACE={};const faces=()=>{const used=new Set();for(const k of CKEYS){const l=CLASSES[k].skills.map(i=>SKILLS[i]),key=s=>s.shape+skCols(s).join();const s=l.find(s=>s.el!=='weapon'&&!used.has(key(s)))||l.find(s=>!used.has(key(s)))||l[0];used.add(key(s));CFACE[k]=s}};
+const badge=(k,px)=>{if(!CFACE.W)faces();return iconOf(CFACE[k],px)};
+const classCard=(k,act)=>{const C=CLASSES[k],d=E('div','ccard'),t=E('div');t.append(E('h3','',C.name),E('p','','Weapons: '+C.arms.map(a=>WT[a].n).join(', ')+'. Main stats: '+C.stats.map(s=>s==='cdr'?'Cooldown':MTXT[s]==='Critical chance'?'Critical':MTXT[s]).join(', ')+'.'));for(const s of C.sp)t.append(E('p','',s[0]+': '+mText(s[1])));t.append(E('p','','Skills: '+C.skills.map(i=>SKILLS[i].name).join(', ')+'.'));if(G.cls&&k!==G.cls){const h=HYBRIDS[pairOf(G.cls,k)];t.append(E('p','','With '+CLASSES[G.cls].name+': '+h[0]+', '+h[2].toLowerCase()+'.'))}t.append(act);d.append(badge(k,44),t);return d};
+const classPick=(box,cur,onPick,btn)=>{const g=E('div','cgrid');for(const k of CKEYS){const b=E('button','cbtn');b.append(badge(k,34),E('b','',CLASSES[k].name));b.setAttribute('aria-pressed',cur===k);b.onclick=()=>onPick(k);g.append(b)}if(cur){const b=btn(cur);box.append(classCard(cur,b))}box.append(g)};
+const treePanel=box=>{box.textContent='';
+  if(!G.cls||pickCls){const p=pickCls&&pickCls!=='?'?pickCls:'';box.append(E('h3','',G.cls?'Change main class':'Choose your class'),E('p','',G.cls?'Each class keeps its own tree and rank. A new one costs 1,000 Lumens; a class you have held is free.':'Your class shapes your stats and skills. You can still use any skill: those outside your classes are weaker and recharge slower.'+(LV>=10?' EXP is halved until you choose.':'')));classPick(box,p,k=>{pickCls=k;skillPanel()},k=>{const b=E('button','go',k===G.cls?'Your class now':'Become a '+CLASSES[k].name);b.disabled=k===G.cls;b.onclick=()=>{setClass(k);if(G.cls===k){pickCls='';skillPanel()}};return b});if(G.cls){const b=E('button','','Back to the tree');b.onclick=()=>{pickCls='';skillPanel()};box.append(b)}return}
+  const C=CLASSES[G.cls],sub=mySub(),own=ownNodes(),all=treeNodes(G.cls,own.includes('r3')?sub:''),T=trialFor(),head=E('div','thead'),l=E('div');l.append(E('b','',C.name+(sub&&own.includes('r3')?' and '+CLASSES[sub].name:'')),E('small','',RANKS[myRank()]+' rank'+(TREEF.hyb?', '+HYBRIDS[TREEF.hyb][0]+' hybrid':'')));const r=E('div','pts');r.append(E('b','',freePts()),E('small','','points'));const ch=E('button','','Change class');ch.onclick=()=>{pickCls='?';skillPanel()};head.append(l,r,ch);box.append(head);
+  if(T){const d=E('div','trial');d.append(E('b','',RANKS[T.r]+' rank'),E('small','',(LV<T.lv?'Reach Lv '+T.lv+'. ':'')+T.list.map(q=>q.t+' ('+q.now+'/'+q.n+')').join('. ')+'.'+(LV>=T.lv&&!T.ready?' EXP is halved until you take it.':'')));if(T.ready){const b=E('button','go','Take the '+RANKS[T.r]+' rank');b.onclick=rankUp;d.append(b)}box.append(d)}
+  const wrap=E('div','twrap'),W=sub&&own.includes('r3')?486:334,rows=max(...all.map(n=>n.row)),t=E('div','tree');t.style.width=W+'px';t.style.height=(rows+1)*ROW+20+'px';const at=Object.fromEntries(all.map(n=>[n.id,n])),Y=n=>n.row*ROW+36,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('width',W);sv.setAttribute('height',(rows+1)*ROW+20);
+  for(const n of all)for(const q of n.links){const o=at[q];if(!o)continue;const e=document.createElementNS('http://www.w3.org/2000/svg','path'),on=hasNode(n,own)&&hasNode(o,own);e.setAttribute('d',`M${o.x} ${Y(o)}L${n.x} ${Y(n)}`);e.setAttribute('class','ln'+(on?' on':''));sv.append(e)}t.append(sv);
+  for(const n of all){const has=hasNode(n,own),can=canBuy(n,all,own),b=E('button','nd l-'+n.line+(has?' own':can?' can':'')+(n.special||n.anchor||n.root||n.subroot?' big':'')+(n.id===treeSel?' sel':''));b.style.left=n.x+'px';b.style.top=Y(n)+'px';b.setAttribute('aria-label',n.name);if(n.skill&&n.rank!=='f')b.append(iconOf(SKILLS[n.skill],24));if(n.root||n.subroot)b.append(badge(n.root?G.cls:sub,30));else if(!n.skill||n.rank==='f'||n.rank>1){const m=n.mods?.[0],x=n.rank==='f'?'Evo':n.rank>1?'I'.repeat(n.rank):n.special||n.gen||n.arms||n.anchor?'★':n.bond?'◆':m&&BIG7.has(m[0])?MTXT[m[0]]:m?.[0]==='cdr'?'CD':m?.[0]==='crit'?'CRT':m?.[0]==='all'?'ALL':'+';b.append(E('i','',x))}b.onclick=()=>{treeSel=n.id;skillPanel()};t.append(b)}
+  const duo=E('div','duo');wrap.append(t);duo.append(wrap);box.append(duo);const n=at[treeSel]||at.w,info=E('div','info'),has=hasNode(n,own),tx=E('div');tx.append(E('b','',n.name),E('p','',n.fx));if(n.root)tx.lastChild.textContent=mText(Object.entries(C.base).map(([k,v])=>[k,v-1]).filter(q=>abs(q[1])>=.005))+' Full strength with '+C.arms.map(a=>WT[a].n.toLowerCase()).join(', ')+'.';info.append(tx);
+  if(n.anchor&&has||n.subroot){const b=E('button',sub?'':'go',sub?'Change subclass':'Choose a subclass');b.onclick=()=>{subPick='?';skillPanel()};info.append(b)}
+  else if(n.rank==='f'&&has){const d=E('div','two');for(const[k,x]of[['p','Power'],['r','Reach']]){const b=E('button',G.forks[n.skill]===k?'on':'',x);b.onclick=()=>{G.forks[n.skill]=k;changed();skillPanel()};d.append(b)}info.append(d)}
+  else if(!has){const b=E('button',canBuy(n,all,own)?'go':'',myRank()<n.need?RANKS[n.need]+' rank':n.cost+(n.cost===1?' point':' points'));b.disabled=!canBuy(n,all,own);b.onclick=()=>buyNode(n.id);info.append(b)}else info.append(E('em','','Learned'));duo.append(info);
+  const more=E('div','row');const rs=E('button','','Reset tree'+(LV<10?'':', '+LV*20+' Lumens'));rs.disabled=!own.length;rs.onclick=resetTree;more.append(rs);box.append(more,E('h3','','Feats'),E('p','','Every goal you reach gives 2.5 tree points.'));for(const f of FEATS){const v=featNow(f[0]),nx=f[2].find(q=>q>v),d=E('div','stat');d.append(E('span','',f[1]),E('b','',nx?v+' / '+nx:v+', all done'));box.append(d)}};
+const subPanel=box=>{box.textContent='';box.append(E('h3','','Bind a subclass'),E('p','','Each pair of classes makes its own hybrid. Nodes you bought for another subclass stay, at 75% strength while it is not bound.'));classPick(box,subPick!=='?'?subPick:'',k=>{if(k===G.cls)return;subPick=k;skillPanel()},k=>{const b=E('button','go',inTown()?'Bind '+CLASSES[k].name:'Visit a town to bind');b.disabled=!inTown()||k===mySub();b.onclick=()=>{subPick='';bindSub(k)};return b});const b=E('button','','Back to the tree');b.onclick=()=>{subPick='';skillPanel()};box.append(b)};
+const topTabs=()=>{const sy=document.querySelector('.twrap'),keep=sy?[sy.scrollTop,sy.scrollLeft]:null;$('slotPage').hidden=skillTabTop!=='slots';$('treePage').hidden=skillTabTop==='slots';$('skillSheet').classList.toggle('tall',skillTabTop==='tree');for(const b of document.querySelectorAll('[data-top]'))b.setAttribute('aria-pressed',b.dataset.top===skillTabTop);if(skillTabTop==='tree'){subPick?subPanel($('treePage')):treePanel($('treePage'));const w=document.querySelector('.twrap');if(w&&keep&&!freshTree){w.scrollTop=keep[0];w.scrollLeft=keep[1]}else if(w){const n=w.querySelector('.sel');if(n){w.scrollTop=n.offsetTop-w.clientHeight*.4;w.scrollLeft=n.offsetLeft-w.clientWidth*.5}}freshTree=false}};
+for(const b of document.querySelectorAll('[data-top]'))b.onclick=()=>{skillTabTop=b.dataset.top;pickCls=subPick='';skillPanel()};
