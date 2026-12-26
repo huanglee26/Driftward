@@ -72,7 +72,7 @@ const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(
   if(d>-1){const r=lineD(0,bx,by);if(r<16){const deep=r<-24?.05:0;const to=bed-deep;if(e>to)e-=(e-to)*min(1,(16-r)/26)}}
   if(d>.2){const r=roadAt(x,y);if(r<14){const k=min(1,(14-r)/12);e+=(clamp(e,sea+.06,.22)-e)*k}}
   // cities are level and dry at the heart, and avenues bridge rivers
-  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);let u=abs(x-t.x),v=abs(y-t.y);if(q<1&&t.size<5&&(u<54||v<48)){const b=rxBend(t,x-t.x,y-t.y);u=abs(b[0]);v=abs(b[1])}if(hypot(x-t.x,(y-t.y)*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
+  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);let u=abs(x-t.x),v=abs(y-t.y);if(mdIs(t)){const k=hypot(u,v*1.2)<t.core+34?.06:q<1.1&&d>-3?mdDry(t,x,y):0;if(k)e=max(e,sea+k);continue}if(q<1&&t.size<5&&(u<54||v<48)){const b=rxBend(t,x-t.x,y-t.y);u=abs(b[0]);v=abs(b[1])}if(hypot(x-t.x,(y-t.y)*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
   return e};
 /* Climate comes from the raster, with ragged edges and pockets of a neighbouring kind so long walks keep changing. */
 const POCKET=[1,0,0,7,2,6,5,1];
@@ -82,9 +82,9 @@ const biomeE=(x,y)=>{const a=x+noise(x/5200,y/5200,15)*2300+noise(x/1300,y/1300,
 /* ---------- cities: a grid of streets around a square ---------- */
 const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* 0 none, 1 square, 2 avenue, 3 street, 4 yard */
-const cityPart=(t,q,x,y)=>{if(t.size>=5)return bigPart(t,q,x,y);const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const s=rxBend(t,u,v),a=s[0],b=s[1];if(abs(a)<15||abs(b)<13)return 2;return rxAskew(t,a,b)?3:rxStreet(t,a,b)};
+const cityPart=(t,q,x,y)=>{if(t.size>=5)return bigPart(t,q,x,y);if(mdIs(t))return mdPart(t,q,x,y);const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const s=rxBend(t,u,v),a=s[0],b=s[1];if(abs(a)<15||abs(b)<13)return 2;return rxAskew(t,a,b)?3:rxStreet(t,a,b)};
 /* the houses, lamps and gardens of the blocks that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>{if(t.size>=5)return bigProps(t,x0,y0,x1,y1,out);const reg=loreRegion(t);const h=(k,a,b)=>H(t.i*131+a,b,k);
+const cityProps=(t,x0,y0,x1,y1,out)=>{if(t.size>=5)return bigProps(t,x0,y0,x1,y1,out);if(mdIs(t))return mdProps(t,x0,y0,x1,y1,out);const reg=loreRegion(t);const h=(k,a,b)=>H(t.i*131+a,b,k);
   if(t.x>=x0&&t.x<x1&&t.y>=y0&&t.y<y1)out.push({k:'town',x:t.x,y:t.y,s:t.cap||t.size>5?TOWER:WELL,r:t.cap||t.size>5?8:7,dep:6});
   for(const s of[-1,1]){const x=t.x+s*(t.core-10),y=t.y+10;if(x>=x0&&x<x1&&y>=y0&&y<y1)out.push({k:'town',x,y,s:LAMP,r:3,dep:3,lamp:1})}
   const dry=(x,y)=>height(x,y)>cfg.sea+.02&&height(x-14,y)>cfg.sea+.01&&height(x+14,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-12,y-8)&&!solidGround(x+12,y-8);

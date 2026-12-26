@@ -65,6 +65,7 @@ function*rxGround(ox,oy,towns,sites,C){const N=RXN(C),n=(N>>2)+2,K=new Uint8Arra
   const lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
   if(road||side||path||any||sites.length)for(let y=0;y<N;y++){if(y%10===9)yield;for(let x=0;x<N;x++){const wx=x0+x,wy=y0+y,o=y*N+x;let c=null,k=0,z=0,sz=null,r=-1;
     if(any)for(let q=0;q<towns.length;q++)if(TX[q]){const p=cityPart(towns[q],at(TQ[q],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[q]}}
+    const T0=sz;if(z===11)plank[o]=1;if(z===4&&T0.size<5&&(!mdIs(T0)||hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re))z=0;
     if(z===10){const T=sz,s=rxStone(wx,wy,(a,b,h)=>h<.93&&cityPart(T,min(.99,townQ(T,a,b)),a,b)===10,memoT);if(s===1)k=7;else if(s){c=s;k=6}}
     else if(z){r=H(wx,wy,20);c=cityGround(sz,z,wx,wy,r);if(c)k=z===8?4:z===3||z===6||z===9?3:2}
     else{if(sites.length){r=H(wx,wy,20);for(const s of sites)if(c=siteGround(s,wx,wy,r)){k=5;break}}
@@ -79,7 +80,7 @@ function*rxGround(ox,oy,towns,sites,C){const N=RXN(C),n=(N>>2)+2,K=new Uint8Arra
   return{K,O,N,plank,used:road||side||path||any||sites.length>0,clear:(x,y)=>min(near(R,x,y),near(RS_,x,y),near(P,x,y)+2),br}}
 /* the colour of a pixel, given the land under it: edges fade over about 8 pixels, in small steps with a little grain */
 const RXO=[];for(const[r,n]of[[1.5,6],[3,8],[4,8]])for(let i=0;i<n;i++)RXO.push([round(cos(i/n*TAU+r)*r),round(sin(i/n*TAU+r)*r)]);
-const _rc=[0,0,0],rxBlend=(G,x,y,land,r,wet)=>{const{K,O,N}=G,o=(y+RXP)*N+x+RXP,k=K[o];if(wet)return k===6?(_rc[0]=O[o*3],_rc[1]=O[o*3+1],_rc[2]=O[o*3+2],_rc):null;
+const _rc=[0,0,0],rxBlend=(G,x,y,land,r,wet)=>{const{K,O,N}=G,o=(y+RXP)*N+x+RXP,k=K[o];if(wet)return k===6||G.plank[o]&&k!==1?(_rc[0]=O[o*3],_rc[1]=O[o*3+1],_rc[2]=O[o*3+2],_rc):null;
   if(k===6){_rc[0]=O[o*3];_rc[1]=O[o*3+1];_rc[2]=O[o*3+2];return _rc}if(G.plank[o])return[O[o*3],O[o*3+1],O[o*3+2]];
   if(k===7){for(let v=0;v<3;v++)_rc[v]=land[v]*.62+DIRT[0][v]*.3-6;return _rc}
   const K4=RXP;if(K[o-K4]===k&&K[o+K4]===k&&K[o-K4*N]===k&&K[o+K4*N]===k&&K[o-3*N-3]===k&&K[o+3*N+3]===k&&K[o-3*N+3]===k&&K[o+3*N-3]===k){if(!k)return null;_rc[0]=O[o*3];_rc[1]=O[o*3+1];_rc[2]=O[o*3+2];return _rc}

@@ -126,7 +126,7 @@ function*chunkWork(cx,cy){
       else{const sh=sea+.05+noise(wx/40,wy/40,34)*.02,sw=(e-sh)/.03+.5;
         if(sw<1.15){c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0]}
         if(sw>-.15){const n=gAt(LAWN,x,y)+(r-.5)*.12,g=LD.grass(x,y,n<-.14?0:n<.2?1:2,r,r2);c=sw<1.15?rxMix(c,g,sw,r2):r>.985?b.f:g}}
-      if(GR&&GR.used&&!(d&&d<=FACE)&&e>=sea-.045){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g)c=g}
+      if(GR&&GR.used&&!(d&&d<=FACE)&&(e>=sea-.045||GR.plank[(y+RXP)*GR.N+x+RXP])){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g)c=g}
       if(d>FACE)c=[c[0]*.78,c[1]*.78,c[2]*.78]}
     D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}}
   yield;bg.putImageData(im,0,0);if(wet)for(const[g,m]of fi)g.putImageData(m,0,0);yield;

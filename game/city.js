@@ -90,12 +90,12 @@ const bigPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 
 const CROPS=[[[214,176,84],[190,150,66]],[[120,168,78],[104,122,62]],[[168,122,196],[116,150,84]],[[150,112,74],[128,94,62]],[[196,110,86],[112,136,70]]];
 /* ground colour for a part of any town, or null for the land itself */
 const cityGround=(t,z,x,y,r)=>{if(z===4||!z)return null;const P=STYLES[isBig(t)?cityPlan(t).reg:loreRegion(t)].p,brick=()=>!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1];
-  if(z===1||z===2)return brick();if(z===3){if(t.size<5)return DIRT[r>.5?1:0];const row=floor(y/5),o=mod(x+(row&1)*3,7);if(!mod(y,5)||!o)return P[1].map(k=>k-13);const k=H(floor((x+(row&1)*3)/7),row,45);return k<.3?P[0]:k<.75?P[1]:P[1].map(k=>k-6)}
-  if(z===5)return PAVE[2];if(z===6)return(x>>3)+(y>>3)&1?P[0]:P[1].map(v=>v+5);if(z===7){const u=x-t.x,v=y-t.y,d=floor(hypot(u,v*1.2)/7)&1;for(const c of cityPlan(t).cs){const k=hypot(u-c.u,(v-c.v)*1.2);if(k<50)return k>46?P[2]:floor(k/8)&1?P[0]:P[1]}return d?P[0]:P[1]}
+  if(z===1||z===2)return brick();if(z===3){if(t.size<4)return DIRT[r>.5?1:0];const row=floor(y/5),o=mod(x+(row&1)*3,7);if(!mod(y,5)||!o)return P[1].map(k=>k-13);const k=H(floor((x+(row&1)*3)/7),row,45);return k<.3?P[0]:k<.75?P[1]:P[1].map(k=>k-6)}
+  if(z===5)return PAVE[2];if(z===11)return PLANK[mod(y,5)<1?1:0];if(z===8&&mdIs(t))return mdCrop(t,x,y);if(z===6)return(x>>3)+(y>>3)&1?P[0]:P[1].map(v=>v+5);if(z===7){const u=x-t.x,v=y-t.y,d=floor(hypot(u,v*1.2)/7)&1;for(const c of cityPlan(t).cs){const k=hypot(u-c.u,(v-c.v)*1.2);if(k<50)return k>46?P[2]:floor(k/8)&1?P[0]:P[1]}return d?P[0]:P[1]}
   if(z===9)return DIRT[r>.5?1:0];const c=CROPS[floor(H(floor((x-t.x)/BX/2),floor((y-t.y)/BY/2),1220+t.i)*CROPS.length)];return(y&7)<4?c[0]:c[1]};
 const waterNear=(x,y)=>shoreAt(x,y)<240||riverAt(x,y)<110;
 /* the name of the part of a large city around a spot, for the screen */
-const districtAt=(t,x,y)=>{if(!isBig(t))return'';const u=x-t.x,v=y-t.y,p=cityPlan(t),r=hypot(u,v*1.12);return QUARTERS[r<p.R1?'old':r>p.R2+26?'farm':waterNear(x,y)?'harbour':quarterOf(p,u,v)]};
+const districtAt=(t,x,y)=>{if(mdIs(t))return mdPlan(t).name;if(!isBig(t))return'';const u=x-t.x,v=y-t.y,p=cityPlan(t),r=hypot(u,v*1.12);return QUARTERS[r<p.R1?'old':r>p.R2+26?'farm':waterNear(x,y)?'harbour':quarterOf(p,u,v)]};
 const quarterOf=(p,u,v)=>p.ty[floor(mod((atan2(v*1.12,u)-p.rot)/TAU,1)*6)];
 const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A=CITYART,h=(k,a,b)=>H(t.i*131+a,b,k),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w=14)=>height(x,y)>cfg.sea+.02&&height(x-w,y)>cfg.sea+.01&&height(x+w,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-12,y-8)&&!solidGround(x+12,y-8),partAt=(x,y)=>bigPart(t,.5,x,y);
