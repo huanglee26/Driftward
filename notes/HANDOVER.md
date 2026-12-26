@@ -65,6 +65,8 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *Styles:* `loreRegion(t)` gives a town one of the ten lore regions (`REGIONS`), and **townsfolk and quests should use it too**. `STYLES` holds each region's roof shape, walls, roofs and paving; `cityHouse` draws and caches a house, `greatHall` the landmark, `CITYART` stalls, fountains, cranes, walls and so on. All drawn in code. Medium and small towns use the same houses.
 - Quests can point at a quarter, a great hall or a gate. Keep the four avenues free: they are the only sure way through the wall.
 
+**Houses (the owner's rule, 26 Dec): seen partly from above, as in Wake Me There: mostly roof, a short front wall, a door.** `topRoof` in `city.js` draws every roof in the region's own shape (`ROOFV`: long, front, hip, round thatch, terrace, dome); `bHouse` adds the wall. New buildings should use `topRoof`. Only the great halls of large cities (`greatHall`) and towers are tall and seen from the front, as landmarks. All drawn in code here; nothing copied from Wake Me There's private packs.
+
 **Medium cities (`midtown.js`, sizes 3 and 4, about 3,900 of them, names start with `md`).** `mdPlan(t)` makes and keeps a list of street pieces. `kind` is one of four: `quay` (when water is near: promenade, piers, boats, terraces), `high` (a long high street with back lanes), `green` (ring lanes around a village green) and `fork` (a market where roads fork). Main streets start where country roads come in.
 - `mdPart` gives the part of a spot (as in `city.js`, plus 11 for a pier), `mdNear` the distance to the nearest street, `mdDry` keeps main streets and piers above water. **Plans must not call `height()`**, because `height()` asks them.
 - `mdBlock` packs houses along every lane in squares of 150 pixels, `mdProps` adds the market hall, stalls, lamps and boats. The kind shows under the city's name ("Harbour town") and the main streets show on the map. Quests can use `mdPlan(t).kind`.
@@ -170,6 +172,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 ## 9. Log (newest first)
 
 - 26 Dec 2026, Claude (Wake Me There chat): added check 18a to `notes/PROMPT_CHECKS.md`: depth order (what stands higher is drawn behind what stands lower, also across texture seams) and spacing of houses, which never cover a road, river or water. No code changed.
+- 26 Dec 2026, Claude (Vibecoding chat): all houses, market halls, barns and shrines are drawn partly from above, after the owner's sketch in Wake Me There.
 - 26 Dec 2026, Claude (Vibecoding chat): small towns come in fourteen kinds of village (`game/hamlet.js`), chosen by the land; the old street grid for small towns is gone. Snow on mountains now fades in instead of ending at a chunk border.
 - 26 Dec 2026, Claude (Vibecoding chat): medium cities have a design of their own, in four layouts that follow the land (`game/midtown.js`).
 - 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: winding roads with side lanes, rock paths, bent town streets with T-junctions and roundabouts, and faded edges between all kinds of ground (`game/roads.js`). Building a chunk takes about a quarter longer, in the same small steps.

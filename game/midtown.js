@@ -85,10 +85,9 @@ const MDART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   A.fence=mk(22,9,f=>{f(0,2,22,5,INK);f(1,3,20,1,'#c98f52');f(1,5,20,1,'#9a6a3a');for(const x of[1,9,17]){f(x,0,4,9,INK);f(x+1,1,2,7,'#c98f52')}});
   return A})();
 /* the market hall: an open arcade under the region's own roof */
-const MDHALL={},mdHall=(reg,snow)=>MDHALL[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=58,H0=58,[c,g]=cv(w,H0),f=boxer(g),wa=S.w[S.w.length-1],r=snow?SNOWROOF:S.r[S.r.length-1],rh=ROOFH[S.k]+5,flat=/^(flat|flat2|domed)$/.test(S.k);
-  f(3,H0-22,w-6,20,INK);f(4,H0-21,w-8,18,'#5b4650');for(let i=0;i<5;i++){f(4+i*11.4,H0-22,5,20,INK);f(5+i*11.4,H0-22,3,19,'#c8c2bd');f(7+i*11.4,H0-22,1,19,'#8f8794')}for(let i=0;i<4;i++){f(9+i*11.4,H0-22,7,3,wa[1]);f(10+i*11.4,H0-10,5,6,['#e0563f','#ffd25e','#7bbf57','#f0a04a'][i]);f(9+i*11.4,H0-6,7,3,'#c98f52')}
-  f(2,H0-34,w-4,14,INK);f(3,H0-33,w-6,11,wa[0]);f(w-9,H0-33,5,11,wa[1]);for(let i=0;i<5;i++){f(7+i*10,H0-31,5,7,INK);f(8+i*10,H0-30,3,5,'#ffe08a')}
-  roofOn(f,0,H0-32-rh+(flat?4:0),w,rh,S.k,r);f(w/2-1,flat?H0-52:H0-34-rh-3,2,8,INK);f(w/2+1,flat?H0-52:H0-34-rh-3,7,4,'#ff7a59');f(1,H0-3,w-2,3,INK);f(2,H0-2,w-4,1,'#c8c2bd');return c})();
+const MDHALL={},mdHall=(reg,snow)=>MDHALL[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=60,d=S.k==='flat'||S.k==='flat2'?26:28,H0=d+30,[c,g]=cv(w,H0),f=boxer(g),wa=S.w[S.w.length-1],r=snow?SNOWROOF:S.r[S.r.length-1],y=d+4;
+  f(3,y-2,w-6,H0-y+1,INK);f(4,y,w-8,H0-y-2,'#5b4650');f(4,y,w-8,4,wa[0]);f(4,y+4,w-8,1,wa[1]);for(let i=0;i<4;i++){f(9+i*12,H0-11,6,5,['#e0563f','#ffd25e','#7bbf57','#f0a04a'][i]);f(9+i*12,H0-11,6,1,'#fff6e0');f(8+i*12,H0-6,8,3,'#c98f52')}for(let i=0;i<5;i++){const x=4+i*11.8;f(x,y+4,5,H0-y-6,INK);f(x+1,y+4,3,H0-y-7,'#c8c2bd');f(x+3,y+4,1,H0-y-7,'#8f8794')}
+  topRoof(f,1,5,w-2,d,S.k,r,S.k==='flat2'?2:S.k==='tall'||S.k==='gable'?1:0,wa);if(S.k==='tall'||S.k==='gable')topRoof(f,w/2-9,1,18,14,'hip',r,0,wa);f(w/2-1,0,2,7,INK);f(w/2+1,0,7,4,'#ff7a59');f(1,H0-3,w-2,3,INK);f(2,H0-2,w-4,1,'#c8c2bd');return c})();
 
 /* ---------- houses, gardens and street life ---------- */
 /* a free place for something w wide: every corner in a yard, clear of streets by m */
@@ -99,7 +98,7 @@ const MDM=150,mdBlock=(t,p,i,j)=>{const key=i+','+j;p.blocks??=new Map();let L=p
   const kept=(u,v,w)=>hall&&abs(u-hall[0])<w+30&&v>hall[1]-32&&v<hall[1]+34||p.spots.some(s=>abs(u-s[1])<s[3]+w+2&&v>s[2]-s[3]-8&&v<s[2]+s[3]+34)||p.trees.some(s=>abs(u-s[0])<w+7&&abs(v-s[1])<14)||p.lamps.some(s=>abs(u-s[0])<w+4&&s[1]<v+3&&s[1]>v-14),clash=(u,v,w,g)=>L.some(o=>abs(u-o.u)<w+(o.w?o.w/2:9)+2&&abs(v-o.v)<g);
   for(let pass=0;pass<2;pass++)for(let v=V+32+floor(h(4,i,j)*6);v<=V+MDM;v+=6)for(let u=U+13+floor(h(5,i,j+pass*50)*5);u<=U+MDM-13;u+=5){if(p.kind==='green'&&hypot(u,v)<c+36)continue;
     const front=mdNear(p,u,v+(pass?2:12)),fd=front[0],fk=front[1];if(pass?fd>24&&mdNear(p,u,v-30)[0]>10:fd>1)continue;const q=townQ(t,t.x+u,t.y+v);if(q>=1)continue;const ci=floor(u/37),cj=floor(v/37);if(h(7,ci,cj)<.05+.38*q*q*q)continue;
-    let w=h(6,ci,cj)>.5&&u-U>15&&U+MDM-u>15?30:24;if(clash(u,v,w/2,31))continue;const bk=mdNear(p,u,v-26);if(bk[0]<-5&&bk[1]<4||mdSquare(t,p,u,v-28)||kept(u,v,w/2)||!mdFree(t,p,u,v,w/2,2))continue;const own=townOf(t.x+u,t.y+v);if(own&&own.t.i!==t.i)continue;
+    let w=h(6,ci,cj)>.5&&u-U>15&&U+MDM-u>15?30:24;if(clash(u,v,w/2,37))continue;const bk=mdNear(p,u,v-30);if(bk[0]<-6&&bk[1]<4||mdSquare(t,p,u,v-28)||kept(u,v,w/2)||!mdFree(t,p,u,v,w/2,2))continue;const own=townOf(t.x+u,t.y+v);if(own&&own.t.i!==t.i)continue;
     const main=fk===2&&fd<14,r=h(8,ci,cj);L.push({u,v,w,fl:main?(r<.45?3:2):r>.86||r>.45&&q<.62?2:1,wi:floor(h(12,ci,cj)*9),ri:floor(H(t.i,(ci>>2)*31+(cj>>2),1495)*9+(h(13,ci,cj)<.2?1:0)),sm:h(9,ci,cj)<.14,shop:main&&h(10,ci,cj)<.55?['#e0563f','#3f7fb5','#4f9a57','#e0a53a'][floor(h(11,ci,cj)*4)]:null})}
   for(let b=0;b<4;b++)for(let a=0;a<4;a++){const u=round(U+(a+.2+h(16,i*4+a,j*4+b)*.6)*MDM/4),v=round(V+(b+.2+h(17,i*4+a,j*4+b)*.6)*MDM/4),r=h(14,i*4+a,j*4+b);if(p.kind==='green'&&hypot(u,v)<c+36||r>.66||townQ(t,t.x+u,t.y+v)>=1||clash(u,v,9,17)||L.some(o=>o.w&&abs(u-o.u)<o.w/2+9&&v<o.v&&v>o.v-34)||kept(u,v,9)||!mdFree(t,p,u,v,9,3,4))continue;
     L.push(r<.4?{u,v,k:'tree',i:h(15,i*4+a,j*4+b)<.6?0:1}:{u,v,k:r<.48?'hedge':r<.56?'fence':r<.61?(townQ(t,t.x+u,t.y+v)>.6?'hay':'barrels'):r<.63?'well':'hedge'})}
