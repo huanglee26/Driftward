@@ -50,7 +50,11 @@ const linePath=(g,w,maxC,x0,y0,x1,y1,z)=>{const o=w?geo.road:geo.river,{X,Y,star
 /* the data's straight pieces are bent a little, the same way for shores and rivers, so nothing looks ruled */
 const bend=(x,y,out)=>{const a=noise(x/900,y/900,61),b=noise(x/900,y/900,62),c=noise(x/260,y/260,63),d=noise(x/260,y/260,64);out[0]=x+a*110+c*34;out[1]=y+b*110+d*34;return out};
 const _w=[0,0],shoreAt=(x,y)=>{bend(x,y,_w);return shoreD(mod(_w[0],WW),clamp(_w[1],1,WH-1))},riverAt=(x,y)=>{bend(x,y,_w);return lineD(0,mod(_w[0],WW),clamp(_w[1],1,WH-1))};
-const roadAt=(x,y)=>lineD(1,mod(x+noise(x/760,y/760,65)*70,WW),clamp(y+noise(x/760,y/760,66)*70,1,WH-1));
+/* roads have their own bend, long curves with small ones on top. Everything that meets a road uses it (roads.js). */
+const _rw=[0,0],roadBend=(x,y)=>{_rw[0]=x+noise(x/760,y/760,65)*70+noise(x/250,y/250,79)*34;_rw[1]=y+noise(x/760,y/760,66)*70+noise(x/250,y/250,80)*34;return _rw};
+/* most ground has no road anywhere near: remembered per bucket, so that height() can skip the bend there */
+const NRB=new Map(),noRoad=(x,y)=>{const bi=Math.floor(mod(x,WW)/GB),bj=Math.floor(y/GB),key=bj*GBX+bi;let n=NRB.get(key);if(n===undefined){n=1;const cx=(bi+.5)*GB,cy=(bj+.5)*GB,o=geo.road,R=(HALF+260)**2;around(o,cx,cy,(k,q,off)=>{if(n&&q>=0&&segD(cx,cy,o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q])<R)n=0});trim(NRB,9000);NRB.set(key,n)}return n};
+const roadAt=(x,y)=>{if(noRoad(x,y))return 999;roadBend(x,y);return lineD(1,mod(_rw[0],WW),clamp(_rw[1],1,WH-1))};
 /* towns whose ground reaches this spot, cached per bucket */
 const TWB=new Map();
 const townsAt=(x,y)=>{const bi=Math.floor(x/GB),bj=Math.floor(y/GB),key=bj*GBX+bi;let b=TWB.get(key);if(b===undefined){b=townsNear((bi+.5)*GB,(bj+.5)*GB,HALF+60);if(!b.length)b=null;trim(TWB,6000);TWB.set(key,b)}return b};
@@ -68,7 +72,7 @@ const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(
   if(d>-1){const r=lineD(0,bx,by);if(r<16){const deep=r<-24?.05:0;const to=bed-deep;if(e>to)e-=(e-to)*min(1,(16-r)/26)}}
   if(d>.2){const r=roadAt(x,y);if(r<14){const k=min(1,(14-r)/12);e+=(clamp(e,sea+.06,.22)-e)*k}}
   // cities are level and dry at the heart, and avenues bridge rivers
-  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);const u=abs(x-t.x),v=abs(y-t.y);if(hypot(u,v*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
+  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.06){if(e>.22)e+=(.22-e)*min(1,(1.06-q)*9);let u=abs(x-t.x),v=abs(y-t.y);if(q<1&&t.size<5&&(u<54||v<48)){const b=rxBend(t,x-t.x,y-t.y);u=abs(b[0]);v=abs(b[1])}if(hypot(x-t.x,(y-t.y)*1.2)<t.core+34||q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
   return e};
 /* Climate comes from the raster, with ragged edges and pockets of a neighbouring kind so long walks keep changing. */
 const POCKET=[1,0,0,7,2,6,5,1];
@@ -78,7 +82,7 @@ const biomeE=(x,y)=>{const a=x+noise(x/5200,y/5200,15)*2300+noise(x/1300,y/1300,
 /* ---------- cities: a grid of streets around a square ---------- */
 const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* 0 none, 1 square, 2 avenue, 3 street, 4 yard */
-const cityPart=(t,q,x,y)=>{if(t.size>=5)return bigPart(t,q,x,y);const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;if(abs(u)<15||abs(v)<13)return 2;const a=mod(u,BX),b=mod(v,BY);return a<11||a>BX-11||b<10||b>BY-10?3:4};
+const cityPart=(t,q,x,y)=>{if(t.size>=5)return bigPart(t,q,x,y);const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const s=rxBend(t,u,v),a=s[0],b=s[1];if(abs(a)<15||abs(b)<13)return 2;return rxAskew(t,a,b)?3:rxStreet(t,a,b)};
 /* the houses, lamps and gardens of the blocks that touch a square of ground */
 const cityProps=(t,x0,y0,x1,y1,out)=>{if(t.size>=5)return bigProps(t,x0,y0,x1,y1,out);const reg=loreRegion(t);const h=(k,a,b)=>H(t.i*131+a,b,k);
   if(t.x>=x0&&t.x<x1&&t.y>=y0&&t.y<y1)out.push({k:'town',x:t.x,y:t.y,s:t.cap||t.size>5?TOWER:WELL,r:t.cap||t.size>5?8:7,dep:6});
@@ -87,8 +91,8 @@ const cityProps=(t,x0,y0,x1,y1,out)=>{if(t.size>=5)return bigProps(t,x0,y0,x1,y1
   for(let j=floor((y0-t.y-40)/BY);j<=floor((y1-t.y+40)/BY);j++)for(let i=floor((x0-t.x-40)/BX);i<=floor((x1-t.x+40)/BX);i++){const cx=t.x+(i+.5)*BX,cy=t.y+(j+.5)*BY,q=townQ(t,cx,cy);if(q>=1.02)continue;
     const own=townOf(cx,cy);if(own&&own.t.i!==t.i)continue;const snow=/^(3|7)$/.test(biomeAt(cx,cy)),park=h(210,i,j)<.07+(q>.7?.1:0),hue=h(203,i>>2,j>>2);
     const put=(p)=>{if(p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1&&hypot(p.x-t.x,(p.y-t.y)*1.2)>t.core+(p.s.width>20?20:4)&&dry(p.x,p.y))out.push(p)};
-    if((i+j&1)===0)put({k:'town',x:round(t.x+i*BX+13),y:round(t.y+j*BY+14),s:LAMP,r:3,dep:3,lamp:1});
-    for(const[a,b]of[[-20,-3],[20,-3],[-20,31],[20,31]]){const r=h(211+a,i,j*3+b),v=h(202+a,i,j*3+b),x=round(cx+a+(v-.5)*5),y=round(cy+b);
-      if(park||r>.96-.42*q){if(r>.5||park){const bi=biomeAt(x,y),s=TREES[bi][v<.6?0:1];put({k:'tree',x,y:y-4,s:s.c,ph:v*9,r:5,t:s.t})}else if(v<.12)put({k:'town',x,y,s:WELL,r:6,dep:6});continue}
-      const s=cityHouse(reg,v>.4?30:24,v>.8?2:1,floor(v*97),floor(hue*9),snow,r<.12?{smoke:1}:null);put({k:'town',x,y,s,r:s.width/2-1,dep:11,win:1,smoke:r<.12})}}
+    if((i+j&1)===0){const l=rxUnbend(t,i*BX+15,j*BY+15);put({k:'town',x:round(t.x+l[0]),y:round(t.y+l[1]),s:LAMP,r:3,dep:3,lamp:1})}
+    for(const[a,b]of[[-20,-3],[20,-3],[-20,31],[20,31]]){const r=h(211+a,i,j*3+b),v=h(202+a,i,j*3+b),l=rxUnbend(t,cx-t.x+a+(v-.5)*5,cy-t.y+b),x=round(t.x+l[0]),y=round(t.y+l[1]);if(x<x0||x>=x1||y<y0||y>=y1)continue;
+      if(park||r>.96-.42*q){if((r>.5||park)&&rxFree(t,x-t.x,y-t.y,5)){const bi=biomeAt(x,y),s=TREES[bi][v<.6?0:1];put({k:'tree',x,y:y-4,s:s.c,ph:v*9,r:5,t:s.t})}else if(v<.12&&rxFree(t,x-t.x,y-t.y,6))put({k:'town',x,y,s:WELL,r:6,dep:6});continue}
+      const s=cityHouse(reg,v>.4?30:24,v>.8?2:1,floor(v*97),floor(hue*9),snow,r<.12?{smoke:1}:null);if(!rxFree(t,x-t.x,y-t.y,s.width/2-1))continue;put({k:'town',x,y,s,r:s.width/2-1,dep:11,win:1,smoke:r<.12})}}
   return out};

@@ -24,8 +24,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, combat, skilldata, classdata, monskills, skills, stats, classes, city, wayside, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, wayside, rpg |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
+| `game/roads.js` | Road surfaces, side lanes, rock paths, bent town streets, and the soft edges between kinds of ground |
 | `game/city.js` | The plan of large cities, ten regional building styles, great halls, street furniture |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
@@ -61,6 +62,12 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **Large cities (`city.js`).** Towns of size 5 and up (about 1,900) follow one plan, from the middle out: the square with the region's great hall and market stalls; the walled old town with four gates (radius `R1`); a boulevard; six quarters (market, craft, scholars, garden, temple, travellers), each with its own square, and a harbour near water; the ring road (`R2`); farms and windmills. `cityPlan(t)` holds the plan, `bigPart` says what a spot is, `cityGround` colours it, `bigProps` builds the blocks, `districtAt(t, x, y)` names the quarter (shown under the city's name).
 - *Styles:* `loreRegion(t)` gives a town one of the ten lore regions (`REGIONS`), and **townsfolk and quests should use it too**. `STYLES` holds each region's roof shape, walls, roofs and paving; `cityHouse` draws and caches a house, `greatHall` the landmark, `CITYART` stalls, fountains, cranes, walls and so on. All drawn in code. Small towns use the same houses.
 - Quests can point at a quarter, a great hall or a gate. Keep the four avenues free: they are the only sure way through the wall.
+
+**Roads and soft edges (`roads.js`, names start with `rx`).**
+- *Country roads:* `roadBend` (in `geo.js`) gives roads their curves; use it for anything that must meet a road. Surface follows size: paved, packed earth with ruts, or a lane. `rxSide` sends a lane out that joins again.
+- *Rock paths:* `rxTrail` winds over the land, `rxBranch(site)` leads from a wayside place to the nearest road or trail, `rxPath` is the distance to either. They are only drawn: they change neither height nor collision.
+- *Town streets:* `rxBend` bends the street plan and `rxUnbend` goes back, so houses follow. `rxStreet` closes some streets (T-junctions), turns some into rock footpaths (part 10) and makes small roundabouts. The avenues of large cities stay straight.
+- *Fades:* `rxGround` builds a chunk's roads and paving with a 4-pixel margin, `rxBlend` fades their edges, `rxLand` mixes biomes and `rxMix` sand and grass. Give any new ground its own kind in `rxGround` and it fades too. Everything must depend on the spot, never on the chunk, or seams appear (the test checks).
 
 **Between towns (`wayside.js`, from the lore).** One place may stand in each 1920-pixel square: inn (Rest), shrine (Pray: heal and +20% damage for 2 minutes, every 10 minutes), light vein (Touch: mana and stamina, every 5 minutes), old ruins (a weekly chest) and blighted grove. `siteAt(i, j)`, `sitesNear(x, y, r)`, `siteUse(site)`; `G.sites` remembers them and `G.found` counts them. Lore quests can use these now. Monsters keep away from inns and shrines.
 
@@ -151,6 +158,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: winding roads with side lanes, rock paths, bent town streets with T-junctions and roundabouts, and faded edges between all kinds of ground (`game/roads.js`). Building a chunk takes about a quarter longer, in the same small steps.
 - 26 Dec 2026, Claude: large cities have a plan (walled old town, six quarters, harbour, farms) and every town is built in the style of its lore region.
 - 26 Dec 2026, Claude: closed the two gaps in `notes/PROMPT_CHECKS.md`: GitHub now checks every script and looks for clashing names. Added the text sweep.
 - 26 Dec 2026, Claude: the world is 50 times bigger, with exact shores, rivers and roads, 7,122 towns with streets, places between towns from the lore, and flight above the map. Added the owner's plan for updates, offline and online (section 4).

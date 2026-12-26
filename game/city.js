@@ -82,11 +82,11 @@ const isBig=t=>t.size>=5;
 /* the plan of a large city, in offsets from its middle */
 const planMemo=new Map(),cityPlan=t=>{let p=planMemo.get(t.i);if(p)return p;const h=k=>H(t.i,k,1201),R1=clamp(t.rad*.3,235,520),R2=t.rad*.7,ty=['market','craft','scholar','garden','temple','rest'];for(let i=5;i>0;i--){const j=floor(h(i)*(i+1));[ty[i],ty[j]]=[ty[j],ty[i]]}
   const rot=h(20)*.4,rc=(R1+58+R2)/2,b=biomeAt(t.x,t.y);p={R1,R2,rot,ty,reg:loreRegion(t),snow:b===3||b===7,farm:!(b===3||b===4||b===7),cs:ty.map((k,i)=>{const a=(i+.5)/6*TAU+rot;return{k,u:round(cos(a)*rc),v:round(sin(a)*rc/1.12)}})};if(planMemo.size>40)planMemo.clear();planMemo.set(t.i,p);return p};
-/* 1 great square, 2 avenue, 3 street, 4 garden, 5 foot of the wall, 6 paved yard, 7 quarter square, 8 field, 9 farm lane */
+/* 1 great square, 2 avenue, 3 street, 4 garden, 5 foot of the wall, 6 paved yard, 7 quarter square, 8 field, 9 farm lane, 10 rock footpath */
 const bigPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const p=cityPlan(t),r=hypot(u,v*1.12);if(abs(u)<17||abs(v)<15)return 2;
   if(r>p.R1){if(r<p.R1+12)return 5;if(r<p.R1+56)return 2;if(r<p.R2){for(const c of p.cs)if(hypot(u-c.u,(v-c.v)*1.2)<50)return 7;if(abs(abs(u)-abs(v)*1.12)<18)return 2}else if(r<p.R2+26)return 2;
     else if(p.farm){const a=mod(u,BX*2),b=mod(v,BY*2);return a<8||a>BX*2-8||b<7||b>BY*2-7?9:H(floor(u/BX/2),floor(v/BY/2),1210+t.i)<.62?8:4}}
-  const a=mod(u,BX),b=mod(v,BY);return a<11||a>BX-11||b<10||b>BY-10?3:r<p.R1?6:4};
+  const s=rxBend(t,u,v),z=rxStreet(t,s[0],s[1]);return r<p.R1&&(z===4||z===10&&hypot(u,v*1.2)<t.core+70)?6:z};
 const CROPS=[[[214,176,84],[190,150,66]],[[120,168,78],[104,122,62]],[[168,122,196],[116,150,84]],[[150,112,74],[128,94,62]],[[196,110,86],[112,136,70]]];
 /* ground colour for a part of any town, or null for the land itself */
 const cityGround=(t,z,x,y,r)=>{if(z===4||!z)return null;const P=STYLES[isBig(t)?cityPlan(t).reg:loreRegion(t)].p,brick=()=>!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1];
@@ -119,9 +119,9 @@ const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A=CI
     else{M(WELL,0,2,6);M(SPR.bell,-26,6,5);M(A.hay,28,-6,10,{dep:7});M(SPR.sign,20,22,3,{dep:3})}
     for(const s of[-1,1])M(LAMP,s*42,4,3,{dep:3,lamp:1})}
   // the blocks
-  for(let j=floor((y0-t.y-60)/BY);j<=floor((y1-t.y+60)/BY);j++)for(let i=floor((x0-t.x-60)/BX);i<=floor((x1-t.x+60)/BX);i++){const cu=(i+.5)*BX,cv2=(j+.5)*BY,cx=t.x+cu,cy=t.y+cv2,q=townQ(t,cx,cy);if(q>=1.02)continue;const own=townOf(cx,cy);if(own&&own.t.i!==t.i)continue;const r=hypot(cu,cv2*1.12),g=(k)=>h(1240+k,i,j),far=hypot(cu,cv2*1.2)<t.core+16;
+  for(let j=floor((y0-t.y-60)/BY);j<=floor((y1-t.y+60)/BY);j++)for(let i=floor((x0-t.x-60)/BX);i<=floor((x1-t.x+60)/BX);i++){const at0=rxUnbend(t,(i+.5)*BX,(j+.5)*BY),cu=at0[0],cv2=at0[1],cx=t.x+cu,cy=t.y+cv2,q=townQ(t,cx,cy);if(q>=1.02)continue;const own=townOf(cx,cy);if(own&&own.t.i!==t.i)continue;const r=hypot(cu,cv2*1.12),g=(k)=>h(1240+k,i,j),far=hypot(cu,cv2*1.2)<t.core+16;
     const hs=(a,b,w,fl,o)=>build(cityHouse(reg,w,fl,floor(g(a+40)*9),floor(h(1300,i>>1,j>>1)*9+(g(b+60)<.25?1:0)),snow,o),cu+a,cv2+b,o?.smoke?{smoke:1}:{}),tr=(a,b)=>{const z=partAt(cx+a,cy+b);if(z===4||z===6)tree(cu+a,cv2+b,g(a+b)<.6?0:1)},it=(s,a,b,rr,o)=>{const z=partAt(cx+a,cy+b);if(z===4||z===6||z===8)add(s,cu+a,cv2+b,rr,o)};
-    if((i+j&1)===0&&r<R2){const z=partAt(t.x+i*BX+13,t.y+j*BY+14);if(z===4||z===6)add(LAMP,i*BX+13,j*BY+14,3,{dep:3,lamp:1})}
+    if((i+j&1)===0&&r<R2){const l=rxUnbend(t,i*BX+15,j*BY+15),z=partAt(t.x+l[0],t.y+l[1]);if(z===4||z===6)add(LAMP,l[0],l[1],3,{dep:3,lamp:1})}
     if(far)continue;
     if(r<R1){if(g(1)<.08){it(WELL,0,4,6);for(const a of[-26,26])tr(a,-6),tr(a,26);continue}for(const a of[-27,0,27])for(const b of[-3,32])if(g(a+b+70)<.93)hs(a,b,24,g(a+b+80)<.35?3:2,b===32&&g(a+90)<.3?{shop:['#e0563f','#3f7fb5','#4f9a57'][floor(g(a)*3)]}:null);continue}
     if(r>R2+20){if((i&1)||(j&1)){if(g(2)<.1)it(A.hay,g(3)*30-15,g(4)*30-10,10,{dep:7});continue}const z=partAt(cx,cy);if(!p.farm){if(g(5)<.6)hs(-20,-3,28,1);if(g(6)<.5)hs(20,31,24,1);if(g(7)<.5)tr(20,-6);continue}

@@ -107,40 +107,37 @@ function*chunkWork(cx,cy){
   for(let j=0;j<gh;j++){for(let i=0;i<gw;i++)E[j*gw+i]=height(ox+i*G,oy-pad+j*G);if(j%6===5)yield}
   const hW=C,F=new Float32Array(C*(C+pad+1));
   for(let y=0;y<C+pad+1;y++){const j=y>>2,v=(y&3)/4;for(let x=0;x<C;x++){const i=x>>2,u=(x&3)/4,q=j*gw+i,a=E[q],b=E[q+1],c=E[q+gw],d=E[q+gw+1];F[y*hW+x]=(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}}
-  const B=new Uint8Array(33*33);for(let j=0;j<33;j++){for(let i=0;i<33;i++)B[j*33+i]=biomeAt(ox+i*4,oy+j*4);if(j%11===10)yield}
+  const LD=rxLand(ox,oy,C);yield;
   const[base,bg]=cv(C,C),im=bg.createImageData(C,C),D=im.data,foam=[],fi=[];let wet=false;
   for(let k=0;k<FR;k++){const[c,g]=cv(C,C);foam.push(c);fi.push([g,g.createImageData(C,C)])}
   const pk=peakAt(),sea=cfg.sea,towns=cfg.mode==='earth'?townsNear(ox+64,oy+64,110):[],lat=cfg.mode==='earth'?abs(latOf(oy)):0,cap=lat>24&&bilM(ox+64,oy+64)>.62;
   // slow fields are sampled every 4 pixels and blended
   const grid=f=>{const a=new Float32Array(33*33);for(let j=0;j<33;j++)for(let i=0;i<33;i++)a[j*33+i]=f(ox+i*4,oy+j*4);return a},gAt=(a,x,y)=>{const i=x>>2,j=y>>2,u=(x&3)/4,v=(y&3)/4,q=j*33+i;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+33]*(1-u)+a[q+34]*u)*v};
-  const LAWN=grid((x,y)=>noise(x/46,y/38,36)+noise(x/13,y/11,37)*.35);yield;const RD=cfg.mode==='earth'?grid(roadAt):null;yield;const TQ=[];for(const t of towns){TQ.push(grid((x,y)=>townQ(t,x,y)));yield}
-  const TX=towns.map((t,k)=>TQ[k].some(q=>q<1.02)||hypot(t.x-ox-64,t.y-oy-64)<t.core+100),road=RD&&RD.some(v=>v<6),rdAt=(x,y)=>gAt(RD,x,y);
-  const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];
+  const LAWN=grid((x,y)=>noise(x/46,y/38,36)+noise(x/13,y/11,37)*.35);yield;
+  const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[],GR=cfg.mode==='earth'?yield*rxGround(ox,oy,towns,SITES,C):null;
   for(let y=0;y<C;y++){if(y%10===9)yield;for(let x=0;x<C;x++){
-    const wx=ox+x,wy=oy+y,p=(y+pad)*hW+x,e=F[p],r=H(wx,wy,20),b=BIOMES[B[((y+(r*4|0))>>2)*33+((x+(r*16%4|0))>>2)]],o=(y*C+x)*4;let c;
+    const wx=ox+x,wy=oy+y,p=(y+pad)*hW+x,e=F[p],r=H(wx,wy,20),r2=r*97%1,b=BIOMES[LD.one||e<=pk&&r<=.985&&F[p-hW]<=pk&&F[p-hW*4]<=pk&&F[p-hW*8]<=pk&&F[p-hW*FACE]<=pk?LD.b0:LD.kind(x,y,r2)],o=(y*C+x)*4;let c;
     if(e>pk){const n=noise(wx/22,wy/22,30);c=(cap?BIOMES[3]:b).top[n+r*.25>.15?1:0];if(F[p+hW]<=pk||F[p+hW*2]<=pk)c=b.f}
     else{let d=0;for(let q=1;q<=FACE+3;q++)if(F[p-q*hW]>pk){d=q;break}
       if(d&&d<=FACE){const col=H(floor(wx/3),floor((wy+d)/7),31);c=b.face[(col>.5?1:0)];if(d<3)c=b.top[0];if(d===FACE)c=b.face[0].map(v=>v*.7)}
       else if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];
         const m=(sea-e)/WADE,steep=abs(F[p+4*hW>=F.length?p:p+4*hW]-F[p-4*hW])+abs(F[p+(x<C-4?4:0)]-F[p-(x>3?4:0)])>.007;for(let k=0;k<FR;k++){const ph=1.7*(1-k/FR),w=.05+.12*k/FR;if((steep&&abs(m-ph)<w&&H(floor(wx/2),floor(wy/2),40)>.2+.4*(1-k/FR))||m<.06){const Q=fi[k][1].data;Q[o]=240;Q[o+1]=252;Q[o+2]=246;Q[o+3]=m<.06?210:60+150*k/FR}}}
-      else if(e<sea+.012)c=WET;
-      else if(e<sea+.05+noise(wx/40,wy/40,34)*.02)c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0];
-      else{const n=gAt(LAWN,x,y)+(r-.5)*.12;c=b.g[n<-.14?0:n<.2?1:2];if(r>.985)c=b.f;}
-      if(RD&&e>=sea&&!(d&&d<=FACE)){let z=0,sz=0;for(let k=0;k<towns.length;k++)if(TX[k]){const p=cityPart(towns[k],gAt(TQ[k],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[k]}}
-        if(z){const g=cityGround(sz,z,wx,wy,r);if(g)c=g}
-        else if(SITES.length&&(z=SITES.reduce((q,s)=>q||siteGround(s,wx,wy,r),null)))c=z;
-        else if(!z&&road){const rd=rdAt(x,y)+(r-.5)*3;if(rd<0){if(riverAt(wx,wy)<2)c=(wx+wy*2)%7<1?PLANK[1]:PLANK[0];else c=rd>-3?ROADC[2]:abs(rd+9)<1.6&&r<.7?ROADC[1]:ROADC[0]}}}
-      if(d>FACE)c=c.map(v=>v*.78)}
+      else if(e<sea+.009)c=WET;else if(e<sea+.015)c=rxMix(WET,SAND[0],(e-sea-.009)/.006,r);
+      else{const sh=sea+.05+noise(wx/40,wy/40,34)*.02,sw=(e-sh)/.03+.5;
+        if(sw<1.15){c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0]}
+        if(sw>-.15){const n=gAt(LAWN,x,y)+(r-.5)*.12,g=LD.grass(x,y,n<-.14?0:n<.2?1:2,r,r2);c=sw<1.15?rxMix(c,g,sw,r2):r>.985?b.f:g}}
+      if(GR&&GR.used&&!(d&&d<=FACE)&&e>=sea-.045){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g)c=g}
+      if(d>FACE)c=[c[0]*.78,c[1]*.78,c[2]*.78]}
     D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}}
   yield;bg.putImageData(im,0,0);if(wet)for(const[g,m]of fi)g.putImageData(m,0,0);yield;
-  const props=[],sites=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];for(const s of sites)for(const q of siteProps(s))if(q.x>=ox&&q.x<ox+C&&q.y>=oy&&q.y<oy+C)props.push(q);for(const t of towns){cityProps(t,ox,oy,ox+C,oy+C,props);yield}const roadside=(x,y)=>RD&&rdAt(clamp(x-ox,0,127),clamp(y-oy,0,127))<9,inCity=(x,y)=>towns.some(t=>townQ(t,x,y)<1.03||hypot(x-t.x,(y-t.y)*1.2)<t.core+8)||sites.some(s=>hypot(x-s.x,(y-s.y)*1.2)<(s.kind==='blight'?78:62));
+  const props=[],sites=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];for(const s of sites)for(const q of siteProps(s))if(q.x>=ox&&q.x<ox+C&&q.y>=oy&&q.y<oy+C)props.push(q);for(const t of towns){cityProps(t,ox,oy,ox+C,oy+C,props);yield}const roadside=(x,y,m=9)=>GR&&GR.clear(x,y)<m,inCity=(x,y)=>towns.some(t=>townQ(t,x,y)<1.03||hypot(x-t.x,(y-t.y)*1.2)<t.core+8)||sites.some(s=>hypot(x-s.x,(y-s.y)*1.2)<(s.kind==='blight'?78:62));
   for(let j=0;j<8;j++){yield;for(let i=0;i<8;i++){const tx=cx*8+i,ty=cy*8+j,x=tx*T+3+floor(H(tx,ty,50)*10),y=ty*T+4+floor(H(tx,ty,51)*10),e=height(x,y);
     if(e<sea+.045||solidGround(x,y)||solidGround(x,y-6)||roadside(x,y)||inCity(x,y))continue;
-    const b=biomeAt(x,y),r=H(tx,ty,52),v=H(tx,ty,53),dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(RD?1+noise(x/1700,y/1700,55)*1.3:1);
+    const b=biomeAt(x,y),r=H(tx,ty,52),v=H(tx,ty,53),dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(GR?1+noise(x/1700,y/1700,55)*1.3:1);
     if(r<dens&&!((tx+ty)&1&&dens>.3)){const s=TREES[b][v<.55?0:1];props.push({k:'tree',x,y,s:s.c,ph:v*9,r:5,t:s.t})}
     else if(r<dens+.025)props.push({k:'rock',x,y,s:ROCK[v<.5?0:1],r:v<.5?6:5});
     else if(r<dens+.06)props.push({k:'bush',x,y,s:BUSH[b],ph:v*9});
-    else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy)||RD&&rdAt(clamp(gx-ox,0,127),clamp(gy-oy,0,127))<2)continue;
+    else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy)||roadside(gx,gy,2))continue;
       props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:FLOWER[floor(v*4)],ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
   return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}}
 let budget=0,frame=0,lamps=[];
