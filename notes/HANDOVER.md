@@ -127,6 +127,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude (Wake Me There chat): added the world's lore: `notes/LORE.md` (shared with Wake Me There), `notes/lore_history.json` (46 timeline events with tellers, NPC lines and quest seeds) and `notes/LORE_DRIFTWARD.md` (what changes here: the hero is a Drifter washed ashore, no alarm or GPS). Story and quest work should start from these.
 - 26 Dec 2026, Claude: hidden training now follows the owner's pace: 10% in an hour, 50% in 5 days of nonstop boss fighting.
 - 26 Dec 2026, Claude: basic attacks use a little stamina; skills still work without mana or stamina, at half power.
 - 26 Dec 2026, Claude: stamina for physical skills, mana for magic skills only, and hidden training that lowers skill costs.

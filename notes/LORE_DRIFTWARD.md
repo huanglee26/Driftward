@@ -1,0 +1,70 @@
+# Driftward edition of the lore
+
+`notes/LORE.md` is the world's lore, shared with Wake Me There (copied from Wake-Me-There `notes/LORE.md` on
+26 Dec 2026). `notes/lore_history.json` is its timeline as data (46 events, each with the townsfolk who tell it, one line
+they say and a quest seed), ready for quest and dialogue code.
+
+Driftward remasters Wake Me There without the alarm, GPS, trips or friends' locations (HANDOVER section 1). Most of the
+lore carries over unchanged: the Wellspring under Antarctica, the Ring Current, sparks taking shape from each land's tales,
+the tiers, the Untold, Lumens, day and night creatures, the paths and hybrids, seal cards, dungeons as dreams, the 12,026
+years of history, the Rime War and the Undying. This file says what changes, and wins over LORE.md here when they disagree.
+
+## 1. The hero is a Drifter, not a Waker
+
+In Wake Me There the player is a Waker whose spirit roams while their body rides a bus. Driftward has no bus. Instead:
+
+- The hero is a **Drifter**: someone found washed up on a shore in the spring after the Rime War (YT 12,026), carried
+  north by the Ring Current with no memory, a Waker's Mark on their hand and a single blank seal card in their pocket.
+- Drifters are rare but not unique. Townsfolk say the Ring Current has been "giving people back" since the Southern Gate
+  was sealed. Nobody knows where they come from. The three things people guess (and the game never settles early):
+  1. survivors of the Rime Line, swept away in the battle;
+  2. sparks from the Wellspring that took a human shape, because people were finally telling tales again;
+  3. one of the Undying, come back without their memories.
+- "Driftward" is what sailors call anything the current carries ashore: wood, sparks, and now people.
+- The hero walks the hidden side in body, not in spirit. Their Mark lets them see creatures, seal them and use seal cards.
+
+## 2. What replaces the real-world parts
+
+| Wake Me There | Driftward | In the lore |
+|---|---|---|
+| The alarm, the Waking Bell | Town bells; resting at an inn | Bells still guard towns; every town's bell rings at dawn so lost travellers find their way |
+| Real steps walked | Distance travelled in the world | The Mark grows stronger the farther a Drifter travels; trials ask for distance |
+| Trips with the alarm | Journeys between towns | Couriers and the Wayfarer path count roads, not trips |
+| Shrines found by GPS | Shrines placed in the world | Unchanged: every shrine keeps an Age of Myth pact |
+| Spirit journeys (2 hours, far places) | Walking, sailing, flying and fast travel | The Drifter goes in body; Terra Incognita is reached by sea or air, and is just as dangerous |
+| Friends seen on the map, co-op within 150 m | Co-op by invite (design pending, TASKS) | Two Drifters who share a dungeon share one dream |
+| Real day and night, real weather, real moon | Simulated day, night and weather | Unchanged: fond tales walk by day, fear tales by night |
+| Chronomancer "Chime Keeper" (alarm trips) | An in-game condition (the owner's rule: real-life conditions became in-game ones) | Chimes are echoes of town bells heard on the road |
+| Pilgrim "Saved Places" | Places the Drifter marks on the map | Unchanged in spirit |
+| Stargazer "Moon Phase" | The game's own moon | Unchanged in spirit |
+
+Why the XP slows past a rank gate (HANDOVER section 4: "EXP is halved past the gate"): in Driftward the Mark has outgrown
+the Drifter's bond with it, and the rank trial is how the bond catches up. Same idea as LORE.md section 4.4, without the
+real steps.
+
+## 3. Ranks
+Driftward names the ranks Novice, Class, Master and Legend (Lv 10, 30, 60). Use these names in Driftward text. They match
+LORE.md's Amateur, Class, Advanced and Legendary. The hidden fifth rank and the god weapons stay hidden (HANDOVER
+section 1; LORE.md section 14).
+
+## 4. The story's start
+Act I of the campaign (LORE.md section 11) becomes **The Drift**:
+- The Drifter wakes on a beach at dawn while the town bell rings. A fisher finds them and takes them to the inn.
+- The innkeeper sees the Mark and says, half hoping, "You've got the Mark. The Undying had it too."
+- The first seal is with the blank card from the Drifter's pocket. It fits the first creature too well, as if it was made
+  for it: the first hint that the Drifter came from the south.
+- From there the acts are the same: the Thaw, the Ten Crests, the Rime Line, the Tale of the Drifter.
+
+## 5. The Undying in Driftward
+- In the story: unchanged. They came in YT 12,025, could not stay dead, sealed the Gate and vanished at the Quiet Dawn.
+- Out of the story: in Wake Me There they stand for its beta players. Driftward can honour both games' testers the same way
+  (titles, names carved at shrines, records shown as legends).
+- The Drifter is never told outright whether they are one of the Undying. Keep that open.
+
+## 6. Notes for writers here
+- The nine monsters with no lore in TASKS ("Improve" item 5) are **Untold** creatures (LORE.md section 2.3): sparks that
+  found no tale and shaped themselves from the land. Their tales can be written fresh, from where they live.
+- The first prototype's name, **Windmere**, is free to use in the world, for example as the drowned capital under the
+  North Sea from "The Drowning" (LORE.md Appendix A).
+- Text follows the HANDOVER rule: crisp classic fantasy, cozy, short, with numbers.
+- Never put the hidden training, god classes or god weapons in player text (HANDOVER section 4; LORE.md section 14).
