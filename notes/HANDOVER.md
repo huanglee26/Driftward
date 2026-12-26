@@ -158,6 +158,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 26 Dec 2026, Claude (Wake Me There chat): added check 18a to `notes/PROMPT_CHECKS.md`: depth order (what stands higher is drawn behind what stands lower, also across texture seams) and spacing of houses, which never cover a road, river or water. No code changed.
 - 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: winding roads with side lanes, rock paths, bent town streets with T-junctions and roundabouts, and faded edges between all kinds of ground (`game/roads.js`). Building a chunk takes about a quarter longer, in the same small steps.
 - 26 Dec 2026, Claude: large cities have a plan (walled old town, six quarters, harbour, farms) and every town is built in the style of its lore region.
 - 26 Dec 2026, Claude: closed the two gaps in `notes/PROMPT_CHECKS.md`: GitHub now checks every script and looks for clashing names. Added the text sweep.

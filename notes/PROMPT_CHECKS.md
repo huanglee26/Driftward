@@ -59,6 +59,10 @@ a check is failing or was skipped without saying so.
     skill icons, all recruits. Check each for blank, broken or tiny output, not a sample.
 18. **Images and art.** Each one loads, canvases redraw when their picture arrives (nothing stays blank), and there is no
     burst of hundreds of loads at start-up.
+18a. **Depth order and spacing** of everything that stands on the ground (houses, trees, props, people). What stands
+    higher on the screen is drawn behind what stands lower: sort by the foot (bottom) of each sprite, also across the
+    seam of a repeating texture, and keep trunks with their crowns. Houses keep a gap from each other, and their base
+    never covers a road, river or water. Test both on purpose-broken input (Wake Me There: smoke.py section 4a).
 19. **Review screenshots** before every test build: old next to new when something changed. Look at them yourself before
     sending (CLAUDE.md asks for this too).
 
