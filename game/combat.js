@@ -4,18 +4,18 @@
 
 /* ---------- weapon types ----------
    hits: the combo, in order. d length, h when it lands (seconds), r reach, c how wide (cosine: 1 narrow, -1 all round),
-   m damage, kb knockback. brk: extra shield damage. */
+   m damage, kb knockback. brk: extra stagger. */
 const WT={
  sword:{n:'Sword',t:'3-hit combo, balanced',hits:[{d:.32,h:.11,r:29,c:.2,m:1,kb:45},{d:.32,h:.11,r:29,c:.2,m:1,kb:45},{d:.46,h:.17,r:34,c:-.3,m:1.6,kb:130}]},
- axe:{n:'Axe',t:'Slow and wide, breaks 2 shields',brk:1,hits:[{d:.6,h:.27,r:32,c:-.1,m:1.95,kb:120},{d:.72,h:.32,r:36,c:-1,m:2.6,kb:160}]},
+ axe:{n:'Axe',t:'Slow and wide, heavy stagger',brk:1,hits:[{d:.6,h:.27,r:32,c:-.1,m:1.95,kb:120},{d:.72,h:.32,r:36,c:-1,m:2.6,kb:160}]},
  spear:{n:'Spear',t:'Long thrusts that pierce',thrust:true,hits:[{d:.34,h:.12,r:50,c:.88,m:1,kb:55},{d:.34,h:.12,r:50,c:.88,m:1,kb:55},{d:.5,h:.2,r:44,c:-.4,m:1.6,kb:120}]},
  dagger:{n:'Dagger',t:'4 fast cuts, crits often',crit:.17,hits:[{d:.19,h:.07,r:23,c:.3,m:.55,kb:20},{d:.19,h:.07,r:23,c:.3,m:.55,kb:20},{d:.19,h:.07,r:23,c:.3,m:.55,kb:20},{d:.34,h:.11,r:27,c:0,m:1.2,kb:90}]},
  bow:{n:'Bow',t:'Arrows from far away',far:165,v:340,hits:[{d:.46,h:.22,r:0,c:1,m:1.05,kb:40}]},
- gun:{n:'Gun',t:'Long range, slow reload, breaks 2 shields',far:185,v:560,brk:1,hits:[{d:.85,h:.16,r:0,c:1,m:1.95,kb:110}]},
+ gun:{n:'Gun',t:'Long range, slow reload, heavy stagger',far:185,v:560,brk:1,hits:[{d:.85,h:.16,r:0,c:1,m:1.95,kb:110}]},
  staff:{n:'Staff',t:'Stronger and faster spells',cast:.76,hits:[{d:.36,h:.13,r:30,c:.2,m:.7,kb:60},{d:.46,h:.17,r:32,c:-.2,m:1.1,kb:120}]},
  whip:{n:'Whip',t:'Sweeps a wide area',hits:[{d:.44,h:.17,r:47,c:.1,m:.95,kb:35},{d:.56,h:.22,r:52,c:-.6,m:1.4,kb:90}]},
  fist:{n:'Fists',t:'Rapid blows and a hard finish',thrust:true,hits:[{d:.17,h:.06,r:22,c:.4,m:.5,kb:15},{d:.17,h:.06,r:22,c:.4,m:.5,kb:15},{d:.17,h:.06,r:22,c:.4,m:.5,kb:15},{d:.42,h:.15,r:27,c:.1,m:1.6,kb:170}]},
- hammer:{n:'Hammer',t:'Ground slam, breaks 2 shields',brk:1,slam:true,hits:[{d:.68,h:.32,r:35,c:-.2,m:2.2,kb:130}]}};
+ hammer:{n:'Hammer',t:'Ground slam, heavy stagger',brk:1,slam:true,hits:[{d:.68,h:.32,r:35,c:-.2,m:2.2,kb:130}]}};
 const WEAP={};for(const r of WEAPON_ROWS)WEAP[r[0]]={id:r[0],name:r[1],type:r[2],atk:r[3],mag:r[4],elem:r[5],price:r[6]||(r[7]?0:60),rar:r[7]};
 const RARITY=['Common','Uncommon','Rare','Epic','Unique','Legendary'];
 const curW=()=>WEAP[G.main]||WEAP.w_bsword;
@@ -50,9 +50,19 @@ const drawWeapon=front=>{const h=hero,a=h.act;if(!a||a.n!=='strike'||!a.W)return
 const drawSlash=(f,front)=>{const p=f.t/f.l,sw=min(1,p/.38),thin=1-max(0,(p-.32)/.68),R=f.r||26,span=f.full?6:4.3,N=round(R*span*1.05),c=f.c;for(let i=0;i<=N;i++){const k=i/N;if(k>sw)break;const a=f.a+(-span/2-.1+span*k)*f.sd,s=sin(a);if((s>0)!==front)continue;const th=max(1,sin(min(1,k*1.02)*Math.PI)**.75*f.w*1.25*thin);if(p>.62&&H(i,9,701)<(p-.62)*2.2)continue;for(let r=-1;r<th;r++)dot(hero.x+cos(a)*(R-r),hero.y-6+s*(R-r)*.66,1,r<0?c[2]:r<th*.36?c[1]:c[0])}};
 const drawThrust=f=>{const p=f.t/f.l,c=cos(f.a),s=sin(f.a)*.85,a=f.r*max(.1,(p-.25)*.9),b=f.r*min(1,p*3+.35),w=5*(1-p);for(const[u,col]of[[w+2,f.c[2]],[w,f.c[1]],[w*.45,f.c[0]]])for(let r=a;r<b;r++){const t=max(1,round(u*min(1,(b-r)/9)));dot(hero.x+c*r-t/2,hero.y-7+s*r-t/2,t,col)}};
 
-/* ---------- shields: a weakness wears them down, then the monster is stunned ---------- */
-const maxShield=m=>SHIELDS[m.id]||m.tier+1;
-const chipShield=(s,n)=>{if(s.broke>0||s.hp<=0||s.sh===undefined)return;s.sh=max(0,s.sh-n);if(s.sh)return;s.broke=2.6;s.wind=0;s.lunge=false;zones=zones.filter(z=>z.s!==s);fx.push({k:'num',x:s.x,y:s.y-s.m.box[3]-8,t:0,l:1,n:'Break!',c:'#9fe8ff'},{k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#9fe8ff'},{k:'star',x:s.x,y:s.y-s.m.box[3]*.5,t:0,l:.4,a:.2,c:'#9fe8ff',big:true});puff(s.x,s.y-8,16,'#9fe8ff',70,60);if(!cfg.calm)cam.shake=3};
+/* ---------- the stagger meter (the owner's rules, 27 Dec) ----------
+   While the blue bar lasts, the monster is shielded and takes half damage. Every hit wears it down: physical hits twice as much as
+   magic, a weakness twice as much again. Empty, the monster is broken: it cannot act and takes far more damage, most from magic and
+   weaknesses. byp (0 to 1) is shield bypass: how much of the halving a skill or a unique weapon ignores. */
+const STAG={size:2,boss:1.4,shield:.5,magic:.5,weak:2,ally:.6,open:3.5,openBoss:5,broken:1.5,brokenMagic:.3,brokenWeak:.2};
+const WBYP=[0,0,0,0,.5,1]; // by rarity: Unique weapons ignore half of the shield, Legendary ones all of it
+const isBoss=m=>m.area==='boss';
+const maxShield=m=>(SHIELDS[m.id]||m.tier+1)*STAG.size*(isBoss(m)?STAG.boss:1);
+const stagOf=(mul,phys,weak,o)=>{const b=o.brk??1;return(mul>1.5?1.5+(mul-1.5)*.5:mul)*(b>0?1+(b-1)*.5:.5)*(o.ally?STAG.ally:phys?1:STAG.magic)*(weak?STAG.weak:1)};
+const guardOf=(s,phys,weak,byp)=>s.broke>0?STAG.broken+(phys?0:STAG.brokenMagic)+(weak?STAG.brokenWeak:0):s.sh>0?STAG.shield+(1-STAG.shield)*clamp(byp||0,0,1):1;
+const bypText=b=>b>=1?'Ignores shields.':b>0?'Ignores '+(b===.5?'half':round(b*100)+'%')+' of the shield.':'';
+const chipShield=(s,n)=>{if(s.broke>0||s.hp<=0||s.sh===undefined||n<=0)return;s.sh=max(0,s.sh-n);s.shT=time;if(s.sh>.01)return;s.sh=0;s.broke=s.bmax=isBoss(s.m)?STAG.openBoss:STAG.open;s.wind=0;s.lunge=false;zones=zones.filter(z=>z.s!==s);fx.push({k:'num',x:s.x,y:s.y-s.m.box[3]-8,t:0,l:1,n:'Break!',c:'#ffe27a'},{k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#9fe8ff'},{k:'star',x:s.x,y:s.y-s.m.box[3]*.5,t:0,l:.4,a:.2,c:'#9fe8ff',big:true});puff(s.x,s.y-8,16,'#9fe8ff',70,60);if(!cfg.calm)cam.shake=3;
+  if(!G.tipBreak){G.tipBreak=1;save();say('Broken! It cannot act. Magic and weaknesses hurt it most now.',4500)}};
 const learn=(m,k)=>{if(!m.weak.includes(k))return;const a=G.known[m.id]||(G.known[m.id]=[]);if(!a.includes(k))a.push(k)};
 const knows=(m,k)=>!!G.cards[m.id]||M('reveal')>0||(G.known[m.id]||[]).includes(k);
 
@@ -89,7 +99,7 @@ const drawBolt=b=>{const y=b.y-b.z,c=b.dx,s=b.dy;if(b.str==='bow'){line(b.x-c*9,
 
 /* ---------- buying, finding and carrying weapons ---------- */
 const owns=id=>G.weapons.includes(id);
-const wText=w=>WT[w.type].n+', ATK '+w.atk+(w.mag?', MAG '+w.mag:'')+(w.elem?', '+cap1(w.elem==='thunder'?'storm':w.elem):'');
+const wText=w=>WT[w.type].n+', ATK '+w.atk+(w.mag?', MAG '+w.mag:'')+(w.elem?', '+cap1(w.elem==='thunder'?'storm':w.elem):'')+(WBYP[w.rar]?'. '+bypText(WBYP[w.rar]).slice(0,-1):'');
 const takeWeapon=id=>{const w=WEAP[id];if(owns(id)){const l=max(30,round((w.price||w.atk*30)*.3));G.lum+=l;return 'Another '+w.name+', sold for '+l+' Lumens.'}G.weapons.push(id);if(!G.side)G.side=id;return 'Found '+w.name+'! '+wText(w)+'.'};
 const findWeapon=rare=>{const all=Object.values(WEAP),r=random(),a=rare?all.filter(w=>!w.price&&w.rar===(r<.06?5:r<.4?4:3)):all.filter(w=>w.price&&w.price<=180+LV*40);return pickFrom(a.length?a:all.filter(w=>w.rar===3)).id};
 const stockOf=t=>{const n=t.cap?8:t.size>5?6:4,top=t.cap?999:t.size>5?560:360,a=Object.values(WEAP).filter(w=>w.price&&w.price<=top);return a.map((w,i)=>[H(t.i,i,811),w]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]).sort((x,y)=>x.price-y.price)};

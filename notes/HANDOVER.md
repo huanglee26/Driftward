@@ -139,8 +139,8 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Combat.** `act('strike' | 'roll')` starts a move and `useSkill(id, aim)` a skill. `WT` in `combat.js` holds each weapon type: its combo, and per hit the length `d`, the moment it lands `h`, reach, width, damage and knockback. All damage to monsters goes through `strikeFoe`, all damage to the hero through `hitHero`.
 - *Monster attacks:* `MOVES` lists them by body shape and `pickMove` chooses by distance. Each one warns first (a "!", a marked circle, line or cone), and at most two monsters wind up at once. To add one: name it in `MOVES`, `FAR` and the times in `pickMove`, then give it an effect in `releaseMove` or as a `zone`.
-- *Shields:* the blue pips under a health bar, from Wake Me There's `sh`. A weakness hit removes one (axe, gun and hammer two). At zero the monster is stunned for 2.6 s and takes 1.5x damage.
-- *Perfect dodge:* rolling through an attack removes a shield point and makes the next hit a sure crit.
+- *Stagger meter (the owner's rules, 27 Dec):* the blue bar under a health bar. While it lasts the monster is shielded and takes 50% damage. Every hit wears it down (`stagOf`): magic half as much as physical, a weakness twice as much, party 0.6, "heavy stagger" weapons and skills (`brk`) more. Empty, the monster is broken for 3.5 s (bosses 5): it cannot act and takes 1.5x damage, +0.3 from magic, +0.2 from a weakness. *Shield bypass* (`byp`, 0 to 1) ignores part of the halving: `SKBYP` for skills, `WBYP` for the attacks of Unique (half) and Legendary (all) weapons. Sizes come from Wake Me There's `sh`; all numbers are in `STAG` in `combat.js`.
+- *Perfect dodge:* rolling through an attack removes a fifth of the stagger meter and makes the next hit a sure crit.
 - *Balance, from simulated even-level fights with skills:* ordinary monsters 1 to 7 s with a class, bosses 15 to 45 s for damage classes and up to 90 s for tanks and healers (Hermit about 2.5 minutes at Lv 30). `growth` in `rpg.js` toughens monsters with level to match the tree. A player who never dodges loses to Great and Legendary monsters; one who rolls away from most attacks wins. Keep that.
 
 **Numbers.** XP for a level is `40 * level^1.6`, as in Wake Me There. Monster HP grows 22% a level and attack 14%. `levelFor` and `zoneOf` set levels by place; `sealChance` sets the seal odds.
@@ -191,6 +191,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 27 Dec 2026, Claude (Vibecoding chat), asked by the owner: shield points became a stagger meter, with half damage while shielded, extra damage when broken, and shield bypass. Measured on even-level fights: ordinary ones about 10 to 30% longer, bosses about 10%; mages, who were the fastest, are now level with the others.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner after playing on his phone: a fourth skill per button, reserves that fan out from their button, and a new class tree view (`treeView` in `classes.js`): colored lanes, pixel signs, diamond waystones, no overlaps, pinch and button zoom, after Wake Me There's tree. Nodes, costs and rules did not change.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner: character customization, the Look screen (`game/look.js`, `G.look` in the save).
 - 27 Dec 2026, Claude (Vibecoding chat): the `notes/char_sprites/` look is in the game (`game/hero.js`, `game/cast.js`): the orange-haired hero with an outfit for each of the 20 classes, all 27 recruits, and 36 townsfolk ready to place. Added on top: smoother walk, action poses, solid hair at the cheeks, fuller hats. The old `makeLook` drawings are gone. Weapons are next.

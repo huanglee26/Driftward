@@ -45,6 +45,9 @@ const SKILL_ROWS={
  ct_meteorhammer:['Meteor Hammer','hammer','spot',120,52,48,10,36,'Calls down a meteor. Breaks 4 shields.',{ult:1,wait:.62,fall:1,brk:4}],
  c_ultima:['Ultima','dark','nova',0,110,60,12,40,'Overwhelming darkness engulfs the field.',{ult:1}]};
 const SKILLS={};for(const k of[...Object.keys(SKILL_ROWS),...Object.keys(SKILL_MORE),...Object.keys(SKILL_CLASS)]){const r=SKILL_ROWS[k]||SKILL_MORE[k]||SKILL_CLASS[k];SKILLS[k]={ty:/heal|buff/.test(r[2])?'support':elemOf(r[1])?'magic':'attack',id:k,name:r[0],el:r[1],shape:r[2],range:r[3],size:r[4],cd:r[5],pow:r[6],lv:r[7],text:r[8],...r[9]}}
+/* shield bypass by skill: the part of a monster's shield it ignores. And "Breaks n shields" becomes a word for how hard it staggers */
+const SKBYP={pierce:.5,t_backstab:.5,t_piercer:.5,snipe:.5,t_frostlance:.5,hy_ar_t_1:.5,hy_w_sg_2:.5,hy_va_sg_1:.5,g_pierce:1,g_rail:1,hy_ar_t_u:1};
+for(const s of Object.values(SKILLS)){s.text=s.text.replace(/Breaks (\d+) shields?\./g,(_,n)=>(n>4?'Massive':n>2?'Very heavy':'Heavy')+' stagger.');if(SKBYP[s.id]){s.byp=SKBYP[s.id];s.text+=' '+bypText(s.byp)}}
 const realEl=el=>el==='weapon'?curW().type:el==='best'?'arcane':el;
 const skCols=s=>elemOf(s.el)?.c||{sword:['#ffffff','#ff9db5','#a8325e'],axe:['#ffffff','#ffb070','#a34a24'],spear:['#ffffff','#9fe0d0','#2f7f78'],dagger:['#ffffff','#c8a8ff','#5b3fa0'],bow:['#ffffff','#bfe07a','#5a7f2c'],gun:['#ffffff','#ffd98a','#8a6a2c'],whip:['#ffffff','#f0b08a','#8f4a35'],fist:['#ffffff','#ffd25e','#a86a1c'],coin:['#fffbe0','#ffd25e','#b07d1c'],arcane:['#ffffff','#c9b8ff','#6a4bc8'],staff:['#ffffff','#c9b8ff','#6a4bc8'],hammer:['#ffffff','#d8c0a8','#6b4a38']}[realEl(s.el)]||ELEM[3].c;
 const known=s=>LV>=s.lv||treeKnows(s.id);
@@ -67,7 +70,7 @@ const useSkill=(id,o)=>{let s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;i
   a.px=hero.x+cos(a.ang)*a.dist;a.py=hero.y+sin(a.ang)*a.dist;
   if(!/heal|buff|nova|barrage/.test(s.shape)){hero.dx=cos(a.ang);hero.dy=sin(a.ang);face(hero.dx,hero.dy)}
   fx.push({k:'circle',x:hero.x,y:hero.y,t:0,l:s.ult?.8:.45,c:a.c});if(s.ult){hero.flash=max(hero.flash,.5);fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:.5,c:a.c},{k:'num',x:hero.x,y:hero.y-28,t:0,l:1.1,n:s.name,c:'#ffe27a'})}};
-const skOpt=s=>({phys:s.ty==='attack',el:s.els?.[1],el3:s.els?.[2],steal:s.steal,brk:s.brk,kb:s.kb??(s.ult?120:55),crit:s.crit||0});
+const skOpt=s=>({phys:s.ty==='attack',el:s.els?.[1],el3:s.els?.[2],steal:s.steal,brk:s.brk,byp:s.byp,kb:s.kb??(s.ult?120:55),crit:s.crit||0});
 const skHit=(f,s,m,dx,dy,o={})=>{m*=skMul(s);strikeFoe(f,m,s.el,dx,dy,skCols(s),!!s.ult||m>2.5,{...skOpt(s),...o});if(s.slow)f.slow=max(f.slow||0,s.slow);if(s.stop&&f.hp>0)ail(f,'freeze',1,s.stop);if(s.st&&random()<s.ch+M('stch'))ail(f,s.st,m*powOf(s.ty==='attack'?'atk':'mag'));if(s.mark)f.mark=s.mark;if(s.reveal)for(const w of f.m.weak)learn(f.m,w)};
 /* ailments. Legendary monsters shake off the ones that stop them in half the time. */
 const AIL={burn:['Burn','#ff9a4d',4],poison:['Poison','#a8dc4e',6],freeze:['Frozen','#9fe8ff',1.8],stun:['Stun','#ffe27a',1.5],sleep:['Sleep','#c9b8ff',4.5],slow:['Slow','#9fd8f7',3.5],blind:['Blind','#cbbfe0',5],silence:['Silence','#e4dcf5',5],charm:['Charm','#ff9ad5',4.5]};
