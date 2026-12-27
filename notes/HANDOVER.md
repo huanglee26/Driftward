@@ -37,7 +37,8 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/hamlet.js` | Small towns: fourteen kinds of village, their dwellings, animals and odds and ends |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
-| `game/combat.js` | Weapon types and combos, monster attacks, shots, warnings, shields, smithies |
+| `game/arms.js` | Weapons: basic attacks per type, guns and ammunition, weapon modifiers, drawings (names start with `wp`) |
+| `game/combat.js` | Slashes, the stagger meter, monster attacks, shots, warnings, smithies, swapping |
 | `game/skills.js` | Skills, ailments, monster casting, the 16 slots, touch gestures, icons, the Skills panel |
 | `game/stats.js` | Base stats per class, stat points, mana and stamina, the Stats panel |
 | `game/classes.js` | Classes, ranks, the class tree, subclasses, hybrids, off-class limits, passive effects, the Class tree panel |
@@ -112,7 +113,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Controls (the owner's design, from Mobile Legends).** Keep these gestures.
 - *Skill button:* tap casts at the nearest or locked monster; dragging aims, with range and area on the ground and an X to cancel; holding for 0.3 s fans that button's three reserve skills out in its own part of the ring around the attack button, with no panel behind them (`openFan`, the owner's sketch and wish of 27 Dec), and sliding toward one swaps it in.
-- *Attack button:* holding keeps attacking and shows the other weapon and up to three nearby monsters; sliding toward one swaps the weapon or locks on.
+- *Attack button:* shows the weapon in hand and a gun's rounds. The small button above it swaps the two weapons (R on a keyboard). Except with a bow, holding keeps attacking and shows the other weapon and up to three nearby monsters; sliding toward one swaps the weapon or locks on.
 - Choices are picked by direction, not by reaching the bubble, so a short flick works.
 - Four buttons x 4 skills = 16 slots (`G.skills[button][0 active, 1, 2, 3 reserve]`; `fixSlots` widens old saves). The fourth button takes ultimates only. Every skill keeps its own cooldown, also in reserve.
 
@@ -137,8 +138,13 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Monster skills.** `FOESK` holds each monster's own abilities from Wake Me There. `foeCast` starts one with its name and a warning, `foeRelease` lets it go. The hero's ailments are in `hail`; cure skills clear them.
 
-**Combat.** `act('strike' | 'roll')` starts a move and `useSkill(id, aim)` a skill. `WT` in `combat.js` holds each weapon type: its combo, and per hit the length `d`, the moment it lands `h`, reach, width, damage and knockback. All damage to monsters goes through `strikeFoe`, all damage to the hero through `hitHero`.
+**Combat.** `act('strike' | 'roll')` starts a move and `useSkill(id, aim)` a skill. `WT` in `arms.js` holds each weapon type: its combo, and per hit the length `d`, the moment it lands `h`, reach, width, damage and knockback. All damage to monsters goes through `strikeFoe`, all damage to the hero through `hitHero`.
 - *Monster attacks:* `MOVES` lists them by body shape and `pickMove` chooses by distance. Each one warns first (a "!", a marked circle, line or cone), and at most two monsters wind up at once. To add one: name it in `MOVES`, `FAR` and the times in `pickMove`, then give it an effect in `releaseMove` or as a `zone`.
+- *Weapons (the owner's rules, 27 Dec):* every type has a basic attack of its own (`kind` in `WT`, carried out by `swing`): sword wide fast slashes; axe +35% below 40% HP; polearm pierces a line, +20% at the tip; daggers hit twice per stab, bleed, and land ailments more often (skills 1.3x); staff magic bolts, the third bursts; whip pulls enemies in; fists +3% per hit in a row up to 30%; hammer slams around the impact, +25% on broken monsters. All basic hits go through `wpHit`, all missiles through `wpShoot` and `wpFly` (hit set, `pierce`, 15% less per monster passed).
+- *Bow:* tap for one arrow; hold for a wide volley of 3, then 5; hold and drag for the same arrows in a line, which pierce one monster. `hero.draw` is the draw, `wpDown` and `wpUp` the button.
+- *Guns:* `WGUN` has each gun's magazine (as in the real weapon), damage a shot, reload time and pierce. About 1.2 times a bow's damage on one monster with the reload counted. Ammunition is not saved. An idle gun tops itself up; an empty one reloads at once. The Gunner's Quick Reload (tree node t4, `rollReload`) reloads on a roll, then waits 3 s + 0.35 s per round loaded.
+- *Weapons that change the attack:* `WMOD` (waves, thrown kunai, extra arrows, bursts, chains, drain...) with the text the player reads. A new weapon needs a row in `WEAPON_ROWS`, colours in `WPCOL`, and if wanted a shape in `WPSHAPE` and a line in `WMOD`.
+- *Drawing:* `WPART` holds the pixel shapes pointing right, `wpTurn` turns them to 32 directions and adds the outline, `drawWeapon` puts them in the hand (`hrHand`) while walking and attacking, `wpIcon` makes the button and list pictures.
 - *Stagger meter (the owner's rules, 27 Dec):* the blue bar under a health bar. While it lasts the monster is shielded and takes 50% damage. Every hit wears it down (`stagOf`): magic half as much as physical, a weakness twice as much, party 0.6, "heavy stagger" weapons and skills (`brk`) more. Empty, the monster is broken for 3.5 s (bosses 5): it cannot act and takes 1.5x damage, +0.3 from magic, +0.2 from a weakness. Stagger dealt while it is broken keeps it down longer (a full meter's worth adds half the time), up to twice the time in all. *Shield bypass* (`byp`, 0 to 1) ignores part of the halving: `SKBYP` for skills, `WBYP` for the attacks of Unique (half) and Legendary (all) weapons. Sizes come from Wake Me There's `sh`; all numbers are in `STAG` in `combat.js`.
 - *Perfect dodge:* rolling through an attack removes a fifth of the stagger meter and makes the next hit a sure crit.
 - *Balance, from simulated even-level fights with skills:* ordinary monsters 1 to 7 s with a class, bosses 15 to 45 s for damage classes and up to 90 s for tanks and healers (Hermit about 2.5 minutes at Lv 30). `growth` in `rpg.js` toughens monsters with level to match the tree. A player who never dodges loses to Great and Legendary monsters; one who rolls away from most attacks wins. Keep that.
@@ -191,6 +197,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 27 Dec 2026, Claude (Vibecoding chat): weapons. New file `game/arms.js`: a basic attack of its own for each type, bow volleys, guns with magazines and reloads, a Gunner passive that reloads on a roll, 33 weapons that change the attack, a swap button, and all 55 weapons drawn and held in the hands. Gunner's Quick Reload and Armour Piercer changed places in the tree, so the reload comes early.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner: shield points became a stagger meter, with half damage while shielded, extra damage when broken, and shield bypass. Measured on even-level fights: ordinary ones about 10 to 30% longer, bosses about 10%; mages, who were the fastest, are now level with the others.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner after playing on his phone: a fourth skill per button, reserves that fan out from their button, and a new class tree view (`treeView` in `classes.js`): colored lanes, pixel signs, diamond waystones, no overlaps, pinch and button zoom, after Wake Me There's tree. Nodes, costs and rules did not change.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner: character customization, the Look screen (`game/look.js`, `G.look` in the save).

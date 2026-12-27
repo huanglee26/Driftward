@@ -102,11 +102,12 @@ const hrPose=h=>{const d=h.dir,calm=cfg.calm,sp=hypot(h.vx,h.vy),mv=h.moving||ab
     if(side){P.leg=[[round(-s*2.9*A),c<-.3?1:0],[round(s*2.9*A),c>.3?1:0]];P.arm=[round(s*2.4*A),round(-s*2.4*A)];P.run=sp>52?1:.4;P.y+=!calm&&abs(s)>.8?1:0}
     else{P.leg=[[0,s>.3?1:0],[0,s<-.3?1:0]];P.arm=[s>.3?1:0,s<-.3?1:0];P.run=k===2?1:k===6?-1:0;P.y+=!calm&&abs(s)>.8?1:0;P.hx=0}}
   else if(!a&&h.still>.3&&!calm){if(mod(h.still-.3,1.9)>.95)P.hy=1;const l=mod(h.still+(h.x|0)%3,3.7);if(l<.13||l>.3&&l<.38&&(h.still|0)%3===0)P.eyes=1}
-  if(a){if(a.n==='strike'){const n=st<.1?0:st<.22?1:2;P.armTop=n<2;
+  if(a){if(a.n==='strike'){const n=h===hero&&WT[curW().type].far?1:st<.1?0:st<.22?1:2;P.armTop=n<2;
       if(side){P.x=[-1,2,1][n];P.hx=[-1,1,0][n];P.arm=[[[0,10],[14,13],[10,15]][n],[2,-2,-1][n]];P.leg=[[[-1,0],[3,0],[2,0]][n],[[1,0],[-4,0],[-3,0]][n]]}
       else{const w=d?-1:1;P.y+=[1,d?0:1,0][n];P.x=[1,-1,0][n];P.arm=d?[[1,0,0][n],[[14,10],[9,9],0][n]]:[[0,1,0][n],[[14,10],[6,15],[4,15]][n]];P.leg=[[[-1,0],[-1,w<0?1:0],[0,0]][n],[[1,0],[1,w<0?0:1],[0,0]][n]]}}
     else if(a.n==='cast'){const n=st<.24?0:1;P.armTop=true;P.eyes=n?0:1;P.y+=n?0:1;P.hy=n?-1:0;if(side){P.x=n?0:-1;P.arm=n?[[14,9],[12,8]]:[[10,14],[9,13]];P.leg=n?[[-3,0],[2,0]]:[[0,0],[0,0]]}else{P.arm=n?[[-1,6],[15,6]]:[[6,14],[8,14]];P.leg=[[-1,0],[1,0]]}if(d===1)P.arm=n?P.arm:[1,1]}
     else if(a.n==='roll'){P.y+=2;P.hy=1;P.eyes=1;P.armTop=true;P.arm=side?[[9,14],[9,14]]:d?[1,1]:[[4,14],[10,14]];P.leg=[[side?1:1,0],[side?0:-1,0]]}}
+  else if(h.draw&&h===hero){P.armTop=true;P.arm=side?[[14,12],[7,12]]:d?[0,[9,9]]:[1,[6,15]]}
   else if(h.flash>.12&&h===hero){P.hx=side?-1:0;P.hy=1;P.x-=side?1:0;P.eyes=2;P.arm=side?[[11,11],-2]:[[-1,11],[15,11]];P.armTop=true}
   return P};
 const hrCompose=(h,L=h.look||ctMe())=>{const P=hrPose(h),key=L.id+JSON.stringify(P);let m=hrMemo.get(key);if(!m){if(hrMemo.size>900)hrMemo.clear();hrMemo.set(key,m=hrPaint(P,L))}

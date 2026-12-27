@@ -32,7 +32,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 #acts{position:fixed;right:0;bottom:0;width:230px;height:300px;pointer-events:none}
 .act,.sk{position:absolute;pointer-events:auto;touch-action:none;border:3px solid var(--ink);border-radius:50%;background:var(--paper);font:700 14px/1.05 'Pixelify Sans',monospace;display:grid;place-content:center;justify-items:center;gap:2px;padding:0;text-align:center;-webkit-touch-callout:none}
 .act svg{width:24px;height:24px;shape-rendering:crispEdges}
-#strike{right:14px;bottom:14px;width:88px;height:88px;background:var(--coral);font-size:16px}#strike svg{width:32px;height:32px}
+#strike{right:14px;bottom:14px;width:88px;height:88px;background:var(--coral);font-size:16px}
+#heroBox .up canvas{float:left;margin:0 10px 6px 0;image-rendering:pixelated}#strike span{position:relative}#strike canvas,#swap canvas{display:block;image-rendering:pixelated}#swap{right:5px;bottom:105px;width:42px;height:42px}#wpRing{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff6e0d9 calc(var(--p)*360deg),#fff6e04d 0)}
 #roll{right:147px;bottom:9px;width:54px;height:54px}#s0{right:147px;bottom:66px}#s1{right:117px;bottom:117px}#s2{right:66px;bottom:147px}#s3{right:6px;bottom:148px}
 .sk{width:54px;height:54px;background:#3a2f63;color:var(--paper);box-shadow:0 0 0 2px #fff6e0b3}#s3{width:58px;height:58px;background:#6a3b1f;box-shadow:0 0 0 2px #ffd25e}
 .sk canvas,.bb canvas,.slot canvas,.skt canvas{image-rendering:pixelated;display:block}.sk .lock{font-size:13px;line-height:1}
@@ -57,7 +58,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 <button class="act" id="ctx" hidden></button>
 <button class="act" id="roll"><svg viewBox="0 0 13 13"><path fill="#231c3a" d="M4 0h5v2H4zM2 2h2v2H2zM9 2h2v2H9zM0 4h2v5H0zM2 9h2v2H2zM4 11h5v2H4zM9 7h4v2H9zM10 9h2v1h-2zM11 4h2v3h-2z"/></svg>Roll</button>
 <button class="sk" id="s0"></button><button class="sk" id="s1"></button><button class="sk" id="s2"></button><button class="sk" id="s3"></button>
-<button class="act" id="strike"><svg viewBox="0 0 13 13"><path fill="#231c3a" d="M10 0h3v3h-2v2H9v2H7v2H5V7h1V5h2V3h2zM2 6h2v3h3v2H5v-1H4v1H3v2H0v-3h2V9h1V8H2z"/></svg><span id="strikeName">Sword</span></button>
+<button class="act" id="strike"><i id="wpRing" hidden></i><span id="strikePic"></span><span id="strikeName">Sword</span></button><button class="act" id="swap" aria-label="Swap weapon"></button>
 </div>
 <style>
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:76%;overflow:auto;background:var(--paper);border-top:4px solid var(--ink);padding:14px 16px 22px;user-select:text;-webkit-user-select:text}
@@ -121,5 +122,5 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 <label class="ck"><input type="checkbox" id="fps30">Limit to 30 fps, to compare</label><label class="ck"><input type="checkbox" id="calm">Reduce motion</label>
 <p>Map made with Natural Earth. Climate zones are approximate.</p></div></section>
 <div id="loading"><b>Driftward</b><p>Unrolling the world map</p></div>
-<script src="data.js"></script><script src="art.js"></script><script src="geodata.js"></script><script src="geo.js"></script><script src="engine.js"></script><script src="flora.js"></script><script src="hero.js"></script><script src="cast.js"></script><script src="roads.js"></script><script src="combat.js"></script><script src="skilldata.js"></script><script src="classdata.js"></script><script src="monskills.js"></script><script src="skills.js"></script><script src="stats.js"></script><script src="classes.js"></script><script src="city.js"></script><script src="fields.js"></script><script src="midtown.js"></script><script src="hamlet.js"></script><script src="wayside.js"></script><script src="rpg.js"></script><script src="look.js"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="geodata.js"></script><script src="geo.js"></script><script src="engine.js"></script><script src="flora.js"></script><script src="hero.js"></script><script src="cast.js"></script><script src="roads.js"></script><script src="arms.js"></script><script src="combat.js"></script><script src="skilldata.js"></script><script src="classdata.js"></script><script src="monskills.js"></script><script src="skills.js"></script><script src="stats.js"></script><script src="classes.js"></script><script src="city.js"></script><script src="fields.js"></script><script src="midtown.js"></script><script src="hamlet.js"></script><script src="wayside.js"></script><script src="rpg.js"></script><script src="look.js"></script>
 </body></html>
