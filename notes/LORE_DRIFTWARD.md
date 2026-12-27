@@ -68,3 +68,22 @@ Act I of the campaign (LORE.md section 11) becomes **The Drift**:
   North Sea from "The Drowning" (LORE.md Appendix A).
 - Text follows the HANDOVER rule: crisp classic fantasy, cozy, short, with numbers.
 - Never put the hidden training, god classes or god weapons in player text (HANDOVER section 4; LORE.md section 14).
+
+## 7. Three families of weapons (27 Dec 2026, in the game: `game/sets.js`)
+The seven relics (LORE.md section 14.1) are not part of any of these and stay secret.
+
+**The Lost Arts of Windmere.** Windmere was the capital of the green land that sank in the Drowning (about YT 3,800). Its
+people learned to keep sparks in glass and bronze, by asking and not by chains: small lights that turned wheels, rang
+bells and lit the streets. They built no war machines; the weapons are tools of the last years, when the sea was coming
+and other peoples came for the high ground. When the land sank, the art went with it. Smiths are taught that the First
+Forge (YT 6,500) was the first to hold a spark, and only for a night. The bells under the North Sea say otherwise. The
+Ring Current and later hands carried pieces all over the world, and old ruins still hold them. Green bronze, pale aqua
+light, a low hum. (The real Doggerland had no such machines: this is our invention, and where the tale is silent.)
+
+**The Arms of Legend.** Weapons whose tale was told so often that a spark took their shape, as sparks do with creatures.
+That is why there can be more than one Durendal. Great monsters guard them, because a strong tale draws a strong tale.
+Each keeps to its story: Roland and the rock, the nine suns, the seventh bullet, the ribbon that held Fenrir.
+
+**The Arms of the World.** No spark and no spell: steel, wood, horn and stone, made by real peoples, each at its best in the
+land that made it. They are sold and found only there, which gives a Drifter a reason to travel. Name them as their makers
+do, tell one true thing about each, and never make them a joke or a costume.

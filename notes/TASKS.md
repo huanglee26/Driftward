@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Three weapon sets from the lore, with set attachments and bonuses (Claude, Vibecoding chat, 27 Dec 2026)
 - Random weapons: makers, five attachment places, 27 new weapons, smith fitting (Claude, Vibecoding chat, 27 Dec 2026)
 - Weapons: a basic attack for each type, ammunition, modifiers, drawings in the hand, swap button (Claude, Vibecoding chat, 27 Dec 2026)
 - Fields: nine crops, plots, hay, farm lanes (Claude, Vibecoding chat, 26 Dec 2026)

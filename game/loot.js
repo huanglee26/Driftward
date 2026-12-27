@@ -62,11 +62,11 @@ const ltGet=id=>{if(!id)return;if(WEAP[id])return WEAP[id];let w=ltMemo.get(id);
   parts.sort((a,b)=>a.at-b.at);const m=LTMAKER[code[0]]?code[0]:'',sum=parts.reduce((s,p)=>s+p.n,0);w={...B,mod:undefined,gun:undefined,id,base,maker:m,parts,name:(m?LTMAKER[m][0]+' ':'')+B.name,price:B.price?round(B.price*(1+(m?.1:0)+sum*.14)/5)*5:0,worth:(B.price||B.atk*30)*(1+sum*.14)};
   if(ltMemo.size>600)ltMemo.clear();ltMemo.set(id,w);return w};
 const ltId=(base,maker,parts)=>maker||parts.length?base+'~'+(maker||'_')+[...parts].sort((a,b)=>a.at-b.at).map(p=>p.k+p.n).join(''):base;
-const ltPool=(w,at)=>Object.keys(LTPART).filter(k=>LTPART[k][0]===at&&LTPART[k][2].split(' ').includes(ltGroup(w)));
-const ltPart=(w,at,luck,R,not)=>{const l=ltPool(w,at).filter(k=>k!==not),r=R()-luck*.12;return{k:l[floor(R()*l.length)],n:r<.08?3:r<.34?2:1,at}};
+const ltPool=(w,at)=>Object.keys(LTPART).filter(k=>LTPART[k][0]===at&&!LTPART[k][5]&&LTPART[k][2].split(' ').includes(ltGroup(w)));
+const ltPart=(w,at,luck,R,not)=>{const u=R(),own=Object.keys(LTPART).filter(k=>LTPART[k][0]===at&&k!==not&&LTPART[k][5]&&(w.set?LTPART[k][5]===w.set:k!=='RS')),l=own.length&&u<(w.set?.45:.03)?own:ltPool(w,at).filter(k=>k!==not),r=R()-luck*.12;return{k:l[floor(R()*l.length)],n:r<.08?3:r<.34?2:1,at}};
 /* a random copy. n attachments (or by chance), luck 0 to 3. Named weapons (Unique, Legendary) have no maker. */
 const ltRoll=(base,luck=0,R=random,n=-1)=>{const w=WEAP[base];if(n<0){const r=R();n=[.16,.52,.78,.92,.98].findIndex(v=>r<v);if(n<0)n=5;n=min(LTMAX,n+floor(luck*.7+R()*.6))}
-  const maker=w.rar>3?'':'oetbqshk'[floor(R()*8)],at=[0,1,2,3,4].map(i=>[maker==='e'&&i===4?-1:R(),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(maker==='e')n=max(1,n);
+  const maker=w.rar>3||w.set?'':'oetbqshk'[floor(R()*8)],at=[0,1,2,3,4].map(i=>[maker==='e'&&i===4?-1:R(),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(maker==='e')n=max(1,n);
   return ltId(base,maker,at.slice(0,n).map(i=>ltPart(w,i,luck,R)))};
 /* everything that changes a weapon's basic attack, in one object: the weapon's own line in WMOD, its maker, its attachments */
 const ltMods=W=>{const o={...(WMOD[W.base]||{})},add=l=>{for(const k in l)if(k==='ails')o.ails=(o.ails||[]).concat(l.ails);else if(k==='el3')o.el3=l.el3;else if(k==='fm')o.fm=max(o.fm||0,l.fm);else o[k]=(o[k]||0)+l[k]};
@@ -87,6 +87,6 @@ const ltSell=id=>{if(G.weapons.length<2||id===G.main)return;const w=ltGet(id);G.
 let ltOpen='';
 const ltCard=(w,smith,again)=>{const d=E('div','ltc'),r=E('div','up'),l=E('button','ltn'),q=E('div','two'),op=ltOpen===w.id;l.append(wpIcon(w.id,32),E('b','',w.name),E('small','',WT[w.type].n+', ATK '+w.atk+(w.mag?', MAG '+w.mag:'')),ltPips(w));l.setAttribute('aria-expanded',op);l.onclick=()=>{ltOpen=op?'-':w.id;again()};
   for(const[k,n]of[['main','Main'],['side','Second']]){const u=E('button',G[k]===w.id?'on':'',n);u.setAttribute('aria-pressed',G[k]===w.id);u.onclick=()=>{const o=k==='main'?'side':'main';if(G[o]===w.id)G[o]=G[k];G[k]=w.id;if(!G.main)G.main=w.id;ltOpen=w.id;showWeapon();save();again()};q.append(u)}r.append(l,q);d.append(r);if(!op)return d;
-  d.append(E('p','ltt',RARITY[w.rar]+'. '+wText(w)+'. '+wpText(w)+'.'));if(armMul(w.type)<1)d.append(E('p','ltt weaker',round(armMul(w.type)*100)+'% strength for your class'));if(w.maker)d.append(E('p','ltt',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));
+  d.append(E('p','ltt',RARITY[w.rar]+'. '+wText(w)+'. '+wpText(w)+'.'));if(armMul(w.type)<1)d.append(E('p','ltt weaker',round(armMul(w.type)*100)+'% strength for your class'));if(w.maker)d.append(E('p','ltt',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));d.append(...wsCard(w));
   LTSLOT[ltGroup(w)].forEach((n,at)=>{const p=(w.parts||[]).find(p=>p.at===at),s=E('div','lts'),t=E('div');t.append(E('b','',n+': '+(p?ltName(p):'empty')));if(p)t.append(E('small','',ltDoes(p)));s.append(t);if(smith){const c=ltCost(w,at),u=E('button',G.lum>=c?'go':'',(p?'Change ':'Fit ')+c);u.setAttribute('aria-label',(p?'Change ':'Fit ')+n+' for '+c+' Lumens');u.disabled=G.lum<c;u.onclick=()=>{const k=ltFit(w.id,at);if(k)ltOpen=k;again()};s.append(u)}d.append(s)});
   if(w.id!==G.main&&G.weapons.length>1){const u=E('button','lte','Sell for '+ltWorth(w)+' Lumens');u.onclick=()=>{ltSell(w.id);again()};d.append(u)}return d};
