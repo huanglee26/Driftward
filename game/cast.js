@@ -3,7 +3,7 @@
    CTHERO, CTOUT (his 20 class outfits) and CTFOLK (the 27 recruits) come from notes/char_sprites/looks.json.
    CTOWN: Wake Me There's 36 townsfolk (the owner's own designs) in the same look; not placed in the world yet. */
 const CTSKIN={fair:'#f6d2b0',light:'#f4c79e',tan:'#dfa274',brown:'#b9774f',deep:'#8a5236',pale:'#ece4ea',green:'#a6d08a',blue:'#a4c6ea'};
-const ctLook=(s,id)=>{const tuck=['hood','helmet','witch','cap','visor','tricorn','tophat','beret','straw','chef'].includes(s.hat)&&(s.hair==='spiky'||s.hair==='bun');return{id,s,skin:CTSKIN[s.skin]||s.skin||CTSKIN.light,hair:tuck?'short':s.hair||'short'}};
+const ctLook=(s,id)=>{const tuck=['hood','helmet','witch','cap','visor','tricorn','tophat','beret','straw','chef','horned','coif','great','corinth','galea','spangen','kabuto','kulah','morion','salakot','plumes','tengu','dome','jaguar','fish','pumpkin','pukao'].includes(s.hat)&&(s.hair==='spiky'||s.hair==='bun');return{id,s,skin:CTSKIN[s.skin]||s.skin||CTSKIN.light,hair:tuck?'short':s.hair||'short'}};
 const CTHERO={"skin":"light","hair":"spiky","fringe":"spiky","haircol":"#e8662a","eyes":"#3b9fd4","outfit":"tunic","cloth":"#3b6fc4","trim":"#f3d288","pants":"#5a4a3a","boots":"#6b3b2e","hat":"headband","hatc":"#d9503f","extras":["scarf"],"scarfc":"#d9503f"};
 const CTOUT={
  W:{"outfit":"armor","cloth":"#9aa6b4","pants":"#4a4a5c","boots":"#5a5a68","cape":"#b03a3a"},
@@ -94,5 +94,5 @@ const CTOWN=[
  ["boss_selene","Guildmaster Selene",{"skin":"#f6d8c0","hair":"long","fringe":"part","haircol":"#e8e8ff","eyes":"#3b6fc4","outfit":"robe","cloth":"#5a2a9a","hat":"crown","hatc":"#ffd23a","beltc":"#ffd23a","band":"#c83ad8","cape":"#2a1050","belt":true}]].map(([id,name,s])=>({id,name,look:ctLook(s,'t-'+id)}));
 /* the hero in the outfit of his class, with the player's own choices on top (look.js). His scarf streams behind him */
 let ctSeen;const ctMine={},ctMe=(k=G.cls||'',look=G.look)=>{if(!CTOUT[k])k='';const own=look===G.look;if(own){if(ctSeen!==look){ctSeen=look;for(const q in ctMine)delete ctMine[q]}if(ctMine[k])return ctMine[k]}
-  let s={...CTHERO};if(k){delete s.hat;delete s.hatc;delete s.extras;delete s.cape;Object.assign(s,CTOUT[k]);s.extras=[...new Set([...(s.extras||[]),'scarf'])]}s=lkApply(s,look);
-  const L=ctLook(s,'hero'+k+(look?JSON.stringify(look):'')),r=hrRamp(s.scarfc);L.scarf=(s.extras||[]).includes('scarf')?[r.L,r.B]:null;if(own)ctMine[k]=L;return L};
+  let s={...CTHERO};if(k){delete s.hat;delete s.hatc;delete s.extras;delete s.cape;Object.assign(s,CTOUT[k]);s.extras=[...new Set([...(s.extras||[]),'scarf'])]}s=lkApply(s,look);if(own)s=grDress(s);
+  const L=ctLook(s,'hero'+k+(look?JSON.stringify(look):'')+(own?(G.gear?.body||'')+(G.gear?.head||'')+JSON.stringify(G.bare||0):'')),r=hrRamp(s.scarfc);L.scarf=(s.extras||[]).includes('scarf')?[r.L,r.B]:null;if(own)ctMine[k]=L;return L};

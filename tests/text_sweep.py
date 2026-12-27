@@ -17,6 +17,10 @@ with sync_playwright() as p:
         for s in['mapSheet','cardSheet','heroSheet','setSheet']:
             J("s=>{closeSheets();open(s)}",s);chk(s)
             h=J("s=>{$(s).scrollTop=1e5;return $(s).scrollHeight}",s);chk(s+' bottom')
+        J("()=>{G.weapons=['w_bsword','w_carbine~hSp2Bm1Ry3By1th2','w_tensuns~_WL2'];G.pack=['a_siegfried~_Hv3TF2lu1','h_pumpkin~_TD2','h_kabuto','x_lamp~_fi3','x_nazar','a_plate~oHv2Cr1'];for(const k of G.pack)grWear(k)}")
+        for t in['weapon','head','body','trinket']:
+            J("t=>{closeSheets();grTab=t;ltOpen=G.weapons[2];grOpen=G.pack.find(k=>grGet(k).slot===t)||'';open('heroSheet');document.querySelector('.grtabs').scrollIntoView()}",t);chk('gear '+t)
+            for y in(500,1100,1800):J("y=>{const s=$('heroSheet');document.querySelector('.grtabs').scrollIntoView();s.scrollTop+=y}",y);chk('gear '+t+' '+str(y))
         for t in['hair','body','clothes','hat']:J("t=>{G.look={outfit:'coat',hat:'beret'};lkOpen();lkTab=t;lkDraw()}",t);chk('look '+t);J("()=>{$('lookBox').scrollTop=1e5}");chk('look '+t+' bottom')
         J('()=>{G.look=null}')
         for t in['slots','tree']:J("t=>{closeSheets();skillTabTop=t;open('skillSheet')}",t);chk('skill '+t)

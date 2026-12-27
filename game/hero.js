@@ -34,10 +34,10 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
   const skirt=()=>{if(P.wade)return;if(kind==='coat'){for(const[x,c]of side?[[4,cl.B],[5,cl.B],[6,cl.S]]:d===1?[4,5,6,7,8,9,10,11].map(x=>[x,x===7||x>9?cl.S:cl.B]):[[3,cl.B],[4,cl.B],[5,cl.S],[10,cl.S],[11,cl.B],[12,cl.S]])for(let y=min(17,17+P.y);y<=17;y++)put(x+P.x,y,c)}if(!long)return;const sw=side?round(-P.run*.4):0,a=side?4:3,b=side?10:12;for(let y=min(17,17+P.y);y<=17;y++)for(let x=a+(sw<0?sw:0);x<=b;x++)put(x+P.x,y,x===b||x%3===0?cl.S:kind==='dress'&&x%3===1?cl.L:cl.B)};
   const torso=()=>{ox=P.x;oy=P.y;
     if(!side){rect(3,12,13,13,x=>d===0&&S.collar&&x>4&&x<11?hrRamp(S.collar).L:d===0&&x>5&&x<10?tr.B:x===3||x===12?cl.S:cl.B);
-      rect(4,11,14,16,(x,y)=>{let c=cl.B;if(x===11||y===16)c=cl.S;if(x===4&&y===14)c=cl.L;if(kind==='armor')c=y===14&&x<8?cl.H:(x+y)%3===0?cl.L:c;if((kind==='coat'||kind==='vest'||kind==='suit')&&d===0&&(x===7||x===8))c=kind!=='suit'||y>14?tr.B:'#f5f0e6';if(kind==='rags'&&(x*3+y)%5===0)c=cl.S;return c});
+      rect(4,11,14,16,(x,y)=>{let c=cl.B;if(x===11||y===16)c=cl.S;if(x===4&&y===14)c=cl.L;if(kind==='armor')c=y===14&&x<8?cl.H:(x+y)%3===0?cl.L:c;if((kind==='coat'||kind==='vest'||kind==='suit')&&d===0&&(x===7||x===8))c=kind!=='suit'||y>14?tr.B:'#f5f0e6';if(kind==='rags'&&(x*3+y)%5===0)c=cl.S;return S.tex?grTex[S.tex](x,y,c,cl,tr):c});
       if(kind==='apron'&&d===0)rect(5,10,14,16,(x,y)=>x===10||y===16?tr.S:tr.B);
       if(belt)rect(4,11,16,16,x=>x===8&&d===0?'#ffd65c':bc.B)}
-    else{rect(4,10,13,16,(x,y)=>{let c=x<9?cl.B:cl.S;if(y===13)c=x>4&&x<9?cl.L:cl.B;if(kind==='armor'&&(x+y)%3===0)c=cl.L;if((kind==='coat'||kind==='vest'||kind==='suit'||kind==='apron')&&x===10)c=tr.B;return c});if(belt)rect(4,10,16,16,bc.B)}
+    else{rect(4,10,13,16,(x,y)=>{let c=x<9?cl.B:cl.S;if(y===13)c=x>4&&x<9?cl.L:cl.B;if(kind==='armor'&&(x+y)%3===0)c=cl.L;if((kind==='coat'||kind==='vest'||kind==='suit'||kind==='apron')&&x===10)c=tr.B;return S.tex?grTex[S.tex](x,y,c,cl,tr):c});if(belt)rect(4,10,16,16,bc.B)}
     ox=oy=0};
   /* an arm: down at the side with the hand raised r pixels, or reaching to [x,y] */
   const arm=(i,far)=>{const q=P.arm[i];ox=P.x;oy=P.y;let x,y;
@@ -75,6 +75,7 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
     hat();ox=oy=0};
   const hat=()=>{const k=S.hat;if(!k)return;const c=hrRamp(S.hatc||(k==='helmet'?'#b8c0cc':'#3b6fc4')),b=hrRamp(S.band||(k==='witch'?'#f4c24a':'#c83c3c')),dome=hrHair('short',d),cut=(y1,f)=>{const m=new Set();each(dome,(x,y)=>{if(y<=y1)m.add(hrAt(x,y))});f?.(m);each(m,(x,y)=>put(x,y,edge(m,x,y)&&y<y1||y===y1&&!f?c.D:y<4&&x<9?c.L:x>10?c.S:c.B,true))};
     const row=(y,a,z,C=c,h)=>{for(let x=a;x<=z;x++)put(x,y,x<a+(z-a)*.3?C.L:x>a+(z-a)*.68?C.S:C.B,h)};
+    if(grHat(k,{put,rect,row,each,dome,edge,c,b,d,side,S}))return;
     if(k==='hood'){const m=new Set(dome),f=hrFace('open',d);if(d===0){hrBox(m,1,2,11,13);hrBox(m,13,14,11,13)}else if(side)hrBox(m,1,5,11,13);else hrBox(m,2,13,11,13);for(const p of f)m.delete(p);each(m,(x,y)=>put(x,y,edge(m,x,y)?c.D:y<5&&x>3&&x<8?c.H:x>10||y>9?c.S:y<4?c.L:c.B,true))}
     else if(k==='helmet'){const m=new Set();each(dome,(x,y)=>{if(y<=6||d===1&&y<=11||(side?x<4:x<3||x>12)&&y<=11)m.add(hrAt(x,y))});each(m,(x,y)=>put(x,y,edge(m,x,y)||y===6&&(d!==1)?c.D:y===5&&S.band?b.B:y<4&&x>3&&x<8?c.H:x>9?c.S:c.B,true));if(S.plume){const p=hrRamp(S.plume);if(side)for(const[x,y]of[[8,1],[7,0],[6,-1],[5,-1],[4,-1],[3,0],[2,0],[2,1],[1,2],[6,0],[5,0],[4,0]])put(x,y,y<0?p.L:p.B);else{rect(7,8,-2,1,(x,y)=>y<0?p.L:x>7?p.S:p.B);if(d===1)rect(7,8,2,7,x=>x>7?p.S:p.B)}}}
     else if(k==='cap')cut(6,m=>hrPts(m,side?[[1,0],[2,0],[1,1],[2,1],[3,1],[4,1],[5,1],[3,2],[0,1],[0,2]]:[[12,0],[13,0],[9,1],[10,1],[11,1],[12,1],[13,1],[14,1],[14,2],[13,2]]));

@@ -50,7 +50,9 @@ Object.assign(LTPART,{
 let wsNow={},wsHits=0,wsNth=0,wsKills=0,wsKillAt=-99,wsLand='',wsLandAt=-9;
 const wsPoints=W=>W&&W.set?1+(ltGet(G.side)?.set===W.set&&G.side!==W.id||G.side===W.id&&ltGet(G.main)?.set===W.set?1:0)+(W.parts||[]).filter(p=>LTPART[p.k][5]===W.set).length:0;
 const wsTier=n=>WSNEED.filter(v=>n>=v).length;
-const wsCheck=()=>{const W=curW(),t=wsTier(wsPoints(W)),s=W.set;wsNow={};if(!t)return;wsNow=s==='wm'?{pulse:t>2?5:8,pm:t>2?1.2:.8,spd:t>1?.15:0}:s==='lg'?{big:.3,tale:t>1?.02:0,crit:t>2?.15:0}:{dmg:.12,brk:t>1?.5:0,byp:t>2?.3:0}};
+/* all points of a set: the weapon in hand, the other one, and worn gear. The set with the most is the one that counts. */
+const wsAll=(s,W=curW())=>(W.set===s?wsPoints(W):0)+grPoints(s);
+const wsCheck=()=>{const s=Object.keys(WSET).sort((a,b)=>wsAll(b)-wsAll(a))[0],t=wsTier(wsAll(s));wsNow={};if(!t)return;wsNow=s==='wm'?{pulse:t>2?5:8,pm:t>2?1.2:.8,spd:t>1?.15:0}:s==='lg'?{big:.3,tale:t>1?.02:0,crit:t>2?.15:0}:{dmg:.12,brk:t>1?.5:0,byp:t>2?.3:0}};
 /* the country the hero stands in: the country of the nearest town */
 const wsCountry=()=>{if(time-wsLandAt>2||time<wsLandAt){wsLandAt=time;wsLand=nearTown(hero.x,hero.y,6000)?.t.country||''}return wsLand};
 const wsAtHome=W=>!!W.home&&W.home.includes(wsCountry());
@@ -64,7 +66,7 @@ const wsKill=()=>{wsKills=time-wsKillAt<60?wsKills+1:1;wsKillAt=time};
 /* ruins hold Windmere's lost arts; a land's own weapons are sold and found there */
 const wsRuin=()=>ltRoll(pickFrom(Object.keys(WSTALE).filter(k=>WSTALE[k][0]==='wm')),1.5);
 const wsLocal=country=>Object.keys(WSTALE).filter(k=>WSTALE[k][2]?.includes(country));
-const wsCard=w=>{if(!w.set)return[];const S=WSET[w.set],n=wsPoints(w),t=wsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+(n===1?' piece':' pieces'));h.style.color=S.col;d.append(h);S.tiers.forEach((x,i)=>d.append(E('small',i<t?'on':'off',WSNEED[i]+': '+x)));const l=[E('p','ltt','“'+w.tale+'”'),d];if(w.home)l.splice(1,0,E('p','ltt','Home: '+w.home.join(', ')+'. +15% damage there.'));return l};
+const wsCard=w=>{if(!w.set)return[];const S=WSET[w.set],n=wsAll(w.set,w),t=wsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+(n===1?' piece':' pieces'));h.style.color=S.col;d.append(h);S.tiers.forEach((x,i)=>d.append(E('small',i<t?'on':'off',WSNEED[i]+': '+x)));const l=[E('p','ltt','“'+w.tale+'”'),d];if(w.reg)l.splice(1,0,E('p','ltt','A legend of '+LGREG[w.reg]+'.'));if(w.home)l.splice(1,0,E('p','ltt','Home: '+w.home.join(', ')+'. +15% damage there.'));return l};
 
 /* ---------- pictures ---------- */
 Object.assign(WPART,{

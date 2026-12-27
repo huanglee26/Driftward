@@ -82,7 +82,10 @@ light, a low hum. (The real Doggerland had no such machines: this is our inventi
 
 **The Arms of Legend.** Weapons whose tale was told so often that a spark took their shape, as sparks do with creatures.
 That is why there can be more than one Durendal. Great monsters guard them, because a strong tale draws a strong tale.
-Each keeps to its story: Roland and the rock, the nine suns, the seventh bullet, the ribbon that held Fenrir.
+Each keeps to its story: Roland and the rock, the nine suns, the seventh bullet, the ribbon that held Fenrir. Every one of
+the ten lore regions has exactly ten, one of each weapon type, and one legendary helmet, armor and trinket: no land's tales
+weigh more than another's. A few pieces are made from a tale that names no weapon (the lightning bird's gun, the golem's
+hands); the tale is real, the weapon is ours.
 
 **The Arms of the World.** No spark and no spell: steel, wood, horn and stone, made by real peoples, each at its best in the
 land that made it. They are sold and found only there, which gives a Drifter a reason to travel. Name them as their makers
