@@ -16,7 +16,7 @@ $('bMenu').onclick=()=>{bgSetFold('menu',$('menu').classList.contains('shut'));b
 addEventListener('resize',bgMenu);bgMenu();
 
 /* ---------- comparing with what you wear ---------- */
-const bgStats=()=>({HP:maxHp(),MP:maxMp(),ST:maxSt(),ATK:showStat('atk'),DEF:showStat('def'),MAG:showStat('mag'),MDEF:showStat('mdef'),SPD:showStat('spd'),CRIT:parseFloat(showStat('crit'))});
+const bgStats=()=>({HP:maxHp(),MP:maxMp(),ST:maxSt(),ATK:showStat('atk'),DEF:showStat('def'),MAG:showStat('mag'),MDEF:showStat('mdef'),SPD:showStat('spd'),CRIT:parseFloat(showStat('crit')),Monsters:tmMax().c});
 const bgWorn=w=>w.atk!==undefined&&w.type?G.main===w.id||G.side===w.id:grOn(w.id),bgIsArm=w=>!!w.type&&w.atk!==undefined;
 /* puts the thing on for a moment, reads the stats, and puts everything back exactly as it was */
 const bgTry=w=>{const gear={...G.gear},pack=G.pack,main=G.main,p=[G.hp,G.mp,G.st],hits=grWorn.map(q=>[q,q.hits,q.at]),rh=rsHits,ra=rsAt,a=bgStats();if(bgIsArm(w))G.main=w.id;else{if(!pack.includes(w.id))G.pack=[...pack,w.id];const s=w.slot==='trinket'?!G.gear.t1?'t1':!G.gear.t2?'t2':'t1':w.slot;G.gear={...gear,[s]:w.id}}grSet();const b=bgStats();G.gear=gear;G.pack=pack;G.main=main;grSet();[G.hp,G.mp,G.st]=p;for(const[q,h,t]of hits){q.hits=h;q.at=t}rsHits=rh;rsAt=ra;

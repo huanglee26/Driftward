@@ -19,6 +19,7 @@ const SKILL_ROWS={
  tidal:['Tidal Wave','water','line',110,20,8,2.2,8,'A wave pushes enemies back.',{kb:190}],
  light:['Holy Light','light','line',130,9,5,2.4,9,'A ray of light pierces every enemy in its path.'],
  fireball:['Fireball','fire','spot',140,30,7,3,10,'Explodes in a wide area.',{wait:.34,fall:1}],
+ tm_link:['Soul Link','arcane','buff',0,0,38,0,999,'Take one of your monsters in hand, with its own skills, for 30 seconds. Meanwhile your Tamer fights on beside you.',{link:30,ty:'support'}],
  haste:['Haste','wind','buff',0,0,18,8,11,'Move and attack faster for 8 seconds.',{haste:8}],
  drain:['Drain','dark','bolt',140,0,7,2.2,12,'Deals damage and restores 10% of your HP.',{drain:.1}],
  rain:['Arrow Rain','bow','field',150,32,9,.62,13,'Arrows fall on an area for 3 seconds.',{dur:3}],
@@ -50,18 +51,20 @@ const SKBYP={pierce:.5,t_backstab:.5,t_piercer:.5,snipe:.5,t_frostlance:.5,hy_ar
 for(const s of Object.values(SKILLS)){s.text=s.text.replace(/Breaks (\d+) shields?\./g,(_,n)=>(n>4?'Massive':n>2?'Very heavy':'Heavy')+' stagger.');if(SKBYP[s.id]){s.byp=SKBYP[s.id];s.text+=' '+bypText(s.byp)}}
 const realEl=el=>el==='weapon'?curW().type:el==='best'?'arcane':el;
 const skCols=s=>elemOf(s.el)?.c||{sword:['#ffffff','#ff9db5','#a8325e'],axe:['#ffffff','#ffb070','#a34a24'],spear:['#ffffff','#9fe0d0','#2f7f78'],dagger:['#ffffff','#c8a8ff','#5b3fa0'],bow:['#ffffff','#bfe07a','#5a7f2c'],gun:['#ffffff','#ffd98a','#8a6a2c'],whip:['#ffffff','#f0b08a','#8f4a35'],fist:['#ffffff','#ffd25e','#a86a1c'],coin:['#fffbe0','#ffd25e','#b07d1c'],arcane:['#ffffff','#c9b8ff','#6a4bc8'],staff:['#ffffff','#c9b8ff','#6a4bc8'],hammer:['#ffffff','#d8c0a8','#6b4a38']}[realEl(s.el)]||ELEM[3].c;
-const known=s=>LV>=s.lv||treeKnows(s.id);
+SKILL_OWN.tm_link=['TA'];
+let tmL=null; // the monster under the player's hand: game/tamer.js
+const known=s=>LV>=s.lv||treeKnows(s.id)||!!s.link&&G.cls==='TA';
 const elName=k=>k==='weapon'?'Your weapon':k==='best'?'Any element':cap1(k==='thunder'?'storm':WT[k]?WT[k].n.toLowerCase():k);
 
 /* ---------- the 12 slots ---------- */
 const cds={},cdMax={};const cdLeft=id=>max(0,(cds[id]??0)-time);
 const fixSlots=()=>{if(!Array.isArray(G.skills)||G.skills.length!==4)G.skills=[[],[],[],[]];const seen=new Set();G.skills=G.skills.map((c,i)=>[0,1,2,3].map(j=>{const id=c?.[j],s=SKILLS[id];if(!s||!known(s)||seen.has(id)||!!s.ult!==(i===3))return'';seen.add(id);return id}));for(const c of G.skills)if(!c[0]){const j=c.findIndex(Boolean);if(j>0)[c[0],c[j]]=[c[j],'']}};
-const learnSkills=quiet=>{const fresh=[];for(const s of Object.values(SKILLS).sort((p,q)=>p.lv-q.lv))if(known(s)&&!G.got[s.id]){G.got[s.id]=1;const cols=s.ult?[3]:[0,1,2];let done=false;for(let j=0;j<4&&!done;j++)for(const i of cols)if(!G.skills[i][j]&&!G.skills.some(c=>c.includes(s.id))){G.skills[i][j]=s.id;done=true;break}fresh.push(s.name)}
+const learnSkills=quiet=>{const fresh=[];for(const s of Object.values(SKILLS).sort((p,q)=>p.lv-q.lv))if(known(s)&&!G.got[s.id]){G.got[s.id]=1;const cols=s.ult?[3]:[0,1,2];let done=false;if(s.link){G.skills[2].unshift(s.id);G.skills[2].length=4;done=true}for(let j=0;j<4&&!done;j++)for(const i of cols)if(!G.skills[i][j]&&!G.skills.some(c=>c.includes(s.id))){G.skills[i][j]=s.id;done=true;break}fresh.push(s.name)}
   if(fresh.length&&!quiet)setTimeout(()=>say((fresh.length>1?'New skills: ':'New skill: ')+fresh.slice(0,4).join(', ')+(fresh.length>4?' and '+(fresh.length-4)+' more':'')+'.',3600),1500);skillButtons()};
 
 /* ---------- casting ---------- */
 let pz=[],lockT=null,atkHeld=false,aiming=null;
-const useSkill=(id,o)=>{let s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;if(hail.silence>0&&!s.cure){say('Silenced: you cannot use skills.',1200);return}if(cdLeft(id)>0){const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}return}
+const useSkill=(id,o)=>{let s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;if(s.link&&(G.cls!=='TA'||hero.boat||!mates.some(o=>o.m))){say(G.cls!=='TA'?'Only a Tamer can link with a monster.':hero.boat?'Your monsters wait on the shore.':'Call a monster to your party first.');return}if(hail.silence>0&&!s.cure){say('Silenced: you cannot use skills.',1200);return}if(cdLeft(id)>0){const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}return}
   if(hero.act&&hero.act.n!=='strike'||hero.dash||hero.leap){hero.next={id,o,t:.35};return}
   s=pay(s);const c=(WT[curW().type].cast||1)*(hero.haste>0?.75:1),a=hero.act={n:'cast',t:0,show:0,hold:0,done:false,s,c:skCols(s),d:(s.ult?.66:.4)*c,h:(s.ult?.34:.16)*c,W:curW()};
   cds[id]=time+(cdMax[id]=s.cd*skCd(s)*(s.tired?1.25:1));const reach=s.range||s.size;let t=o?null:target(max(reach,60));
@@ -103,7 +106,7 @@ const castSkill=a=>{const s=a.s,h=hero,c=a.c,ux=cos(a.ang),uy=sin(a.ang);if(a.t0
     case'buff':boons(s);puff(h.x,h.y,20,c[1],30,60);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:.9,n:s.name,c:c[1]})}
   if(!/heal|buff/.test(s.shape))boons(s)};
 /* what a skill grants you, whatever its shape */
-const boons=s=>{const h=hero,p=skMul(s),l=1+M('buffLen');if(s.haste)h.haste=s.haste*l*(s.tired?.5:1);if(s.ward){h.ward=maxHp()*s.ward[0]*p;h.wardT=s.ward[1]*l;h.thorns=!!s.thorns}if(s.might){h.might=1+(s.might[0]-1)*p;h.mightT=s.might[1]*l}if(s.focus)h.focus=1+(s.focus-1)*p;if(s.life){h.life=s.life[0];h.lifeT=s.life[1]}if(s.regen){h.regen=s.regen[0]/s.regen[1]*p*healPow();h.regenT=s.regen[1]*l}if(s.cure)for(const k in hail)hail[k]=0;
+const boons=s=>{if(s.link)tmLink(s.link*(s.tired?.5:1));const h=hero,p=skMul(s),l=1+M('buffLen');if(s.haste)h.haste=s.haste*l*(s.tired?.5:1);if(s.ward){h.ward=maxHp()*s.ward[0]*p;h.wardT=s.ward[1]*l;h.thorns=!!s.thorns}if(s.might){h.might=1+(s.might[0]-1)*p;h.mightT=s.might[1]*l}if(s.focus)h.focus=1+(s.focus-1)*p;if(s.life){h.life=s.life[0];h.lifeT=s.life[1]}if(s.regen){h.regen=s.regen[0]/s.regen[1]*p*healPow();h.regenT=s.regen[1]*l}if(s.cure)for(const k in hail)hail[k]=0;
   if(s.mend){const n=maxHp()*s.mend*p*healPow();G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'})}
   if(s.reload)for(const id in cds)if(id!==s.id&&!SKILLS[id].ult)cds[id]=0;if(s.call){for(const o of mates){o.cd=0;o.calls=3}if(!mates.length)say('You have no party to call.')}};
 const skillStep=dt=>{const h=hero;hailStep(dt);h.mightT=max(0,(h.mightT||0)-dt);h.lifeT=max(0,(h.lifeT||0)-dt);h.regenT=max(0,(h.regenT||0)-dt);if(h.regenT>0&&G.hp>0)G.hp=min(maxHp(),G.hp+maxHp()*h.regen*dt);h.haste=max(0,(h.haste||0)-dt);h.wardT=max(0,(h.wardT||0)-dt);if(!h.wardT)h.ward=0;
@@ -170,9 +173,9 @@ const ICON={bolt:['.......aa...','......abba..','.....abbba..','....abbbba..','.
 const iconOf=(s,px)=>{const c=E('canvas');c.width=c.height=12;const g=c.getContext('2d'),p=skCols(s);(ICON[s.shape]||ICON.bolt).forEach((r,y)=>[...r].forEach((q,x)=>{if(q!=='.'){g.fillStyle=p['abc'.indexOf(q)];g.fillRect(x,y,1,1)}}));c.style.width=c.style.height=px+'px';return c};
 
 /* ---------- buttons and gestures ---------- */
-const skillButtons=()=>{for(let i=0;i<4;i++){const b=$('s'+i),c=G.skills[i],s=SKILLS[c[0]];b.textContent='';if(s){b.append(iconOf(s,36));const d=E('i','cd');d.hidden=true;b.append(d);b.style.background='';b.setAttribute('aria-label',s.name)}else{b.append(E('span','lock',i===3?'Lv 5':'Empty'));b.setAttribute('aria-label','Empty skill slot')}
+const skillButtons=()=>{if(tmL){tmButtons();return}for(let i=0;i<4;i++){const b=$('s'+i),c=G.skills[i],s=SKILLS[c[0]];b.textContent='';if(s){b.append(iconOf(s,36));const d=E('i','cd');d.hidden=true;b.append(d);b.style.background='';b.setAttribute('aria-label',s.name)}else{b.append(E('span','lock',i===3?'Lv 5':'Empty'));b.setAttribute('aria-label','Empty skill slot')}
     const r=E('span','pips');for(const j of[1,2,3])if(c[j])r.append(E('u'));b.append(r)}showCd()};
-const showCd=()=>{for(let i=0;i<4;i++){const c=G.skills[i],s=SKILLS[c[0]],d=$('s'+i).querySelector('.cd');if(d){const l=cdLeft(c[0]);d.hidden=l<=0;if(l>0){d.textContent=l<1?l.toFixed(1):ceil2(l);d.style.setProperty('--p',min(1,l/(cdMax[c[0]]||s.cd)))}}$('s'+i).querySelectorAll('u').forEach((u,k)=>{const id=[1,2,3].filter(j=>c[j])[k];u.className=id&&cdLeft(c[id])<=0?'on':''})}};
+const showCd=()=>{if(tmL){tmShow();return}for(let i=0;i<4;i++){const c=G.skills[i],s=SKILLS[c[0]],d=$('s'+i).querySelector('.cd');if(d){const l=cdLeft(c[0]);d.hidden=l<=0;if(l>0){d.textContent=l<1?l.toFixed(1):ceil2(l);d.style.setProperty('--p',min(1,l/(cdMax[c[0]]||s.cd)))}}$('s'+i).querySelectorAll('u').forEach((u,k)=>{const id=[1,2,3].filter(j=>c[j])[k];u.className=id&&cdLeft(c[id])<=0?'on':''})}};
 let bubs=null,atkRing=false;
 const center=b=>{const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 /* choices pop out around the button; you pick by direction, so a short flick is enough */

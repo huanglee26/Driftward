@@ -48,6 +48,7 @@ const GRROWS=[
  ['x_bracer','trinket','Warrior’s Bracer',1,400,[['atk',.045],['def',.02]],['bangle','#b06a3a','#e0b048']],
  ['x_heart','trinket','Heart Pendant',1,420,[['hp',.05]],['heart','#e0b048','#e8485a']],
  ['x_lens','trinket','Seer’s Lens',3,0,[['reveal',1],['crit',.02]],['lens','#e0b048','#8fdcf4']],
+ ['x_whistle','trinket','Pack Whistle',3,950,[['summon',1],['pet',.05]],['horn','#c98a4a','#ffe2a0']],
  /* the Lost Arts of Windmere */
  ['h_dome','head','Tidewalker’s Dome',3,0,[['mdef',.12],['cdr',.03]],{hat:'dome',hatc:'#6fb8a4',band:'#7ff4e8'},['wm','They walked the streets in these when the water was already at the doors.']],
  ['a_tidewright','body','Tidewright’s Coat',3,0,[['def',.18],['mdef',.18]],{outfit:'coat',cloth:'#4f9a8c',trim:'#7ff4e8',pants:'#3f4a5c',boots:'#b98a4a',tex:'plate',belt:true,beltc:'#b98a4a'},['wm','The dyke builders wore it. It still smells of salt.']],

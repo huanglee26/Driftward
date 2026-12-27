@@ -1,7 +1,7 @@
 'use strict';
 /* Base stats by class, stat points, mana and stamina. Loaded after skills.js and before classes.js.
    100 is the average hero. Every class has the same budget: its eight stats plus 5 for each point of critical chance
-   above 5% come to 800, and mana plus stamina is always 200, so classes differ in shape, never in total. Change a row only if it still adds up (the test checks). */
+   above 5% come to 800 (the Tamer: 720), and mana plus stamina is always 200, so classes differ in shape, never in total. Change a row only if it still adds up (the test checks). */
 const SKEYS=['hp','mp','st','atk','def','mag','mdef','spd','crit'];
 const BASE_ROWS={ //   HP  MP  ST ATK DEF MAG MDEF SPD CRIT
   W:['Frontline fighter',128,75,125,124,114,60,88,86,5],
@@ -21,7 +21,7 @@ const BASE_ROWS={ //   HP  MP  ST ATK DEF MAG MDEF SPD CRIT
   C:['Healer',102,118,82,74,96,116,126,86,5],
   PI:['Holy bruiser',119,96,104,107,99,84,109,82,5],
   AP:['Potion caster',99,118,82,72,96,128,108,97,5],
-  TA:['Party leader',113,95,105,104,105,87,92,99,5],
+  TA:['Leads four monsters, seals better, weak alone',100,95,105,88,90,76,78,88,5], // 80 less than the others, by the owner's wish: its strength is its monsters
   BA:['Quick support',92,125,75,78,87,122,97,124,5],
   ME:['Balanced trader',102,90,110,108,101,80,86,108,8]};
 const BASE={};for(const k in BASE_ROWS){const[r,...v]=BASE_ROWS[k];BASE[k]={role:r};SKEYS.forEach((s,i)=>BASE[k][s]=v[i])}
@@ -67,21 +67,23 @@ const toilAt=h=>min(.5,.1*Math.log(1+(TOIL_X-1)*h)/Math.log(TOIL_X));
 const toilOff=s=>toilAt(G.toil[isPhys(s)?1:0]/TOIL_H);
 const toil=(i,cost,left,full)=>{G.toil[i]+=cost/50/(1-toilAt(G.toil[i]/TOIL_H))*clamp(1-left/full,0,1)*(time-max(foughtAt,hurtAt)<6?1:.5)};
 /* what is paid is exact, so training is felt smoothly; what is shown is rounded */
-const exactCost=s=>max(1,(s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(isPhys(s)?.75:1)*(1-min(.5,M('cost')))*(1-toilOff(s)));
+/* skills cost half as much again since 27 Dec 2026, by the owner's wish. The training above counts the cost before that, so its pace is the same */
+const SKCOST=1.5;
+const exactCost=s=>max(1,SKCOST*(s.ult?44+(s.cd-36)*.6:min(50,8+s.cd*1.7))*(isPhys(s)?.75:1)*(1-min(.5,M('cost')))*(1-toilOff(s)));
 const skCost=s=>round(exactCost(s));
 const costText=s=>skCost(s)+(isPhys(s)?' stamina':' mana');
 const addMp=n=>{G.mp=clamp(G.mp+n,0,maxMp())},addSt=n=>{G.st=clamp(G.st+n,0,maxSt())};
 const canPay=s=>(isPhys(s)?G.st:G.mp)>=exactCost(s);
 /* Pays for a skill. With too little left it still works, but tired: it takes what is left, deals half, recharges 25% slower,
    and trains the pool 1.5 times as well as the same skill at full cost. Returns the skill as it will be cast. */
-const pay=s=>{const c=exactCost(s),p=isPhys(s)?1:0,ok=canPay(s);p?addSt(-c):addMp(-c);toil(p,ok?c:c*1.5,p?G.st:G.mp,p?maxSt():maxMp());if(ok)return s;if(time-tiredAt>3){tiredAt=time;fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:1,n:p?'Tired: half power':'No mana: half power',c:p?'#a5ec8f':'#9fd0ff'})}return{...s,tired:1}};
+const pay=s=>{const c=exactCost(s),p=isPhys(s)?1:0,ok=canPay(s);p?addSt(-c):addMp(-c);toil(p,(ok?c:c*1.5)/SKCOST,p?G.st:G.mp,p?maxSt():maxMp());if(ok)return s;if(time-tiredAt>3){tiredAt=time;fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:1,n:p?'Tired: half power':'No mana: half power',c:p?'#a5ec8f':'#9fd0ff'})}return{...s,tired:1}};
 let tiredAt=-99;
 /* a basic attack takes a little stamina, more for slow weapons. Without stamina it still hits in full. */
 const payStrike=d=>{if(G.st<=0)return;const c=min(G.st,4.2*d*(1-toilOff({id:'slash'})));addSt(-c);toil(1,c,G.st,maxSt())};
 const refill=()=>{G.hp=maxHp();G.mp=maxMp();G.st=maxSt()};
 /* mana returns slowly in a fight and fast outside one. Stamina returns fast, but only when you stop attacking. */
 const powerStep=dt=>{addMp(maxMp()*(time-max(foughtAt,hurtAt)<4?.018:.13)*dt);if(hero.act&&hero.act.n!=='roll'||hero.dash||hero.leap)struckAt=time;else if(time-struckAt>.8)addSt(maxSt()*.24*dt)};
-const paintPower=()=>{$('mpb').style.width=clamp(G.mp/maxMp()*100,0,100)+'%';$('stb').style.width=clamp(G.st/maxSt()*100,0,100)+'%';for(let i=0;i<4;i++){const s=SKILLS[G.skills[i][0]];$('s'+i).classList.toggle('dry',!!s&&!canPay(s))}};
+const paintPower=()=>{$('mpb').style.width=clamp(G.mp/maxMp()*100,0,100)+'%';$('stb').style.width=clamp(G.st/maxSt()*100,0,100)+'%';for(let i=0;i<4&&!tmL;i++){const s=SKILLS[G.skills[i][0]];$('s'+i).classList.toggle('dry',!!s&&!canPay(s))}};
 
 /* ---------- panels ---------- */
 /* small bars for the class picker, where 100 is the middle */
