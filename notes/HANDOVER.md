@@ -111,7 +111,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **Loop.** `step(dt)` runs rules and animation, `slow()` runs five times a second (spawning, on-screen info, the Seal and Talk button), `draw()` only draws. Smoothing is always `value += (target - value) * ease(rate, dt)`, so 30 and 60 fps feel the same.
 
 **Controls (the owner's design, from Mobile Legends).** Keep these gestures.
-- *Skill button:* tap casts at the nearest or locked monster; dragging aims, with range and area on the ground and an X to cancel; holding for 0.3 s fans that button's three reserve skills out in its own slice of the ring around the attack button (`openFan`, the owner's sketch of 27 Dec), and sliding toward one swaps it in.
+- *Skill button:* tap casts at the nearest or locked monster; dragging aims, with range and area on the ground and an X to cancel; holding for 0.3 s fans that button's three reserve skills out in its own part of the ring around the attack button, with no panel behind them (`openFan`, the owner's sketch and wish of 27 Dec), and sliding toward one swaps it in.
 - *Attack button:* holding keeps attacking and shows the other weapon and up to three nearby monsters; sliding toward one swaps the weapon or locks on.
 - Choices are picked by direction, not by reaching the bubble, so a short flick works.
 - Four buttons x 4 skills = 16 slots (`G.skills[button][0 active, 1, 2, 3 reserve]`; `fixSlots` widens old saves). The fourth button takes ultimates only. Every skill keeps its own cooldown, also in reserve.
