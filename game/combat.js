@@ -13,8 +13,14 @@ const drawThrust=f=>{const p=f.t/f.l,c=cos(f.a),s=sin(f.a)*.85,a=f.r*max(.1,(p-.
    magic, a weakness twice as much again. Empty, the monster is broken: it cannot act and takes far more damage, most from magic and
    weaknesses. Stagger dealt to a broken monster keeps it down longer: a full meter's worth adds half the time again, up to twice the time in all.
    byp (0 to 1) is shield bypass: how much of the halving a skill or a unique weapon ignores. */
-const STAG={size:2,boss:2,shield:.5,magic:.5,weak:2,ally:.6,open:3.5,openBoss:5,broken:1.5,brokenMagic:.3,brokenWeak:.2,more:.5,most:2};
+const STAG={size:2,boss:4,shield:.5,magic:.5,weak:2,ally:.6,open:3.5,openBoss:3.5,broken:1.5,brokenMagic:.3,brokenWeak:.2,more:.5,most:2};
 const WBYP=[0,0,0,0,.5,1]; // by rarity: Unique weapons ignore half of the shield, Legendary ones all of it
+/* bosses (tuned 28 Dec 2026 with 26 bosses against three heroes, see notes/HANDOVER.md): times HP, HP for each party member after the first,
+   times damage, how much more shield after each break, seconds between attacks */
+const BOSS={hp:3.5,party:.5,dmg:2.2,regrow:1,pause:.45};
+/* what a level more or less does to a monster's blow, on top of its own growth: 5% harder for each level above the hero, at most three times;
+   3% softer for each level below, at least 40% */
+const lvBlow=lv=>{const d=lv-LV;return d>0?min(3,1+.05*d):max(.4,1+.03*d)};
 const isBoss=m=>m.area==='boss';
 const maxShield=m=>(SHIELDS[m.id]||m.tier+1)*STAG.size*(isBoss(m)?STAG.boss:1);
 const stagOf=(mul,phys,weak,o)=>{const b=o.brk??1;return(mul>1.5?1.5+(mul-1.5)*.5:mul)*(b>0?1+(b-1)*.5:.5)*(o.ally?STAG.ally:phys?1:STAG.magic)*(weak?STAG.weak:1)};
@@ -37,7 +43,7 @@ const SHOTC={ghost:ELEM[3].c,winged:['#ffffff','#d8f5e4','#7fc4a5'],dragon:ELEM[
 const shotCol=m=>SHOTC[m.shape]||['#fff6d0','#ffb84d','#c96a2c'];
 const pickMove=(s,dx,dy,d,reach)=>{if(foes.filter(f=>f.wind>0).length<2&&random()<.5&&foeCast(s,dx,dy,d))return true;const near=d<reach+18,l=s.ail?.silence>0?['lunge']:[...(MOVES[s.m.shape]||MOVES.beast)];if(s.ail?.silence>0);else if(s.m.tier>=4){l.push('nova','volley');if(s.m.tier===5)l.push('slam','quake')}
   const a=l.filter(k=>FAR[k]?d<FAR[k]+s.r*.5&&(k==='nova'||k==='slam'||d>26||!near):near);if(!a.length||foes.filter(f=>f.wind>0).length>1)return false;
-  const k=pickFrom(a),W={lunge:.5,double:.45,charge:.7,orb:.5,volley:.6,breath:.75,spit:.8,quake:.85,nova:.8,slam:.85}[k];s.mk=k;s.wind=W;s.wmax=W;s.cd=W+(s.m.area==='boss'?.7:1.15)+random()*.9;s.ax=dx/d;s.ay=dy/d;s.again=k==='double'?1:0;
+  const k=pickFrom(a),W={lunge:.5,double:.45,charge:.7,orb:.5,volley:.6,breath:.75,spit:.8,quake:.85,nova:.8,slam:.85}[k];s.mk=k;s.wind=W;s.wmax=W;s.cd=W+(s.m.area==='boss'?BOSS.pause:1.15)+random()*.9;s.ax=dx/d;s.ay=dy/d;s.again=k==='double'?1:0;
   const z=(x,y,r,mul)=>zones.push({x,y,r,t:0,l:W,s,mul,k});
   if(k==='spit')z(hero.x,hero.y,14,.95);if(k==='quake')z(hero.x,hero.y,21,1.2);if(k==='nova')z(s.x,s.y,s.r+27,1.15);
   if(k==='slam'){z(hero.x,hero.y,s.r+13,1.3);s.wind=0;s.air=s.airT=W;s.jump=34;s.sv=8;s.vx=(hero.x-s.x)/W;s.vy=(hero.y-s.y)/W}
@@ -71,4 +77,4 @@ const weaponPanel=(b,again)=>{b.append(E('p','','Carry two, and swap them with t
   for(const w of stockOf(t)){const r=E('div','up'),l=E('div');l.append(wpIcon(w.id,32),E('b','',w.name),E('small','',wText(w)),E('small','',wpText(w)+'.'));if(w.maker)l.append(E('small','',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));for(const p of w.parts)l.append(E('small','',ltName(p)+': '+ltDoes(p)+'.'));l.append(bgDiff(w),...wsCard(w));const have=owns(w.id),pr=round(w.price*(1-min(.4,M('shop')))),u=E('button',!have&&G.lum>=pr?'go':'',have?'Owned':pr+' Lumens');u.disabled=have||G.lum<pr;u.onclick=()=>{G.lum-=pr;takeWeapon(w.id);say('Bought '+w.name+'.');save();again()};r.append(l,u);sb.append(r)}};
 
 /* the line under the health bar: who you fight and what you know about it */
-const showTarget=()=>{let b=null,bd=150;for(const s of foes)if(s.mad&&s.hp>0&&!s.gone){const d=hypot(s.x-hero.x,s.y-hero.y);if(d<bd){bd=d;b=s}}const q=$('tgt');if(tmL&&!/^(Seal|Break)/.test(ctxKind)){q.hidden=false;q.textContent=tmLine();return}const z=ctxObj?.mhp&&/^(Seal|Break)/.test(ctxKind);q.hidden=!b&&!z;if(z)q.textContent=slHint(ctxObj);else if(b)q.textContent=b.m.name+': weak to '+b.m.weak.map(k=>knows(b.m,k)?(k==='thunder'?'storm':k):'?').join(', ')};
+const showTarget=()=>{let b=null,bd=150;for(const s of foes)if(s.mad&&s.hp>0&&!s.gone){const d=hypot(s.x-hero.x,s.y-hero.y);if(d<bd){bd=d;b=s}}const q=$('tgt');if(tmL&&!/^(Seal|Break)/.test(ctxKind)){q.hidden=false;q.textContent=tmLine();return}const z=ctxObj?.mhp&&/^(Seal|Break)/.test(ctxKind);q.hidden=!b&&!z;if(z)q.textContent=slHint(ctxObj);else if(b)q.textContent=b.m.name+': weak to '+b.m.weak.map(k=>knows(b.m,k)?(k==='thunder'?'storm':k):'?').join(', ')+(lvBlow(b.lv)>=1.2?'. Hits '+round((lvBlow(b.lv)-1)*100)+'% harder':'')};

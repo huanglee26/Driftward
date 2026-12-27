@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Boss tuning and damage by level difference (Claude, Vibecoding chat, 28 Dec 2026)
 - Party monsters with skills, Tamer party, Soul Link, higher skill costs (Claude, Vibecoding chat, 28 Dec 2026)
 - Sealing by tier and by the fight, feeding, ranks, evolution with new looks (Claude, Vibecoding chat, 27 Dec 2026)
 - Gear screen, folding sections and menu, minimap (Claude, Vibecoding chat, 27 Dec 2026)
