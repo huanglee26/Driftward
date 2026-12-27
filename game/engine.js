@@ -158,7 +158,7 @@ const DUR={roll:.34};
 const act=n=>{if(hero.fly||hail.stun>0)return;if(hero.dash||hero.leap)return;if(hero.act&&!(n==='roll'&&hero.act.n!=='roll'&&hero.act.done)){hero.buf={n,t:.2};return}
   if(n==='strike'&&!wpReady())return;const a=hero.act={n,t:0,show:0,hold:0,done:false};
   if(n==='roll'){a.d=DUR.roll;const m=hypot(aim.x,aim.y);if(m>.15){hero.dx=aim.x/m;hero.dy=aim.y/m;face(hero.dx,hero.dy)}puff(hero.x,hero.y,8,'#fff1cf');wpRoll()}
-  else{const t=target(startStrike(a));a.t0=t;if(a.aim){a.t0=null;hero.dx=a.aim.dx;hero.dy=a.aim.dy;face(hero.dx,hero.dy)}else if(t){const d=hypot(t.x-hero.x,t.y-hero.y)||1;hero.dx=(t.x-hero.x)/d;hero.dy=(t.y-hero.y)/d;face(hero.dx,hero.dy)}}};
+  else{if(hero.cAt===time)a.t=a.show=min(.05,hero.over||0);const t=target(startStrike(a));a.t0=t;if(a.aim){a.t0=null;hero.dx=a.aim.dx;hero.dy=a.aim.dy;face(hero.dx,hero.dy)}else if(t){const d=hypot(t.x-hero.x,t.y-hero.y)||1;hero.dx=(t.x-hero.x)/d;hero.dy=(t.y-hero.y)/d;face(hero.dx,hero.dy)}}};
 const target=r=>{if(lockT&&lockT.hp>0&&!lockT.gone&&hypot(lockT.x-hero.x,lockT.y-hero.y)-lockT.r<r+14)return lockT;let b=null,bd=r;for(const s of foes){if(s.hp<=0||s.gone)continue;const d=hypot(s.x-hero.x,s.y-hero.y)-s.r;if(d<bd){bd=d;b=s}}return b};
 const face=(x,y)=>{if(abs(x)>abs(y)*.9){hero.dir=2;hero.flip=x<0?-1:1}else hero.dir=y<0?1:0};
 const heroStep=dt=>{const h=hero,a=h.act,wadeMul=h.boat?1.7:h.wade?.62:1,sp=cfg.speed*T*wadeMul*(h.haste>0?1.35:1)*moveRate()*(hail.slow>0?.55:1)*(hail.stun>0?0:1);
@@ -172,7 +172,7 @@ const heroStep=dt=>{const h=hero,a=h.act,wadeMul=h.boat?1.7:h.wade?.62:1,sp=cfg.
     else if(!a.done&&a.t>=a.h){a.done=true;
       if(a.n==='strike')swing(a);
       else castSkill(a)}
-    if(a.t>=a.d){if(a.n==='strike')h.cAt=time;h.act=null}}
+    if(a.t>=a.d){if(a.n==='strike'){h.cAt=time;h.over=a.t-a.d}h.act=null}}
   h.kx*=exp(-9*dt);h.ky*=exp(-9*dt);mx+=h.kx*dt;my+=h.ky*dt;h.flash-=dt;
   const ox=h.x,oy=h.y;tryMove(h,mx,my,4);const mv=hypot(h.x-ox,h.y-oy);
   h.moving=mv/dt>4;h.still=h.moving||h.act?0:h.still+dt;

@@ -14,7 +14,7 @@ Last updated 26 Dec 2026. Keep this file true: when you change how something wor
 
 ## 2. State today
 
-Working and tested: walking, rolling, ten weapon types (55 weapons) with combos, 798 skills in 16 slots with touch gestures, 20 classes with ranks and a skill tree, subclasses and 190 hybrids, ailments, monsters with 692 skills of their own, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 7,122 real towns, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
+Working and tested: walking, rolling, ten weapon types (82 weapons, with makers and random attachments) with combos, 798 skills in 16 slots with touch gestures, 20 classes with ranks and a skill tree, subclasses and 190 hybrids, ailments, monsters with 692 skills of their own, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 7,122 real towns, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
 
 Not started: classes, skill tree, armor and accessories, a full loot table, quests, monster passives, dungeons, bosses with their own fights, card game, music and sound, story, Android app.
 
@@ -24,7 +24,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, flora, hero, cast, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
 | `game/hero.js` | How people move and are drawn: poses, body, hair, hats, clothes, hand positions |
@@ -38,6 +38,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
 | `game/arms.js` | Weapons: basic attacks per type, guns and ammunition, weapon modifiers, drawings (names start with `wp`) |
+| `game/loot.js` | Weapon copies: makers, attachments, random rolls, the weapon list and the smith's work (names start with `lt`) |
 | `game/combat.js` | Slashes, the stagger meter, monster attacks, shots, warnings, smithies, swapping |
 | `game/skills.js` | Skills, ailments, monster casting, the 16 slots, touch gestures, icons, the Skills panel |
 | `game/stats.js` | Base stats per class, stat points, mana and stamina, the Stats panel |
@@ -144,6 +145,8 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *Bow:* tap for one arrow; hold for a wide volley of 3, then 5; hold and drag for the same arrows in a line, which pierce one monster. `hero.draw` is the draw, `wpDown` and `wpUp` the button.
 - *Guns:* `WGUN` has each gun's magazine (as in the real weapon), damage a shot, reload time and pierce. About 1.2 times a bow's damage on one monster with the reload counted. Ammunition is not saved. An idle gun tops itself up; an empty one reloads at once. The Gunner's Quick Reload (tree node t4, `rollReload`) reloads on a roll, then waits 3 s + 0.35 s per round loaded.
 - *Weapons that change the attack:* `WMOD` (waves, thrown kunai, extra arrows, bursts, chains, drain...) with the text the player reads. A new weapon needs a row in `WEAPON_ROWS`, colours in `WPCOL`, and if wanted a shape in `WPSHAPE` and a line in `WMOD`.
+- *Attachments and makers (the owner's wish, 27 Dec, after Borderlands):* every found or bought weapon is a copy, stored as text in `G.weapons`, `G.main` and `G.side`: `base~` maker letter, then two letters and a grade for each attachment (`w_rifle~oLo1Hm3`). Plain ids still work, so old saves load. Always read a weapon with `ltGet(id)`, never `WEAP[id]`, and use `W.base` for tables, `W.id` for the copy. At most five attachments, one in each place (`LTSLOT`: barrel, magazine, grip, sight, core; other names for other types). `LTPART` holds the 35 attachments, `LTMAKER` the 8 makers (our own names; do not use Borderlands names or art). `ltMods` merges the weapon's own effect, its maker and attachments into the one object that `wpMod(W)` returns. They change basic attacks, plus damage taken (`tough`) and Lumens (`lum`), not skills.
+- *Finding them:* monsters of tier 1 to 3 drop a weapon 3 to 5% of the time, bigger ones as before; chests 30%. Shops change every day. A smith in any town fits or changes one attachment at a time (`ltFit`). The bag holds 60; more are sold on the spot. A median roll adds about 15% damage with one attachment, 35% with three and 60% with five.
 - *Drawing:* `WPART` holds the pixel shapes pointing right, `wpTurn` turns them to 32 directions and adds the outline, `drawWeapon` puts them in the hand (`hrHand`) while walking and attacking, `wpIcon` makes the button and list pictures.
 - *Stagger meter (the owner's rules, 27 Dec):* the blue bar under a health bar. While it lasts the monster is shielded and takes 50% damage. Every hit wears it down (`stagOf`): magic half as much as physical, a weakness twice as much, party 0.6, "heavy stagger" weapons and skills (`brk`) more. Empty, the monster is broken for 3.5 s (bosses 5): it cannot act and takes 1.5x damage, +0.3 from magic, +0.2 from a weakness. Stagger dealt while it is broken keeps it down longer (a full meter's worth adds half the time), up to twice the time in all. *Shield bypass* (`byp`, 0 to 1) ignores part of the halving: `SKBYP` for skills, `WBYP` for the attacks of Unique (half) and Legendary (all) weapons. Sizes come from Wake Me There's `sh`; all numbers are in `STAG` in `combat.js`.
 - *Perfect dodge:* rolling through an attack removes a fifth of the stagger meter and makes the next hit a sure crit.
@@ -197,6 +200,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 27 Dec 2026, Claude (Vibecoding chat): loot. New file `game/loot.js`: random weapon copies with 8 makers and up to 5 of 35 attachments, smith fitting, selling, and a new weapon list. 27 new weapons (82 in all), 8 of them guns. Attacks carry over the time left from the last blow, so fast weapons are equally fast at 30 and 60 fps. Lesson: a copy made with `{...base}` also copies values stored on the base (`mod`, `gun`), so clear them.
 - 27 Dec 2026, Claude (Vibecoding chat): weapons. New file `game/arms.js`: a basic attack of its own for each type, bow volleys, guns with magazines and reloads, a Gunner passive that reloads on a roll, 33 weapons that change the attack, a swap button, and all 55 weapons drawn and held in the hands. Gunner's Quick Reload and Armour Piercer changed places in the tree, so the reload comes early.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner: shield points became a stagger meter, with half damage while shielded, extra damage when broken, and shield bypass. Measured on even-level fights: ordinary ones about 10 to 30% longer, bosses about 10%; mages, who were the fastest, are now level with the others.
 - 27 Dec 2026, Claude (Vibecoding chat), asked by the owner after playing on his phone: a fourth skill per button, reserves that fan out from their button, and a new class tree view (`treeView` in `classes.js`): colored lanes, pixel signs, diamond waystones, no overlaps, pinch and button zoom, after Wake Me There's tree. Nodes, costs and rules did not change.

@@ -13,7 +13,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: villages and camps between towns, travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (drawn, not placed yet), the Look screen. Weapons are done too. Left: place the townsfolk in towns
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
-3. Armor and accessories, and more weapons (Claude, after the world)
+3. Armor and accessories (Claude, after the world)
 4. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
 5. Monster passives, and more control over the party
 6. Dungeons: 5 to 10 minute runs, hidden theme and rarity, pick 1 of 3 power-ups between floors
@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Random weapons: makers, five attachment places, 27 new weapons, smith fitting (Claude, Vibecoding chat, 27 Dec 2026)
 - Weapons: a basic attack for each type, ammunition, modifiers, drawings in the hand, swap button (Claude, Vibecoding chat, 27 Dec 2026)
 - Fields: nine crops, plots, hay, farm lanes (Claude, Vibecoding chat, 26 Dec 2026)
 - Trees and shrubs for every climate, shadows, roads that lead into towns, houses seen from above (Claude, Vibecoding chat, 26 Dec 2026)
