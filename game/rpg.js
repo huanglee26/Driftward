@@ -144,7 +144,7 @@ const openChest=c=>{if(!chestFull(c.key))return;G.chests[c.key]=Date.now();G.ope
 
 /* ---------- spawning ---------- */
 const addSpot=(o,far)=>hypot(o.x-cam.x,o.y-cam.y)<far;
-const populate=()=>{const far=hypot(VW,VH)*.95;foes=foes.filter(s=>addSpot(s,far)&&!(s.hp<=0&&s.dead<=0)&&!s.gone);fish=fish.filter(f=>addSpot(f.p[0],far));striders=striders.filter(s=>addSpot(s,far));folk=folk.filter(f=>addSpot(f,far*1.3));
+const populate=()=>{const far=hypot(VW,VH)*.95;foes=foes.filter(s=>addSpot(s,far)&&!(s.hp<=0&&s.dead<=0)&&(!s.gone||slHeld(s)));fish=fish.filter(f=>addSpot(f.p[0],far));striders=striders.filter(s=>addSpot(s,far));folk=folk.filter(f=>addSpot(f,far*1.3));
   if(hero.fly)return;
   if(foes.length<5&&random()<.4){const[x,y]=nearView(.95);trySpawn(x,y)}
   if(fish.length<7){const x=cam.x+(random()-.5)*VW*1.5,y=cam.y+(random()-.5)*VH*1.5;if(height(x,y)<cfg.sea-.05)addFish(x,y)}
