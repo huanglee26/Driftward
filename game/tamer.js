@@ -9,7 +9,7 @@
 const tmMax=()=>({c:(G.cls==='TA'?4:1)+(M('summon')>0?1:0),f:G.cls==='TA'?2:3});
 const tmHas=k=>G.team.filter(t=>t.k===k).length;
 /* true if there is room; says why if not */
-const tmRoom=k=>{const n=tmMax()[k];if(tmHas(k)<n)return true;say(k==='f'?'You can travel with '+n+' adventurers. Send someone home first.':n===1?'You can lead one monster. A Tamer can lead four, and a Pack Whistle adds one more.':'You can lead '+n+' monsters. Send one home first.',4200);return false};
+const tmRoom=k=>{const n=tmMax()[k];if(tmHas(k)<n)return true;say(k==='f'?'You can travel with '+n+' adventurers. Send someone home first.':n===1?'You can lead one monster.':'You can lead '+n+' monsters. Send one home first.',4200);return false};
 /* after a change of class or gear the last to join go home */
 const tmFit=()=>{const n=tmMax(),c={c:0,f:0},gone=[];G.team=G.team.filter(t=>{if(++c[t.k]<=n[t.k])return true;gone.push((t.k==='c'?MONS[t.id]:FOLKS[t.id])?.name||'');return false});if(!gone.length)return;buildMates();save();say(gone.join(' and ')+(gone.length>1?' go':' goes')+' home. You can lead '+n.c+(n.c>1?' monsters':' monster')+' and '+n.f+' adventurers.',4200)};
 

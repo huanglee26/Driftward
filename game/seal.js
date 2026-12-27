@@ -8,13 +8,12 @@
 const SLTIER=[1,1,.9,.75,.55,.42],slGreat=m=>isBoss(m)||m.tier>4;
 const slWhy=f=>{const l=[],a=f.ail||{};if(f.broke>0)l.push(['broken',1.4]);if(a.sleep>0)l.push(['asleep',1.25]);else if(a.freeze>0)l.push(['frozen',1.25]);else if(a.stun>0)l.push(['stunned',1.25]);else for(const k in a)if(a[k]>0){l.push([(AIL[k]?.[0]||'ailing').toLowerCase(),1.08]);break}if(f.m.weak.every(k=>knows(f.m,k)))l.push(['weakness known',1.1]);return l};
 const slChance=f=>{if(slGreat(f.m)&&!(f.broke>0))return 0;const left=f.hp/f.mhp,gap=f.lv-LV,up=gap>5?max(.1,1-(gap-5)*.06):1,R=slGreat(f.m)?SLTIER[5]:SLTIER[f.m.tier],w=min(1.7,slWhy(f).reduce((n,q)=>n*q[1],1));return clamp(((.08+.82*(1-left)**1.6)*up*(f.shiny?.8:1)*w+M('seal')+(G.cls==='TA'?.15:0))*R,.01,.95)};
-const slText=f=>slGreat(f.m)&&!(f.broke>0)?'Break it first':'Seal '+round(slChance(f)*100)+'%';
-/* the line under the health bar while a monster can be sealed */
-const slHint=f=>{if(slGreat(f.m)&&!(f.broke>0))return f.m.name+' can only be sealed while its shield is broken';const l=slWhy(f).map(q=>q[0]);return l.length?'Easier to seal: '+l.join(', '):'Easier to seal if broken, stunned or asleep'};
+/* the game never explains the odds: the owner wants players to find the rules by playing, so only the number is shown */
+const slText=f=>'Seal '+round(slChance(f)*100)+'%';
 
 /* ---------- the card in the air ---------- */
 const SLFLY=.3,SLHOLD=.75,slRings=f=>slGreat(f.s.m)?3:1;
-const slThrow=s=>{if(s.gone||s.hp<=0)return;if(slGreat(s.m)&&!(s.broke>0)){say(s.m.name+' is one of the great ones. Break its shield, then seal it.');return}const p=slChance(s),n=slGreat(s.m)?3:1;s.gone=true;fx.push({k:'seal',x:hero.x,y:hero.y-10,s,t:0,l:SLFLY+SLHOLD*n+.1,p,each:p**(1/n),held:0})};
+const slThrow=s=>{if(s.gone||s.hp<=0)return;const p=slChance(s),n=slGreat(s.m)?3:1;s.gone=true;fx.push({k:'seal',x:hero.x,y:hero.y-10,s,t:0,l:SLFLY+SLHOLD*n+.1,p,each:p**(1/n),held:0})};
 const slCaught=s=>{const m=s.m,first=!G.cards[m.id];s.dead=-1;s.hp=0;if(first){G.cards[m.id]=1;G.mon[m.id]={lv:s.lv,xp:0,rank:0,ate:0,st:1,sp:[]}}else{const c=slCard(m.id);G.cards[m.id]++;let l=s.lv;if(l>c.lv){[l,c.lv]=[c.lv,l];c.xp=0}c.sp.push(l)}G.seals++;if(s.shiny)G.cards['*'+m.id]=1;puff(s.x,s.y-10,24,'#d9d0ff',60,50);fx.push({k:'column',x:s.x,y:s.y,t:0,l:.7,c:['#ffffff','#d9d0ff']});gain(round(6*s.lv**1.15*(1+.3*(m.tier-1))),0);say((first?'New card! ':'Sealed another ')+(s.shiny?'Shiny ':'')+m.name+', Lv '+s.lv+(first?'.':'. Feed the spare to a card.'),3000);slDot();save()};
 const slFree=s=>{s.gone=false;if(!foes.includes(s)&&hypot(s.x-hero.x,s.y-hero.y)<400)foes.push(s);s.mad=true;s.sv=6;s.cd=.5;puff(s.x,s.y-10,10,'#fff6e0',50,40);say(s.m.name+' broke free.')};
 /* a monster inside a flying card is still on the map: it comes back if the seal fails */
