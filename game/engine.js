@@ -257,7 +257,7 @@ const draw=()=>{frame++;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.1?cam.s
   if(chunks.size>70)for(const[k,c]of chunks)if(c.used<frame-120)chunks.delete(k);
   ctx.globalAlpha=.8;for(const f of fish)for(let i=5;i>=0;i--){const p=f.p[i],s=[3,4,4,3,2,3][i];dot(p.x-s/2,p.y-s/2,s,i%3===1?f.c[1]:f.c[0])}ctx.globalAlpha=1;
   for(const r of rings){ctx.globalAlpha=.8*(1-r.t/.8);oval(r.x,r.y-1,3+r.t*r.r*1.6,1.4+r.t*r.r*.7,'#effffb')}ctx.globalAlpha=1;
-  drawMine();lgDraw();drawWarnings();for(const f of fx)if(f.k==='circle'){const q=f.t/f.l,a=min(1,q*5)*min(1,(1-q)*4);ctx.globalAlpha=a;oval(f.x,f.y,17,6.8,f.c[1],1,60);oval(f.x,f.y,13,5.2,f.c[0],1,36,time*3,4);for(let i=0;i<3;i++){const p=time*2.4+i*TAU/3,r=time*2.4+(i+1)*TAU/3;line(f.x+cos(p)*13,f.y+sin(p)*5.2,f.x+cos(r)*13,f.y+sin(r)*5.2,1,f.c[2])}ctx.globalAlpha=1}
+  rsDraw();drawMine();lgDraw();drawWarnings();for(const f of fx)if(f.k==='circle'){const q=f.t/f.l,a=min(1,q*5)*min(1,(1-q)*4);ctx.globalAlpha=a;oval(f.x,f.y,17,6.8,f.c[1],1,60);oval(f.x,f.y,13,5.2,f.c[0],1,36,time*3,4);for(let i=0;i<3;i++){const p=time*2.4+i*TAU/3,r=time*2.4+(i+1)*TAU/3;line(f.x+cos(p)*13,f.y+sin(p)*5.2,f.x+cos(r)*13,f.y+sin(r)*5.2,1,f.c[2])}ctx.globalAlpha=1}
   lifeList(list);for(const f of fx)if(f.k==='thrust')list.push({y:hero.y+(sin(f.a)>0?.1:-.1),d:()=>drawThrust(f)});else if(f.k==='slash')list.push({y:hero.y-.1,d:()=>drawSlash(f,false)},{y:hero.y+.1,d:()=>drawSlash(f,true)});for(const o of striders)list.push({y:o.y+2,d:()=>drawStrider(o)});list.push({y:hero.y,d:drawHero});
   flShade(list);list.sort((a,b)=>a.y-b.y);for(const p of list)p.d?p.d():drawProp(p);
   for(const p of parts){ctx.globalAlpha=min(1,(1-p.t/p.l)*2);dot(p.x,p.y-p.z,p.s,p.c)}ctx.globalAlpha=1;

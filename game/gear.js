@@ -130,8 +130,8 @@ let grSum={},grWorn=[];
 const grClean=()=>{if(!G.gear||typeof G.gear!=='object')G.gear={};if(!Array.isArray(G.pack))G.pack=[];G.pack=G.pack.filter(grGet);for(const s of GRWEAR)if(!G.pack.includes(G.gear[s])||grGet(G.gear[s]).slot!==(s==='t1'||s==='t2'?'trinket':s))G.gear[s]='';if(G.gear.t1&&G.gear.t1===G.gear.t2)G.gear.t2=''};
 /* adds up what is worn. Called whenever it changes, and once at the start. */
 const grSet=()=>{grClean();grSum={};grWorn=GRWEAR.map(s=>grGet(G.gear[s])).filter(Boolean);for(const w of grWorn)for(const[k,v,c]of grModsOf(w)){(grSum[k]??=[]).push([v,c])}for(const w of grWorn){w.hits=0;w.at=-9}for(const q in ctMine)delete ctMine[q];wsCheck();if(G.hp>0)G.hp=min(G.hp,maxHp());G.mp=min(G.mp,maxMp());G.st=min(G.st,maxSt())};
-const grM=k=>{const l=grSum[k];let n=0;if(l)for(const[v,c]of l)if(whenOn(c))n+=v;return n};
-const grHp=()=>[...(grSum.hp||[]),...(grSum.all||[])].reduce((n,[v,c])=>n+(c?0:v),0);
+const grM=k=>{let n=0;for(const l of[grSum[k],rsSum[k]])if(l)for(const[v,c]of l)if(whenOn(c))n+=v;return n};
+const grHp=()=>[...(grSum.hp||[]),...(grSum.all||[]),...(rsSum.hp||[])].reduce((n,[v,c])=>n+(c?0:v),0);
 const grWear=(id,at)=>{const w=grGet(id);if(!w||!G.pack.includes(id))return;const s=at||(w.slot==='trinket'?!G.gear.t1?'t1':!G.gear.t2?'t2':'t1':w.slot);if(w.slot==='trinket'){for(const k of['t1','t2'])if(G.gear[k]===id)G.gear[k]=''}G.gear[s]=id;grSet();save()};
 const grOff=id=>{for(const s of GRWEAR)if(G.gear[s]===id)G.gear[s]='';grSet();save()};
 const grOn=id=>GRWEAR.some(s=>G.gear[s]===id);
@@ -139,9 +139,11 @@ const grOn=id=>GRWEAR.some(s=>G.gear[s]===id);
 const grPoints=s=>grWorn.reduce((n,w)=>n+(w.set===s?1:0)+(w.parts||[]).filter(p=>GRPART[p.k][4]===s).length,0);
 /* effects of legendary gear: every piece keeps its own count and rests a second between uses */
 const grDo=(w,f,m,d)=>{if(time-w.at<1&&time>=w.at)return;w.at=time;const e=w.lg,kind=LGDO[e.k][0],p=f&&f.hp>0?f:lgNear(f||hero,90)[0];if(kind==='debuff'||kind==='dot'){if(p)LGDO[e.k][2](p,m,d)}else LGDO[e.k][2](f,m,d)};
-const grEach=(on,f,m,d)=>{for(const w of grWorn)if(w.lg?.on===on)grDo(w,f,m,d)};
-const grStrike=(f,m,d,rolled,swapped)=>{for(const w of grWorn){const e=w.lg;if(!e)continue;w.hits++;if(e.on==='nth'?w.hits%e.n===0:e.on==='chance'?random()*100<e.n:e.on==='crit'?hero.lastCrit:e.on==='roll'?rolled:e.on==='swap'?swapped:e.on==='low'?G.hp<maxHp()*.4&&time-w.at>5:false)grDo(w,f,m,d)}};
-const grHurt=()=>{for(const w of grWorn)if(w.lg?.on==='hurt'&&time-w.at>5)grDo(w,null,1,0)};
+/* worn gear, and what the region sets add */
+const grAll=()=>[...grWorn,...rsFx];
+const grEach=(on,f,m,d)=>{for(const w of grAll())if(w.lg?.on===on)grDo(w,f,m,d)};
+const grStrike=(f,m,d,rolled,swapped)=>{for(const w of grAll()){const e=w.lg;if(!e)continue;w.hits++;if(e.on==='nth'?w.hits%e.n===0:e.on==='chance'?random()*100<e.n:e.on==='crit'?hero.lastCrit:e.on==='roll'?rolled:e.on==='swap'?swapped:e.on==='low'?G.hp<maxHp()*.4&&time-w.at>5:false)grDo(w,f,m,d)}};
+const grHurt=()=>{for(const w of grAll())if(w.lg?.on==='hurt'&&time-w.at>5)grDo(w,null,1,0)};
 
 /* ---------- finding and buying it ---------- */
 const grTake=id=>{const w=grGet(id);if(G.pack.includes(id)||G.pack.length>=LTBAG){const l=ltWorth(w);G.lum+=l;return(G.pack.includes(id)?'Another ':'Your bag is full. ')+w.name+', sold for '+l+' Lumens.'}G.pack.push(id);const s=w.slot==='trinket'?(!G.gear.t1?'t1':!G.gear.t2?'t2':''):!G.gear[w.slot]?w.slot:'';if(s){G.gear[s]=id;grSet()}return'Found '+w.name+'!'+((w.parts||[]).length?' '+w.parts.map(grName).join(', ')+'.':'')+(s?' You put it on.':'')};
@@ -160,7 +162,7 @@ let grTab='weapon',grOpen='';
 const grCard=(w,smith,again)=>{const d=E('div','ltc'),r=E('div','up'),l=E('button','ltn'),op=grOpen===w.id,on=grOn(w.id);l.append(grIcon(w.id),E('b','',w.name),E('small','',RARITY[w.rar]+(on?', worn':'')),ltPips(w));l.setAttribute('aria-expanded',op);l.onclick=()=>{grOpen=op?'-':w.id;again()};const u=E('button',on?'on':'',on?'Take off':'Wear');u.setAttribute('aria-pressed',on);u.onclick=()=>{on?grOff(w.id):grWear(w.id);grOpen=w.id;again()};r.append(l,u);d.append(r);if(!op)return d;
   d.append(...grTells(w));grPlaces(w).forEach((n,at)=>{const p=(w.parts||[]).find(p=>p.at===at),s=E('div','lts'),t=E('div');t.append(E('b','',n+': '+(p?grName(p):'empty')));if(p)t.append(E('small','',grDoes(p)));s.append(t);if(smith){const c=grCost(w,at),b=E('button',G.lum>=c?'go':'',(p?'Change ':'Fit ')+c);b.setAttribute('aria-label',(p?'Change ':'Fit ')+n+' for '+c+' Lumens');b.disabled=G.lum<c;b.onclick=()=>{const k=grFit(w.id,at);if(k)grOpen=k;again()};s.append(b)}d.append(s)});
   if(!on){const b=E('button','lte','Sell for '+ltWorth(w)+' Lumens');b.onclick=()=>{grSell(w.id);again()};d.append(b)}return d};
-const grTells=w=>{const l=[E('p','ltt',mText(w.mods))];if(w.maker)l.push(E('p','ltt',LTMAKER[w.maker][0]+': '+mText(GRMAKER[w.maker])));if(w.lg)l.push(E('p','ltt',lgText(w.lg)+'.'));if(w.set){l.push(E('p','ltt','“'+w.tale+'”'));if(w.reg)l.push(E('p','ltt','A legend of '+LGREG[w.reg]+'.'));if(w.home)l.push(E('p','ltt','Made in '+w.home.join(', ')+'.'));l.push(E('p','ltt','Counts for the set: '+WSET[w.set].name+'.'))}return l};
+const grTells=w=>{const l=[E('p','ltt',mText(w.mods))];if(w.maker)l.push(E('p','ltt',LTMAKER[w.maker][0]+': '+mText(GRMAKER[w.maker])));if(w.lg)l.push(E('p','ltt',lgText(w.lg)+'.'));if(w.set){l.push(E('p','ltt','“'+w.tale+'”'));if(w.reg)l.push(E('p','ltt','A legend of '+LGREG[w.reg]+'.'),rsCard(w.reg));if(w.home)l.push(E('p','ltt','Made in '+w.home.join(', ')+'.'));l.push(E('p','ltt',(w.reg?'Also counts':'Counts')+' for the weapon set: '+WSET[w.set].name+'.'))}return l};
 const grPanel=(b,again)=>{const row=E('div','grtabs');for(const[k,n]of[['weapon','Weapons'],['head','Helmets'],['body','Armor'],['trinket','Trinkets']]){const q=E('button',grTab===k?'on':'',n);q.setAttribute('aria-pressed',grTab===k);q.onclick=()=>{grTab=k;grOpen='';again();document.querySelector('.grtabs')?.scrollIntoView({block:'start'})};row.append(q)}b.append(row);if(grTab==='weapon')return weaponPanel(b,again);
   const S=GRSLOT[grTab],t=here&&here.d<here.t.rad+40&&!hero.fly?here.t:null,l=G.pack.map(grGet).filter(w=>w&&w.slot===grTab).sort((x,y)=>grOn(y.id)-grOn(x.id)||y.rar-x.rar||y.worth-x.worth);b.append(E('h3','',S[1]),E('p','',grTab==='trinket'?'Wear two at a time.':'Shown on your hero. Hide it with the switch below.'));
   if(grTab!=='trinket'){const q=E('button',G.bare?.[grTab]?'':'on',G.bare?.[grTab]?'Hidden on hero':'Shown on hero');q.setAttribute('aria-pressed',!G.bare?.[grTab]);q.onclick=()=>{G.bare={...(G.bare||{}),[grTab]:!G.bare?.[grTab]};grSet();save();again()};b.append(q)}

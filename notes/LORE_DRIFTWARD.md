@@ -90,3 +90,21 @@ hands); the tale is real, the weapon is ours.
 **The Arms of the World.** No spark and no spell: steel, wood, horn and stone, made by real peoples, each at its best in the
 land that made it. They are sold and found only there, which gives a Drifter a reason to travel. Name them as their makers
 do, tell one true thing about each, and never make them a joke or a costume.
+
+## 8. When the Eldest answer (27 Dec 2026, in the game: `game/regions.js`)
+A legend draws other legends of its land. A Drifter who carries four of one region wears so much of its tale that the
+region's Eldest takes notice. It does not come in body: sparks gather for a breath in the shape the tale gives them, do what
+the tale says, and drift apart. The Eldest is never owned or commanded by this.
+
+| Region | Set | Who answers | From the tale |
+|---|---|---|---|
+| Southeast Asia | Swallower of Moons | Bakunawa | swallows the light; people beat pots and pans at night |
+| East Asia | Red Lanterns | Nian | noise, fire and red |
+| South Asia | Bane of Serpents | Garuda | sworn enemy of serpents |
+| Middle East and Central Asia | The Feather and the Fire | Simurgh | a feather burned in need brings healing |
+| Africa | Every Story in the World | Anansi | owns every story, and the web |
+| Northern and Eastern Europe | Songs of the Long Winter | Kraken | rises from below and holds fast |
+| Western Europe | Castles in One Night | Mélusine | built castles for the house of Lusignan |
+| Mediterranean | The Labours | Pegasus | heroes who faced what others fled from |
+| The Americas | Tall Tales | Paul Bunyan | a tale that grows in the telling |
+| Oceania and the Pacific | Children of the Current | Taniwha | guards its people by the water |

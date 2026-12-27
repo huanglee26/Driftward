@@ -3,10 +3,10 @@
    This file adds to the tables of arms.js and loot.js: weapons, shapes, colours, five attachments for each set, and the set bonuses.
    Loaded after loot.js, before combat.js. Names start with ws. The seven relics of the lore are secret and must never be named here. */
 const WSET={
- wm:{name:'Lost Arts of Windmere',col:'#1f6f68',from:'Found in the chests of old ruins',tiers:['Every 8th hit sends out a pulse around you','+15% attack speed','The pulse comes every 5th hit and is half as strong again']},
- lg:{name:'Arms of Legend',col:'#8a4a10',from:'Won from the greatest monsters',tiers:['+30% damage to great monsters','Each monster you defeat adds 2% damage for 60 s, up to 20%','+15% critical chance']},
- rw:{name:'Arms of the World',col:'#3f5a2a',from:'Sold and found in the land that made them',tiers:['+12% damage','+25% stagger','Ignores 30% of the shield']}};
-const WSNEED=[2,4,6];
+ wm:{name:'Lost Arts of Windmere',col:'#1f6f68',from:'Found in the chests of old ruins',tiers:['Every 8th hit sends out a pulse around you','+15% attack speed','The pulse comes every 5th hit and is half as strong again','The drowned bells ring with every pulse: it stuns']},
+ lg:{name:'Arms of Legend',col:'#8a4a10',from:'Won from the greatest monsters',tiers:['+30% damage to great monsters','Each monster you defeat adds 2% damage for 60 s, up to 20%','+15% critical chance','A tale that is told cannot die: you stand up again once every 60 s']},
+ rw:{name:'Arms of the World',col:'#3f5a2a',from:'Sold and found in the land that made them',tiers:['+12% damage','+25% stagger','Ignores 30% of the shield','At home everywhere: homeland bonuses count in every land']}};
+const WSNEED=[2,4,6,8];
 /* id: [set, what is told about it, countries it comes from] */
 const WSTALE={
  w_sparkblade:['wm','A hilt of green bronze. The blade is only light.'],w_tideaxe:['wm','A small engine turns inside the head. Nobody knows what feeds it.'],w_pistonlance:['wm','It strikes by itself, a moment before you do.'],w_clockfangs:['wm','Two knives that keep perfect time.'],w_harp:['wm','Strung with light. It played in the halls before the sea came.'],
@@ -52,21 +52,21 @@ const wsPoints=W=>W&&W.set?1+(ltGet(G.side)?.set===W.set&&G.side!==W.id||G.side=
 const wsTier=n=>WSNEED.filter(v=>n>=v).length;
 /* all points of a set: the weapon in hand, the other one, and worn gear. The set with the most is the one that counts. */
 const wsAll=(s,W=curW())=>(W.set===s?wsPoints(W):0)+grPoints(s);
-const wsCheck=()=>{const s=Object.keys(WSET).sort((a,b)=>wsAll(b)-wsAll(a))[0],t=wsTier(wsAll(s));wsNow={};if(!t)return;wsNow=s==='wm'?{pulse:t>2?5:8,pm:t>2?1.2:.8,spd:t>1?.15:0}:s==='lg'?{big:.3,tale:t>1?.02:0,crit:t>2?.15:0}:{dmg:.12,brk:t>1?.5:0,byp:t>2?.3:0}};
+const wsCheck=()=>{rsCheck();const s=Object.keys(WSET).sort((a,b)=>wsAll(b)-wsAll(a))[0],t=wsTier(wsAll(s));wsNow={};if(!t)return;wsNow=s==='wm'?{bells:t>3,pulse:t>2?5:8,pm:t>2?1.2:.8,spd:t>1?.15:0}:s==='lg'?{rise:t>3,big:.3,tale:t>1?.02:0,crit:t>2?.15:0}:{home:t>3,dmg:.12,brk:t>1?.5:0,byp:t>2?.3:0}};
 /* the country the hero stands in: the country of the nearest town */
 const wsCountry=()=>{if(time-wsLandAt>2||time<wsLandAt){wsLandAt=time;wsLand=nearTown(hero.x,hero.y,6000)?.t.country||''}return wsLand};
-const wsAtHome=W=>!!W.home&&W.home.includes(wsCountry());
+const wsAtHome=W=>!!W.home&&(wsNow.home||W.home.includes(wsCountry()));
 const wsGreat=f=>f.m.tier>3||f.m.area==='boss';
 /* extra damage of a direct hit, added to the attachments' */
-const wsMul=(f,W,mod)=>{let n=(wsNow.dmg||0)+(wsGreat(f)?(wsNow.big||0)+(mod.big||0):0)+(mod.hurt&&G.hp<maxHp()*.4?mod.hurt:0);if(wsNow.tale&&time-wsKillAt<60)n+=wsNow.tale*min(10,wsKills);if(W.home&&wsAtHome(W))n+=.15+(mod.soil||0);return n};
+const wsMul=(f,W,mod)=>{let n=(wsNow.dmg||0)+(wsGreat(f)?(wsNow.big||0)+(mod.big||0):0)+(mod.hurt&&G.hp<maxHp()*.4?mod.hurt:0);if(wsNow.tale&&time-wsKillAt<60)n+=wsNow.tale*min(10,wsKills);if(W.home&&wsAtHome(W))n+=.15+(mod.soil||0);return n+rsMul(f)};
 /* once for each direct hit: every fourth, after a roll, fate */
 const wsStrike=mod=>{let n=0;if(mod.nth&&++wsNth%4===0)n+=mod.nth;if(mod.rollx&&hero.rolled){n+=mod.rollx;hero.rolled=false}if(mod.fate&&random()<mod.fate){n+=3;fx.push({k:'num',x:hero.x,y:hero.y-28,t:0,l:.7,n:'Fate!',c:'#ffe27a'})}return n};
-const wsAfter=(W,m)=>{if(!wsNow.pulse||++wsHits%wsNow.pulse)return;const c=['#eafffb','#7ff4e8','#2f9c90'];fx.push({k:'ringfx',x:hero.x,y:hero.y,t:0,l:.5,c:c[1]});wpBurst(hero.x,hero.y,62,wsNow.pm,W,c)};
+const wsAfter=(W,m)=>{if(!wsNow.pulse||++wsHits%wsNow.pulse)return;const c=['#eafffb','#7ff4e8','#2f9c90'];fx.push({k:'ringfx',x:hero.x,y:hero.y,t:0,l:.5,c:c[1]});wpBurst(hero.x,hero.y,62,wsNow.pm,W,c);if(wsNow.bells)for(const f of rsNear(66))ail(f,'stun',1,.8)};
 const wsKill=()=>{wsKills=time-wsKillAt<60?wsKills+1:1;wsKillAt=time};
 /* ruins hold Windmere's lost arts; a land's own weapons are sold and found there */
 const wsRuin=()=>ltRoll(pickFrom(Object.keys(WSTALE).filter(k=>WSTALE[k][0]==='wm')),1.5);
 const wsLocal=country=>Object.keys(WSTALE).filter(k=>WSTALE[k][2]?.includes(country));
-const wsCard=w=>{if(!w.set)return[];const S=WSET[w.set],n=wsAll(w.set,w),t=wsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+(n===1?' piece':' pieces'));h.style.color=S.col;d.append(h);S.tiers.forEach((x,i)=>d.append(E('small',i<t?'on':'off',WSNEED[i]+': '+x)));const l=[E('p','ltt','“'+w.tale+'”'),d];if(w.reg)l.splice(1,0,E('p','ltt','A legend of '+LGREG[w.reg]+'.'));if(w.home)l.splice(1,0,E('p','ltt','Home: '+w.home.join(', ')+'. +15% damage there.'));return l};
+const wsCard=w=>{if(!w.set)return[];const S=WSET[w.set],n=wsAll(w.set,w),t=wsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+(n===1?' piece':' pieces'));h.style.color=S.col;d.append(h);S.tiers.forEach((x,i)=>d.append(E('small',i<t?'on':'off',WSNEED[i]+': '+x)));const l=[E('p','ltt','“'+w.tale+'”'),d];if(w.reg)l.splice(1,0,E('p','ltt','A legend of '+LGREG[w.reg]+'.'),rsCard(w.reg));if(w.home)l.splice(1,0,E('p','ltt','Home: '+w.home.join(', ')+'. +15% damage there.'));return l};
 
 /* ---------- pictures ---------- */
 Object.assign(WPART,{
