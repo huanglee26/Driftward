@@ -224,7 +224,7 @@ const shade=(s,x,y,a=.28)=>{ctx.globalAlpha=a;spr(s,x-s.width/2,y-s.height/2);ct
 const oval=(x,y,rx,ry,c,s=1,n=0,rot=0,skip=0)=>{n=n||round(rx*5);for(let i=0;i<n;i++){if(skip&&i%skip===0)continue;const a=i/n*TAU+rot;dot(x+cos(a)*rx,y+sin(a)*ry,s,c)}};
 const[hc,hg]=cv(48,48),[rc,rg]=cv(48,48);
 const compose=(h=hero)=>hrCompose(h); // people are drawn in hero.js and cast.js
-const drawScarf=()=>{if(scarf.length<7)return;for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?2:3,HP.o)}for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?1:2,ctMe().scarf[i%2?0:1])}};
+const drawScarf=()=>{if(scarf.length<7||!ctMe().scarf)return;for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?2:3,HP.o)}for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?1:2,ctMe().scarf[i%2?0:1])}};
 const blade=front=>drawWeapon(front);
 const drawHero=()=>{const h=hero,a=h.act;if(h.fly)return drawFly();drawHail();const land=h.wade;if(h.boat)h.wade=true;if(h.boat)shade(SH.l,h.x,h.y+3,.3);else if(!h.wade)shade(SH.s,h.x,h.y,.32);else oval(h.x,h.y-1,7,3,'#eafcf8',1,26,time*2,3);
   const back=h.dir===1;if(!back&&a?.n!=='roll')drawScarf();blade(false);compose();let s=hc,z=h.z||0;

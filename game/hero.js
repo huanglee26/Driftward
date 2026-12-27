@@ -31,7 +31,7 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
   /* legs and shoes stay on the ground; the body bobs above them */
   const legs=()=>{if(P.wade)return;(side?[1,0]:[0,1]).forEach(i=>{const[dx,up]=P.leg[i],x=(side?6:i?9:4)+dx,far=side&&i===1;
       for(let j=0;j<3;j++){for(let y=min(17,17+P.y);y<=17-up;y++)put(x+j+(side?round(P.x*.5):0),y,far||j===2?pt.S:pt.B);put(x+j,18-up,far?bt.S:j===(side?2:0)?bt.L:bt.B)}})};
-  const skirt=()=>{if(P.wade||!long)return;const sw=side?round(-P.run*.4):0,a=side?4:3,b=side?10:12;for(let y=min(17,17+P.y);y<=17;y++)for(let x=a+(sw<0?sw:0);x<=b;x++)put(x+P.x,y,x===b||x%3===0?cl.S:kind==='dress'&&x%3===1?cl.L:cl.B)};
+  const skirt=()=>{if(P.wade)return;if(kind==='coat'){for(const[x,c]of side?[[4,cl.B],[5,cl.B],[6,cl.S]]:d===1?[4,5,6,7,8,9,10,11].map(x=>[x,x===7||x>9?cl.S:cl.B]):[[3,cl.B],[4,cl.B],[5,cl.S],[10,cl.S],[11,cl.B],[12,cl.S]])for(let y=min(17,17+P.y);y<=17;y++)put(x+P.x,y,c)}if(!long)return;const sw=side?round(-P.run*.4):0,a=side?4:3,b=side?10:12;for(let y=min(17,17+P.y);y<=17;y++)for(let x=a+(sw<0?sw:0);x<=b;x++)put(x+P.x,y,x===b||x%3===0?cl.S:kind==='dress'&&x%3===1?cl.L:cl.B)};
   const torso=()=>{ox=P.x;oy=P.y;
     if(!side){rect(3,12,13,13,x=>d===0&&S.collar&&x>4&&x<11?hrRamp(S.collar).L:d===0&&x>5&&x<10?tr.B:x===3||x===12?cl.S:cl.B);
       rect(4,11,14,16,(x,y)=>{let c=cl.B;if(x===11||y===16)c=cl.S;if(x===4&&y===14)c=cl.L;if(kind==='armor')c=y===14&&x<8?cl.H:(x+y)%3===0?cl.L:c;if((kind==='coat'||kind==='vest'||kind==='suit')&&d===0&&(x===7||x===8))c=kind!=='suit'||y>14?tr.B:'#f5f0e6';if(kind==='rags'&&(x*3+y)%5===0)c=cl.S;return c});

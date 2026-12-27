@@ -17,6 +17,8 @@ with sync_playwright() as p:
         for s in['mapSheet','cardSheet','heroSheet','setSheet']:
             J("s=>{closeSheets();open(s)}",s);chk(s)
             h=J("s=>{$(s).scrollTop=1e5;return $(s).scrollHeight}",s);chk(s+' bottom')
+        for t in['hair','body','clothes','hat']:J("t=>{G.look={outfit:'coat',hat:'beret'};lkOpen();lkTab=t;lkDraw()}",t);chk('look '+t);J("()=>{$('lookBox').scrollTop=1e5}");chk('look '+t+' bottom')
+        J('()=>{G.look=null}')
         for t in['slots','tree']:J("t=>{closeSheets();skillTabTop=t;open('skillSheet')}",t);chk('skill '+t)
         J("()=>{pickCls='M';skillPanel()}");chk('class card');J("()=>{closeSheets();open('mapSheet');choosePlace(PLACES.find(p=>p.name==='Tokyo'))}");chk('map pick');J("()=>{closeSheets();const f=FOLK[0];talk({f})}");chk('talk')
         J("()=>{closeSheets();$('ctx').hidden=false;$('ctx').textContent='Touch';say('“The first promise in the world still holds.” HP restored, damage +20% for 2 minutes.')}");chk('toast');print('errors',er);bad+=len(er);c.close()

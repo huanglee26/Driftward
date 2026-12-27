@@ -78,6 +78,13 @@ with sync_playwright() as p:
       if(seen.size!==all.length)bad.push(['look alike',seen.size,all.length]);
       return[n,walk.size,bad,hrHand.flat().every(v=>Number.isFinite(v)&&abs(v)<40)]}""")
     ok('the hero, his 20 class outfits, all recruits and townsfolk draw in every pose',r[0]==51 and r[1]>=7 and not r[2] and r[3],r)
+    # the Look screen: every choice changes the hero, saves, and a broken save cannot break him
+    r=J("""()=>{const keep=[G.look,G.cls],bad=[],pic=o=>{G.look=lkClean(o);return[0,2,1].map(d=>{hrCompose(lkGhost({dir:d}));return hc.toDataURL()}).join()};let n=0;
+      for(const cls of['','M'])for(const k in LKC){if(k==='extras')continue;G.cls=cls;const base=k==='scarfc'?{extras:['scarf']}:k==='hatc'?{hat:'beret'}:['cloth','trim','pants','boots'].includes(k)?{outfit:'coat'}:k==='fringe'?{hair:'short',hat:'none'}:{hat:'none'},seen=new Set();for(const v of LKC[k]){const p=pic({...base,[k]:v});n++;if(seen.has(p))bad.push([cls,k,v]);seen.add(p)}}
+      for(const e of LKC.extras)if(pic({hair:'short',extras:[e]})===pic({hair:'short',extras:[]}))bad.push(e);
+      const usual=pic(null);for(const junk of[{hair:'zzz',cloth:'red',extras:'x'},{hat:{}},[],'x',7])if(pic(junk)!==usual)bad.push(['junk',junk]);
+      G.look=lkClean({extras:[]});if(ctMe().scarf)bad.push('scarf stays');[G.look,G.cls]=keep;return[n,bad]}""");ok('every Look choice shows, and a broken save is ignored',r[0]>150 and not r[1],r)
+    g.click('#bHero');g.click('#lkGo');time.sleep(.3);shot('10-look');g.click('[data-lk=clothes]');g.click('#lookBox .cbtn >> text=Coat');a=J("()=>G.look.outfit");g.click('#lkUndo');b1=J("()=>G.look");g.click('#lkRandom');q=J("()=>JSON.stringify(G.look)");g.click('#lookSheet [data-close]');g.reload();g.wait_for_function(READY,timeout=40000);ok('the Look screen picks, undoes, and survives a reload',a=='coat' and b1 is None and J("()=>JSON.stringify(G.look)")==q,[a,b1,q]);J("()=>{G.look=null;save()}")
     # plants, shadows and roads that lead to towns (game/flora.js, roadLink in geo.js)
     r=J("""()=>{const bad=[];let n=0;const full=(s,k,min)=>{const d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let q=0;for(let i=3;i<d.length;i+=4)if(d[i])q++;n++;if(q<min)bad.push(k+' '+q)};TREES.forEach((l,b)=>{if(l.length!==FLW[b].length)bad.push('chances '+b);l.forEach((e,i)=>{full(e.c,'tree '+b+'.'+i,60);full(flShadow(e.c).c,'shadow '+b+'.'+i,30);if(e.t===1&&!e.c.tr)bad.push('no trunk '+b+'.'+i)})});BUSH.forEach((l,b)=>l.forEach((s,i)=>full(s,'bush '+b+'.'+i,40)));return[n,bad]}""")
     ok('every tree and shrub draws, with a trunk and a shadow',r[0]>100 and not r[1],r)
