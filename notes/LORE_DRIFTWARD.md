@@ -108,3 +108,10 @@ the tale says, and drift apart. The Eldest is never owned or commanded by this.
 | Mediterranean | The Labours | Pegasus | heroes who faced what others fled from |
 | The Americas | Tall Tales | Paul Bunyan | a tale that grows in the telling |
 | Oceania and the Pacific | Children of the Current | Taniwha | guards its people by the water |
+
+## 9. How a card grows (27 Dec 2026, in the game: `game/seal.js`)
+A card holds a tale, and a tale lives by being told. When a spare card is fed to another, its light passes over and its page
+goes blank; nothing suffers, for the tale itself stays in the card that is kept. Light from any tale makes a creature stronger.
+Only its own tale, told again, makes it more itself: that is rank, and with enough of it the creature takes a greater form.
+The Eldest have been told so often that they already wear their greatest form. They settle into a card only when their shield
+is broken, and only if three rings of light hold, one after the other.

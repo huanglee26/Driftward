@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Sealing by tier and by the fight, feeding, ranks, evolution with new looks (Claude, Vibecoding chat, 27 Dec 2026)
 - Gear screen, folding sections and menu, minimap (Claude, Vibecoding chat, 27 Dec 2026)
 - Ten region sets from the lore, with the Eldest (Claude, Vibecoding chat, 27 Dec 2026)
 - Helmets, armor and trinkets with attachments, shown on the hero (Claude, Vibecoding chat, 27 Dec 2026)
