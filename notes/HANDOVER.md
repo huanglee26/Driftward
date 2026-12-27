@@ -24,9 +24,11 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, flora, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, flora, hero, cast, roads, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
+| `game/hero.js` | How people move and are drawn: poses, body, hair, hats, clothes, hand positions |
+| `game/cast.js` | Who people are: the hero, his 20 class outfits, 27 recruits, 36 townsfolk |
 | `game/roads.js` | Road surfaces, side lanes, rock paths, bent town streets, and the soft edges between kinds of ground |
 | `game/city.js` | The plan of large cities, ten regional building styles, great halls, street furniture |
 | `game/fields.js` | Crops, plots, farm lanes, hay and scarecrows |
@@ -77,6 +79,8 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - `hmPick` gives each kind a chance from the land, climate, water, mountains and lore region. Each layout then turns, mirrors, sizes and colours itself from the town's number. To add a kind: `HMNAME`, a chance in `hmPick`, a layout in `hmPlan`.
 - Keep `HMOPEN` (just below the middle) free: people stand and arrive there. Part 12 is a trodden yard.
 - `cityPart` and `cityProps` in `geo.js` only choose the right file by town size.
+
+**Characters (`hero.js`, names start with `hr`; `cast.js`, names start with `ct`).** The Wake Me There look of `notes/char_sprites/` (read its README for the build and every field), drawn live in code. `hrPose(h)` turns movement and actions into a pose in whole pixels (8 walk steps, breathing, blinking, strike, cast, roll, hurt, wade), `hrPaint` draws it back to front, and `hrCompose` keeps finished drawings. `hrHand` gives both hands of the last drawing, for weapons. `ctMe()` is the hero in the outfit of his class; his streaming scarf takes the outfit's colour. `CTFOLK` holds the recruits. `CTOWN` holds Wake Me There's 36 townsfolk (the owner's own designs from `tools/npc/npcs.json` there), not placed in the world yet. Looks were copied from `looks.json` once: change them in `cast.js` now. No pack pixels, ever.
 
 **Plants and shadows (`flora.js`, names start with `fl`).** `TREES[biome]` and `BUSH[biome]` list the kinds of each climate and `FLW` how common they are. Get one with `flTree(biome, x, y)` or `flBush(...)`, never by index. A crown may carry its own trunk (`tr`, `lift`).
 - `flShade` draws one shadow layer before anything that stands: each sprite's own outline, flattened and slanted to the right (`flShadow`). New standing props get a shadow by themselves; put flat ones (ponds) in `flNone`.
@@ -184,6 +188,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 27 Dec 2026, Claude (Vibecoding chat): the `notes/char_sprites/` look is in the game (`game/hero.js`, `game/cast.js`): the orange-haired hero with an outfit for each of the 20 classes, all 27 recruits, and 36 townsfolk ready to place. Added on top: smoother walk, action poses, solid hair at the cheeks, fuller hats. The old `makeLook` drawings are gone. Weapons are next.
 - 26 Dec 2026, Claude (Vibecoding chat): two new rules from the owner, both tested: banks around all water, and no cut-off fields. Added to `notes/PROMPT_CHECKS.md`.
 - 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: fields with nine crops, smaller plots, hay, sheaves and better farm lanes (`game/fields.js`).
 - 26 Dec 2026, Claude (Vibecoding chat), asked by the owner: new trees and shrubs for every climate, one shadow layer for all ground props, and roads that lead into towns (about 900 links).

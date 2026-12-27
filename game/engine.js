@@ -74,12 +74,6 @@ const TUFT=[['#4f9140','#a5d468'],['#2d6f47','#6bb061'],['#b07f33','#f3d07b'],['
 const shadow=(w,h)=>{const[c,g]=cv(w,h);g.fillStyle='#231c3a';for(let y=0;y<h;y++){const q=(y+.5-h/2)/(h/2),hw=round(w/2*sqrt(1-q*q));g.fillRect(w/2-hw,y,hw*2,1)}return c};
 const SH={s:shadow(12,5),m:shadow(18,7),l:shadow(26,10)};
 const HP={o:'#2b1f3d',y:'#f3d288',Y:'#cf9c56',r:'#d9503f',h:'#6b3b3a',s:'#f6c9a0',e:'#2b1f3d',b:'#3b6fc4',B:'#2a4f96',w:'#fff3d6'};
-const HATS=[['....oooooo....','...oyyyyyyo...','...oyyyyyYo...','..orrrrrrrro..','oyyyyyyyyyyYYo','ooYYYYYYYYYYoo'],
- ['..............','....oooooo....','..oohhhhhhoo..','..ohhhhhhhho..','..ohhhhhhhho..','..ohhhhhhhho..'],
- ['.....oooo.....','...oobbbboo...','..obbbbbbBBo..','..obbbbbbbBo..','.obbbbbbbbBBo.','.obBBBBBBBBBo.']];
-const makeLook=(pal,hat)=>{const p={...HP,...pal},A=HATS[hat];return{p,head:[strs([...A,'..ohssssssho..','..osesssseso..','..osessssess..','...osssssso...'],p),strs([...A,'..ohhhhhhhho..','..ohhhhhhhho..','..ohhhhhhhho..','...ohhhhhho...'],p),strs([...A,'..ohhhssssso..','..ohhsssseso..','..ohhsssseso..','...ohsssso....'],p)],
- body:[strs(['..oooooo..','.obbwwbbo.','.obbbbbbo.','.obbbbbbo.','.orrrrrro.','.oBBBBBBo.','..oooooo..'],p),strs(['..oooooo..','.obbbbbbo.','.obbbbbbo.','.obbbbbbo.','.orrrrrro.','.oBBBBBBo.','..oooooo..'],p),strs(['..oooooo..','..obbbbwo.','..obbbbbo.','..obbbbbo.','..orrrrro.','..oBBBBBo.','..oooooo..'],p)]}};
-const HEROLOOK=makeLook({},0);
 const SHELL=blob(34,22,[[17,13,12],[9,14,8],[25,14,8]],['#4d5a4e','#66785a','#84996a','#b1c281'],'#2d2f3d','#e6d98f');
 
 /* ---------- chunks ---------- */
@@ -204,7 +198,7 @@ const striderStep=(s,dt)=>{s.turn-=dt;if(s.turn<=0){s.turn=2+random()*4;s.go=ran
   s.bob+=((cfg.calm?0:low*.18)-s.bob)*ease(10,dt)};
 const addFish=(x,y)=>fish.push({id:random()*99,a:random()*TAU,v:10,w:0,c:random()<.6?['#ff8b4d','#fff0dc']:['#fff0dc','#e9573f'],p:Array.from({length:6},(_,i)=>({x:x-i*2,y}))});
 const addStrider=(x,y)=>striders.push({x,y,a:random()*TAU,ta:0,v:0,go:true,turn:2,flip:1,bob:0,f:LEG.map(([a,b])=>({x:x+a,y:y+b,z:0,t:1,sx:0,sy:0}))});
-const scarfStep=dt=>{const h=hero,ax=h.x+(h.dir===2?-h.flip*2:h.dir===1?0:-3),ay=h.y-9;if(!scarf.length||hypot(scarf[0].x-ax,scarf[0].y-ay)>60)scarf=Array.from({length:7},(_,i)=>({x:ax,y:ay+i,vx:0,vy:0}));
+const scarfStep=dt=>{const h=hero,ax=h.x+(h.dir===2?-h.flip*2:h.dir===1?0:-3),ay=h.y-8;if(!scarf.length||hypot(scarf[0].x-ax,scarf[0].y-ay)>60)scarf=Array.from({length:7},(_,i)=>({x:ax,y:ay+i,vx:0,vy:0}));
   scarf[0].x=ax;scarf[0].y=ay;const w=cfg.wind*(14+10*sin(time*2.1)+6*sin(time*5.3));
   for(let i=1;i<7;i++){const p=scarf[i],q=scarf[i-1];p.vx+=(w+sin(time*9-i)*cfg.wind*14)*dt*4;p.vy+=60*dt;const f=exp(-7*dt);p.vx*=f;p.vy*=f;const px=p.x,py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
     let x=p.x-q.x,y=p.y-q.y,l=hypot(x,y)||1;if(l>2.1){p.x=q.x+x/l*2.1;p.y=q.y+y/l*2.1}p.y=min(p.y,h.y);if(dt>0){p.vx=clamp((p.x-px)/dt,-200,200);p.vy=clamp((p.y-py)/dt,-200,200)}}};
@@ -229,33 +223,13 @@ const line=(x0,y0,x1,y1,s,c)=>{const n=max(1,round(max(abs(x1-x0),abs(y1-y0))));
 const shade=(s,x,y,a=.28)=>{ctx.globalAlpha=a;spr(s,x-s.width/2,y-s.height/2);ctx.globalAlpha=1};
 const oval=(x,y,rx,ry,c,s=1,n=0,rot=0,skip=0)=>{n=n||round(rx*5);for(let i=0;i<n;i++){if(skip&&i%skip===0)continue;const a=i/n*TAU+rot;dot(x+cos(a)*rx,y+sin(a)*ry,s,c)}};
 const[hc,hg]=cv(48,48),[rc,rg]=cv(48,48);
-const compose=(h=hero)=>{const L=h.look||HEROLOOK,a=h.act,g=hg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,48,48);
-  const cx=24,fy=40,d=h.dir,run=clamp(hypot(h.vx,h.vy)/80,0,1),s=sin(h.ph),mv=h.moving||abs(s)>.1,calm=cfg.calm;
-  let by=0,hx=0,hy=0,lx=0,crouch=0,hand=0;
-  if(mv&&!calm)by=-round(abs(cos(h.ph))*run);
-  if(h.still>.3&&!calm){const b=sin((h.still-.3)/1.7*TAU);hy=b>0?1:0}
-  const f=d===2?1:0,fd=d===0?1:d===1?-1:0;lx=f*round(run);
-  if(a&&a.n==='strike'){const t=poseT(a);if(t<.1){crouch=1;lx-=f*2;hy=1;by+=fd*-1}else if(t<.22){lx+=f*3;by+=fd*2;hx=f}else lx+=f}
-  if(a&&a.n==='cast'){const t=poseT(a);if(t<.24){crouch=1;hand=-4}else{hand=-6;lx-=f*2;hy=-1}}
-  if(a&&a.n==='roll'){crouch=2;hy=3}
-  if(d===2&&h.flip<0){g.translate(48,0);g.scale(-1,1)}
-  if(!h.wade)for(const q of[-1,1]){const p=s*q,lift=max(0,cos(h.ph)*q)*2*(mv?run:0);let x=cx+q*2-1,y=fy-3;if(d===2)x=cx-1+round(p*4*run);else y+=round(p*2*run*fd);
-    g.fillStyle=HP.o;g.fillRect(x-1,y-1-round(lift),4,4);g.fillStyle=q<0?'#8a4d3b':'#a9623f';g.fillRect(x,y-round(lift),2,2)}
-  const Y0=fy-9+by+crouch+(h.wade?3:0),hs=(x,y)=>{g.fillStyle=HP.o;g.fillRect(x-1,y-1,4,4);g.fillStyle=L.p.s;g.fillRect(x,y,2,2)};
-  const sw=round(s*2.4*run);
-  if(d===2)hs(cx+lx-1-sw,Y0+3+hand);
-  if(d===1){hs(cx-6,Y0+3+sw+hand);hs(cx+4,Y0+3-sw+hand)}
-  g.drawImage(L.body[d],cx-5+lx,Y0);
-  if(d===0){hs(cx-6+lx,Y0+3-sw+hand);hs(cx+4+lx,Y0+3+sw+hand)}
-  g.drawImage(L.head[d],cx-7+lx+hx+(d===2?1:0),Y0-9+hy);
-  if(d===2)hs(cx+lx+sw+(hand?4:0),Y0+3+hand);
-  g.setTransform(1,0,0,1,0,0);return hc};
-const drawScarf=()=>{if(scarf.length<7)return;for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?2:3,HP.o)}for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?1:2,i%2?'#ff6a4d':'#e64d3b')}};
+const compose=(h=hero)=>hrCompose(h); // people are drawn in hero.js and cast.js
+const drawScarf=()=>{if(scarf.length<7)return;for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?2:3,HP.o)}for(let i=6;i>0;i--){const p=scarf[i],q=scarf[i-1];line(q.x,q.y,p.x,p.y,i>4?1:2,ctMe().scarf[i%2?0:1])}};
 const blade=front=>drawWeapon(front);
 const drawHero=()=>{const h=hero,a=h.act;if(h.fly)return drawFly();drawHail();const land=h.wade;if(h.boat)h.wade=true;if(h.boat)shade(SH.l,h.x,h.y+3,.3);else if(!h.wade)shade(SH.s,h.x,h.y,.32);else oval(h.x,h.y-1,7,3,'#eafcf8',1,26,time*2,3);
   const back=h.dir===1;if(!back&&a?.n!=='roll')drawScarf();blade(false);compose();let s=hc,z=h.z||0;
-  if(a&&a.n==='roll'){const q=clamp(a.t/DUR.roll,0,1),tuck=q<.12||q>.9?.86:.72,n=q<.12?0:q>.88?0:floor((q-.12)/.76*4),dir=(h.dx+h.dy*.5)>=0?1:-1,H1=round(24*tuck);
-    rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,48,48);rg.translate(24,31);rg.rotate(n*Math.PI/2*dir);rg.drawImage(hc,12,17,24,24,-12,-round(H1/2),24,H1);s=rc;z=round(sin(q*Math.PI)*4)-1}
+  if(a&&a.n==='roll'){const q=clamp(a.t/DUR.roll,0,1),n=q<.12?0:q>.88?0:floor((q-.12)/.76*4),dir=(h.dx+h.dy*.5)>=0?1:-1;
+    rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,48,48);rg.translate(24,31);rg.rotate(n*Math.PI/2*dir);rg.drawImage(hc,11,18,26,26,-13,-13,26,26);s=rc;z=round(sin(q*Math.PI)*4)-1}
   if(!(h.flash>0&&!cfg.calm&&floor(h.flash*14)%2))spr(s,round(h.x*K)/K-24,h.y-40-z);
   blade(true);if(back&&a?.n!=='roll')drawScarf();if(h.boat){const b=cfg.calm?0:round(sin(time*2.4));spr(BOAT[h.dir===2?(h.flip<0?2:1):0],h.x-15,h.y-5+b)}h.wade=land};
 const drawStrider=s=>{shade(SH.l,s.x,s.y,.25);const by=s.y-21-s.bob;const legs=back=>s.f.forEach((f,i)=>{if((i<2)!==back)return;const hx=s.x+LEG[i][0]*.65,hy=by+4,fx2=f.x,fy=f.y-f.z,dx=fx2-hx,dy=fy-hy,L=13,d=min(hypot(dx,dy)||1,L*2-.1),m=sqrt(max(0,L*L-d*d/4)),sg=LEG[i][0]<0?1:-1,kx=(hx+fx2)/2-dy/d*m*-sg*-1,ky=(hy+fy)/2+dx/d*m*-sg;

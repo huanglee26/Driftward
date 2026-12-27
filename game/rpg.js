@@ -18,8 +18,7 @@ const MON=MON_ROWS.map(r=>({id:r[0],name:r[1],area:r[2],tier:r[3],hp:r[4],atk:r[
 for(const m of MON){MONS[m.id]=m;m.fly=/winged|ghost|jelly/.test(m.shape)}
 const TIER=['','Minor','Common','Dangerous','Great','Legendary'],BAND=[[1,15],[5,30],[20,50],[40,70],[60,90]];
 const FOLK=FOLK_ROWS.map(r=>({id:r[0],name:r[1],job:r[2],look:r[3],kind:r[4],n:r[5],persona:r[6]})),FOLKS={};
-{const SKIN=['#f6c9a0','#eab58a','#c98a5e','#8f5b3f'],HAIR=['#2f2630','#6b3b3a','#a9623f','#e0a94e','#d9d2cf','#b0402e','#4b5c8a','#8a4f8f'],OUT=[['#7a5a48','#5a4038'],['#57506b','#3e3850'],['#4f8a4a','#38683a'],['#5b4bb0','#41358a'],['#c98f3e','#9c6a2c'],['#5f7487','#465768'],['#e6dfcf','#bdb39f'],['#b04434','#842f2a'],['#c25b86','#8f3f65'],['#8c6a3c','#684c2a']];
-  for(const f of FOLK){const[s,st,hc,oc]=f.look,o=OUT[oc%10];f.sprite=makeLook({s:SKIN[s],h:HAIR[hc],b:o[0],B:o[1],r:o[1],y:o[0],Y:o[1]},/thief|vampire/.test(f.job)?2:st%2?1:/mage|cleric|archer|merchant/.test(f.job)?(st?1:2):1);FOLKS[f.id]=f}}
+for(const f of FOLK){f.sprite=CTFOLK[f.id];FOLKS[f.id]=f}
 const PERIOD=()=>floor(Date.now()/(4*36e5));
 const hourNow=()=>cfg.time==='day'?12:cfg.time==='night'?23:new Date().getHours()+new Date().getMinutes()/60;
 const tod=()=>{const h=hourNow();return h<5||h>=19?'night':h<7?'dawn':h<11?'morning':h<15?'noon':'golden'};
