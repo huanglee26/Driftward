@@ -53,15 +53,17 @@ const drawThrust=f=>{const p=f.t/f.l,c=cos(f.a),s=sin(f.a)*.85,a=f.r*max(.1,(p-.
 /* ---------- the stagger meter (the owner's rules, 27 Dec) ----------
    While the blue bar lasts, the monster is shielded and takes half damage. Every hit wears it down: physical hits twice as much as
    magic, a weakness twice as much again. Empty, the monster is broken: it cannot act and takes far more damage, most from magic and
-   weaknesses. byp (0 to 1) is shield bypass: how much of the halving a skill or a unique weapon ignores. */
-const STAG={size:2,boss:1.4,shield:.5,magic:.5,weak:2,ally:.6,open:3.5,openBoss:5,broken:1.5,brokenMagic:.3,brokenWeak:.2};
+   weaknesses. Stagger dealt to a broken monster keeps it down longer: a full meter's worth adds half the time again, up to twice the time in all.
+   byp (0 to 1) is shield bypass: how much of the halving a skill or a unique weapon ignores. */
+const STAG={size:2,boss:2,shield:.5,magic:.5,weak:2,ally:.6,open:3.5,openBoss:5,broken:1.5,brokenMagic:.3,brokenWeak:.2,more:.5,most:2};
 const WBYP=[0,0,0,0,.5,1]; // by rarity: Unique weapons ignore half of the shield, Legendary ones all of it
 const isBoss=m=>m.area==='boss';
 const maxShield=m=>(SHIELDS[m.id]||m.tier+1)*STAG.size*(isBoss(m)?STAG.boss:1);
 const stagOf=(mul,phys,weak,o)=>{const b=o.brk??1;return(mul>1.5?1.5+(mul-1.5)*.5:mul)*(b>0?1+(b-1)*.5:.5)*(o.ally?STAG.ally:phys?1:STAG.magic)*(weak?STAG.weak:1)};
 const guardOf=(s,phys,weak,byp)=>s.broke>0?STAG.broken+(phys?0:STAG.brokenMagic)+(weak?STAG.brokenWeak:0):s.sh>0?STAG.shield+(1-STAG.shield)*clamp(byp||0,0,1):1;
 const bypText=b=>b>=1?'Ignores shields.':b>0?'Ignores '+(b===.5?'half':round(b*100)+'%')+' of the shield.':'';
-const chipShield=(s,n)=>{if(s.broke>0||s.hp<=0||s.sh===undefined||n<=0)return;s.sh=max(0,s.sh-n);s.shT=time;if(s.sh>.01)return;s.sh=0;s.broke=s.bmax=isBoss(s.m)?STAG.openBoss:STAG.open;s.wind=0;s.lunge=false;zones=zones.filter(z=>z.s!==s);fx.push({k:'num',x:s.x,y:s.y-s.m.box[3]-8,t:0,l:1,n:'Break!',c:'#ffe27a'},{k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#9fe8ff'},{k:'star',x:s.x,y:s.y-s.m.box[3]*.5,t:0,l:.4,a:.2,c:'#9fe8ff',big:true});puff(s.x,s.y-8,16,'#9fe8ff',70,60);if(!cfg.calm)cam.shake=3;
+const openTime=m=>isBoss(m)?STAG.openBoss:STAG.open;
+const chipShield=(s,n)=>{if(s.hp<=0||s.sh===undefined||n<=0)return;if(s.broke>0){const T=openTime(s.m),add=min(n/maxShield(s.m)*T*STAG.more,T*(STAG.most-1)-(s.bx||0));if(add>0){s.bx=(s.bx||0)+add;s.broke+=add;s.bmax=max(s.bmax||T,s.broke)}return}s.sh=max(0,s.sh-n);s.shT=time;if(s.sh>.01)return;s.sh=0;s.bx=0;s.broke=s.bmax=openTime(s.m);s.wind=0;s.lunge=false;zones=zones.filter(z=>z.s!==s);fx.push({k:'num',x:s.x,y:s.y-s.m.box[3]-8,t:0,l:1,n:'Break!',c:'#ffe27a'},{k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#9fe8ff'},{k:'star',x:s.x,y:s.y-s.m.box[3]*.5,t:0,l:.4,a:.2,c:'#9fe8ff',big:true});puff(s.x,s.y-8,16,'#9fe8ff',70,60);if(!cfg.calm)cam.shake=3;
   if(!G.tipBreak){G.tipBreak=1;save();say('Broken! It cannot act. Magic and weaknesses hurt it most now.',4500)}};
 const learn=(m,k)=>{if(!m.weak.includes(k))return;const a=G.known[m.id]||(G.known[m.id]=[]);if(!a.includes(k))a.push(k)};
 const knows=(m,k)=>!!G.cards[m.id]||M('reveal')>0||(G.known[m.id]||[]).includes(k);
