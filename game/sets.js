@@ -66,7 +66,8 @@ const wsKill=()=>{wsKills=time-wsKillAt<60?wsKills+1:1;wsKillAt=time};
 /* ruins hold Windmere's lost arts; a land's own weapons are sold and found there */
 const wsRuin=()=>ltRoll(pickFrom(Object.keys(WSTALE).filter(k=>WSTALE[k][0]==='wm')),1.5);
 const wsLocal=country=>Object.keys(WSTALE).filter(k=>WSTALE[k][2]?.includes(country));
-const wsCard=w=>{if(!w.set)return[];const S=WSET[w.set],n=wsAll(w.set,w),t=wsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+(n===1?' piece':' pieces'));h.style.color=S.col;d.append(h);S.tiers.forEach((x,i)=>d.append(E('small',i<t?'on':'off',WSNEED[i]+': '+x)));const l=[E('p','ltt','“'+w.tale+'”'),d];if(w.reg)l.splice(1,0,E('p','ltt','A legend of '+LGREG[w.reg]+'.'),rsCard(w.reg));if(w.home)l.splice(1,0,E('p','ltt','Home: '+w.home.join(', ')+'. +15% damage there.'));return l};
+const wsBox=(s,n)=>{const S=WSET[s],t=wsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+(n===1?' piece':' pieces'));h.style.color=S.col;d.append(h);S.tiers.forEach((x,i)=>d.append(E('small',i<t?'on':'off',WSNEED[i]+': '+x)));return d};
+const wsCard=w=>{if(!w.set)return[];const n=wsAll(w.set,w),[f,x]=bgFold('tell '+w.set,'Set: '+WSET[w.set].name,false,n+(n===1?' piece':' pieces'));x.append(wsBox(w.set,n));const l=[E('p','ltt','“'+w.tale+'”'),f];if(w.reg)l.splice(1,0,E('p','ltt','A legend of '+LGREG[w.reg]+'.'),rsFold(w.reg));if(w.home)l.splice(1,0,E('p','ltt','Home: '+w.home.join(', ')+'. +15% damage there.'));return l};
 
 /* ---------- pictures ---------- */
 Object.assign(WPART,{

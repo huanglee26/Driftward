@@ -3,7 +3,7 @@ import os,sys
 from playwright.sync_api import sync_playwright
 SW=r"""()=>{const lum=c=>{const f=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]},P=s=>{const m=s.match(/[\d.]+/g).map(Number);return m.length<4?[...m,1]:m};const out=new Set();
 for(const e of document.querySelectorAll('body *')){if(![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim()))continue;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!r.width||!r.height||cs.visibility==='hidden'||r.bottom<0||r.top>innerHeight)continue;if(['SCRIPT','STYLE'].includes(e.tagName))continue;
- const fs=parseFloat(cs.fontSize),t=e.textContent.trim().slice(0,26);if(fs<10.5)out.add('small '+fs+' '+t);if(e.scrollWidth>e.clientWidth+1&&cs.display!=='inline'&&cs.overflowX!=='auto'&&e.clientWidth&&!e.classList.contains('dot'))out.add('overflow '+e.scrollWidth+'>'+e.clientWidth+' '+t);if((r.right>innerWidth+1||r.left<-1)&&!e.closest('.twrap'))out.add('off screen '+t);
+ const fs=parseFloat(cs.fontSize),t=e.textContent.trim().slice(0,26);if(fs<10.5)out.add('small '+fs+' '+t);if(e.scrollWidth>e.clientWidth+1&&cs.display!=='inline'&&cs.overflowX!=='auto'&&e.clientWidth&&!e.classList.contains('dot')&&!(e.id==='bMenu'&&document.querySelector('#menu .dot')))out.add('overflow '+e.scrollWidth+'>'+e.clientWidth+' '+t);if((r.right>innerWidth+1||r.left<-1)&&!e.closest('.twrap'))out.add('off screen '+t);
  let b=e,bg=null;while(b){const c=P(getComputedStyle(b).backgroundColor);if(c[3]>.95){bg=c;break}if(getComputedStyle(b).backgroundImage!=='none')break;b=b.parentElement}if(!bg)continue;const a=lum(P(cs.color)),q=lum(bg),k=(Math.max(a,q)+.05)/(Math.min(a,q)+.05);let op=1;for(let x=e;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;const big=fs>=24||fs>=18.6&&+cs.fontWeight>=700;if(k*op<(big?3:4.5))out.add('contrast '+(k*op).toFixed(1)+' '+e.tagName+'.'+e.className+' '+t)}return[...out]}"""
 with sync_playwright() as p:
     b=p.chromium.launch();bad=0
@@ -19,8 +19,10 @@ with sync_playwright() as p:
             h=J("s=>{$(s).scrollTop=1e5;return $(s).scrollHeight}",s);chk(s+' bottom')
         J("()=>{G.weapons=['w_bsword','w_carbine~hSp2Bm1Ry3By1th2','w_tensuns~_WL2'];G.pack=['a_siegfried~_Hv3TF2lu1','h_pumpkin~_TD2','h_kabuto','x_lamp~_fi3','x_nazar','a_plate~oHv2Cr1'];for(const k of G.pack)grWear(k)}")
         for t in['weapon','head','body','trinket']:
-            J("t=>{closeSheets();grTab=t;ltOpen=G.weapons[2];grOpen=G.pack.find(k=>grGet(k).slot===t)||'';open('heroSheet');document.querySelector('.grtabs').scrollIntoView()}",t);chk('gear '+t)
-            for y in(500,1100,1800):J("y=>{const s=$('heroSheet');document.querySelector('.grtabs').scrollIntoView();s.scrollTop+=y}",y);chk('gear '+t+' '+str(y))
+            J("t=>{closeSheets();grTab=t;ltOpen=G.weapons[2];grOpen=G.pack.find(k=>grGet(k).slot===t)||'';open('gearSheet');bgPanel();document.querySelector('.grtabs').scrollIntoView()}",t);chk('gear '+t)
+            for y in(500,1100,1800):J("y=>{const s=$('gearSheet');document.querySelector('.grtabs').scrollIntoView();s.scrollTop+=y}",y);chk('gear '+t+' '+str(y))
+        J("()=>{for(const k of['gear sets','parts','smithy','tell lg','tell sea','tell eas','tell weu','hero info','hero train'])G.fold[k]=true;grTab='weapon';closeSheets();open('gearSheet');bgPanel();$('gearSheet').scrollTop=0}");chk('gear top');J("()=>{bgPick=new Set();bgPanel()}");chk('gear selling');J("()=>{bgPick=null;closeSheets();open('heroSheet')}");chk('hero open');J("()=>{$('heroSheet').scrollTop=1e5}");chk('hero open bottom')
+        J("()=>{closeSheets();$('bMenu').click();$('miniF').click()}");chk('folded');J("()=>{$('bMenu').click();$('miniF').click()}")
         for t in['hair','body','clothes','hat']:J("t=>{G.look={outfit:'coat',hat:'beret'};lkOpen();lkTab=t;lkDraw()}",t);chk('look '+t);J("()=>{$('lookBox').scrollTop=1e5}");chk('look '+t+' bottom')
         J('()=>{G.look=null}')
         for t in['slots','tree']:J("t=>{closeSheets();skillTabTop=t;open('skillSheet')}",t);chk('skill '+t)

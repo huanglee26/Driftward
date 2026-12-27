@@ -52,3 +52,5 @@ const rsDraw=()=>{if(!rsShow)return;const m=MONS[rsShow.id],b=m.box,t=rsShow.t/1
 
 /* ---------- what the player reads ---------- */
 const rsCard=reg=>{const S=RSET[reg],n=rsHave[reg]||0,t=rsTier(n),d=E('div','wsb'),h=E('b','',S.name+', '+n+' of 5');h.style.color='#7a2f5a';d.append(h);const L=[mText(S.two[0]),S.three[3]+'.',S.eldest[1]+' '+S.eldest[2]+'. Comes with every '+RSCALL+'th hit, at most every '+RSREST+' s.'];L.forEach((x,i)=>d.append(E('small',i<t?'on':'off',RSNEED[i]+': '+x)));return d};
+/* the same box folded away inside an item */
+const rsFold=reg=>{const n=rsHave[reg]||0,[f,x]=bgFold('tell '+reg,'Set: '+RSET[reg].name,false,n+' of 5');x.append(rsCard(reg));return f};

@@ -41,7 +41,7 @@ const lkDraw=()=>{const b=$('lookBox'),o=G.look||{},me=ctMe().s;lkFrame($('lkVie
   if(lkTab==='hat'){pics('Hat','hat',o.hat,'With outfit');if(me.hat)dots('Hat color','hatc',me.hatc)}};
 const lkOpen=()=>{closeSheets();open('lookSheet');lkWas=JSON.stringify(G.look);lkT=.6;lkDraw();lkSpin()};
 /* the hero's picture at the top of the Hero screen */
-const lkCard=()=>{const r=E('div','lkcard'),c=E('canvas'),q=E('button','go','Change look');c.width=36;c.height=38;lkFrame(c);q.id='lkGo';q.onclick=lkOpen;r.append(c,q);return r};
+const lkCard=()=>{const r=E('div','lkcard'),c=E('canvas'),q=E('button','go','Change look');c.width=36;c.height=38;lkFrame(c);q.id='lkGo';q.onclick=lkOpen;const v=E('button','','Gear');v.onclick=()=>{closeSheets();bgOpen()};const z=E('div','lkgo');z.append(q,v);r.append(c,z);return r};
 const lkRandom=()=>{const r=a=>a[floor(random()*a.length)],o={skin:r(LKC.skin.slice(0,6)),hair:r(LKC.hair.slice(0,8)),fringe:r(LKC.fringe),haircol:r(LKC.haircol),eyes:r(LKC.eyes),outfit:r(LKC.outfit),cloth:r(LKC.cloth),trim:r(LKC.trim),pants:r(LKC.pants),boots:r(LKC.boots),cape:random()<.3?r(LKC.cape):'none',hat:random()<.5?r(LKC.hat):'none',hatc:r(LKC.hatc),scarfc:r(LKC.scarfc),extras:LKC.extras.filter(q=>random()<(q==='scarf'?.6:.12))};G.look=lkClean(o);save();lkDraw()};
 SHEETS.push('lookSheet');
 for(const q of document.querySelectorAll('[data-lk]'))q.onclick=()=>{lkTab=q.dataset.lk;lkDraw();$('lookBox').scrollTop=0};
