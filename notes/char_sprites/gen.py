@@ -4,328 +4,347 @@
 
 Writes chars.png (the sheet) and preview.png (every character, 4x, on grass) to out_dir (default: next to this file).
 
-The look, as the owner wants it (Wake Me There's heroes and recruits), redrawn from scratch:
-  * a 16 x 20 frame, chibi: a big head (rows 2-11) over a short body (12-15) and legs (16-18)
-  * big shaded hair in four tones (sheen, base, shade, dark), styles with fringes, tails, buns and spikes
-  * large eyes, 2 x 3: a dark lash row, a coloured iris with a white glint, a lighter lower iris; a blush under each
-  * clothes in three tones (light, base, shade) with a belt, collar and trim; capes, scarves, hats, ears, horns
-  * a 1-pixel outline drawn OUTSIDE the shapes, tinted by what it borders (dark hair edge, dark cloth edge), not flat black
-  * 3 walk frames (step, stand, step) in 4 directions (down, left, right, up)
+The build (version 2, 27 Dec 2026: the owner said version 1 did not look like Wake Me There's characters). Measured from
+Wake Me There's heroes and recruits and redrawn here with shapes of our own:
+  * 16 x 20 frames. The HEAD IS MOST OF THE SPRITE: a hair mass from row 2 to row 11, almost the full width, puffing
+    out to the frame's edges at the cheeks (rows 9-10). The face is a small window low in it, rows 8-12, columns 4-11.
+  * Eyes 3 x 3, low in the face (rows 8-10): a dark top, then dark / pale / dark, then a white glint beside the iris.
+    A blush on row 12 under each eye. No mouth.
+  * Hair has no outline outside it: its own darkest tone is its edge. Inside: base, darker strands running down,
+    light dashes across the crown (the sheen).
+  * A short, wide body, rows 13-16: collar, chest, arms held out with the hands at the sides (columns 2-3 and 12-13).
+    Short legs on row 17, two shoes on row 18. Everything that is not hair gets a black outline outside it.
+  * Strong hue-shifted ramps: shadows lean blue or purple, lights lean yellow.
+  * 3 walk frames (step, stand, step): a step bobs the whole body down a pixel, lifts one foot and raises the other hand.
+    4 directions: down, left, right (left mirrored), up (all hair and back).
 
-Sheet layout (the same as Wake Me There's art/srw.png, so the same drawing code works): each character is 48 x 80,
-three 16-px frames across, four 20-px rows (down, left, right, up), eight characters to a sheet row.
-looks.json lists the characters; see README.md for every field."""
+Sheet layout: each character is a 48 x 80 cell, three 16-px frames across, four 20-px rows (down, left, right, up),
+eight characters to a sheet row: the layout of Wake Me There's art/srw.png, so the same drawing code works.
+looks.json lists the characters; README.md explains every field."""
 import colorsys, json, os, sys
 from PIL import Image, ImageDraw
 
 FW, FH = 16, 20
 HERE = os.path.dirname(os.path.abspath(__file__))
-INK = (43, 31, 61)  # #2b1f3d, the darkest line, shared with Driftward's monsters and props
+BLACK = (14, 10, 20)
 
 
-# ---------- colour ----------
+# ---------- colour ramps ----------
 def hexrgb(h):
     h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def shift(rgb, dv=0.0, ds=0.0, dh=0.0):
-    h, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in rgb])
-    h = (h + dh) % 1; s = min(1, max(0, s + ds)); v = min(1, max(0, v + dv))
-    return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s, v))
+def hsv(c): return colorsys.rgb_to_hsv(*[v / 255 for v in c])
 
 
-def mix(a, b, t): return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+def rgb(h, s, v): return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h % 1, min(1, max(0, s)), min(1, max(0, v))))
 
 
-def tones(base):
-    """light, base, shade, dark: shade turns a little toward purple (the Driftward palette), dark meets the ink."""
-    b = hexrgb(base) if isinstance(base, str) else base
-    return {"l": shift(b, .12, -.10, .01), "b": b, "s": shift(b, -.17, .08, -.02), "d": mix(shift(b, -.45, .1, -.03), INK, .45)}
+def toward(h, target, t):
+    d = ((target - h + .5) % 1) - .5; return h + d * t
 
 
-SKIN = {"fair": "#f8d7b8", "light": "#f3c49c", "tan": "#dca27a", "brown": "#b57650", "deep": "#8a5236", "pale": "#ece6f0",
-        "green": "#9fcf8a", "blue": "#9cc4e8"}
+def ramp(base):
+    """hi, light, base, shade, dark. Lights lean toward yellow (hue .14), shadows toward blue-purple (.70)."""
+    h, s, v = hsv(hexrgb(base) if isinstance(base, str) else base)
+    grey = s < .12
+    hi = rgb(h if grey else toward(h, .14, .30), s * (.55 if grey else .75), v + .22)
+    li = rgb(h if grey else toward(h, .14, .15), s * .9, v + .11)
+    sh = rgb(h if grey else toward(h, .70, .18), min(1, s + .12), v - .17)
+    dk = rgb(h if grey else toward(h, .72, .12), min(1, s + .1), v - .42)  # the hair edge: dark, only a little cooler
+    return {"H": hi, "L": li, "B": rgb(h, s, v), "S": sh, "D": dk}
 
 
-# ---------- a frame: a grid of (colour, outline colour) ----------
+SKIN = {"fair": "#f6d2b0", "light": "#f4c79e", "tan": "#dfa274", "brown": "#b9774f", "deep": "#8a5236", "pale": "#ece4ea",
+        "green": "#a6d08a", "blue": "#a4c6ea"}
+
+
 class Frame:
     def __init__(self):
-        self.px = {}  # (x, y) -> (rgb, outline rgb)
+        self.c = {}        # (x, y) -> colour
+        self.hair = set()  # pixels that are hair (no black outline round them)
 
-    def put(self, x, y, c, o=None):
-        if 0 <= x < FW and 0 <= y < FH: self.px[(x, y)] = (c, o or mix(shift(c, -.45), INK, .5))
+    def put(self, x, y, col, hair=False):
+        if 0 <= x < FW and 0 <= y < FH:
+            self.c[(x, y)] = col
+            if hair: self.hair.add((x, y))
+            else: self.hair.discard((x, y))
 
-    def has(self, x, y): return (x, y) in self.px
-
-    def image(self):
+    def image(self, dy=0):
         im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0))
-        out = {}
-        for (x, y), (c, o) in self.px.items():  # the outline goes outside the shapes, tinted by what it borders
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                q = (x + dx, y + dy)
-                if q not in self.px and 0 <= q[0] < FW and 0 <= q[1] < FH:
-                    if q not in out or sum(o) < sum(out[q]): out[q] = o
-        for q, o in out.items(): im.putpixel(q, o + (255,))
-        for (x, y), (c, o) in self.px.items(): im.putpixel((x, y), c + (255,))
+        out = set()
+        for (x, y) in self.c:
+            if (x, y) in self.hair: continue
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if q not in self.c and 0 <= q[0] < FW and 0 <= q[1] < FH: out.add(q)
+        for (x, y) in out: im.putpixel((x, y), BLACK + (255,))
+        for (x, y), col in self.c.items(): im.putpixel((x, y), col + (255,))
+        if dy:
+            sh = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); sh.alpha_composite(im.crop((0, 0, FW, FH - dy)), (0, dy)); im = sh
         return im
 
 
 def ell(cx, cy, rx, ry):
-    return {(x, y) for x in range(FW) for y in range(FH) if ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 < 1}
-
-
-HEAD = ell(8, 6.9, 6.05, 5.0)               # rows 2-11, columns 2-13
-FACE = ell(8, 7.9, 5.0, 3.75) & HEAD        # the skin of the face, under the hair
+    return {(x, y) for x in range(FW) for y in range(FH) if ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1}
 
 
 # ---------- hair ----------
-def hair_mask(st, d):
-    """Pixels of hair for a style and direction (d: down, side (facing right), up), split into front and back."""
-    front, back = set(), set()
-    cap = {p for p in HEAD if p[1] <= 5}
-    sides_to = {"short": 8, "bob": 10, "medium": 11, "long": 15, "spiky": 8, "twin": 9, "pony": 8, "bun": 9, "shaggy": 10, "bald": 0}[st["hair"]]
-    if st["hair"] == "bald": cap = {p for p in HEAD if p[1] <= 3}
-    if d == "up":
-        front |= {p for p in HEAD if p[1] <= 10 and st["hair"] != "bald"} | cap
-        if sides_to >= 10: front |= {(x, y) for x in range(3, 13) for y in range(11, sides_to + 1) if not (y > 12 and x in (3, 12))}
-        if st["hair"] == "pony": front |= {(7, y) for y in range(10, 15)} | {(8, y) for y in range(10, 15)} | {(6, 11), (9, 11)}
-        if st["hair"] == "twin": front |= {(x, y) for x in (1, 2) for y in range(7, 14)} | {(x, y) for x in (13, 14) for y in range(7, 14)}
-    elif d == "down":
-        front |= cap
-        front |= {(x, y) for (x, y) in HEAD if (x <= 3 or x >= 12) and y <= sides_to}
-        if sides_to > 11: front |= {(x, y) for x in (2, 3, 12, 13) for y in range(10, sides_to + 1) if not (y > 13 and x in (2, 13))}
-        fringe = {"straight": [(x, 6) for x in range(3, 13) if x not in (6, 9)],
-                  "spiky": [(3, 6), (4, 6), (6, 6), (7, 6), (9, 6), (11, 6), (12, 6), (3, 7), (12, 7), (7, 7)],
-                  "part": [(3, 6), (4, 6), (5, 6), (6, 6), (7, 6), (12, 6), (11, 6), (3, 7), (4, 7)],
-                  "swept": [(x, 6) for x in range(3, 10)] + [(3, 7), (4, 7), (5, 7)],
-                  "open": [(3, 6), (12, 6)]}[st.get("fringe", "straight")]
-        front |= set(fringe)
-        if st["hair"] == "twin": back |= {(x, y) for x in (0, 1) for y in range(7, 14)} | {(x, y) for x in (14, 15) for y in range(7, 14)}
-    else:  # side, facing right: hair covers the back of the head and the top
-        front |= cap | {(x, y) for (x, y) in HEAD if x <= 6}
-        front |= {(x, 6) for x in range(7, 12)} | {(11, 7), (12, 6), (12, 7)} if st.get("fringe", "straight") != "open" else set()
-        if sides_to > 11: front |= {(x, y) for x in (3, 4, 5) for y in range(10, sides_to + 1)}
-        if st["hair"] == "pony": back |= {(x, y) for x in (1, 2) for y in range(6, 12)} | {(3, 7)}
-        if st["hair"] == "twin": back |= {(x, y) for x in (2, 3) for y in range(8, 15)}
-    if st["hair"] == "spiky":
-        sp = {"down": [(4, 1), (7, 1), (10, 1), (8, 1), (2, 3), (13, 3)], "up": [(4, 1), (7, 1), (10, 1), (8, 1), (2, 3), (13, 3)],
-              "side": [(3, 1), (6, 1), (9, 1), (1, 4), (1, 6)]}[d]
-        front |= set(sp)
-    if st["hair"] == "bun": front |= {(x, y) for x in range(6, 10) for y in (0, 1)}
-    if st["hair"] == "shaggy": front |= {(2, 9), (13, 9), (3, 10), (12, 10)} if d == "down" else set()
-    return front, back
+def hair_shape(lk, d):
+    st = lk.get("hair", "short")
+    if d == "side":
+        m = ell(7.4, 6.9, 6.6, 5.1)
+        m |= {(x, y) for x in range(0, 7) for y in range(8, 12)}  # the back of the head puffs out behind
+    else:
+        m = ell(8, 6.9, 7.1, 5.1) | {(x, y) for x in (0, 15) for y in (9, 10)} | {(x, 11) for x in (1, 2, 13, 14)}
+    if st == "spiky":
+        m |= {(4, 1), (7, 1), (8, 0), (11, 1), (1, 4), (14, 4)} if d != "side" else {(3, 1), (6, 1), (9, 1), (0, 4)}
+    if st == "bun": m |= {(x, y) for x in range(6, 10) for y in (0, 1)} if d != "side" else {(x, y) for x in range(2, 5) for y in (1, 2)}
+    long_to = {"long": 16, "medium": 13, "bob": 12}.get(st)
+    if long_to:
+        if d == "down": m |= {(x, y) for x in (0, 1, 14, 15) for y in range(11, long_to + 1) if not (y > 14 and x in (1, 14))}
+        if d == "side": m |= {(x, y) for x in range(1, 5) for y in range(12, long_to + 1)}
+        if d == "up": m |= {(x, y) for x in range(2, 14) for y in range(11, long_to + 1) if not (y > 14 and x in (2, 13))}
+    if st == "twin":
+        tails = {(x, y) for x in (0, 1) for y in range(10, 16)} | {(x, y) for x in (14, 15) for y in range(10, 16)}
+        m |= tails if d != "side" else {(x, y) for x in (1, 2) for y in range(10, 16)}
+    if st == "pony":
+        if d == "up": m |= {(x, y) for x in (7, 8) for y in range(11, 16)} | {(6, 12), (9, 12)}
+        if d == "side": m |= {(x, y) for x in (0, 1) for y in range(5, 12)}
+    if st == "bald": m = {p for p in m if p[1] >= 8 and (p[0] <= 3 or p[0] >= 12)} if d != "up" else {p for p in m if p[1] >= 8}
+    return m
 
 
-def paint_hair(f, mask, t, d, z_skip=None):
-    for (x, y) in mask:
-        if z_skip and (x, y) in z_skip: continue
-        c = t["b"]
-        if y >= 8 or (d != "up" and x >= 12) or (d == "side" and x <= 3): c = t["s"]
-        if 3 <= y <= 4 and ((d == "down" and 4 <= x <= 8) or (d == "side" and 5 <= x <= 9) or (d == "up" and 5 <= x <= 10)): c = t["l"]
-        if y == 2 and 6 <= x <= 7: c = t["l"]
-        f.put(x, y, c, t["d"])
+def face_window(lk, d):
+    """Skin pixels of the face; the fringe (hair over the brow) keeps some of row 8."""
+    fr = lk.get("fringe", "straight")
+    if d == "down":
+        f = {(x, y) for x in range(4, 12) for y in range(8, 12)} | {(x, 12) for x in range(5, 11)}
+        cut = {"straight": set(), "spiky": {(4, 8), (11, 8), (7, 8)}, "part": {(4, 8), (5, 8), (11, 8)},
+               "swept": {(4, 8), (5, 8), (6, 8), (4, 9)}, "open": set()}[fr]
+        if fr == "open": f |= {(x, 7) for x in range(5, 11)}
+    else:
+        f = {(x, y) for x in range(7, 12) for y in range(8, 12)} | {(x, 12) for x in range(7, 11)} | {(12, 10)}
+        cut = {(11, 8)} if fr in ("spiky", "straight") else set()
+        if fr == "open": f |= {(x, 7) for x in range(8, 12)}
+    return f - cut
+
+
+def paint_hair(fr, m, lk, d):
+    r = ramp(lk["haircol"])
+    for (x, y) in m:
+        edge = any(q not in m for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))) or y == 0
+        c = r["B"]
+        if (x * 2 + y // 2) % 5 == 0 and 4 <= y <= 11: c = r["S"]                    # strands running down
+        if y >= 10 and d != "up": c = r["S"]
+        if d == "up" and y >= 9: c = r["S"] if (x + y) % 4 else r["B"]
+        sheen = (5 <= y <= 6 and 3 <= x <= 11 and (x + (y == 6)) % 2 == 0) if d == "down" else \
+                (5 <= y <= 6 and 2 <= x <= 8 and (x + (y == 6)) % 2 == 0) if d == "side" else (5 <= y <= 6 and 4 <= x <= 11 and (x + y) % 3 == 0)
+        if sheen: c = r["L"] if y == 6 else r["H"]
+        if edge: c = r["D"]
+        fr.put(x, y, c, hair=True)
 
 
 # ---------- body ----------
-OUTFITS = ("tunic", "robe", "armor", "dress", "coat", "suit", "rags", "vest")
-
-
-def body(f, lk, d, step):
-    """Torso rows 12-15, arms, legs 16-18. step: -1, 0, 1 (which leg leads)."""
-    cl, sk, pt, bt = tones(lk["cloth"]), tones(lk["skinc"]), tones(lk.get("pants", "#4a3f5c")), tones(lk.get("boots", "#5a3a2e"))
-    tr = tones(lk.get("trim", lk["cloth"]))
-    kind = lk.get("outfit", "tunic")
-    long = kind in ("robe", "dress")
-    # legs first (they stand behind a robe's hem)
+def body(fr, lk, d, step):
+    sk = ramp(lk["skinc"]); cl = ramp(lk["cloth"]); tr = ramp(lk.get("trim", lk["cloth"])); sl = ramp(lk.get("sleeve", lk["cloth"]))
+    pt = ramp(lk.get("pants", "#4a3f5c")); bt = ramp(lk.get("boots", "#5a3a2e"))
+    kind = lk.get("outfit", "tunic"); long = kind in ("robe", "dress")
+    belt = lk.get("belt", kind not in ("dress", "suit", "robe"))
     if d in ("down", "up"):
-        for lx, lift in ((5, step < 0), (9, step > 0)):
-            for x in (lx, lx + 1):
-                top, end = 16, 18 - (1 if lift else 0)
-                for y in range(top, end + 1):
-                    if long and y < 17: continue
-                    f.put(x, y, bt["b"] if y == end else (pt["s"] if x == lx + 1 else pt["b"]), bt["d"] if y == end else pt["d"])
-    else:
-        legs = [(7, 0)] if step == 0 else [(5, 0), (9, 0)]
+        for x in range(3, 13):  # the collar row
+            fr.put(x, 13, tr["B"] if d == "down" and 6 <= x <= 9 else cl["S"] if x in (3, 12) else cl["B"])
+        if d == "down" and lk.get("collar"):
+            for x in range(5, 11): fr.put(x, 13, ramp(lk["collar"])["L"])
+        for y in (14, 15, 16):
+            for x in range(4, 12):
+                c = cl["B"]
+                if x == 11 or y == 16: c = cl["S"]
+                if x == 4 and y == 14: c = cl["L"]
+                if kind == "armor" and (x + y) % 3 == 0: c = cl["L"]
+                if kind in ("coat", "vest", "suit") and d == "down" and x in (7, 8): c = tr["B"] if kind != "suit" or y > 14 else (245, 240, 230)
+                if kind == "rags" and (x * 3 + y) % 5 == 0: c = cl["S"]
+                fr.put(x, y, c)
+        # arms out, hands at the sides; the hand on the stepping side rises
+        for side, hx in ((-1, 2), (1, 12)):
+            up = 1 if step == side else 0
+            for x in (hx, hx + 1):
+                fr.put(x, 14 - up, sl["B"] if x in (3, 12) else sl["S"])
+                fr.put(x, 15 - up, sk["B"] if d == "down" else sk["S"]); fr.put(x, 16 - up, sk["S"])
+            if up:
+                for x in (hx, hx + 1): fr.c.pop((x, 16), None)
+        if kind == "armor":
+            for x in (2, 3, 12, 13): fr.put(x, 13, cl["L"])
+        if belt:
+            bc = ramp(lk.get("beltc", "#6b4a2e"))
+            for x in range(4, 12): fr.put(x, 16, (255, 214, 92) if x == 8 and d == "down" else bc["B"])
+        # legs and shoes; a robe or dress hangs down to the shoes
+        for lx, side in ((4, -1), (9, 1)):
+            lift = step == side
+            for x in range(lx, lx + 3):
+                if long: fr.put(x, 17, cl["S"] if kind == "robe" else (cl["L"] if x % 2 else cl["B"]))
+                else: fr.put(x, 17, pt["S"] if x == lx + 2 else pt["B"])
+                if not lift: fr.put(x, 18, bt["L"] if x == lx else bt["B"])
+        if long:
+            for x in (3, 7, 8, 12): fr.put(x, 17, cl["S"])
+    else:  # side, facing right
+        for y in range(13, 17):
+            for x in range(4, 11):
+                c = cl["B"] if x < 9 else cl["S"]
+                if y == 13: c = cl["L"] if 5 <= x <= 8 else cl["B"]
+                if kind == "armor" and (x + y) % 3 == 0: c = cl["L"]
+                if kind in ("coat", "vest", "suit") and x == 10: c = tr["B"]
+                fr.put(x, y, c)
+        if belt:
+            bc = ramp(lk.get("beltc", "#6b4a2e"))
+            for x in range(4, 11): fr.put(x, 16, bc["B"])
+        hx = 6 + step  # the arm swings forward and back
+        fr.put(hx, 14, sl["L"]); fr.put(hx + 1, 14, sl["B"]); fr.put(hx, 15, sl["B"]); fr.put(hx + 1, 15, sl["S"]); fr.put(hx + 1, 16, sk["B"])
+        legs = [(6, 0)] if step == 0 else [(4, 0), (8, 0)]
         for lx, _ in legs:
-            for x in (lx, lx + 1):
-                for y in range(16, 19):
-                    if long and y < 17: continue
-                    f.put(x, y, bt["b"] if y == 18 else pt["b"], bt["d"] if y == 18 else pt["d"])
-        if step == 0: f.put(7, 18, bt["b"], bt["d"]); f.put(8, 18, bt["s"], bt["d"])
-    # torso
-    x0, x1 = (4, 11) if d != "side" else (5, 10)
-    for y in range(12, 16 + (2 if long else 0)):
-        w0, w1 = x0, x1
-        if long and y >= 16: w0, w1 = x0 - (1 if kind == "dress" else 0), x1 + (1 if kind == "dress" else 0)
-        if long and y == 17 and d in ("down", "up"):  # the hem parts a little over the stepping foot
-            pass
-        for x in range(w0, w1 + 1):
-            c = cl["b"]
-            if x == w1 or (d == "side" and x == w0): c = cl["s"]
-            if y == 12 and d != "up": c = cl["l"]
-            if kind == "armor" and (x + y) % 3 == 0: c = cl["l"]
-            if kind == "rags" and (x * 3 + y) % 5 == 0: c = cl["s"]
-            if kind in ("coat", "suit", "vest") and d == "down" and x in (7, 8) and y >= 12:
-                c = tr["b"] if kind != "suit" else (255, 243, 214) if y <= 13 else tr["b"]
-            if kind == "dress" and y >= 15: c = cl["l"] if (x + y) % 2 else cl["b"]
-            f.put(x, y, c, cl["d"])
-    if kind == "armor" and d != "up":  # shoulder plates
-        for x in ((x0 - 1, x0) if d == "down" else (x0, x0 + 1)): f.put(x, 12, cl["l"], cl["d"])
-        if d == "down": f.put(x1 + 1, 12, cl["l"], cl["d"]); f.put(x1, 12, cl["l"], cl["d"])
-    # belt and collar
-    if lk.get("belt", kind not in ("dress", "suit")) and not (kind == "robe" and not lk.get("belt")):
-        bc = tones(lk.get("beltc", "#6b4a2e"))
-        for x in range(x0, x1 + 1): f.put(x, 14 if not long else 15, bc["b"] if x != (x0 + x1) // 2 + (1 if d != "side" else 0) else (255, 210, 94), bc["d"])
-    if d == "down" and lk.get("collar"):
-        cc = tones(lk["collar"]); [f.put(x, 12, cc["l"] if x in (7, 8) else cc["b"], cc["d"]) for x in range(6, 10)]
-    # arms: sleeves and hands, swinging against the legs
-    sl = tones(lk.get("sleeve", lk["cloth"]))
-    if d in ("down", "up"):
-        for ax, sw in ((x0 - 1, step), (x1 + 1, -step)):
-            dy = -1 if sw > 0 else 0
-            for y in range(12 + dy, 15 + dy): f.put(ax, y, sl["s"] if ax > 8 else sl["b"], sl["d"])
-            f.put(ax, 15 + dy, sk["b"] if d == "down" else sk["s"], sk["d"])
-    else:
-        ax = 7 + (step if step else 0)
-        for y in range(12, 15): f.put(ax, y, sl["l"], sl["d"]); f.put(ax + 1, y, sl["b"], sl["d"])
-        f.put(ax + 1 if step >= 0 else ax, 15, sk["b"], sk["d"])
+            for x in range(lx, lx + 3):
+                fr.put(x, 17, cl["S"] if long else pt["B"]); fr.put(x, 18, bt["L"] if x == lx + 2 else bt["B"])
+        if long:
+            for x in range(4, 11): fr.put(x, 17, cl["S"])
 
 
-def cape(f, lk, d):
+def cape(fr, lk, d):
     if not lk.get("cape"): return
-    c = tones(lk["cape"])
+    c = ramp(lk["cape"])
     if d == "up":
         for y in range(12, 18):
-            for x in range(3 - (y > 15), 13 + (y > 15)): f.put(x, y, c["s"] if x >= 10 else c["b"], c["d"])
+            for x in range(3 - (y > 15), 13 + (y > 15)): fr.put(x, y, c["S"] if x >= 10 else c["B"])
     elif d == "down":
-        for y in range(12, 18): f.put(3, y, c["s"], c["d"]); f.put(12, y, c["s"], c["d"])
+        for y in (16, 17): fr.put(1, y, c["S"]); fr.put(14, y, c["S"])
     else:
-        for y in range(12, 18): f.put(4 - (y > 15), y, c["b"], c["d"]); f.put(3, y, c["s"], c["d"])
+        for y in range(13, 18): fr.put(3, y, c["B"])
+        for y in range(15, 18): fr.put(2, y, c["S"])
 
 
 # ---------- head ----------
-def head(f, lk, d):
-    sk = tones(lk["skinc"]); ht = tones(lk["haircol"])
-    hf, hb = hair_mask(lk, d)
-    for (x, y) in hb: paint_hair(f, {(x, y)}, ht, d)  # tails and the like, behind the head
-    for (x, y) in HEAD: f.put(x, y, sk["s"] if (y >= 10 or x >= 12) else sk["b"], sk["d"])  # the skull, for the outline
-    paint_hair(f, hf, ht, d)
-    if d == "up": return
-    ey = tones(lk.get("eyes", "#3b6fc4"))
+def head(fr, lk, d):
+    sk = ramp(lk["skinc"])
+    m = hair_shape(lk, d)
+    if d == "up":
+        paint_hair(fr, m, lk, d); return
+    f = face_window(lk, d)
+    for (x, y) in f: fr.put(x, y, sk["L"] if y == 11 else sk["B"])
+    paint_hair(fr, m - f, lk, d)
+    ey = ramp(lk.get("eyes", "#3b9fd4")); pale = (207, 200, 190); white = (255, 255, 255)
     if d == "down":
-        for ex in (4, 10):
-            f.put(ex, 7, ey["d"]); f.put(ex + 1, 7, ey["d"])            # the lash
-            f.put(ex, 8, (255, 255, 255)); f.put(ex + 1, 8, ey["b"])     # glint, iris
-            f.put(ex, 9, ey["b"]); f.put(ex + 1, 9, ey["l"])             # iris, lighter below
-        f.put(3, 10, mix(sk["b"], (232, 120, 120), .45)); f.put(12, 10, mix(sk["b"], (232, 120, 120), .45))  # blush
-        f.put(7, 10, mix(sk["s"], (160, 70, 70), .5)) if lk.get("mouth", True) else None
+        for x0, mirror in ((4, False), (9, True)):
+            a, b, c = x0, x0 + 1, x0 + 2
+            for x in ((b, c) if not mirror else (a, b)): fr.put(x, 8, BLACK)
+            fr.put(a, 9, BLACK); fr.put(b, 9, pale); fr.put(c, 9, BLACK)
+            if not mirror: fr.put(b, 10, white); fr.put(c, 10, ey["B"])
+            else: fr.put(a, 10, ey["B"]); fr.put(b, 10, white)
+        fr.put(5, 12, sk["S"]); fr.put(10, 12, sk["S"])
     else:
-        ex = 10
-        f.put(ex, 7, ey["d"]); f.put(ex + 1, 7, ey["d"]); f.put(ex, 8, (255, 255, 255)); f.put(ex + 1, 8, ey["b"]); f.put(ex, 9, ey["b"]); f.put(ex + 1, 9, ey["l"])
-        f.put(9, 10, mix(sk["b"], (232, 120, 120), .45))
-        f.put(13, 8, sk["b"], sk["d"])  # nose tip past the cheek
+        for x in (8, 9): fr.put(x, 8, BLACK)
+        fr.put(7, 9, BLACK); fr.put(8, 9, pale); fr.put(9, 9, BLACK); fr.put(8, 10, white); fr.put(9, 10, ey["B"])
+        fr.put(10, 12, sk["S"])
 
 
-def extras(f, lk, d):
-    sk = tones(lk["skinc"]); ht = tones(lk["haircol"])
+def extras(fr, lk, d):
+    sk = ramp(lk["skinc"]); hr = ramp(lk["haircol"])
     for e in lk.get("extras", []):
-        if e == "elf" and d != "up":
-            pts = [(1, 7), (14, 7), (1, 6), (14, 6)] if d == "down" else [(5, 7), (5, 6), (4, 6)]
-            for p in pts: f.put(*p, sk["b"], sk["d"])
+        if e == "elf":  # long ears out at the cheeks, over the hair puffs (seen from behind too)
+            pts = {"down": [(0, 10), (1, 10), (1, 11), (14, 10), (15, 10), (14, 11)], "side": [(3, 10), (4, 10), (4, 11), (2, 9)],
+                   "up": [(0, 10), (1, 10), (14, 10), (15, 10)]}[d]
+            for p in pts: fr.put(*p, sk["S"] if p[1] == 11 else sk["B"])
         if e == "catears":
-            for p in ([(3, 1), (4, 1), (11, 1), (12, 1), (3, 0), (12, 0)] if d != "side" else [(4, 1), (5, 1), (4, 0), (8, 1), (9, 1), (9, 0)]): f.put(*p, ht["b"], ht["d"])
+            for p in ([(3, 1), (4, 0), (4, 1), (11, 1), (11, 0), (12, 1)] if d != "side" else [(4, 1), (5, 0), (8, 1), (9, 0)]): fr.put(*p, hr["B"], hair=True)
         if e == "horns":
-            for p in ([(3, 1), (2, 0), (12, 1), (13, 0)] if d != "side" else [(6, 1), (7, 0)]): f.put(*p, (236, 224, 200), (110, 90, 80))
+            for p in ([(3, 2), (2, 1), (12, 2), (13, 1)] if d != "side" else [(6, 1), (7, 0)]): fr.put(*p, (238, 228, 205))
         if e == "beard" and d != "up":
-            bt = ht
-            pts = [(x, y) for x in range(4, 12) for y in (10, 11)] + [(6, 12), (7, 12), (8, 12), (9, 12)] if d == "down" else [(x, y) for x in range(8, 13) for y in (10, 11)] + [(10, 12), (11, 12)]
-            for p in pts: f.put(*p, bt["s"] if p[1] > 10 else bt["b"], bt["d"])
+            pts = ([(x, y) for x in range(4, 12) for y in (11, 12)] + [(x, 13) for x in range(6, 10)]) if d == "down" else ([(x, y) for x in range(7, 12) for y in (11, 12)] + [(9, 13), (10, 13)])
+            for p in pts: fr.put(*p, hr["S"] if p[1] > 11 else hr["B"])
         if e == "glasses" and d != "up":
-            g = (60, 52, 80)
-            for x in (range(3, 13) if d == "down" else range(9, 13)): f.put(x, 7, g)
+            for x in (range(3, 13) if d == "down" else range(7, 12)): fr.put(x, 8, (70, 62, 90))
         if e == "eyepatch" and d == "down":
-            for p in [(4, 7), (5, 7), (4, 8), (5, 8), (4, 9), (5, 9)]: f.put(*p, (40, 30, 40))
-            for x in range(2, 14): f.put(x, 6, (40, 30, 40)) if not f.has(x, 6) else None
+            for p in [(9, 8), (10, 8), (11, 8), (9, 9), (10, 9), (11, 9), (9, 10), (10, 10), (11, 10)]: fr.put(*p, (30, 22, 30))
         if e == "scarf" and d != "up":
-            sc = tones(lk.get("scarfc", "#d9503f"))
-            for x in (range(4, 12) if d == "down" else range(5, 11)): f.put(x, 12, sc["b"], sc["d"])
-            for y in (13, 14): f.put(11 if d == "down" else 4, y, sc["s"], sc["d"])
+            sc = ramp(lk.get("scarfc", "#d9503f"))
+            for x in (range(3, 13) if d == "down" else range(4, 11)): fr.put(x, 13, sc["B"] if x % 3 else sc["L"])
+            for y in (14, 15): fr.put(10 if d == "down" else 3, y, sc["S"])
         if e == "flower" and d != "up":
-            for p, c in (((12, 3), (255, 143, 163)), ((13, 4), (255, 143, 163)), ((12, 4), (255, 210, 94))) if d == "down" else (((6, 3), (255, 143, 163)), ((6, 4), (255, 210, 94))):
-                f.put(*p, c)
-        if e == "goggles" and d != "up":  # pushed up on the forehead
-            for x in (range(3, 13) if d == "down" else range(7, 13)): f.put(x, 4, (122, 90, 60), (70, 50, 40))
-            for x in ((4, 5, 10, 11) if d == "down" else (10, 11)): f.put(x, 4, (140, 220, 240), (60, 90, 110))
-        if e == "pale":
-            pass  # pale skin is a skin colour; listed here so looks.json can say why
+            pts = (((12, 4), (255, 150, 170)), ((13, 5), (255, 150, 170)), ((12, 5), (255, 214, 92))) if d == "down" else (((4, 4), (255, 150, 170)), ((4, 5), (255, 214, 92)))
+            for p, c in pts: fr.put(*p, c, hair=True)
+        if e == "goggles" and d != "up":
+            for x in (range(2, 14) if d == "down" else range(4, 13)): fr.put(x, 5, (110, 80, 56), hair=True)
+            for x in ((4, 5, 10, 11) if d == "down" else (10, 11)): fr.put(x, 5, (150, 225, 240), hair=True)
 
 
-def hat(f, lk, d):
+def hat(fr, lk, d):
     k = lk.get("hat")
     if not k: return
-    c = tones(lk.get("hatc", "#3b6fc4")); m = tones("#c8ccd8"); g = tones("#f3d288")
-    rows = []
+    c = ramp(lk.get("hatc", "#3b6fc4")); m = ramp("#b8c0cc"); g = ramp("#f4c24a")
+    P = lambda x, y, col: fr.put(x, y, col, hair=True)
     if k == "hood":
-        for (x, y) in HEAD:
-            if y <= 5 or x <= 2 or x >= 13 or (d == "side" and x <= 6) or d == "up": f.put(x, y, c["s"] if x >= 11 or y >= 9 else c["b"], c["d"])
-        for x in range(4, 12): f.put(x, 3, c["l"], c["d"]) if d != "up" else None
-        if d != "up":
-            for y in range(6, 12): f.put(2, y, c["s"], c["d"]); f.put(13, y, c["s"], c["d"])
+        shape = hair_shape({"hair": "short"}, d) | ({(x, y) for x in (1, 2, 13, 14) for y in range(11, 14)} if d == "down" else set())
+        face = face_window({"fringe": "open"}, d) if d != "up" else set()
+        for (x, y) in shape - face:
+            edge = any(q not in shape for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+            P(x, y, c["D"] if edge else c["S"] if (x >= 11 or y >= 10) else c["L"] if y <= 3 else c["B"])
     elif k == "helmet":
-        for (x, y) in HEAD:
-            if y <= 6 or (d == "up" and y <= 10) or ((x <= 3 or x >= 12) and y <= 9): f.put(x, y, m["l"] if y <= 3 else m["b"] if x < 11 else m["s"], m["d"])
-        if d != "up":
-            for x in (range(3, 13) if d == "down" else range(7, 13)): f.put(x, 6, m["s"], m["d"])
+        for (x, y) in hair_shape({"hair": "short"}, d):
+            if y <= 7 or (d == "up" and y <= 11) or ((x <= 2 or x >= 13) and y <= 11):
+                P(x, y, m["D"] if y == 7 or x in (0, 1, 14, 15) else m["H"] if y <= 3 else m["B"] if x < 10 else m["S"])
         if lk.get("plume"):
-            pc = tones(lk["plume"])
-            for p in [(7, 0), (8, 0), (8, 1), (9, 1), (7, 1)]: f.put(*p, pc["b"], pc["d"])
+            pc = ramp(lk["plume"])
+            for x, y in ((7, 0), (8, 0), (8, 1), (7, 1), (9, 1)): P(x, y, pc["B"] if y else pc["L"])
     elif k == "witch":
-        for y in range(0, 5):
-            hw = 1 + y
-            for x in range(8 - hw, 8 + hw): f.put(x + (1 if y < 2 else 0), y, c["b"] if x < 8 else c["s"], c["d"])
-        for x in range(1, 15): f.put(x, 5, c["l"] if x < 8 else c["b"], c["d"])
-        for x in range(5, 11): f.put(x, 4, g["b"], g["d"])  # the band
+        for y in range(0, 4):
+            for x in range(8 - y - 1, 8 + y + 1): P(x + (1 if y < 2 else 0), y, c["B"] if x < 8 else c["S"])
+        for x in range(0, 16): P(x, 4, c["D"] if x in (0, 15) else c["L"] if x < 8 else c["B"])
+        for x in range(5, 11): P(x, 3, g["B"])
+    elif k == "cap":  # a soft pointed cap, no brim, its tip flopping over to one side
+        shape = {p for p in hair_shape({"hair": "short"}, d) if p[1] <= 6}
+        rows = {0: (12, 13), 1: (9, 13), 2: (6, 12), 3: (4, 12)} if d != "side" else {0: (1, 2), 1: (1, 5), 2: (3, 9), 3: (2, 11)}
+        shape |= {(x, y) for y, (x0, x1) in rows.items() for x in range(x0, x1 + 1)}
+        for (x, y) in shape:
+            edge = any(q not in shape for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+            P(x, y, c["D"] if edge else c["L"] if (y <= 3 and x < 9) else c["S"] if x >= 11 else c["B"])
     elif k == "crown":
-        for x in range(5, 11): f.put(x, 2, g["b"] if x % 2 else g["l"], g["d"])
-        for x in (5, 7, 8, 10): f.put(x, 1, g["l"], g["d"])
-        f.put(7, 2, (217, 80, 63)); f.put(8, 2, (217, 80, 63))
+        for x in range(5, 11): P(x, 2, g["B"] if x % 2 else g["L"])
+        for x in (5, 7, 8, 10): P(x, 1, g["H"])
+        P(7, 2, (220, 70, 70)); P(8, 2, (220, 70, 70))
     elif k == "tricorn":
-        for x in range(1, 15): f.put(x, 4, c["b"] if 2 < x < 13 else c["s"], c["d"])
-        for x in range(3, 13): f.put(x, 3, c["s"], c["d"]); f.put(x, 2, c["b"], c["d"])
-        for x in range(5, 11): f.put(x, 1, c["b"], c["d"])
+        for x in range(0, 16): P(x, 4, c["D"] if x in (0, 15) else c["S"])
+        for x in range(2, 14): P(x, 3, c["B"]); P(x, 2, c["B"] if x < 10 else c["S"])
+        for x in range(5, 11): P(x, 1, c["L"])
         if lk.get("goggles") and d != "up":
-            for x in (range(4, 12) if d == "down" else range(8, 13)): f.put(x, 4, (122, 90, 60))
-            for x in ((5, 6, 9, 10) if d == "down" else (10, 11)): f.put(x, 4, (140, 220, 240))
+            for x in (range(3, 13) if d == "down" else range(6, 13)): P(x, 5, (110, 80, 56))
+            for x in ((5, 6, 9, 10) if d == "down" else (10, 11)): P(x, 5, (150, 225, 240))
     elif k == "tophat":
         for y in range(0, 4):
-            for x in range(5, 11): f.put(x, y, c["l"] if x == 5 else c["b"], c["d"])
-        for x in range(5, 11): f.put(x, 3, (217, 80, 63), c["d"])
-        for x in range(3, 13): f.put(x, 4, c["s"], c["d"])
+            for x in range(5, 11): P(x, y, c["L"] if x == 5 else c["B"])
+        for x in range(5, 11): P(x, 3, (200, 60, 60))
+        for x in range(2, 14): P(x, 4, c["S"])
     elif k == "bandana":
-        for (x, y) in HEAD:
-            if 3 <= y <= 4 or (d == "up" and y <= 4): f.put(x, y, c["b"] if y == 3 else c["s"], c["d"])
-        if d != "down": f.put(2 if d != "up" else 7, 5, c["s"], c["d"]); f.put(1 if d != "up" else 7, 6, c["s"], c["d"])
+        for (x, y) in hair_shape({"hair": "short"}, d):
+            if 3 <= y <= 5: P(x, y, c["L"] if y == 3 else c["B"] if y == 4 else c["S"])
+        if d == "side": P(1, 6, c["S"]); P(0, 7, c["S"])
     elif k == "beret":
-        for x in range(2, 13): f.put(x, 2, c["b"], c["d"])
-        for x in range(3, 12): f.put(x, 1, c["l"], c["d"])
-        f.put(3, 3, c["s"], c["d"]); f.put(12, 3, c["s"], c["d"])
+        for x in range(1, 14): P(x, 2, c["B"])
+        for x in range(3, 12): P(x, 1, c["L"])
+        P(2, 3, c["S"]); P(13, 3, c["S"])
     elif k == "headband":
-        for x in range(2, 14): f.put(x, 4, c["b"], c["d"]) if (x, 4) in HEAD else None
-        if d == "up": f.put(7, 5, c["s"], c["d"]); f.put(8, 6, c["s"], c["d"])
+        for (x, y) in hair_shape({"hair": "short"}, d):
+            if y == 6: P(x, y, c["B"])
+        if d == "up": P(7, 7, c["S"]); P(8, 8, c["S"])
     elif k == "ribbon":
-        for p in ([(10, 1), (11, 1), (13, 1), (14, 1), (12, 2), (11, 2), (13, 2)] if d != "side" else [(4, 1), (5, 1), (3, 1), (4, 2)]): f.put(*p, c["b"], c["d"])
+        for p in ([(11, 1), (12, 1), (14, 1), (15, 1), (13, 2), (12, 2), (14, 2)] if d != "side" else [(3, 1), (4, 1), (2, 1), (3, 2)]): P(*p, c["B"])
 
 
 # ---------- one character ----------
 def frame(lk, d, step):
-    f = Frame()
-    side = d in ("left", "right")
-    dd = "side" if side else d
-    if dd == "up":  # from behind: the cape and hair are in front of everything
-        body(f, lk, dd, step); head(f, lk, dd); extras(f, lk, dd); hat(f, lk, dd); cape(f, lk, dd)
+    fr = Frame()
+    dd = "side" if d in ("left", "right") else d
+    if dd == "up":
+        body(fr, lk, dd, step); head(fr, lk, dd); extras(fr, lk, dd); hat(fr, lk, dd); cape(fr, lk, dd)
     else:
-        cape(f, lk, dd); body(f, lk, dd, step); head(f, lk, dd); extras(f, lk, dd); hat(f, lk, dd)
-    im = f.image()
+        cape(fr, lk, dd); body(fr, lk, dd, step); head(fr, lk, dd); extras(fr, lk, dd); hat(fr, lk, dd)
+    im = fr.image(dy=1 if step else 0)  # a step bobs the whole body down a pixel
     if d == "left": im = im.transpose(Image.FLIP_LEFT_RIGHT)
     return im
 
@@ -333,7 +352,7 @@ def frame(lk, d, step):
 def character(lk):
     lk = dict(lk)
     lk["skinc"] = SKIN.get(lk.get("skin", "light"), lk.get("skin", "light"))
-    if lk.get("hat") in ("hood", "helmet", "witch", "tricorn", "tophat", "beret") and lk.get("hair") in ("spiky", "bun"):
+    if lk.get("hat") in ("hood", "helmet", "witch", "cap", "tricorn", "tophat", "beret") and lk.get("hair") in ("spiky", "bun"):
         lk["hair"] = "short"  # a full hat tucks spikes and buns away
     cell = Image.new("RGBA", (48, 80), (0, 0, 0, 0))
     for r, d in enumerate(("down", "left", "right", "up")):
@@ -347,24 +366,24 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else HERE
     data = json.load(open(src))
     looks = list(data["characters"])
-    # the hero in each class's outfit: the base look with the class's fields on top
-    for cid, cl in data.get("classes", {}).items():
+    for cid, cl in data.get("classes", {}).items():  # the hero in each class's outfit
         lk = dict(data["characters"][0]); lk.pop("hat", None); lk.pop("extras", None); lk.pop("cape", None)
         lk.update(cl); lk["id"] = "hero-" + cid; looks.append(lk)
     rows = (len(looks) + 7) // 8
     sheet = Image.new("RGBA", (384, rows * 80), (0, 0, 0, 0))
     for k, lk in enumerate(looks): sheet.alpha_composite(character(lk), ((k % 8) * 48, (k // 8) * 80))
     sheet.save(os.path.join(out, "chars.png"))
-    # preview: each character's down, left, right, up standing frames, 4x, on Driftward's grass, with its id
-    S, cw, ch = 4, 80, 36
-    pv = Image.new("RGBA", (8 * cw * S // 2 + 8, rows * ch * S // 2 + 8), (127, 189, 80, 255))
-    dr = ImageDraw.Draw(pv)
+    # preview: each character's down, left, right, up standing frames at 4x on grass, three to a row, with its name
+    S, per = 4, 3
+    cw, ch = 4 * 18 * S + 24, 20 * S + 34
+    rws = (len(looks) + per - 1) // per
+    pv = Image.new("RGBA", (per * cw + 16, rws * ch + 16), (106, 140, 86, 255)); dr = ImageDraw.Draw(pv)
     for k, lk in enumerate(looks):
-        ox, oy = (k % 8) * cw * S // 2 + 6, (k // 8) * ch * S // 2 + 6
+        ox, oy = (k % per) * cw + 16, (k // per) * ch + 12
         for r in range(4):
-            fr = sheet.crop(((k % 8) * 48 + 16, (k // 8) * 80 + r * 20, (k % 8) * 48 + 32, (k // 8) * 80 + r * 20 + 20)).resize((16 * 2, 20 * 2), Image.NEAREST)
-            pv.alpha_composite(fr, (ox + r * 36, oy))
-        dr.text((ox, oy + 44), lk["id"], fill=(30, 40, 20))
+            fr_ = sheet.crop(((k % 8) * 48 + 16, (k // 8) * 80 + r * 20, (k % 8) * 48 + 32, (k // 8) * 80 + r * 20 + 20)).resize((16 * S, 20 * S), Image.NEAREST)
+            pv.alpha_composite(fr_, (ox + r * 18 * S, oy))
+        dr.text((ox + 2 * 18 * S - 3 * len(lk["id"]), oy + 20 * S + 6), lk["id"], fill=(245, 240, 225))
     pv.save(os.path.join(out, "preview.png"))
     print(len(looks), "characters ->", os.path.join(out, "chars.png"))
 

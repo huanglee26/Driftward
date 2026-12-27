@@ -25,32 +25,32 @@ of direction *r* is at `(f * 16, r * 20)` in the cell. It is the same layout as 
 `art/npc.png`, so its draw code (walk cycle `[0, 1, 2, 1]`, about 8 frames a second while moving; the stand frame
 when still) works unchanged. Draw at whole-number scale with smoothing off, feet on the ground point, a shadow under.
 
-## The look, part by part
+## The look, part by part (version 2)
 
-- **Frame and body plan.** 16 x 20, chibi: the head is half the height. Head rows 2-11, columns 2-13 (an ellipse);
-  torso rows 12-15; legs rows 16-18; row 19 and the frame edge are left for the outline.
-- **Outline.** One pixel, drawn *outside* every shape (the silhouette grows by one), tinted by what it borders: dark
-  hair line round hair, dark cloth line round cloth, meeting Driftward's ink `#2b1f3d`. Never plain black. (`Frame.image`)
-- **Colours in tones.** Each colour gives four tones (`tones()`): light (+12% value, less saturated), base, shade
-  (-17% value, a little toward purple, as Driftward's palette does) and dark (for the outline). Hair uses all four;
-  cloth, skin and boots use light, base and shade.
-- **Hair.** Big and shaded: a cap over the top of the head, sides down to a length, and a fringe over the brow. The
-  sheen is a band on rows 3-4 on the lit side, the shade on the lower rows and the right side. Styles (`hair`): short,
-  bob, medium, long, spiky, twin (tails), pony (tail), bun, shaggy, bald. Fringes (`fringe`): straight, spiky, part,
-  swept, open. A full hat tucks spikes and buns away.
-- **Eyes.** Large, 2 x 3 each, at columns 4-5 and 10-11, rows 7-9: a dark lash row on top, then a white glint and the
-  iris, then the iris and its lighter tone. A blush pixel under each eye and a one-pixel mouth. In side views one eye,
-  a blush and a nose tip past the cheek. Eye colour is `eyes`.
-- **Clothes** (`outfit`): tunic, vest, coat, suit (white shirt front), armor (plates and shoulder pads), robe and dress
-  (down to the ankles; a dress flares and is checked at the hem), rags (patched). `cloth`, `trim` (the front of coats
-  and vests), `sleeve`, `pants`, `boots`, `belt` (on or off) with `beltc` and a gold buckle, `collar`.
-- **Walking.** The stand frame has both feet down; each step frame lifts one foot a pixel and swings the opposite arm
-  up one. Side views move the legs apart and back together. Left is the right view mirrored.
-- **From behind (up).** No face; hair over the back of the head (long hair down the back); the cape over the body.
-- **Hats** (`hat`, colour `hatc`): hood, helmet (with `plume`), witch, crown, tricorn (with `goggles`), tophat,
-  bandana, beret, headband, ribbon.
-- **Extras** (`extras`): elf (pointed ears), catears, horns, beard (hair colour), glasses, eyepatch, scarf (`scarfc`),
-  flower, goggles (on the forehead). **Cape:** `cape` with a colour, at the sides from the front and over the back from behind.
+Version 1 was too thin and too plain: the owner said it did not look like Wake Me There's characters. Version 2 is
+built on measurements of those characters (proportions and colour rules only; every shape is drawn by `gen.py`):
+
+- **The head is most of the sprite.** A hair mass from row 2 to row 11, nearly the full 16-px width, puffing out to the
+  frame's edges at the cheeks (rows 9-10) and down beside the face. The face is a small window low in it: rows 8-12,
+  columns 4-11. (`hair_shape`, `face_window`)
+- **Eyes** are 3 x 3 and sit low (rows 8-10, columns 4-6 and 9-11): a dark top, then dark / pale / dark, then a white
+  glint beside the coloured iris. A blush on row 12 under each eye; no mouth. Side views: one eye, one blush.
+- **Hair has no outline outside it.** Its own darkest tone is its edge. Inside: the base, darker strands running down,
+  and light dashes across the crown for the sheen. Styles (`hair`): short, bob, medium, long, spiky, twin, pony, bun,
+  shaggy, bald. Fringes (`fringe`): straight, spiky, part, swept, open.
+- **A short, wide body**, rows 13-16: a collar row, the chest, arms held out with the hands at the sides (columns 2-3
+  and 12-13). Short legs on row 17 and two shoes on row 18. Everything that is not hair gets a **black outline**
+  outside it.
+- **Colour ramps shift hue**: each colour gives hi, light, base, shade and dark; lights lean toward yellow, shadows
+  toward blue-purple (`ramp`). Pick bright, saturated bases; the ramp does the shading.
+- **Walking**: a step frame bobs the whole sprite down a pixel, lifts one foot and raises the other hand. Side views
+  swing the arm and part the legs. Left is the right view mirrored. From behind: all hair, the back, the cape.
+- **Clothes** (`outfit`): tunic, vest, coat, suit (a white shirt front), armor (light plates, shoulder pads), robe and
+  dress (to the shoes), rags. With `cloth`, `trim`, `sleeve`, `pants`, `boots`, `belt` / `beltc`, `collar`, `cape`.
+- **Hats** (`hat`, `hatc`): hood, helmet (`plume`), witch, cap (a soft pointed cap that flops over), crown, tricorn
+  (`goggles`), tophat, bandana, beret, headband, ribbon. A full hat tucks spikes and buns away.
+- **Extras** (`extras`): elf (long ears out at the cheeks), catears, horns, beard, glasses, eyepatch, scarf (`scarfc`),
+  flower, goggles.
 - **Skin** (`skin`): fair, light, tan, brown, deep, pale, green, blue, or any `#rrggbb`.
 
 ## Adding a character
@@ -62,7 +62,8 @@ size; 18a: the draw order when people stand together).
 
 ## Where the looks came from
 
-Each recruit's look follows their name, job and lore in `FOLK_ROWS` and Wake Me There's recruit text: Brom's plumed
-helm and red cape, Lira's hood and elf ears, Sela's witch hat, Vladislav's cape and red eyes, Kit's tricorn and
-goggles, Mr. Sterling's top hat, Bjorn's beard, Tala's sea-blue hair, Dayang's silver hair, Lumi's pale hood, and so on.
-The owner has not approved the looks one by one yet: change any freely.
+Each recruit follows their colours and features in Wake Me There: Lira's green hair and orange tunic, Sela's blue
+hair and pink dress, Tomas's white bandana and beard, Mira's purple hair and cape, Pip's and Goldie's pointed caps and
+elf ears, Morwen's grey cap, Vladislav's red band and pale cape, Jax's gold cape, Sterling's suit and orange tie,
+Bjorn's grey hood and ginger beard, Kit's gold hood and teal hair, and so on. The hero is Wake Me There's orange-haired
+hero; the class outfits are new.
