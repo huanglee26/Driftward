@@ -20,14 +20,15 @@ const rxField=(x,y)=>noise(x/640,y/640,83)+noise(x/170,y/170,84)*.2;
 const rxTrail=(x,y)=>{const w=min(1,(noise(x/2100,y/2100,85)+.16)*7)*8;if(w<4)return 99;const n=rxField(x,y);if(abs(n)>.13)return 99;const a=rxField(x+5,y)-n,b=rxField(x,y+5)-n;return abs(n)/(hypot(a,b)/5+1e-4)-w};
 /* the branch of a wayside place: from its door to the nearest road, in the same bent space as the road, so that it meets it exactly */
 const rxMemo=new Map(),RXFAR=1500;
-const rxBranch=s=>{const k=s.x+','+s.y;let r=rxMemo.get(k);if(r!==undefined)return r;r=null;const y0=s.y+(s.kind==='inn'?14:6),w=roadBend(s.x,y0),a=mod(w[0],WW),c=w[1],o=geo.road;let D=RXFAR*RXFAR;
+const rxBranch=s=>{const k=s.x+','+s.y;let r=rxMemo.get(k);if(r!==undefined)return r;r=null;const y0=s.y+(s.kind==='inn'?14:s.kind==='camp'?40:s.kind==='famous'?70:s.wl?22:6),w=roadBend(s.x,y0),a=mod(w[0],WW),c=w[1],o=geo.road;let D=RXFAR*RXFAR;
   if(s.kind!=='blight')around(o,a,c,(q,n,off)=>{if(n<0)return;const ax=o.X[q]+off,ay=o.Y[q],dx=o.X[n]-o.X[q],dy=o.Y[n]-o.Y[q],t=clamp(((a-ax)*dx+(c-ay)*dy)/(dx*dx+dy*dy||1),0,1),px=ax+dx*t,py=ay+dy*t,d=(px-a)**2+(py-c)**2;if(d<D){D=d;r={ax:a,ay:c,bx:px,by:py,l:sqrt(d),x:s.x,y:s.y}}});
   
   // no road near: the path joins the nearest trail
   if(!r&&s.kind!=='blight')for(let R=60;R<640&&!r;R+=12)for(let k=0;k<28;k++){const px=s.x+cos(k/28*TAU)*R,py=y0+sin(k/28*TAU)*R;if(rxTrail(px,py)<0){const q=roadBend(px,py),bx=q[0],by=q[1];r={ax:a,ay:c,bx,by,l:hypot(bx-a,by-c),x:s.x,y:s.y};break}}
   if(r&&r.l<50)r=null;if(rxMemo.size>600)rxMemo.clear();rxMemo.set(k,r);return r};
 const rxBranchD=(b,x,y)=>{const w0=roadBend(x,y),a=mod(w0[0],WW),c=w0[1],dx=b.bx-b.ax,dy=b.by-b.ay,L=b.l,t=((a-b.ax)*dx+(c-b.ay)*dy)/(L*L);if(t<-.05||t>1.05)return 99;const u=clamp(t,0,1),q=min(1,u*(1-u)*6),s=((a-b.ax)*dy-(c-b.ay)*dx)/L,w=(noise(x/260,y/260,86)*70+noise(x/90,y/90,87)*16)*q;return abs(s+w)-7};
-const rxBranches=(x,y)=>{const l=[];for(let j=floor((y-RXFAR-260)/SG);j<=floor((y+RXFAR+260)/SG);j++)for(let i=floor((x-RXFAR-260)/SG);i<=floor((x+RXFAR+260)/SG);i++){const s=siteAt(i,j);if(!s||hypot(s.x-x,s.y-y)>RXFAR+260)continue;const b=rxBranch(s);if(b){const w=roadBend(x,y),a=w[0],c=w[1];if(segD(a,c,b.ax,b.ay,b.bx,b.by)<230*230)l.push(b)}}return l};
+const rxBranches=(x,y)=>{const l=[];for(let j=floor((y-RXFAR-260)/SG);j<=floor((y+RXFAR+260)/SG);j++)for(let i=floor((x-RXFAR-260)/SG);i<=floor((x+RXFAR+260)/SG);i++){const s=siteAt(i,j);if(!s||hypot(s.x-x,s.y-y)>RXFAR+260)continue;const b=rxBranch(s);if(b){const w=roadBend(x,y),a=w[0],c=w[1];if(segD(a,c,b.ax,b.ay,b.bx,b.by)<230*230)l.push(b)}}
+  for(const s of wlNear(x,y,RXFAR+100)){const b=rxBranch(s);if(b){const w=roadBend(x,y);if(segD(w[0],w[1],b.ax,b.ay,b.bx,b.by)<230*230)l.push(b)}}return l};
 /* distance to the edge of any rock path outside towns */
 const rxPath=(x,y,br)=>{let d=rxTrail(x,y);for(const b of br)d=min(d,rxBranchD(b,x,y));return d};
 /* one pixel of flat stones. lay(cx, cy, r) says whether a stone lies at a spot. Returns [r,g,b], 1 for the earth between stones, or null */

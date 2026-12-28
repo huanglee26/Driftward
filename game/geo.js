@@ -71,13 +71,14 @@ const townsAt=(x,y)=>{const bi=Math.floor(x/GB),bj=Math.floor(y/GB),key=bj*GBX+b
 /* how far into a town a spot is: 0 the middle, 1 the ragged edge */
 const townQ=(t,x,y)=>{const u=x-t.x,v=(y-t.y)*1.12;return hypot(u,v)/t.rad*(1+noise(u/130+t.i,v/130,67)*.28)};
 const townOf=(x,y)=>{const l=townsAt(x,y);if(!l)return null;let b=null,q=1;for(const t of l){const k=townQ(t,x,y);if(k<q){q=k;b=t}}return b&&{t:b,q}};
-const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(x,y,_w);const bx=mod(_w[0],WW),by=clamp(_w[1],1,WH-1);
+const heightE=(x,y)=>{if(y<0)return-.6;if(y>DNY)return dnH(x,y);if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(x,y,_w);const bx=mod(_w[0],WW),by=clamp(_w[1],1,WH-1);
   let s=shoreD(bx,by),d=s/48;if(abs(s)<SHMAX)d+=noise(x/150,y/150,1)*.34+noise(x/58,y/58,2)*.17+noise(x/25,y/25,3)*.07;
   let e=-.07+(d>0?min(d*.06,.2):max(d*.045,-.5));const sea=cfg.sea,bed=sea-.045;
   const l=townsAt(x,y),built=l&&l.some(t=>hypot(x-t.x,(y-t.y)*1.12)<t.rad*.8);
   if(d>.5){const m=bil(RM,x,y)/255;let dry=RB[floor(y/CELL)*RW+floor(x/CELL)]===4||y>WH*5/6;
     if(m>.04){const r=1-abs(noise(x/1500,y/1500,11)+noise(x/420,y/420,12)*.42+noise(x/130,y/130,68)*.2)*2.5,gap=clamp((noise(x/620,y/620,69)+.34)*4,0,1);e+=m*min(1,(d-.5)/4)*(.1+.42*r*gap)}else e+=noise(x/90,y/90,13)*.02;
-    if(!dry&&!built&&m<.5){const st=abs(noise(x/5200,y/5200,14)+noise(x/1100,y/1100,70)*.16),w=.0075;if(st<w&&e>bed){const c=1-st/w;e-=(e-bed)*min(1,c*2.6)}
+    if(!built)e=mtRise(x,y,e,m,d);const vc=mtVolc(x,y),vd=vc&&mtVD(vc,x,y)<vc.R;if(vc)e=mtCone(vc,x,y,e);const hl=built?null:wlHill(x,y);if(hl)e=mtHill(hl,x,y,e);
+    if(!dry&&!built&&!vd){const st=abs(noise(x/5200,y/5200,14)+noise(x/1100,y/1100,70)*.16),w=.0075;if(st<w&&e>bed){const c=1-st/w;e-=(e-bed)*min(1,c*2.6)}
       const p=noise(x/820,y/820,71);if(p>.58&&e>bed-.05)e-=(e-bed+.05)*min(1,(p-.58)*14)}}
   if(d>-1){const r=lineD(0,bx,by);if(r<16){const deep=r<-24?.05:0;const to=bed-deep;if(e>to)e-=(e-to)*min(1,(16-r)/26)}}
   if(d>.2){const r=roadAt(x,y);if(r<14){const k=min(1,(14-r)/12);e+=(clamp(e,sea+.06,.22)-e)*k}}
@@ -86,7 +87,7 @@ const heightE=(x,y)=>{if(y<0)return-.6;if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(
   return e};
 /* Climate comes from the raster, with ragged edges and pockets of a neighbouring kind so long walks keep changing. */
 const POCKET=[1,0,0,7,2,6,5,1];
-const biomeE=(x,y)=>{const a=x+noise(x/5200,y/5200,15)*2300+noise(x/1300,y/1300,72)*620+noise(x/240,y/240,17)*90,c=y+noise(x/5200,y/5200,16)*2300+noise(x/1300,y/1300,73)*620+noise(x/240,y/240,18)*90;
+const biomeE=(x,y)=>{if(y>DNY)return dn?dn.b:0;const a=x+noise(x/5200,y/5200,15)*2300+noise(x/1300,y/1300,72)*620+noise(x/240,y/240,17)*90,c=y+noise(x/5200,y/5200,16)*2300+noise(x/1300,y/1300,73)*620+noise(x/240,y/240,18)*90;
   const b=RB[clamp(floor(c/CELL),0,RH-1)*RW+mod(floor(a/CELL),RW)];if(y>WH*5/6)return b;const p=noise(x/2600,y/2600,74)+noise(x/400,y/400,75)*.16;return p>(b===3||b===4?.5:.34)?POCKET[b]:b};
 
 /* ---------- cities ---------- */

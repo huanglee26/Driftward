@@ -73,5 +73,7 @@ const flShMemo=new WeakMap(),flShadow=s=>{let m=flShMemo.get(s);if(m)return m;co
   if(lift){const t=s.tr?s.tr.width-4:4;for(let q=0;q<lift+4;q++)g.fillRect(round(w/2-t/2+q*sx),base-round(q*sy),t,1)}m={c,x:-w/2,y:-c.height+2};flShMemo.set(s,m);return m};
 /* one layer for all of them, drawn before anything that stands, so that shadows never pile up or fall on the wrong side */
 const[flC,flG]=cv(8,8),flNone=new Set(),flShade=list=>{const w=Math.ceil(VW)+3,h=Math.ceil(VH)+3;if(flC.width!==w||flC.height!==h){flC.width=w;flC.height=h}else flG.clearRect(0,0,w,h);const ox=floor(OX),oy=floor(OY);flG.fillStyle='#231c3a';
-  for(const p of list){if(!p.s||p.d||p.k==='tuft'||p.k==='flower'||flNone.has(p.s))continue;const x=round(p.x)-ox,y=round(p.y)-oy;if(p.win&&p.dep===11){const q=x+p.r-1;flG.fillRect(x-p.r+1,y,p.r*2+7,3);for(let i=0;i<9;i++)flG.fillRect(q+i,y-14+i,1,15-i);continue}const m=flShadow(p.s);flG.drawImage(m.c,round(x+m.x),y+m.y)}
+  for(const p of list){if(!p.s||p.d||p.k==='tuft'||p.k==='pad'||p.k==='flower'||flNone.has(p.s))continue;const x=round(p.x)-ox,y=round(p.y)-oy;if(p.win&&p.dep===11){const q=x+p.r-1;flG.fillRect(x-p.r+1,y,p.r*2+7,3);for(let i=0;i<9;i++)flG.fillRect(q+i,y-14+i,1,15-i);continue}const m=flShadow(p.s),z=p.s.z||1;if(z===1)flG.drawImage(m.c,round(x+m.x),y+m.y);else flG.drawImage(m.c,round(x+m.x*z),round(y+m.y*z),round(m.c.width*z),round(m.c.height*z))}
   ctx.globalAlpha=.27;ctx.drawImage(flC,X(ox),Y(oy),w*K,h*K);ctx.globalAlpha=1};
+
+for(const l of BUSH)for(const s of l)s.z=.74;

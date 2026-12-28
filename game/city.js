@@ -65,13 +65,13 @@ const topRoof=(f,x,y,w,d,k,r,v,wall)=>{const sh=roofShape(k,v),straw=k==='thatch
   const c0=round(mm),c1=round(w-mm);f(x+c0-1,y+round(g)-1,c1-c0+2,3,INK);f(x+c0,y+round(g),c1-c0,1,r[2]);f(x+c0,y+round(g)+2,c1-c0,1,SHD);
   if(k==='curve'){for(const a of[-1,w-1]){f(x+a,y+d-4,2,3,INK);f(x+a,y-1,2,3,INK)}f(x+c0-2,y+round(g)-3,2,4,INK);f(x+c1,y+round(g)-3,2,4,INK)}};
 /* a house: w wide, fl floors, v variant. o: {smoke chimney, shop awning} */
-const bHouse=(S,w,fl,wi,ri,snow,o={},v=0)=>{const wall=S.w[wi%S.w.length],roof=snow?SNOWROOF:S.r[ri%S.r.length],sh=roofShape(S.k,v),rd=sh==='round',d=ROOFD[S.k]-(fl-1)+(w>40?7:0),top=o.smoke?5:3,bh=12+(fl-1)*6+(rd?3:0)+(o.shop?4:0),lap=rd?7:1,y=top+d-lap,h=y+bh,[c,g]=cv(w+2,h),f=boxer(g),in_=rd?4:1,x0=1+in_,ww=w-in_*2,mid=1+(w>>1),yw=y+lap;
+const bHouse=(S,w,fl,wi,ri,snow,o={},v=0)=>{const wall=S.w[wi%S.w.length],roof=snow?SNOWROOF:S.r[ri%S.r.length],sh=roofShape(S.k,v),rd=sh==='round',d=ROOFD[S.k]-(fl-1)+(w>40?7:0),top=o.smoke?5:3,bh=15+(fl-1)*5+(rd?2:0)+(o.shop?3:0),lap=rd?7:1,y=top+d-lap,h=y+bh,[c,g]=cv(w+2,h),f=boxer(g),in_=rd?4:1,x0=1+in_,ww=w-in_*2,mid=1+(w>>1),yw=y+lap;
   f(x0,y-2,ww,bh+2,INK);f(x0+1,y-1,ww-2,bh,wall[0]);f(x0+1,h-3,ww-2,2,wall[1]);f(x0+ww-3,y-1,2,bh,wall[1]);
   const cols=[];for(let q=x0+3;q<x0+ww-7;q+=8)cols.push(q);if(!cols.length)cols.push(x0+3);const sl=floor((x0+ww-3-(cols[cols.length-1]+5))/2);
   // timber frame: posts at the corners and between windows, a beam between floors
   if(S.beam){const T='#7b5140';for(let q=1;q<fl;q++)f(x0+1,yw+q*6+1,ww-2,1,T);for(const q of[x0+1,x0+ww-2,...cols.slice(0,-1).map(a=>a+sl+6)])if(fl>1||abs(q-mid)>5)f(q,y,1,(fl>1&&abs(q-mid)<6?bh-9:bh-1),T)}
-  for(let q=0;q<fl;q++)for(const a of cols){const X0=a+sl,Y0=yw+2+q*6+(o.shop?4:0);if(o.shop&&(Y0<yw+6||Y0+5>h-6&&a===cols[0])||Y0+5>h-10&&X0+5>mid-5&&X0<mid+4||Y0+5>h-1||rd&&w<28)continue;f(X0,Y0,5,5,INK);f(X0+1,Y0+1,3,3,'#ffe08a');f(X0+1,Y0+1,1,1,'#fff6d0')}
-  f(mid-4,h-9,7,9,INK);f(mid-3,h-8,5,8,'#8a5236');f(mid-3,h-8,2,8,'#a9713c');f(mid,h-4,1,1,'#ffd25e');
+  for(let q=0;q<fl;q++)for(const a of cols){const X0=a+sl,Y0=yw+2+q*6+(o.shop?4:0);if(o.shop&&(Y0<yw+6||Y0+5>h-6&&a===cols[0])||Y0+5>h-13&&X0+5>mid-6&&X0<mid+5||Y0+5>h-1||rd&&w<28)continue;f(X0,Y0,5,5,INK);f(X0+1,Y0+1,3,3,'#ffe08a');f(X0+1,Y0+1,1,1,'#fff6d0')}
+  f(mid-5,h-13,9,13,INK);f(mid-4,h-12,7,12,'#8a5236');f(mid-4,h-12,3,12,'#a9713c');f(mid-4,h-12,7,1,'#6b3f2c');f(mid+1,h-6,1,2,'#ffd25e');
   // the roof's shadow on the wall
   if(rd){const rx=(w+2)/2,ry=d/2;for(let a=x0+1;a<x0+ww-1;a++){const u=(a+.5-rx)/rx,b=top+ry+ry*sqrt(max(0,1-u*u));f(a,floor(b)-1,1,4,SHD)}}else if(sh==='front'){f(x0+1,yw,2,1,SHD);f(x0+ww-3,yw,2,1,SHD)}else f(x0+1,yw,ww-2,2,SHD);
   topRoof(f,S.k==='curve'?1:0,top,S.k==='curve'?w:w+2,d,S.k,roof,v,wall);
@@ -122,7 +122,8 @@ const bigPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 
     else if(p.farm){const a=mod(u,BX*2),b=mod(v,BY*2);return a<8||a>BX*2-8||b<7||b>BY*2-7?9:H(floor(u/BX/2),floor(v/BY/2),1210+t.i)<.62?8:4}}
   const s=rxBend(t,u,v),z=rxStreet(t,s[0],s[1]);return r<p.R1&&(z===4||z===10&&hypot(u,v*1.2)<t.core+70)?6:z};
 /* ground colour for a part of any town, or null for the land itself */
-const cityGround=(t,z,x,y,r)=>{if(z===4||!z)return null;if(hmIs(t)&&z!==11)return hmGround(t,mdPlan(t),z,x,y,r);const P=STYLES[isBig(t)?cityPlan(t).reg:loreRegion(t)].p,brick=()=>!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1];
+const cityGround=(t,z,x,y,r)=>{const c=cityGround0(t,z,x,y,r);return c&&(z===5||z===6||z===2||z===3)&&dpShade(t,x,y)?[c[0]*.68,c[1]*.66,c[2]*.74]:c};
+const cityGround0=(t,z,x,y,r)=>{if(z===4||!z)return null;if(hmIs(t)&&z!==11)return hmGround(t,mdPlan(t),z,x,y,r);const P=STYLES[isBig(t)?cityPlan(t).reg:loreRegion(t)].p,brick=()=>!(y&3)||!((x+(y>>2&1)*4)&7)?P[2]:(((x+(y>>2&1)*4)>>3)+(y>>2)&1)?P[0]:P[1];
   if(z===1||z===2)return brick();if(z===3){if(t.size===3)return fdDirt(x,y,r);const row=floor(y/5),o=mod(x+(row&1)*3,7);if(!mod(y,5)||!o)return P[1].map(k=>k-13);const k=H(floor((x+(row&1)*3)/7),row,45);return k<.3?P[0]:k<.75?P[1]:P[1].map(k=>k-6)}
   if(z===5)return PAVE[2];if(z===11)return PLANK[mod(y,5)<1?1:0];if(z===8){const f=fdAt(t,x,y);return f&&fdPix(f,x,y,r)}if(z===6)return(x>>3)+(y>>3)&1?P[0]:P[1].map(v=>v+5);if(z===7){const u=x-t.x,v=y-t.y,d=floor(hypot(u,v*1.2)/7)&1;for(const c of cityPlan(t).cs){const k=hypot(u-c.u,(v-c.v)*1.2);if(k<50)return k>46?P[2]:floor(k/8)&1?P[0]:P[1]}return d?P[0]:P[1]}
   if(!fdLane(t,x,y))return null;const a=mod(x-t.x+20,BX*2)-20,b=mod(y-t.y+20,BY*2)-20;return fdDirt(x,y,r,abs(a)<9&&abs(b)>12?a:abs(b)<8&&abs(a)>12?b:99)};
@@ -135,11 +136,10 @@ const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A=CI
   const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,min(14,s.width/2)))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i,s)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=flTree(biomeAt(x,y),x,y);out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   // only where the whole footprint is a yard
   const build=(s,u,v,o={})=>{const x=t.x+u,y=t.y+v,w=s.width/2-1;if(!inside(round(x),round(y)))return false;for(const[a,b]of[[-w,-1],[w,-1],[-w,-11],[w,-11]]){const z=partAt(x+a,y+b);if(z!==4&&z!==6&&z!==8)return false}const n=out.length;add(s,u,v,w,{dep:11,win:1,...o});return out.length>n};
-  if(t.x+90>x0&&t.x-90<x1&&t.y+90>y0&&t.y-100<y1){add(TOWER,0,0,8);add(greatHall(reg,snow),0,-t.core*.78,34,{dep:15,win:1});for(const s of[-1,1]){add(LAMP,s*(t.core-10),10,3,{dep:3,lamp:1});add(A.banner[t.i%4],s*44,-t.core*.62,3,{dep:3});}
+  if(t.x+90>x0&&t.x-90<x1&&t.y+90>y0&&t.y-100<y1){add(dpClock,0,0,8);add(greatHall(reg,snow),0,-t.core*.78,34,{dep:15,win:1});for(const s of[-1,1]){add(LAMP,s*(t.core-10),10,3,{dep:3,lamp:1});add(A.banner[t.i%4],s*44,-t.core*.62,3,{dep:3});}
     for(let i=0;i<12;i++){const a=i/12*TAU+.26,u=cos(a)*(t.core-14),v=sin(a)*(t.core-14)/1.2;if(abs(u)<24||abs(v)<24||v<-t.core*.5)continue;add(A.stall[floor(h(1230,i,0)*5)],u,v+8,11,{dep:7})}}
   // the wall and its gates
-  const n=floor(TAU*R1/12);for(let k=0;k<n;k++){const a=k/n*TAU,u=cos(a)*(R1+6),v=sin(a)*(R1+6)/1.12;if(!inside(round(t.x+u),round(t.y+v))&&!inside(round(t.x+u),round(t.y+v)+1))continue;if(abs(u)<36||abs(v)<34)continue;add(A.wall,u,v,9,{dep:10})}
-  const gv=sqrt((R1+6)**2-36*36)/1.12,gu=sqrt((R1+6)**2-(36*1.12)**2);for(const s of[-1,1])for(const q of[-1,1]){add(A.tower,q*36,s*gv+4,13,{dep:13,win:1});add(A.tower,s*gu,q*36+6,13,{dep:13,win:1});const d=(R1+6)*.7071;add(A.tower,s*d,q*d/1.12+4,13,{dep:13,win:1})}
+  dpWall(t,x0,y0,x1,y1,out);
   // trees and lamps along the boulevard
   for(const[R,st]of[[R1+21,54],[R1+50,54]]){const m=floor(TAU*R/st);for(let k=0;k<m;k++){const a=k/m*TAU,u=cos(a)*R,v=sin(a)*R/1.12;if(!inside(round(t.x+u),round(t.y+v))||abs(u)<30||abs(v)<28||R>R1+40&&abs(abs(u)-abs(v)*1.12)<30)continue;if(k%4===3)add(LAMP,u,v,3,{dep:3,lamp:1});else tree(u,v,0)}}
   // one feature on each quarter square

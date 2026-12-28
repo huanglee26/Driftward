@@ -26,7 +26,7 @@ const tmHit=(o,f,p,el,q,big)=>{const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1;str
 const tmArea=(o,x,y,r,p,el,q,big)=>{for(const f of[...foes])if(f.hp>0&&!f.gone&&hypot(f.x-x,(f.y-y)*1.35)<r+f.r*.7)tmHit(o,f,p,el,q,big)};
 let tmZ=[]; // places where a party monster's skill will land or burns on
 /* begins a skill: the name first, the blow a moment later */
-const tmCast=(o,q,f,ang)=>{const el=q.el||tmEl(o),c=tmCols(el);if(ang===undefined)ang=f?atan2(f.y-o.y,f.x-o.x):o.flip<0?Math.PI:0;o.wind={q,el,f,ang,t:.28};o.flip=cos(ang)<0?-1:1;fx.push({k:'num',x:o.x,y:o.y-(o.ev?.bh||o.m.box[3])-12,t:0,l:1,n:q.name,c:c[1]},{k:'circle',x:o.x,y:o.y,t:0,l:.3,c})};
+const tmCast=(o,q,f,ang)=>{const el=q.el||tmEl(o),c=tmCols(el);if(ang===undefined)ang=f?atan2(f.y-o.y,f.x-o.x):o.flip<0?Math.PI:0;o.wind={q,el,f,ang,t:.28};o.flip=cos(ang)<0?-1:1;fx.push({k:'num',x:o.x,y:o.y-((o.ev?.bh*o.m.z)||dpH(o.m))-12,t:0,l:1,n:q.name,c:c[1]},{k:'circle',x:o.x,y:o.y,t:0,l:.3,c})};
 const tmRelease=o=>{const{q,el,f,ang}=o.wind,p=tmPow(o)*tmMul(o),c=tmCols(el),ux=cos(ang),uy=sin(ang),alive=f&&f.hp>0&&!f.gone,wide=tmTop(o)?1.3:1;o.wind=null;o.hopT=.25;
   const far=TMREACH[q.form]*.7,x=alive?f.x:o.x+ux*far,y=alive?f.y:o.y+uy*far,shot=(a,m,g)=>bolts.push({x:o.x+cos(a)*8,y:o.y+sin(a)*5,z:9,dx:cos(a),dy:sin(a),t:0,g:g||null,m,el,c,v:240,ally:true});
   switch(q.form){
@@ -43,7 +43,7 @@ const tmRelease=o=>{const{q,el,f,ang}=o.wind,p=tmPow(o)*tmMul(o),c=tmCols(el),ux
     case'self':if(q.self==='heal'){const n=round(maxHp()*.08);G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:1,n:'+'+n,c:'#a8f0a0'});puff(hero.x,hero.y,14,'#a8f0a0',30,60)}else if(q.self==='def'){hero.ward=max(hero.ward||0,maxHp()*.1);hero.wardT=max(hero.wardT||0,6);puff(hero.x,hero.y,14,'#9fd8f7',30,60)}else{o.up=8;puff(o.x,o.y,14,'#ff9a7a',30,60)}}};
 const tmBasic=(o,f,ang)=>{const el=tmEl(o),p=tmPow(o);o.hopT=.25;if(RANGED.test(o.m.shape)||!f){const a=ang??atan2(f.y-o.y,f.x-o.x);if(RANGED.test(o.m.shape)){bolts.push({x:o.x,y:o.y,z:9,dx:cos(a),dy:sin(a),t:0,g:f||null,m:p,el,c:tmCols(el),ally:true});return}fx.push({k:'slash',x:o.x+cos(a)*8,y:o.y-6+sin(a)*6,a,sd:o.flip,t:0,l:.2,r:22,w:7,full:false,c:tmCols(el)});return}
   fx.push({k:'slash',x:o.x,y:o.y-6,a:atan2(f.y-o.y,f.x-o.x),sd:o.flip,t:0,l:.22,r:hypot(f.x-o.x,f.y-o.y)*.8,w:7,full:false,c:tmCols(el)});tmHit(o,f,p,el)};
-const tmClose=(o,f)=>f.r+(o.ev?.bw||o.m.box[2])*.32+8;
+const tmClose=(o,f)=>f.r+((o.ev?.bw*o.m.z)||dpW(o.m))*.32+8;
 /* what is under way: a wind-up, a dash, a leap, a volley. Returns true while the monster is not free to walk */
 const tmBusy=(o,dt)=>{if(o.volley){const v=o.volley;v.t-=dt;while(v.n>0&&v.t<=0){v.t+=.11;v.n--;const l=foes.filter(f=>f.hp>0&&!f.gone&&hypot(f.x-o.x,f.y-o.y)<150),g=l.length?l[v.n%l.length]:null,a=(g?atan2(g.y-o.y,g.x-o.x):v.ang)+(random()-.5)*.6;bolts.push({x:o.x,y:o.y,z:9,dx:cos(a),dy:sin(a),t:0,g,m:v.p,el:v.el,c:tmCols(v.el),ally:true})}if(v.n<=0)o.volley=null}
   if(o.wind){o.wind.t-=dt;if(o.wind.t<=0)tmRelease(o);return true}
@@ -58,7 +58,7 @@ const tmMate=(o,i,dt)=>{o.mode??=o.m.fly?3:1;o.cd-=dt;o.up=max(0,(o.up||0)-dt);o
   if(!f){if(home<58)return false;tmGo(o,(hero.x-o.x)/home*135,(hero.y-o.y)/home*135,dt);return true}
   const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1,far=RANGED.test(o.m.shape),near=tmClose(o,f),want=far?72:near;
   /* walk up, or keep a distance; those side by side spread around the enemy */
-  const side=(i%2?1:-1)*(d<want+30?26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,((o.ev?.bw||o.m.box[2])+(q.ev?.bw||q.m.box[2]))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
+  const side=(i%2?1:-1)*(d<want+30?26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,(((o.ev?.bw*o.m.z)||dpW(o.m))+((q.ev?.bw*q.m.z)||dpW(q.m)))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
   if(hypot(mx,my)>14)tmGo(o,mx,my,dt);else tmGo(o,0,0,dt);if(abs(dx)>4&&!o.moving)o.flip=dx<0?-1:1;
   if(o.skcd<=0||o.calls>0){const l=tmSkills(o).filter(q=>q.form==='self'?q.self==='heal'?G.hp<maxHp()*.7:!(o.up>0):d<TMREACH[q.form]+f.r);if(l.length){if(o.calls>0)o.calls--;o.sn=(o.sn||0)+1;o.skcd=tmWait(o)*(.9+random()*.2);tmCast(o,l[o.sn%l.length],f);return true}o.skcd=max(o.skcd,.3)}
   if(o.cd<=0&&(far?d<130:d<near+8)){o.cd=1.5;tmBasic(o,f)}return true};
@@ -96,7 +96,7 @@ const tmHeroStep=dt=>{if(!tmL){heroStep(dt);return}tmA.x=aim.x;tmA.y=aim.y;aim.x
 const tmEye=()=>tmL?tmL.o:hero;
 const tmStep=dt=>{tmZ=tmZ.filter(z=>{z.t+=dt;if(z.next===undefined){if(z.t<z.l)return true;boom(z.x,z.y,z.r,z.c,false);fx.push({k:'column',x:z.x,y:z.y,t:0,l:.4,c:z.c});tmArea(z.o,z.x,z.y,z.r,z.p,z.el,z.q,true);return false}while(z.t>=z.next&&z.next<=z.l){z.next+=.5;tmArea(z.o,z.x,z.y,z.r,z.p,z.el,z.q,false)}if(random()<dt*40&&fx.length<160){const a=random()*TAU,r=sqrt(random())*z.r;fx.push({k:'fall',x:z.x+cos(a)*r,y:z.y+sin(a)*r/1.35,t:0,l:.26,c:z.c,el:z.el})}return z.t<z.l});
   if(!tmL)return;tmL.t-=dt;if(hero.fly||hero.boat||!mates.includes(tmL.o)||G.cls!=='TA'||hypot(tmL.o.x-hero.x,tmL.o.y-hero.y)>330)tmEnd('The Soul Link breaks.');else if(tmL.t<=0)tmEnd('The Soul Link ends.')};
-const tmDraw=()=>{for(const z of tmZ){ctx.globalAlpha=.7;oval(z.x,z.y,z.r,z.r/1.35,z.c[1],1,round(z.r*3),time*2,3);ctx.globalAlpha=1}if(!tmL)return;const o=tmL.o,w=(o.ev?.bw||o.m.box[2])*.45+5;oval(o.x,o.y,w,w*.42,'#e4d2ff',2,0,time*2,4);if(tmAim){const n=TMREACH[tmAim.q.form]>200?0:TMREACH[tmAim.q.form];for(let i=14;i<n;i+=7)dot(o.x+cos(tmAim.a)*i-1,o.y+sin(tmAim.a)*i-1,3,i%14?'#ffffff':'#cdaeff')}};
+const tmDraw=()=>{for(const z of tmZ){ctx.globalAlpha=.7;oval(z.x,z.y,z.r,z.r/1.35,z.c[1],1,round(z.r*3),time*2,3);ctx.globalAlpha=1}if(!tmL)return;const o=tmL.o,w=((o.ev?.bw*o.m.z)||dpW(o.m))*.45+5;oval(o.x,o.y,w,w*.42,'#e4d2ff',2,0,time*2,4);if(tmAim){const n=TMREACH[tmAim.q.form]>200?0:TMREACH[tmAim.q.form];for(let i=14;i<n;i+=7)dot(o.x+cos(tmAim.a)*i-1,o.y+sin(tmAim.a)*i-1,3,i%14?'#ffffff':'#cdaeff')}};
 
 /* ---------- while linked, buttons and keys go to the monster ---------- */
 for(let i=0;i<4;i++){const b=$('s'+i);let g=null;const on=(n,f)=>b.addEventListener(n,e=>{if(!tmL&&!g)return;e.stopImmediatePropagation();e.preventDefault();f(e)},true);

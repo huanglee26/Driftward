@@ -115,3 +115,15 @@ goes blank; nothing suffers, for the tale itself stays in the card that is kept.
 Only its own tale, told again, makes it more itself: that is rank, and with enough of it the creature takes a greater form.
 The Eldest have been told so often that they already wear their greatest form. They settle into a card only when their shield
 is broken, and only if three rings of light hold, one after the other.
+
+## 10. The wilds (28 Dec 2026, in the game: `game/wilds.js`, `game/peaks.js`, `game/dungeon.js`)
+The light veins run shallow under rough land. Where one nears the surface, the land dreams, and people find a cave, a barrow or
+a crypt that was not there for their grandparents. Each descent is a new dream. What rules the last floor is only the strongest
+part of it; when it falls, the dream lets the Drifter go. Near fire mountains the dreams are of embers, in the cold of ice.
+Camps are made by the landless: goblins, bandits, orcs, and cults that ask no questions. A chief keeps the chest.
+The famous places are where the tales of section 3 of LORE.md happened. Nobody fights over them, and no creature of a living
+faith is set there as an enemy. People there repeat one line of the tale and leave the rest to the listener.
+
+## 11. Growing up
+The Drifter washes ashore as a teen. Every rank is a stage of growing up: Novice, Class, Master, Legend. The world does not
+remark on it, except for the elders, who notice.
