@@ -260,7 +260,7 @@ const drawProp=p=>{const wt=cfg.wind*(cfg.calm?.4:1);
   if(p.k==='town'){drawTownProp(p);return}const tr=s.tr||TRUNK;if(p.t===1)spr(tr,p.x-tr.width/2,p.y-tr.height+1);const w=s.width,h=s.height,x=p.x-w/2,y=p.y-(p.t===1?s.lift??3:0)-h+(p.t===1?0:1),hide=hero.y<p.y&&hero.y>p.y-h-6&&abs(hero.x-p.x)<w/2+2;p.al=(p.al??1)+((hide?.45:1)-(p.al??1))*ease(10,lastDt);ctx.globalAlpha=p.al;
   const cut=floor(h*.45),o1=round(p.t?sw*1.6:0),o2=p.t===1?round(sw*.7):0;ctx.drawImage(s,0,0,w,cut,X(x+o1),Y(y),w*K,cut*K);ctx.drawImage(s,0,cut,w,h-cut,X(x+o2),Y(y+cut),w*K,(h-cut)*K);ctx.globalAlpha=1};
 let lastDt=.016;
-const draw=()=>{frame++;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.1?cam.shake:0;OX=cam.x-VW/2+sin(time*70)*sh;OY=cam.y-VH/2+cos(time*83)*sh;
+const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.1?cam.shake:0;OX=cam.x-VW/2+sin(time*70)*sh;OY=cam.y-VH/2+cos(time*83)*sh;
   const x0=floor((OX-20)/C),x1=floor((OX+VW+20)/C),y0=floor((OY-8)/C),y1=floor((OY+VH+36)/C),list=[],fr=floor(time*4.2)%FR;
   if(sky>=1){const g=auto&&goal();if(g&&g.d<9000)for(let j=-2;j<=2&&budget>0;j++)for(let i=-1;i<=1&&budget>0;i++)chunk(floor(g.x/C)+i,floor(g.y/C)+j);drawSky();return}
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const c=chunk(i,j,frame<3),x=X(i*C),y=Y(j*C);if(!c){ctx.fillStyle='#43a9b3';ctx.fillRect(x,y,C*K,C*K);continue}

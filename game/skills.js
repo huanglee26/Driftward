@@ -130,7 +130,7 @@ const foeCols=q=>elemOf(q.el)?.c||(q.el?skCols({el:'arcane'}):['#fff0dc','#ff8a5
 const WARN={line:.85,fan:.75,rush:.7,bite:.5,bolt:.6,barrage:.7,spot:.85,nova:.85,field:.9,slam:.9,self:.7};
 const REACH={line:125,fan:88,rush:96,bite:46,bolt:140,barrage:150,spot:130,nova:0,field:120,slam:80,self:170};
 const foeCast=(s,dx,dy,d)=>{if(s.skcd>time||s.ail?.silence>0)return false;const l=(FOESK[s.m.id]||[]).filter(q=>q.form==='nova'?d<s.r+34:q.form==='self'?q.self!=='heal'||s.hp<s.mhp*.6:d<REACH[q.form]+s.r*.5&&(q.form!=='bite'||d<s.r+34));if(!l.length)return false;
-  const q=pickFrom(l),W=WARN[q.form];s.sk=q;s.mk='skill';s.wind=s.wmax=W;s.cd=W+1.1+random()*.8;s.skcd=time+3.6+random()*2.6;s.ax=dx/d;s.ay=dy/d;s.again=0;const col=foeCols(q);
+  const q=pickFrom(l),W=WARN[q.form];s.sk=q;s.mk='skill';s.anAct=anAct(s,'',q);s.wind=s.wmax=W;s.cd=W+1.1+random()*.8;s.skcd=time+3.6+random()*2.6;s.ax=dx/d;s.ay=dy/d;s.again=0;const col=foeCols(q);
   fx.push({k:'num',x:s.x,y:s.y-s.z-dpH(s.m)-10,t:0,l:1.15,n:q.name,c:q.el==='dark'?'#d6b8ff':q.el?col[1]:'#ffb49a'});
   const z=(x,y,r,o={})=>zones.push({x,y,r,t:0,l:W,s,mul:q.pow*.8,k:'skill',q,c:col,...o});
   if(q.form==='spot')z(hero.x,hero.y,23);if(q.form==='nova')z(s.x,s.y,s.r+31,{on:1});if(q.form==='field')z(hero.x,hero.y,31,{stay:3});
