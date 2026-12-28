@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Sharp sprites for the 95 largest monsters (Claude, Vibecoding chat, 28 Dec 2026)
 - Ages, a hero who grows up by rank, townsfolk in towns (Claude, Vibecoding chat, 28 Dec 2026)
 - Depth for walls and landmarks, true sizes for people and creatures (Claude, Vibecoding chat, 28 Dec 2026)
 - The wilds: mountains, volcanoes, camps, dungeons, chests, famous places (Claude, Vibecoding chat, 28 Dec 2026)

@@ -70,3 +70,5 @@ const dpSizes=()=>{const by={};for(const k in DPL)for(const id of DPL[k].split('
 const dpW=m=>m.box[2]*(m.z||1),dpH=m=>m.box[3]*(m.z||1);
 /* a person behind a wall shows through it faintly */
 const dpGhost=list=>{if(hero.fly)return;for(const p of list)if(p.tall&&hero.y<p.y-1&&hero.y>p.y-p.s.height+4&&abs(hero.x-p.x)<10){compose();ctx.globalAlpha=.4;peAt(hero,()=>spr(hc,round(hero.x*K)/K-24,hero.y-40-(hero.z||0)));ctx.globalAlpha=1;return}};
+/* the large monsters have their own detailed sprites (bigart.js), in the same pixel size as people: both pictures become one sheet, before sizes are worked out */
+const biJoin=(a,b)=>{const[c,g]=cv(max(a.width,b.width),a.height+b.height);g.drawImage(a,0,0);g.drawImage(b,0,a.height);for(const id in BIBOX){const[x,y,w,h]=BIBOX[id];if(MONS[id])MONS[id].box=[x,y+a.height,w,h]}dpSizes();return c};

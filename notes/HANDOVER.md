@@ -36,6 +36,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/fields.js` | Crops, plots, farm lanes, hay and scarecrows |
 | `game/midtown.js` | Medium cities: four layouts, the market hall, piers and boats |
 | `game/hamlet.js` | Small towns: fourteen kinds of village, their dwellings, animals and odds and ends |
+| `game/bigart.js` | Detailed sprites of the 95 largest monsters, made by `tools/2b_big.py` (`bi`) |
 | `game/peaks.js` | Mountains, crags, passes, 66 real volcanoes, river banks, boulders (names `mt`) |
 | `game/wilds.js` | Camps, caves, barrows, crypts, stones, towers, 28 famous places; how they blend into the land (`wl`) |
 | `game/dungeon.js` | Dungeon floors under the south edge of the map (`dn`) |
@@ -175,6 +176,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
   - Blending rules: take stone, moss, snow or sand from the land (`wlSpr`, `wlTint`), worn ground with ragged edges (`wlGround`), plants against the foot (`wlDress`).
   - Dungeons: one floor at a time at y > `DNY`, a new dream at each descent, 2 or 3 floors, a ruler and a large chest at the end. `dn` is null outside. Saves keep the entrance. Still open (TASKS 6): power-ups between floors.
 - *Depth and size (the owner, 28 Dec: walls had no dimension; everything must look seen from above; characters fit through doors; creatures sized by their tales):* draw anything solid with `dpRaise(w, d, height, plan, colour)`, never as a flat front. City walls are `dpWall`. Sizes: `DPL` puts every creature in one of 8 sizes (`DPS`), `dpW`/`dpH` give its drawn size (use these, never `m.box`, which is the picture's size), `peSize` a person's. Sprites with `.z` are drawn smaller (stones, shrubs). Doors are 12 high; a person is 8 to 13.
+- *Large monsters (the owner, 28 Dec: they looked blurred; sharper, but in the game's theme):* sizes 5 to 8 have sprites made from the owner's own 256 px pictures (Gemini, Wake Me There `art/hd`) by `tools/2b_big.py`: drawn at the exact size they have in the game, in the hero's pixel size, 22 to 30 colours, ink outline, facing left (`FLIP`). `biJoin` puts them on the monster sheet at start. After moving a monster to another large size in `DPL`, run the tool again with the new heights. Never stretch a small sprite.
 - *Ages (the owner, 28 Dec):* child, teen, adult, elder (`PEA`). The hero starts as a teen and grows with the highest rank of any class (`PEH`). Townsfolk are `folk` with `vil`; recruits have none, so use `folk.find(f=>!f.vil)` for a recruit.
 - *Do not explain the rules in a fight (the owner, 28 Dec):* keep the play screen minimal and let players find out for themselves. No warnings about level differences, no hints on what makes sealing easier; the seal button shows only its number (0% for an unbroken Eldest).
 - *Region sets (the owner's wish, 27 Dec: set effects from the lore for armor, helmet, weapon and trinket together):* `RSET`, one for each lore region; any legend of the region counts, five pieces at most (weapon in hand, second weapon, helmet, armor, trinket). Two pieces give stats, three a rule from the region's tales, four call its Eldest: after 30 direct hits, then 15 s of rest (`rsStrike`, `RSDO`). Bonuses go through `rsSum`, which `grM` adds; `wsCheck` calls `rsCheck`. The Eldest is drawn under everything that stands (`rsDraw`). The three big sets have a fourth step at eight points.
@@ -209,7 +211,7 @@ Checked on 26 Dec against Wake Me There `2948362` (v0.71): the result was identi
 
 ## 6. Art and licences
 
-**This repo is public.** The monster sprites are the owner's own and already public. Wake Me There also has licence-restricted packs (the `private-art*.enc` files, such as `srw.png`): never put those here, even as a crop or a recolour. Recruits, houses, trees and items here are drawn in code. New art must be the owner's own or CC0, and noted here.
+**This repo is public.** The monster sprites are the owner's own (made with Gemini) and already public. Wake Me There also has licence-restricted packs (the `private-art*.enc` files, such as `srw.png`): never put those here, even as a crop or a recolour. Recruits, houses, trees and items here are drawn in code. New art must be the owner's own or CC0, and noted here.
 
 Never commit signing keys.
 
@@ -232,6 +234,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: sharp new sprites for the 95 largest monsters, from the owner's own pictures.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: mountains, volcanoes, crags, river plants, camps, dungeons, chests and famous places; walls and landmarks with real depth; people and creatures in true sizes; four ages, a hero who grows up by rank, and townsfolk in every town.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: 55,182 more towns and outposts, with lanes between them; map names are drawn over the dots.
 - 28 Dec 2026, Claude (Vibecoding chat): bosses are real fights now, monster damage follows the level difference, bosses always drop something; `tools/bossbench.py`.

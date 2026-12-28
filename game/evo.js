@@ -13,10 +13,10 @@ const evRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.s
 const evDouble=(A,w,h)=>{const B=new Uint32Array(w*h*4),W2=w*2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=A[y*w+x],a=y?A[(y-1)*w+x]:0,b=x<w-1?A[y*w+x+1]:0,c=x?A[y*w+x-1]:0,d=y<h-1?A[(y+1)*w+x]:0,o=y*2*W2+x*2;B[o]=c===a&&c!==d&&a!==b?a:p;B[o+1]=a===b&&a!==c&&b!==d?b:p;B[o+W2]=d===c&&d!==b&&c!==a?c:p;B[o+W2+1]=b===d&&b!==a&&d!==c?d:p}return B};
 const evGrow=(A,w,h,f)=>{let B=A,a=w,b=h;for(let i=0;i<3;i++){B=evDouble(B,a,b);a*=2;b*=2}const nw=round(w*f),nh=round(h*f),N=new Uint32Array(nw*nh);for(let y=0;y<nh;y++)for(let x=0;x<nw;x++)N[y*nw+x]=B[floor((y+.5)/nh*b)*a+floor((x+.5)/nw*a)];return[N,nw,nh]};
 const evPack=(c,a=255)=>(a<<24|clamp(round(c[2]),0,255)<<16|clamp(round(c[1]),0,255)<<8|clamp(round(c[0]),0,255))>>>0;
-const EVM=15; // room around the body for the parts
+const EVM0=15; // room around the body for the parts
 const evMemo=new Map();
 /* {l: facing left, r: facing right, w, h}: feet on the lowest row, body in the middle */
-const evSprite=(m,st,shiny)=>{st=min(st,evStages(m));const key=m.id+st+(shiny?'*':'');let S=evMemo.get(key);if(S)return S;const[bx,by,bw,bh]=m.box,[c0,g0]=cv(bw,bh);if(shiny)g0.drawImage(hueCopy(m)[0],0,0);else g0.drawImage(AT,bx,by,bw,bh,0,0,bw,bh);
+const evSprite=(m,st,shiny)=>{st=min(st,evStages(m));const key=m.id+st+(shiny?'*':'');let S=evMemo.get(key);if(S)return S;const[bx,by,bw,bh]=m.box,[c0,g0]=cv(bw,bh);if(shiny)g0.drawImage(hueCopy(m)[0],0,0);else g0.drawImage(AT,bx,by,bw,bh,0,0,bw,bh);const sc=max(1,max(bw,bh)/48),EVM=round(EVM0*sc); // parts grow with large sprites
   if(st<2){S={l:c0,w:bw,h:bh,bw,bh}}else{
     const src=new Uint32Array(g0.getImageData(0,0,bw,bh).data.buffer),big=max(bw,bh)>46,[P,w,h]=evGrow(src,bw,bh,st===2?(big?1.1:1.16):big?1.2:1.32),W=w+EVM*2,Hh=h+EVM,X0=EVM,Y0=EVM,C=EVCOL[evEl(m)].map(evRgb),hs=hashStr(m.id),back=new Uint32Array(W*Hh),front=new Uint32Array(W*Hh);
     const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&P[y*w+x]>>>24>128;
@@ -25,8 +25,9 @@ const evSprite=(m,st,shiny)=>{st=min(st,evStages(m));const key=m.id+st+(shiny?'*
     const top=[],lo=[];for(let x=0;x<w;x++){let y=0;while(y<h&&!at(x,y))y++;top.push(y)}const left=[],right=[];for(let y=0;y<h;y++){let x=0;while(x<w&&!at(x,y))x++;left.push(x);x=w-1;while(x>=0&&!at(x,y))x--;right.push(x)}
     const put=(L,x,y,c)=>{x=round(x);y=round(y);if(x>0&&y>0&&x<W-1&&y<Hh)L[y*W+x]=evPack(c)};
     /* a tapering horn, spine, flame or feather: from (x,y) along angle a, length n, width v, bending by q */
-    const spike=(x,y,a,n,v,q=0,cs=[C[0],C[1],C[2]],L=back)=>{x+=X0;y+=Y0;for(let i=0;i<=n*2;i++){const t=i/(n*2),r=max(.45,v*(1-t)/2);for(let j=-r;j<=r;j+=.5)put(L,x-sin(a)*j,y+cos(a)*j,t>.72?cs[2]:j>r*.3?cs[0]:cs[1]);a+=q/(n*2);x+=cos(a)*.5;y+=sin(a)*.5}};
-    const disc=(x,y,r,cs,L=back)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+.4)put(L,x+X0+i,y+Y0+j,i+j<-r*.5?cs[2]:i+j>r*.6?cs[0]:cs[1])};
+    const spike=(x,y,a,n,v,q=0,cs=[C[0],C[1],C[2]],L=back)=>{n*=n>14?1:sc;v*=sc; // lengths over 14 already follow the body
+      x+=X0;y+=Y0;for(let i=0;i<=n*2;i++){const t=i/(n*2),r=max(.45,v*(1-t)/2);for(let j=-r;j<=r;j+=.5)put(L,x-sin(a)*j,y+cos(a)*j,t>.72?cs[2]:j>r*.3?cs[0]:cs[1]);a+=q/(n*2);x+=cos(a)*.5;y+=sin(a)*.5}};
+    const disc=(x,y,r,cs,L=back)=>{r=round(r*sc);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+.4)put(L,x+X0+i,y+Y0+j,i+j<-r*.5?cs[2]:i+j>r*.6?cs[0]:cs[1])};
     const ring=(x,y,rx,ry,c,L=back)=>{for(let i=0;i<120;i++){const a=i/120*TAU;put(L,x+X0+cos(a)*rx,y+Y0+sin(a)*ry,c)}};
     const wing=(x,y,dir,n)=>{const f=st===3?5:4;for(let i=0;i<f;i++){const a=-1.95+i*.36;spike(x,y,dir>0?Math.PI*0+(-1.2+i*.33):Math.PI-(-1.2+i*.33),n*(1-.1*i),4.2,dir*.5,[C[0],C[1],C[3]])}};
     /* where things are on this body */
