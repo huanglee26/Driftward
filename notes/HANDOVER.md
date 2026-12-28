@@ -24,7 +24,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, depth, mob, mobs, mofolk, anim, people, learn, powers, rpg, look, bag, minimap, pals, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, mob, mobs, mofolk, anim, people, learn, powers, rpg, look, bag, minimap, pals, seal, tamer |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -46,6 +46,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/depth.js` | Raised shapes seen from above, city walls, sizes of people and creatures (`dp`) |
 | `game/paths.js` | What each class teaches as points go into it, 108 new skills, how rare a skill is, the new effects (names start with `ph`) |
 | `game/learn.js` | Skills found in the world: monsters, missions, merchants, teaching stones (names start with `ln`) |
+| `game/meld.js` | Skill proficiency, evolution, combined effects in battle, and joining two skills (names start with `mg`) |
 | `game/people.js` | Ages, the hero growing up by rank, townsfolk and what they say (`pe`) |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
@@ -153,6 +154,16 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *World (`learn.js`):* `G.learnt` keeps what was found, whatever the class. `lnPool` leaves out what the hero's own class will teach. Sources: monsters (`LNDROP`, 1% to 30%, bosses 45%, mostly of their element), chests, missions (`LNJOB`, up to 3 in `G.jobs`, given by about 6 in 10 grown-ups in towns), merchants (four a day, never Legendary; every town has one about), and teaching stones (`lnAt`, at most one in each 1728-pixel square, once each). `LNMAX` caps rarity by level.
 - *Limits stay:* skills outside your classes are weaker, as before. Saves from when skills came by level keep the skills on their buttons (`lnClean`).
 - Measure all classes with `tools/classbench.py`.
+
+**How skills grow (the owner, 29 Dec: evolution comes from full proficiency plus the right skills used in succession; two skills also combine in battle and in the menu; joining uses both up).** All in `game/meld.js`.
+- *Proficiency:* `G.prof[id]` counts uses near an enemy, up to `mgNeed` (30 to 64 by rarity, 10 for ultimates). A full skill is 10% stronger.
+- *Evolution:* each family of damage has two right partners (`MGNEXT`, `MGSTEEL` for weapons, `MGCALM` for support), and each leads to another form (`MGFORM`). A full skill used before or after a partner within 3 seconds, three times with no gap over 25 seconds, evolves (`mgPair`, `mgGrow`). `G.evo[id]` is 0 or 1. *The game never says which partner is right*; elders hint at it (`PET.elder`). Keep it that way.
+- *Read skills through `mgV(id)`* where a name or icon is shown, and `effSkill(id)` where it is cast. `SKILLS[id]` is only the plain row.
+- *Combined effects:* two different attacking skills within 3 seconds make one of 55 effects (`MGPAIR`, `mgCombo`), each resting 6 seconds. `G.combos` remembers those seen.
+- *Joining (Fusion page):* `mgFuse(a, b)` needs both full, both ultimates or neither, Dream Dust and Lumens. The first gives the shape, the second its element, boons and a second strike (`tail`). The new skill `fz<k>` is rebuilt from `G.fused` at load (`mgClean`), so changing `mgBuild` changes skills players already made. `G.spent` marks the two as used up until they are found in the world again. A joined skill cannot be joined again, but it can evolve.
+- `mgText` writes the words of evolved and joined skills from their numbers; add a line there for every new effect.
+- `drain` on a skill did nothing until 29 Dec; `mgCast` now gives the HP back when an enemy is near.
+- *Measured (Warrior, middling gear, bosses, 60% dodged):* Lv 40 58 s before, 58 s with an untrained hero, 50 s with every skill full and evolved (`bossbench.py ... '#done'`).
 
 **Classes (`classes.js`).** The owner's rule: **anyone can use any skill, with limits.**
 - *Limits:* a skill outside your classes has 75% strength and a 25% longer cooldown, a weapon 60%. Tree nodes raise that to 88% and 80%, then full. `inClass`, `skMul`, `skCd` and `armMul` decide this. With a hybrid open, both parents are at full strength.
@@ -267,6 +278,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: skill proficiency, evolution, combined effects and fusion (`game/meld.js`); new in the save: `prof`, `evo`, `combos`, `spent`, `fused`. Draining skills now restore HP as they say. Tests that compare damage must reset ailments and known weaknesses before each hit.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: class skills come from the points spent in a class, all others from monsters, missions, merchants and teaching stones. New files `paths.js` and `learn.js`; new in the save: `learnt`, `jobs`, `cleared`; new tool `classbench.py`.
 - 28 Dec 2026, Claude (Vibecoding chat): the venom check failed on GitHub by luck, because forged gear can resist ailments (`M('ailRes')`). A test of ailments must take the gear off first.
 - 28 Dec 2026, Claude (Vibecoding chat): dungeon traps by level and venom that only an antidote or a curing skill ends; trap rooms with 4 to 9 waves, elites and a champion; forge costs by grade. New: `tools/roombench.py`, `f.base` (size a monster returns to) and `f.rage` (its blows).

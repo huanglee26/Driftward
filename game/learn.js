@@ -5,7 +5,7 @@
 
 const LNMAX=LV=>LV<8?1:LV<16?2:LV<28?3:LV<45?4:5;           // the rarest a hero of this level can find
 /* what can still be found: not known, and not something the hero's own class will teach */
-const lnOwn=id=>!!G.cls&&(id in PHSTEP[G.cls]||CLASSES[G.cls].skills.includes(id));
+const lnOwn=id=>!!G.cls&&!G.spent[id]&&(id in PHSTEP[G.cls]||CLASSES[G.cls].skills.includes(id));
 const lnPool=()=>Object.values(SKILLS).filter(s=>s.lv<900&&!s.link&&!G.learnt[s.id]&&!known(s)&&!lnOwn(s.id));
 const lnRoll=(luck=0,rnd=random)=>{const w=[42,28,17,9,3,1].map((v,i)=>i>LNMAX(LV)?0:v*(1+luck*i*1.6)),t=w.reduce((a,b)=>a+b);let q=rnd()*t;for(let i=0;i<6;i++){q-=w[i];if(q<0)return i}return 0};
 /* one skill of this rarity, or the nearest there is; an element is met more often than not */
@@ -14,7 +14,7 @@ const pickFrom2=(l,rnd)=>l[min(l.length-1,floor(rnd()*l.length))];
 const lnText=s=>s.name+', '+RARITY[s.rar].toLowerCase()+(s.ult?' ultimate':' skill');
 const LNCOL=['#e8e4d8','#a8e08a','#8fd0ff','#d0a4ff','#ffb45e','#ffe27a'];
 /* the hero learns it on the spot. Returns the words for it, or '' when there was nothing left to learn */
-const lnLearn=(s,quiet)=>{if(!s||G.learnt[s.id])return'';G.learnt[s.id]=1;learnSkills(true);save();fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:.9,c:['#ffffff',LNCOL[s.rar]]},{k:'num',x:hero.x,y:hero.y-34,t:0,l:1.6,n:s.name,c:LNCOL[s.rar]});puff(hero.x,hero.y,20,LNCOL[s.rar],40,60);const t='You learned '+lnText(s)+'.';if(!quiet)say(t,4400);return t};
+const lnLearn=(s,quiet)=>{if(!s||G.learnt[s.id])return'';G.learnt[s.id]=1;delete G.spent[s.id];learnSkills(true);save();fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:.9,c:['#ffffff',LNCOL[s.rar]]},{k:'num',x:hero.x,y:hero.y-34,t:0,l:1.6,n:s.name,c:LNCOL[s.rar]});puff(hero.x,hero.y,20,LNCOL[s.rar],40,60);const t='You learned '+lnText(s)+'.';if(!quiet)say(t,4400);return t};
 
 /* ---------- monsters ---------- */
 const LNDROP=[0,.01,.012,.02,.08,.3];
@@ -69,4 +69,4 @@ const lnMerchant=(t,c)=>c>0&&t.size>=1&&!folk.some(f=>f.vil&&f.id==='merchant');
 const lnClean=old=>{if(!G.learnt||Array.isArray(G.learnt)||typeof G.learnt!=='object')G.learnt={};for(const k in G.learnt)if(!SKILLS[k])delete G.learnt[k];if(old)for(const c of G.skills||[])for(const id of c||[])if(SKILLS[id]&&SKILLS[id].lv<900&&!SKILLS[id].link&&SKILLS[id].lv<=LV)G.learnt[id]=1;if(!Array.isArray(G.jobs))G.jobs=[];G.jobs=G.jobs.filter(j=>j&&LNJOB[j.k]&&SKILLS[j.id]&&j.n>0).slice(0,3)};
 
 /* ---------- the Skills panel: what the class teaches next ---------- */
-const lnPath=b=>{if(!G.cls){b.append(E('p','','Choose a class. The points you put into it teach its skills.'));return}for(const c of[G.cls,TREEF.sub&&mySub()])if(c){const n=phPts(c),i=PHPTS.findIndex(p=>n<p),[w,x]=bgFold('path '+c,CLASSES[c].name+' path',c===G.cls,n+(n===1?' point':' points'));b.append(w);PHPATH[c].forEach((id,j)=>{const s=SKILLS[id],on=n>=PHPTS[j];if(on&&c===G.cls&&i>=0&&j<i-1)return;if(j>(i<0?9:i+2))return;const r=E('div','up'+(on?'':' off')),l=E('div','skt'),t=E('div');t.append(E('b','',s.name),E('small','',RARITY[s.rar]+(s.ult?' ultimate':'')+', '+elName(s.el)),E('small','',s.text));l.append(iconOf(s,36),t);r.append(l,E('b','lnp',on?'Learned':PHPTS[j]+' points'));x.append(r)})}};
+const lnPath=b=>{if(!G.cls){b.append(E('p','','Choose a class. The points you put into it teach its skills.'));return}for(const c of[G.cls,TREEF.sub&&mySub()])if(c){const n=phPts(c),i=PHPTS.findIndex(p=>n<p),[w,x]=bgFold('path '+c,CLASSES[c].name+' path',c===G.cls,n+(n===1?' point':' points'));b.append(w);PHPATH[c].forEach((id,j)=>{const s=mgV(id),on=n>=PHPTS[j];if(on&&c===G.cls&&i>=0&&j<i-1)return;if(j>(i<0?9:i+2))return;const r=E('div','up'+(on?'':' off')),l=E('div','skt'),t=E('div');t.append(E('b','',s.name),E('small','',RARITY[s.rar]+(s.ult?' ultimate':'')+', '+elName(s.el)),E('small','',s.text));l.append(iconOf(s,36),t);r.append(l,E('b','lnp',G.spent[id]&&on?'Used up':on?'Learned':PHPTS[j]+' points'));x.append(r)})}};

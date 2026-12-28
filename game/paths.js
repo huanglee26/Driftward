@@ -166,7 +166,7 @@ for(const c in PHPATH){PHPATH[c]=PHPATH[c].split(' ');PHSTEP[c]={};PHPATH[c].for
 const phRar=s=>{for(const c in PHSTEP)if(s.id in PHSTEP[c])return PHRAR[PHSTEP[c][s.id]];for(const c in CLASSES){const i=CLASSES[c].skills.indexOf(s.id);if(i>=0)return[0,1,2,2,3,4][i]}return s.lv>900?3:s.lv<8?0:s.lv<16?1:s.lv<28?2:s.lv<40?3:s.lv<52?4:5};
 const PHMUL=[1,1.04,1.08,1.13,1.19,1.26];                    // rarer skills are stronger; the tree's six grow by rank instead
 const phTree=new Set(Object.values(CLASSES).flatMap(c=>c.skills));
-const phPow=s=>phTree.has(s.id)||s.lv>900?1:PHMUL[s.rar||0];
+const phPow=s=>phTree.has(s.id)||s.lv>900&&!s.fz?1:PHMUL[s.rar||0];
 
 /* points spent in a class: the main class counts its own side of the tree, a subclass its lanes and the hybrid's */
 const phPts=c=>{if(!G.cls)return 0;const own=ownNodes(),sub=mySub(),main=c===G.cls;if(!main&&c!==sub)return 0;let n=0;for(const q of treeNodes(G.cls,main?'':sub))if((main||/^[sh]:/.test(q.id))&&!isFree(q)&&own.includes(q.id))n+=q.cost;return n};

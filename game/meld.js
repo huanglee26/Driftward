@@ -1,0 +1,107 @@
+'use strict';
+/* Skills grow, change and join. The owner's wish (29 Dec): a skill evolves once its proficiency is full and it is used in
+   succession with the right other skill; two skills in a row also set off a combined effect in battle; and in the menu two
+   skills become one, which uses both up. Names here start with mg. Loaded after hoard.js, before rpg.js.
+   What the right partner is, the game never says: the people of the towns hint at it (PET.elder in people.js).
+   G.prof: uses in battle. G.evo: which of its two forms a skill has taken. G.combos: combinations seen. G.fused: skills made
+   by joining two. G.spent: skills used up that way, until they are found again. */
+
+/* ---------- families: every damage type belongs to one of ten ---------- */
+const MGFAM=['fire','ice','water','thunder','wind','earth','light','dark','arcane','steel'];
+const mgFam=s=>{const e=realEl(s.el);return s.el==='weapon'?'steel':MGFAM.includes(e)?e:s.el==='best'||e==='staff'?'arcane':'steel'};
+const mgSup=s=>/^(heal|buff)$/.test(s.shape);
+const mgKey=(a,b)=>MGFAM.indexOf(a)<=MGFAM.indexOf(b)?a+'|'+b:b+'|'+a;
+/* one name for each pair. In battle: the shape of the combined effect and the ailment it may leave */
+const MGPAIR={
+ 'fire|fire':['Inferno','spot','burn'],'fire|ice':['Steam','spot','blind'],'fire|water':['Geyser','spot','stun'],'fire|thunder':['Plasma','chain','burn'],'fire|wind':['Firestorm','field','burn'],'fire|earth':['Magma','field','burn'],'fire|light':['Solar','line','burn'],'fire|dark':['Black Flame','spot','curse'],'fire|arcane':['Spellfire','barrage','burn'],'fire|steel':['Molten','spot','burn'],
+ 'ice|ice':['Deep Frost','spot','freeze'],'ice|water':['Glacier','spot','freeze'],'ice|thunder':['Rimestorm','chain','freeze'],'ice|wind':['Blizzard','field','slow'],'ice|earth':['Permafrost','field','freeze'],'ice|light':['Diamond','barrage','freeze'],'ice|dark':['Midwinter','spot','silence'],'ice|arcane':['Crystal','barrage','freeze'],'ice|steel':['Frostbite','spot','bleed'],
+ 'water|water':['Deluge','field','slow'],'water|thunder':['Stormtide','chain','stun'],'water|wind':['Typhoon','field','slow'],'water|earth':['Mudslide','line','slow'],'water|light':['Rainbow','line','charm'],'water|dark':['Abyss','field','curse'],'water|arcane':['Moonwater','spot','sleep'],'water|steel':['Riptide','line','slow'],
+ 'thunder|thunder':['Overload','chain','stun'],'thunder|wind':['Tempest','field','stun'],'thunder|earth':['Lodestone','spot','stun'],'thunder|light':['Dawnbolt','line','blind'],'thunder|dark':['Nightstorm','chain','silence'],'thunder|arcane':['Starspark','barrage','stun'],'thunder|steel':['Thunderclap','spot','stun'],
+ 'wind|wind':['Gale','line','slow'],'wind|earth':['Sandstorm','field','blind'],'wind|light':['Zephyr','line','blind'],'wind|dark':['Whisper','spot','silence'],'wind|arcane':['Skyweave','barrage','slow'],'wind|steel':['Cyclone','field','bleed'],
+ 'earth|earth':['Quake','spot','stun'],'earth|light':['Amber','spot','freeze'],'earth|dark':['Grave','field','curse'],'earth|arcane':['Runestone','spot','silence'],'earth|steel':['Landslide','line','stun'],
+ 'light|light':['Daybreak','spot','blind'],'light|dark':['Eclipse','spot','blind'],'light|arcane':['Prism','line','charm'],'light|steel':['Radiant','line','blind'],
+ 'dark|dark':['Nightfall','field','sleep'],'dark|arcane':['Void','field','silence'],'dark|steel':['Shadow','spot','curse'],
+ 'arcane|arcane':['Starfall','barrage','stun'],'arcane|steel':['Spellblade','line','bleed'],'steel|steel':['Onslaught','line','bleed']};
+
+/* ---------- evolution: each family has two right partners, and each leads to another form ---------- */
+const MGNEXT={fire:[['wind','Wildfire'],['earth','Molten']],ice:[['water','Glacial'],['wind','Howling']],water:[['thunder','Stormborne'],['earth','Deepwater']],thunder:[['steel','Forked'],['water','Drenching']],wind:[['fire','Scorching'],['thunder','Stormwind']],earth:[['fire','Volcanic'],['water','Sunken']],light:[['fire','Blazing'],['arcane','Prismatic']],dark:[['arcane','Abyssal'],['ice','Midwinter']],arcane:[['light','Starlit'],['dark','Eclipsed']]};
+const MGSTEEL=[[['fire','Burning'],['ice','Frostbound']],[['fire','Burning'],['wind','Galeborn']],[['ice','Frostbound'],['thunder','Thundering']],[['fire','Burning'],['dark','Shadowed']],[['ice','Frostbound'],['light','Hallowed']],[['ice','Frostbound'],['earth','Stonebound']]],MGCALM=[['steel','Valiant'],['ice','Serene']];
+const mgNext=s=>mgSup(s)?MGCALM:mgFam(s)==='steel'?MGSTEEL[hashStr(s.id)%6]:MGNEXT[mgFam(s)];
+const MGNOUN={bolt:'Shot',arc:'Sweep',spot:'Strike',dash:'Rush',fan:'Volley',line:'Lance',field:'Field',blink:'Step',chain:'Arc',nova:'Ring',leap:'Crash',flurry:'Flurry',barrage:'Barrage',heal:'Blessing',buff:'Ward'};
+const MGLEAVE={fire:['burn',.4],ice:['freeze',.2],water:['slow',.6],thunder:['stun',.25],wind:['slow',.5],earth:['stun',.25],light:['blind',.5],dark:['curse',.4],arcane:['silence',.4],steel:['bleed',.4]};
+/* how each shape changes: the first form reaches further or wider, the second strikes in another way */
+const MGFORM={bolt:[s=>({shape:'chain',size:3}),()=>({echo:.35})],line:[s=>({size:s.size*1.6}),()=>({echo:.35})],arc:[s=>({size:1,range:s.range*1.15}),()=>({echo:.35})],spot:[s=>({size:s.size*1.4}),()=>({echo:.35})],
+ field:[s=>({size:s.size*1.35}),s=>({dur:s.dur+1.5,pull:max(s.pull||0,42)})],nova:[s=>({size:s.size*1.3}),()=>({ward:[.15,6]})],dash:[s=>({wide:(s.wide||13)*1.6}),()=>({haste:5})],blink:[()=>({haste:5}),()=>({crit:1})],fan:[s=>({size:s.size+max(1,round(s.size*.25))}),()=>({echo:.35})],
+ chain:[s=>({size:s.size+3}),()=>({echo:.35})],leap:[s=>({size:s.size*1.35}),()=>({ward:[.2,6]})],flurry:[s=>({size:round(s.size*1.25)}),()=>({mend:.08})],barrage:[s=>({size:round(s.size*1.25)}),()=>({haste:5})],heal:[()=>({might:[1.25,10]}),()=>({regen:[.2,8],cure:1})],buff:[s=>s.might?{focus:max(s.focus||0,1.4)}:{might:[1.25,10]},s=>s.ward?{regen:[.2,8]}:{ward:[.2,8]}]};
+const mgBare=n=>/^(Fire|Ice|Thunder|Water|Heal|Haste|Focus|Rain|Tornado|Drain)$/.test(n);
+const mgEvolve=(s,k)=>{const[fam,word]=mgNext(s)[k],o={...s,...MGFORM[s.shape][k](s),evo:k,pow:s.pow*1.1};if(s.ward&&o.ward!==s.ward)o.ward=[max(s.ward[0],o.ward[0]),max(s.ward[1],o.ward[1])];if(s.haste)o.haste=max(s.haste,o.haste);if(s.mend&&o.mend!==s.mend)o.mend+=s.mend;if(s.echo)o.echo=max(s.echo,o.echo);
+  if(!mgSup(s)){if(!s.st&&!s.stop){[o.st,o.ch]=MGLEAVE[fam];if(/flurry|barrage|field/.test(o.shape))o.ch*=.35}if(fam!=='steel'&&!s.els&&s.el!=='best')o.els=[s.el,fam]}
+  o.name=mgBare(s.name)&&!mgSup(s)?word+' '+MGNOUN[o.shape]:word+' '+s.name;o.text=mgText(o);return o};
+
+/* ---------- a skill as it is now: its own row, or its evolved form ---------- */
+let mgMemo={};const mgV=id=>{const s=SKILLS[id],k=G.evo[id];if(!s||k===undefined||!MGFORM[s.shape])return s;return mgMemo[id+k]??=mgEvolve(s,k)};
+
+/* says plainly what a skill does, from its numbers */
+const mgAil={burn:'Burn',poison:'Poison',bleed:'Bleeding',curse:'Curse',freeze:'Freeze',stun:'Stun',sleep:'Sleep',slow:'Slow',blind:'Blind',silence:'Silence',charm:'Charm'};
+const mgPc=v=>round(v*100)+'%';
+const mgText=s=>{const t=[],A={bolt:'Hits one enemy',arc:s.size===1?'Hits everything around you':'Hits enemies in front of you',line:'Hits every enemy in a line',spot:'Hits an area',field:'Damages an area for '+round((s.dur||3)*10)/10+' seconds',nova:'Hits everything around you',dash:'Dash through enemies',blink:'Appear behind an enemy',fan:s.size+' shots in a spread',chain:'Jumps between up to '+s.size+' enemies',leap:'Leap and crash down on an area',flurry:s.size+' rapid hits in front of you',barrage:s.size+' shots seek nearby enemies'}[s.shape];
+  if(A){const l=[...new Set((s.els||[s.el]).map(e=>elName(e)))];t.push(A+' with '+(s.el==='weapon'&&!s.els?'your weapon':l.map(e=>e.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1'))+(s.el==='weapon'&&!s.els?'':' damage')+'.')}
+  if(s.tail)t.push('Then '+({bolt:'a shot follows',arc:'a sweep follows',line:'a wave follows in a line',spot:'an area is struck',field:'the ground stays dangerous',fan:'a spread of shots follows',chain:'a spark jumps between enemies',nova:'a ring bursts around you',flurry:'rapid hits follow',barrage:'seeking shots follow'}[s.tail.shape])+'.');
+  if(s.echo)t.push('Strikes again a second later at '+mgPc(s.echo)+' strength.');if(s.pull)t.push('Pulls enemies in.');if(s.crit)t.push('Always a critical hit.');if(s.byp)t.push(s.byp>=1?'Ignores the shield.':'Ignores half of the shield.');if(s.brk>1)t.push((s.brk>4?'Massive':s.brk>2?'Very heavy':'Heavy')+' stagger.');
+  if(s.st)t.push((s.ch>=1?'Inflicts ':'May inflict ')+mgAil[s.st]+'.');if(s.slow)t.push('Slows enemies.');if(s.stop)t.push('Freezes enemies for '+s.stop+' seconds.');if(s.mark)t.push('They take 30% more damage for '+s.mark+' seconds.');if(s.reveal)t.push('Reveals weaknesses.');if(s.steal)t.push('Steals Lumens.');
+  if(s.shape==='heal'&&s.pow)t.push('Restores '+mgPc(s.pow)+' of your HP.');if(s.burst)t.push('Burns nearby enemies.');const m=(s.mend||0)+(s.drain||0);if(m)t.push('Restores '+mgPc(m)+' of your HP.');if(s.regen)t.push('Restores '+mgPc(s.regen[0])+' HP over '+s.regen[1]+' seconds.');if(s.song)t.push('Heals you and your party by '+mgPc(s.song)+'.');if(s.cure)t.push('Removes ailments.');
+  if(s.ward)t.push('Absorbs damage up to '+mgPc(s.ward[0])+' of your HP for '+s.ward[1]+' seconds.');if(s.thorns)t.push('Attackers are hurt.');if(s.might)t.push('Damage +'+mgPc(s.might[0]-1)+' for '+s.might[1]+' seconds.');if(s.focus)t.push('Your next skill deals '+mgPc(s.focus-1)+' more.');if(s.haste)t.push('Move and attack faster for '+round(s.haste)+' seconds.');if(s.life)t.push('For '+s.life[1]+' seconds, survive one deadly blow with '+mgPc(s.life[0])+' HP.');
+  if(s.call)t.push('Your whole party strikes at once.');if(s.reload)t.push('Readies every other skill, except ultimates.');if(s.wardx)t.push('+'+mgPc(s.wardx)+' damage while your ward holds.');if(s.night)t.push('+'+mgPc(s.night)+' damage at night.');if(s.stride)t.push('+'+mgPc(s.stride)+' damage on the move.');if(s.still)t.push('+'+mgPc(s.still)+' damage after standing still for a second.');if(s.chart)t.push('+'+mgPc(s.chart)+' damage if you know a weakness.');if(s.land)t.push('Takes the element of the ground you stand on.');if(s.vow)t.push('Costs '+mgPc(s.vow)+' of your HP.');return t.join(' ')};
+
+/* ---------- proficiency: uses in battle. A full skill is a tenth stronger ---------- */
+const MGFULL=[30,36,42,48,56,64],mgNeed=s=>s.ult?10:MGFULL[s.rar||0],mgProf=s=>min(1,(G.prof[s.id]||0)/mgNeed(s)),mgReady=s=>!s.link&&mgProf(s)>=1;
+const mgPow=s=>s.mgc?1:1+.1*mgProf(s);
+
+/* ---------- in battle ---------- */
+let mgLast=null,mgRow={},mgCool={};                           // the skill before; right pairs in a row; combinations that rest
+const MGWIN=3,MGTRIES=3;
+const mgFight=()=>foes.some(f=>f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<190);
+/* called when a skill of the hero goes off (castSkill) */
+const mgCast=a=>{const s=a.s,base=SKILLS[s.id];if(!base||s.link)return;
+  if(s.tail)phAgain.push({t:.42,a:{...a,echo:1,s:auSkill({...s.tail,id:s.id,rar:s.rar,ult:s.ult,fz:1,lv:s.lv})}});
+  if(!mgFight()){mgLast=null;return}
+  if(s.drain){const n=maxHp()*s.drain*healPow();G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'})}
+  G.prof[s.id]=min(mgNeed(base),(G.prof[s.id]||0)+1);if(G.prof[s.id]===mgNeed(base)&&!G.got['full:'+s.id]){G.got['full:'+s.id]=1;fx.push({k:'ringfx',x:hero.x,y:hero.y,t:0,l:.8,c:'#ffe27a'});say(mgV(s.id).name+': full proficiency.',2600)}
+  const p=mgLast;mgLast={id:s.id,t:time};if(!p||p.id===s.id||time-p.t>MGWIN||!SKILLS[p.id])return;const q=SKILLS[p.id];mgPair(q,base);mgPair(base,q);mgCombo(q,base,a)};
+/* the right partner, before or after, three times in a row: the skill takes the form that partner leads to */
+const mgPair=(s,o)=>{if(!mgReady(s)||G.evo[s.id]!==undefined||!MGFORM[s.shape])return;const k=mgNext(s).findIndex(n=>n[0]===mgFam(o)&&(n[0]!=='steel'||!mgSup(o)));if(k<0)return;let r=mgRow[s.id];if(!r||r.k!==k||time-r.t>25)r=mgRow[s.id]={k,n:0,t:time};r.n++;r.t=time;puff(hero.x,hero.y-10,8+r.n*8,'#ffe27a',40,60);if(r.n>=MGTRIES){delete mgRow[s.id];mgGrow(s.id,k)}};
+const mgGrow=(id,k)=>{const was=SKILLS[id].name;G.evo[id]=k;mgFresh();const s=mgV(id),c=skCols(s);hero.flash=max(hero.flash,.8);fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1.2,c},{k:'ringfx',x:hero.x,y:hero.y,t:0,l:1,c:c[1]},{k:'num',x:hero.x,y:hero.y-34,t:0,l:2,n:s.name,c:'#ffe27a'});puff(hero.x,hero.y,40,c[1],60,90);say(was+' became '+s.name+'.',4600);skillButtons();save()};
+const mgFresh=()=>{mgMemo={};EFF={}};
+/* two skills of the hero in a row, both able to hurt: their elements meet where the second one lands */
+const mgCombo=(p,s,a)=>{if(mgSup(p)||mgSup(s))return;const f1=mgFam(p),f2=mgFam(s),key=mgKey(f1,f2),P=MGPAIR[key];if((mgCool[key]||0)>time)return;mgCool[key]=time+6;const t=a.t0&&a.t0.hp>0?a.t0:foes.filter(f=>f.hp>0&&!f.gone).sort((x,y)=>hypot(x.x-hero.x,x.y-hero.y)-hypot(y.x-hero.x,y.y-hero.y))[0];if(!t)return;
+  const both=(p.ult||s.ult?1.3:1)*(1+.1*(mgProf(p)+mgProf(s))),B={spot:{range:200,size:38,pow:1.25,wait:.05},field:{range:200,size:36,pow:.34,dur:2.5},chain:{range:200,size:5,pow:.85},line:{range:150,size:15,pow:1.25},barrage:{range:170,size:6,pow:.36}}[P[1]],pe=e=>e==='steel'?'weapon':e;
+  const c={id:'mg:'+key,mgc:1,name:P[0],el:pe(f1==='steel'?f2:f1),els:f1===f2?undefined:[pe(f1==='steel'?f2:f1),pe(f1==='steel'?f1:f2)],shape:P[1],cd:0,ty:f1==='steel'&&f2==='steel'?'attack':'magic',st:P[2],ch:/field|barrage/.test(P[1])?.15:.5,...B,pow:B.pow*both};
+  if(!G.combos[key])setTimeout(()=>say('New combination: '+P[0]+'.',3000),500);G.combos[key]=(G.combos[key]||0)+1;
+  const ang=atan2(t.y-hero.y,t.x-hero.x);phAgain.push({t:.32,a:{n:'cast',s:c,c:skCols(c),echo:1,combo:1,ang,t0:t,px:t.x,py:t.y}});fx.push({k:'num',x:t.x,y:t.y-(t.m.sz||20)-12,t:-.3,l:1,n:P[0],c:'#ffe27a'},{k:'ringfx',x:t.x,y:t.y,t:0,l:.5,c:skCols(c)[1]})};
+
+/* ---------- fusion: the first skill gives the form, the second adds its own ---------- */
+const MGREF={bolt:3,arc:3,line:3.1,spot:3,field:.76,nova:2.4,dash:3,blink:3.4,fan:1.1,chain:2.2,leap:4.4,flurry:.83,barrage:.72},MGREFU={bolt:9,arc:8.5,line:8,spot:8.4,field:1.7,nova:6.4,dash:8.6,blink:9.6,fan:1.3,chain:5.5,leap:9,flurry:.9,barrage:.7};
+const mgMerge=(o,p)=>{const mx=(k,i)=>p[k]&&(!o[k]||p[k][i]>o[k][i])&&(o[k]=p[k]);for(const k of['ward','regen','might','life'])if(o[k]&&p[k])o[k]=[max(o[k][0],p[k][0])*(k==='might'||k==='life'?1:1.15),max(o[k][1],p[k][1])];else mx(k,0);for(const k of['haste','focus','mark','slow','stop','byp','brk','echo','wardx','night','stride','still','chart'])if(p[k])o[k]=max(o[k]||0,p[k]);for(const k of['mend','drain','song','vow'])if(p[k])o[k]=min(.4,(o[k]||0)+p[k]);for(const k of['cure','thorns','crit','reveal','steal','call','reload','land'])if(p[k])o[k]=1;if(p.st){o.st=p.st;o.ch=max(p.ch,o.ch||0)}if(o.ward)o.ward=[round(o.ward[0]*100)/100,o.ward[1]]};
+const mgCan=(a,b)=>!!a&&!!b&&a.id!==b.id&&!!a.ult===!!b.ult&&!a.fz&&!b.fz&&!a.link&&!b.link&&known(a)&&known(b)&&mgReady(a)&&mgReady(b);
+const mgBuild=q=>{const v=(id,e)=>e===undefined||e===null?SKILLS[id]:mgEvolve(SKILLS[id],e),A=v(q.a,q.ea),B=v(q.b,q.eb);if(!A||!B)return null;const sa=mgSup(A),sb=mgSup(B),L=sa&&!sb?B:A,O=L===A?B:A,fa=mgFam(L),fb=mgFam(O),R=L.ult?MGREFU:MGREF,o={...L};delete o.evo;delete o.tail;mgMerge(o,O);
+  if(!mgSup(L)){const hyb=[...new Set([...(L.els||[L.el]),...(mgSup(O)?[]:O.els||[O.el])])].filter(e=>e!=='best').slice(0,3);if(hyb.length>1){o.els=hyb;if(o.el==='best')o.el=hyb[0]}o.pow=max(L.pow,(R[L.shape]||2)*.9)*1.15;if(L.ty==='ailment')o.ty='magic';
+    if(!mgSup(O)){const sh=/dash|leap|blink/.test(O.shape)?'nova':O.shape;o.tail={shape:sh,el:O.el,els:O.els,ty:O.ty==='ailment'?'magic':O.ty,range:/dash|leap|blink/.test(O.shape)?0:O.range,size:/dash|leap|blink/.test(O.shape)?46:O.size,cd:0,pow:max(sh===O.shape?O.pow:0,R[sh])*.5,wait:O.wait??.1,dur:O.dur||3,rate:O.rate,fall:O.fall}}}
+  else if(L.shape==='heal'||O.shape==='heal'){o.shape='heal';o.pow=min(.9,(L.shape==='heal'?L.pow:0)+(O.shape==='heal'?O.pow:0))}
+  o.id='fz'+q.k;o.fz=1;o.lv=950;o.rar=min(5,max(A.rar||0,B.rar||0)+1);o.cd=round(max(A.cd,B.cd)*1.1*10)/10;const twin=mgSup(A)&&mgSup(B);o.name=(twin?(fa===fb?'Twofold':MGPAIR[mgKey(fa,fb)][0]):MGPAIR[mgKey(fa,mgSup(O)?'light':fb)][0])+' '+MGNOUN[o.shape];o.text=mgText(o);return o};
+const mgAdd=q=>{const s=mgBuild(q);if(!s)return null;const same=Object.values(SKILLS).filter(o=>o.id!==s.id&&(o.name===s.name||o.fz&&o.name.replace(/ [IVX]+$/,'')===s.name)).length;if(same)s.name+=' '+(['II','III','IV','V','VI','VII','VIII','IX','X'][same-1]||same+1);SKILLS[s.id]=s;SKILL_OWN[s.id]=[...new Set([...(SKILL_OWN[q.a]||[]),...(SKILL_OWN[q.b]||[])])];return s};
+const MGDUST=[4,8,12,18,26,36],MGLUM=[200,400,900,2000,4500,9000],mgCost=(a,b)=>{const r=max(a.rar||0,b.rar||0);return[MGDUST[r],MGLUM[r]]};
+const mgFuse=(a,b)=>{const[d,l]=mgCan(a,b)?mgCost(a,b):[1e9,1e9];if(hdHas('dust')<d||G.lum<l)return null;const q={k:1+G.fused.reduce((n,f)=>max(n,f.k),0),a:a.id,b:b.id,ea:G.evo[a.id],eb:G.evo[b.id]},s=mgAdd(q);if(!s)return null;G.mats.dust-=d;G.lum-=l;G.fused=[...G.fused,q];for(const id of[a.id,b.id]){G.spent[id]=1;delete G.learnt[id];delete G.prof[id];delete G.evo[id];delete G.got[id];delete G.got['full:'+id];delete mgRow[id]}
+  let at=null;G.skills.forEach((c,i)=>c.forEach((id,j)=>{if((id===a.id||id===b.id)&&(!at||j<at[1]))at=[i,j]}));mgFresh();G.got[s.id]=1;if(at)G.skills[at[0]][at[1]]=s.id;fixSlots();if(!at){delete G.got[s.id];learnSkills(true)}skillButtons();save();return s};
+
+/* a save may hold anything */
+const mgClean=()=>{for(const k of['prof','evo','combos','spent'])if(!G[k]||typeof G[k]!=='object'||Array.isArray(G[k]))G[k]={};if(!Array.isArray(G.fused))G.fused=[];for(const id in SKILLS)if(SKILLS[id].fz){delete SKILLS[id];delete SKILL_OWN[id]}mgFresh();const ks=new Set();G.fused=G.fused.filter(q=>q&&q.k>0&&!ks.has(q.k)&&SKILLS[q.a]&&SKILLS[q.b]&&!!SKILLS[q.a].ult===!!SKILLS[q.b].ult&&[q.ea,q.eb].every(e=>e==null||e===0||e===1)&&(ks.add(q.k),!!mgAdd(q)));for(const k in G.evo)if(!SKILLS[k]||G.evo[k]!==0&&G.evo[k]!==1)delete G.evo[k];for(const k in G.prof)if(!SKILLS[k]||!(G.prof[k]>0))delete G.prof[k];for(const k in G.spent)if(!SKILLS[k])delete G.spent[k];for(const k in G.combos)if(!MGPAIR[k])delete G.combos[k];mgLast=null;mgRow={};mgCool={}};
+
+/* ---------- the Fusion page ---------- */
+let mgSel=['',''],mgSure=false;
+const mgBar=s=>{const w=E('div','mgp'),i=E('i');i.style.width=mgPc(mgProf(s));if(mgProf(s)>=1)w.className+=' full';w.append(i);w.setAttribute('role','img');w.setAttribute('aria-label','Proficiency '+mgPc(mgProf(s)));return w};
+const mgPage=b=>{b.textContent='';mgSel=mgSel.map(id=>SKILLS[id]&&known(SKILLS[id])&&mgReady(SKILLS[id])&&!SKILLS[id].fz?id:'');const[a,c]=mgSel.map(id=>SKILLS[id]);b.append(E('p','','Two skills with full proficiency become one. The first gives the form, the second adds its own. Both are used up.'));
+  const w=E('div','mgtwo');mgSel.forEach((id,i)=>{const s=mgV(id),u=E('button','slot main');u.append(s?iconOf(s,30):E('span','plus','+'),E('small','',s?s.name:i?'Second':'First'));u.setAttribute('aria-label',s?'Take '+s.name+' back':i?'Second skill, empty':'First skill, empty');u.onclick=()=>{mgSel[i]='';mgSure=false;mgPage(b)};w.append(u);if(!i)w.append(E('b','','+'))});b.append(w);
+  if(a&&c){if(mgCan(a,c)){const s=mgBuild({k:0,a:a.id,b:c.id,ea:G.evo[a.id],eb:G.evo[c.id]}),[d,l]=mgCost(a,c),ok=hdHas('dust')>=d&&G.lum>=l,r=E('div','up'),x=E('div','skt'),t=E('div'),go=E('button',ok?'go':'',mgSure?'Use both up':'Fuse');t.append(E('b','',s.name),E('small','',RARITY[s.rar]+(s.ult?' ultimate':'')+', '+s.cd+' s'),E('small','',s.text),E('small','',HDMAT.dust[0]+' '+hdHas('dust')+'/'+d+', '+l.toLocaleString('en')+' Lumens'));x.append(iconOf(s,36),t);go.disabled=!ok;go.onclick=()=>{if(!mgSure){mgSure=true;mgPage(b);return}mgSure=false;const n=mgFuse(a,c);if(n){mgSel=['',''];fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1.2,c:skCols(n)});say('You made '+n.name+'.',3600)}mgPage(b)};r.append(x,go);b.append(r)}else b.append(E('p','','An ultimate only joins with an ultimate.'))}
+  const l=Object.values(SKILLS).filter(s=>known(s)&&!s.fz&&!s.link&&(G.prof[s.id]||0)>0).sort((p,q)=>mgProf(q)-mgProf(p)||p.name.localeCompare(q.name)),full=l.filter(mgReady);b.append(E('h3','',full.length?'Ready, '+full.length:'Not ready yet'));if(!l.length)b.append(E('p','','Skills gain proficiency when you use them in battle.'));
+  for(const s of l.slice(0,full.length+6)){const v=mgV(s.id),r=E('div','up'),x=E('div','skt'),t=E('div'),q=E('button','',mgSel.includes(s.id)?'Chosen':mgReady(s)?'Choose':mgPc(mgProf(s)));t.append(E('b','',v.name),E('small','',(s.ult?'Ultimate, ':'')+elName(s.el)),mgBar(s));x.append(iconOf(v,36),t);q.disabled=!mgReady(s)||mgSel.includes(s.id)||!!(mgSel[0]&&mgSel[1]);q.onclick=()=>{mgSel[mgSel[0]?1:0]=s.id;mgSure=false;mgPage(b)};r.append(x,q);b.append(r)}
+  const seen=Object.keys(MGPAIR).filter(k=>G.combos[k]);if(seen.length){const[f,x]=bgFold('mg combos','Combinations seen',false,seen.length+' of '+Object.keys(MGPAIR).length);b.append(f);for(const k of seen){const r=E('div','up'),t=E('div'),[p,q]=k.split('|'),n=e=>e==='steel'?'Weapon':elName(e);t.append(E('b','',MGPAIR[k][0]),E('small','',p===q?n(p)+' twice':n(p)+' and '+n(q).toLowerCase()));r.append(t);x.append(r)}}};
