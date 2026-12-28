@@ -24,7 +24,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, depth, mob, mobs, mofolk, anim, people, powers, rpg, look, bag, minimap, pals, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, depth, mob, mobs, mofolk, anim, people, powers, rpg, look, bag, minimap, pals, seal, tamer |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -55,6 +55,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/regions.js` | Region sets: bonuses for wearing a helmet, armor, trinket and weapons of one lore region, and the Eldest who answers (names start with `rs`) |
 | `game/bag.js` | The gear screen: hero with places, set bonuses, comparing, sorting, selling several; `bgFold`, the heading that folds; the menu button (names start with `bg`) |
 | `game/minimap.js` | The minimap under the health panel (names start with `mm`) |
+| `game/lairs.js` | Living dungeons: the rule of each ruler, what lies on the ground, gifts of the dream (names start with `lr`) |
 | `game/powers.js` | Powers of 118 monsters taken from their tales: calling others, gazes, songs, burrowing, riddles, shells, rebirth (names start with `pw`) |
 | `game/pals.js` | Health of party monsters, whom enemies go for, the helpers they call, powers on the hero's side, life bars (names start with `tp`) |
 | `game/aura.js` | How large the hero's blows are: body size, Aura, Magic Proficiency (names start with `au`) |
@@ -180,7 +181,8 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
   - Terrain: `height()` over `peakAt()` is rock, drawn in terraces `MTS` apart by `mtTop` and `mtFace`; scree, boulders and firs tie it to the grass; snow by height and latitude (`mtSnow`). `mtRise` adds crags in open country and cuts a walkable pass along the rock trails. Volcanoes `MTV` move to clear ground once (`mtSettle`); every crater has a way in; lava (`mtLava`) blocks walkers.
   - Places: `wlAt(i,j)`, one per 1536-pixel square at most, joined into `sitesNear()`, so paths, ground, minimap and discovery work as for wayside places. `WLF` are the famous places. While places are chosen, cave hills are left out of `height()` (`wlRaw`): keep that, or the choice depends on itself. Guards stand at `wlPosts`, chests at `wlChestAt`; a cleared camp stays empty for a day.
   - Blending rules: take stone, moss, snow or sand from the land (`wlSpr`, `wlTint`), worn ground with ragged edges (`wlGround`), plants against the foot (`wlDress`).
-  - Dungeons: one floor at a time at y > `DNY`, a new dream at each descent, 2 or 3 floors, a ruler and a large chest at the end. `dn` is null outside. Saves keep the entrance. Still open (TASKS 6): power-ups between floors.
+  - Dungeons: one floor at a time at y > `DNY`, a new random dream at each descent, 2 or 3 floors, a ruler and a large chest at the end. `dn` is null outside. Saves keep the entrance.
+  - *Living dungeons (the owner, 28 Dec: "living dungeons are nice, with environmental effects; the buffs scattered in the map" instead of a choice between floors):* the ruler is drawn at the entrance (`dn.ruler`) and gives the whole dream its rule (`LRLAW`): webs that wake spiders and burn, a labyrinth whose far walls move (`lrShift`, never cuts anything off), falling stones, a bell that raises bones you did not scatter, a wail that dims the light and calls everyone, a vessel hidden on an earlier floor, chests that wake guardians, gusts with shelter behind pillars, three stairs with one clue, ice, fire vents, bogs. Things on the ground are `dn.haz`; the dream never takes the last health (`lrHurt`) and hurts monsters too. Three gifts lie on each floor (`LRGIFT`, `dn.gifts`), counted by `M()` through `lrM` until the dream ends. The game explains none of it. New rulers: Minotaur, Banshee, and from Lv 15 Lich and Sphinx.
 - *Depth and size (the owner, 28 Dec: walls had no dimension; everything must look seen from above; characters fit through doors; creatures sized by their tales):* draw anything solid with `dpRaise(w, d, height, plan, colour)`, never as a flat front. City walls are `dpWall`. Sizes: `DPL` puts every creature in one of 8 sizes (`DPS`), `dpW`/`dpH` give its drawn size (use these, never `m.box`, which is the picture's size), `peSize` a person's. Sprites with `.z` are drawn smaller (stones, shrubs). Doors are 12 high; a person is 8 to 13.
 - *Monsters (the owner, 28 Dec: walking, attack, damage, dodge and casting animations; real front, side and back; drawn like the game's characters, not cut from pictures):* all 340 are drawn in code, `MO.pose(MOS[id], animation, time, view)`; people-shaped ones (`f:'P'`) by `mfPose`. Animations: idle, walk, run, wind, hit, cwind, chit, hurt, stun, dodge, die. Views: 0 front, 1 side (faces right), 2 back.
   - Look: big head, flat clean colours, near-black outline, a texture and eyes that fit the species, eyes set toward the way it faces, none from behind, one from the side.
@@ -249,6 +251,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: living dungeons with twelve rules, effects of the place and scattered gifts.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: party monsters have health and life bars, draw enemies away, faint and return, and use their own powers.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: powers from the tales for 118 monsters; blows fit the hero's body; Aura and Magic Proficiency in the class tree.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: all 340 monsters drawn again in code, with animations (walk, attack, cast, hurt, stagger, dodge, fall) from the front, side and back, and monster types. The old monster pictures are gone.

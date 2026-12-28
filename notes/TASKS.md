@@ -16,7 +16,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 3. (done: helmets, armor, trinkets)
 4. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
 5. Monster passives, and more control over the party
-6. Dungeons, what is left (the runs themselves are in, `game/dungeon.js`): rarity, pick 1 of 3 power-ups between floors, a labyrinth and other special ones from the lore
+6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
 7. Bosses with their own fights
 8. Card game
 9. Music, recorded battle sounds and voicelines
@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Living dungeons: twelve rules, effects of the place, scattered gifts (Claude, Vibecoding chat, 28 Dec 2026)
 - Party monsters with health, life bars and their own powers (Claude, Vibecoding chat, 28 Dec 2026)
 - Powers from the tales for 118 monsters, blows that fit the body, Aura and Magic Proficiency (Claude, Vibecoding chat, 28 Dec 2026)
 - All 340 monsters redrawn in code with animations, three views and types (Claude, Vibecoding chat, 28 Dec 2026)

@@ -214,8 +214,8 @@ const pwHurt=(s,kind,o)=>{const fire=kind==='fire'||o.el==='fire'||o.el3==='fire
   if(pwOf(s,'fuse')&&!s.fuse&&s.hp>0&&s.hp<s.mhp*.45){s.fuse=2.2;pwZone(s,s.x,s.y,40,2.15,{raw:1,on:1,mul:2,el:'fire',st:'burn',ch:.6})}
   if(fire&&pwOf(s,'fear')&&s.hp>0&&time-(s.feAt??-99)>8){s.feAt=time;ail(s,'stun',1,1.8);pwFloat(s,'Frightened','#ff9f8a')}};
 /* a monster with no health left: true if this was not its end, or if it was never a real monster */
-const pwFell=s=>{if(s.prop){const k=s.kin;s.hp=0;s.gone=true;puff(s.x,s.y-6,26,'#cdaeff',70,70);fx.push({k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#cdaeff'});if(pwLive(k)&&!(k.downT>0)){k.hp=max(1,k.hp-round(k.mhp*.2));k.flinch=.3;chipShield(k,maxShield(k.m)*3)}return true}
-  if(s.kin){s.hp=0;s.dead=.3;puff(s.x,s.y-6,12,'#fff1cf',60,50);return true}
+const pwFell=s=>{if(lrBack(s))return true;lrFell(s);if(s.prop){const k=s.kin;s.hp=0;s.gone=true;puff(s.x,s.y-6,26,'#cdaeff',70,70);fx.push({k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#cdaeff'});if(pwLive(k)&&!(k.downT>0)){k.hp=max(1,k.hp-round(k.mhp*.2));k.flinch=.3;chipShield(k,maxShield(k.m)*3)}return true}
+  if(s.kin&&s.kin!==0){s.hp=0;s.dead=.3;puff(s.x,s.y-6,12,'#fff1cf',60,50);return true}
   if(s.lv<3)return false;const v=pwOf(s,'vessel'),r=pwOf(s,'rise');
   if(v&&s.pwThing&&s.pwThing!==1&&pwLive(s.pwThing))return pwDown(s,{hp:v[2].back},v[1],'#cdaeff');
   if(r&&(s.rose||0)<r[2].n){s.rose=(s.rose||0)+1;return pwDown(s,r[2],r[1],r[2].el==='fire'?'#ff9a4d':'#fff3b0')}

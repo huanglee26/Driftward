@@ -176,7 +176,7 @@ const target=r=>{if(lockT&&lockT.hp>0&&!lockT.gone&&hypot(lockT.x-hero.x,lockT.y
 const face=(x,y)=>{if(abs(x)>abs(y)*.9){hero.dir=2;hero.flip=x<0?-1:1}else hero.dir=y<0?1:0};
 const heroStep=dt=>{const h=hero,a=h.act,wadeMul=h.boat?1.7:h.wade?.62:1,sp=cfg.speed*T*wadeMul*(h.haste>0?1.35:1)*moveRate()*(hail.slow>0?.55:1)*(hail.stun>0?0:1);
   let tx=aim.x*sp,ty=aim.y*sp;if(a&&a.n!=='roll'){const k=a.n==='cast'?.5:.3;tx*=k;ty*=k}if(h.draw&&h.draw.t>.2){tx*=.55;ty*=.55}
-  const go=hypot(tx,ty)>1,k=ease(go?cfg.start:cfg.stop,dt);h.vx+=(tx-h.vx)*k;h.vy+=(ty-h.vy)*k;
+  const go=hypot(tx,ty)>1,k=ease((go?cfg.start:cfg.stop)*lrGrip(),dt);h.vx+=(tx-h.vx)*k;h.vy+=(ty-h.vy)*k;
   if(!go&&hypot(h.vx,h.vy)<.6)h.vx=h.vy=0;
   if(go&&!a){const m=hypot(aim.x,aim.y);h.dx=aim.x/m;h.dy=aim.y/m;face(h.dx,h.dy)}
   let mx=h.vx*dt,my=h.vy*dt;if(h.leap)mx=my=0;if(h.dash){mx=h.dash.dx*h.dash.v*dt;my=h.dash.dy*h.dash.v*dt}
@@ -216,7 +216,7 @@ const scarfStep=dt=>{const h=hero,ax=h.x+(h.dir===2?-h.flip*2:h.dir===1?0:-3),ay
   for(let i=1;i<7;i++){const p=scarf[i],q=scarf[i-1];p.vx+=(w+sin(time*9-i)*cfg.wind*14)*dt*4;p.vy+=60*dt;const f=exp(-7*dt);p.vx*=f;p.vy*=f;const px=p.x,py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
     let x=p.x-q.x,y=p.y-q.y,l=hypot(x,y)||1;if(l>2.1){p.x=q.x+x/l*2.1;p.y=q.y+y/l*2.1}p.y=min(p.y,h.y);if(dt>0){p.vx=clamp((p.x-px)/dt,-200,200);p.vy=clamp((p.y-py)/dt,-200,200)}}};
 
-const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else pwAim(tmHeroStep,dt);pwAll(dt);wrapWorld();for(const s of foes){ailStep(s,dt);foeStep(s,dt*(s.slow>0?.5:1)*(s.up?.spd>0?1.35:1))}for(const f of fish)fishStep(f,dt);for(const s of striders)striderStep(s,dt);scarfStep(dt);lifeStep(dt);classStep(dt);powerStep(dt);sparkStep(dt);mtStep(dt);wlStep(dt);combatStep(dt);skillStep(dt);wpStep(dt);lgStep(dt);tmStep(dt);
+const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else pwAim(tmHeroStep,dt);pwAll(dt);lrStep(dt);wrapWorld();for(const s of foes){ailStep(s,dt);foeStep(s,dt*(s.slow>0?.5:1)*(s.up?.spd>0?1.35:1))}for(const f of fish)fishStep(f,dt);for(const s of striders)striderStep(s,dt);scarfStep(dt);lifeStep(dt);classStep(dt);powerStep(dt);sparkStep(dt);mtStep(dt);wlStep(dt);combatStep(dt);skillStep(dt);wpStep(dt);lgStep(dt);tmStep(dt);
   bolts=bolts.filter(b=>{if(b.st)return wpFly(b,dt);b.t+=dt;if(b.g&&b.g.hp>0){let x=b.g.x-b.x,y=b.g.y-b.y,l=hypot(x,y)||1,k=ease(14,dt);b.dx+=(x/l-b.dx)*k;b.dy+=(y/l-b.dy)*k;
       if(l<max(9,(b.v||230)*dt*.6)){if(b.o?.sk)skHit(b.g,b.o.sk,b.m,b.dx,b.dy,{...b.o,el:b.el===b.o.sk.el?b.o.el:undefined,kind:b.el});else strikeFoe(b.g,b.m,b.el,b.dx,b.dy,b.c,!b.ally,b.o||{ally:b.ally});if(!b.str)fx.push({k:'column',x:b.g.x,y:b.g.y,t:0,l:.45,c:b.c});b.thru??=b.o?.sk?.thru||0;if(b.thru-->0){(b.hit??=new Set()).add(b.g);b.g=null;return true}return false}}
     if(!b.g||b.g.hp<=0){b.g=null;for(const s of foes)if(s.hp>0&&!s.gone&&!b.hit?.has(s)&&hypot(s.x-b.x,s.y-b.y)<s.r+7){b.g=s;break}}b.x+=b.dx*(b.v||230)*dt;b.y+=b.dy*(b.v||230)*dt;b.em=(b.em||0)+dt*(b.str?0:90);while(b.em>1){b.em--;parts.push({x:b.x+random()*4-2,y:b.y,z:b.z+random()*4-2,vx:-b.dx*20,vy:0,vz:4,g:0,t:0,l:.25+random()*.25,c:b.c[1+(random()*2|0)],s:random()<.5?2:1})}
@@ -279,7 +279,7 @@ const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.
   for(const f of fx){const q=f.t/f.l;if(f.k==='mote'){const e=q*q;dot(f.x+(hero.x-f.x)*e,f.y+(hero.y-10-f.y)*e,2,f.c[1])}
     if(f.k==='column'){const w=round(7*(1-q)),h=36;ctx.globalAlpha=.75*(1-q);ctx.fillStyle=f.c[1];ctx.fillRect(X(f.x-w),Y(f.y-h),w*2*K,h*K);ctx.fillStyle=f.c[0];ctx.fillRect(X(f.x-w/2),Y(f.y-h-6),w*K,(h+6)*K);ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*9,3.2+q*3.6,f.c[0],1,50);ctx.globalAlpha=1}
     drawFx(f,q)}
-  const cs=512,sx=OX-time*9*cfg.wind,sy=OY-time*3*cfg.wind;for(let y=floor(sy/cs)*cs;y<sy+VH;y+=cs)for(let x=floor(sx/cs)*cs;x<sx+VW;x+=cs)ctx.drawImage(clouds,round((x-sx)*K),round((y-sy)*K),cs*K,cs*K);overlay();pwTop();if(sky>0)drawSky()};
+  const cs=512,sx=OX-time*9*cfg.wind,sy=OY-time*3*cfg.wind;for(let y=floor(sy/cs)*cs;y<sy+VH;y+=cs)for(let x=floor(sx/cs)*cs;x<sx+VW;x+=cs)ctx.drawImage(clouds,round((x-sx)*K),round((y-sy)*K),cs*K,cs*K);lrOver();overlay();pwTop();if(sky>0)drawSky()};
 
 /* ---------- input ---------- */
 const aim={x:0,y:0},keys=new Set(),stick=$('stick'),knob=$('knob');let sp=null;
