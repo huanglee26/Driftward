@@ -24,7 +24,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg, look, bag, minimap, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, depth, mob, mobs, mofolk, anim, people, powers, rpg, look, bag, minimap, seal, tamer |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -55,6 +55,8 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/regions.js` | Region sets: bonuses for wearing a helmet, armor, trinket and weapons of one lore region, and the Eldest who answers (names start with `rs`) |
 | `game/bag.js` | The gear screen: hero with places, set bonuses, comparing, sorting, selling several; `bgFold`, the heading that folds; the menu button (names start with `bg`) |
 | `game/minimap.js` | The minimap under the health panel (names start with `mm`) |
+| `game/powers.js` | Powers of 118 monsters taken from their tales: calling others, gazes, songs, burrowing, riddles, shells, rebirth (names start with `pw`) |
+| `game/aura.js` | How large the hero's blows are: body size, Aura, Magic Proficiency (names start with `au`) |
 | `game/evo.js` | Evolved looks, drawn by the monster engine with spines, horns and new colours (names start with `ev`) |
 | `game/seal.js` | Sealing, card levels, ranks, feeding, evolution, the card page (names start with `sl`) |
 | `game/tamer.js` | Party limits, how party monsters fight with their skills, Soul Link, and the computer playing the Tamer (names start with `tm`) |
@@ -186,6 +188,9 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
   - Types: `anType(m)` gives "Dragon, water" for the card and the target line. Types do not change damage.
   - After changing a look run `python3 tools/2_monsters.py`.
 - *Ages (the owner, 28 Dec):* child, teen, adult, elder (`PEA`). The hero starts as a teen and grows with the highest rank of any class (`PEH`). Townsfolk are `folk` with `vil`; recruits have none, so use `folk.find(f=>!f.vil)` for a recruit.
+- *Powers from the tales (the owner, 28 Dec: "special unique abilities, look into their lore"):* table `PW` in `game/powers.js`, monster to `[kind, name, options]`. `PWK` kinds are begun like an attack (`pwTry` from `pickMove`, released by `pwGo`) and a break stops them; the others work by themselves in `pwStep`, `pwHurt`, `pwFell`, `pwBite`. From Lv 3 on. The called (`s.kin`) have 30% HP, hit at 60%, give nothing, cannot be sealed and fall with their master. False shapes (`fake`) have no shadow. Things (`prop`): the lich's vessel, Koschei's egg, the manananggal's lower half. Party monsters do not use powers yet. The game never explains the answers.
+- *Size of blows (the owner, 28 Dec: the hitboxes were still made for the old, taller sprite):* everything the hero swings, casts or bursts is scaled by `auSize` to the body (`peSize`), in `startStrike`, `wpBurst` and `effSkill`. Never read `SKILLS[id].size` in a fight, use `effSkill(id)`. Aura (physical) and Magic Proficiency (magic), five nodes each in the tree lane "Size", bring the old large look back, make single blows spread (`auNear`) and shots pierce (`auPierce`). Distances of shots stay. Small monsters mark smaller circles (`auMark`), and all stop a little closer (`s.r+11`).
+- *Bosses measured again after both (Lv 20, middling gear, 60% dodged):* won 96% to 92%, 42 s to 52 s, HP lost 0.69 to 0.99 bars. `BOSS.hp` 3.5 to 2.7, `BOSS.dmg` 2.2 to 1.8, boss powers eased by `PWBOSS`.
 - *Do not explain the rules in a fight (the owner, 28 Dec):* keep the play screen minimal and let players find out for themselves. No warnings about level differences, no hints on what makes sealing easier; the seal button shows only its number (0% for an unbroken Eldest).
 - *Region sets (the owner's wish, 27 Dec: set effects from the lore for armor, helmet, weapon and trinket together):* `RSET`, one for each lore region; any legend of the region counts, five pieces at most (weapon in hand, second weapon, helmet, armor, trinket). Two pieces give stats, three a rule from the region's tales, four call its Eldest: after 30 direct hits, then 15 s of rest (`rsStrike`, `RSDO`). Bonuses go through `rsSum`, which `grM` adds; `wsCheck` calls `rsCheck`. The Eldest is drawn under everything that stands (`rsDraw`). The three big sets have a fourth step at eight points.
 - *Gear strength:* at Lv 20 a plain shop set lets the hero take 12 hits instead of 9, a shop set with three attachments on each piece 14, a legendary set with five each 16.5; damage goes from 76 to 81, 113 and 118.
@@ -242,6 +247,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: powers from the tales for 118 monsters; blows fit the hero's body; Aura and Magic Proficiency in the class tree.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: all 340 monsters drawn again in code, with animations (walk, attack, cast, hurt, stagger, dodge, fall) from the front, side and back, and monster types. The old monster pictures are gone.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: sharp new sprites for the 95 largest monsters, from the owner's own pictures.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: mountains, volcanoes, crags, river plants, camps, dungeons, chests and famous places; walls and landmarks with real depth; people and creatures in true sizes; four ages, a hero who grows up by rank, and townsfolk in every town.

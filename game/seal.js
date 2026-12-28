@@ -7,7 +7,7 @@
 /* ---------- the odds ---------- */
 const SLTIER=[1,1,.9,.75,.55,.42],slGreat=m=>isBoss(m)||m.tier>4;
 const slWhy=f=>{const l=[],a=f.ail||{};if(f.broke>0)l.push(['broken',1.4]);if(a.sleep>0)l.push(['asleep',1.25]);else if(a.freeze>0)l.push(['frozen',1.25]);else if(a.stun>0)l.push(['stunned',1.25]);else for(const k in a)if(a[k]>0){l.push([(AIL[k]?.[0]||'ailing').toLowerCase(),1.08]);break}if(f.m.weak.every(k=>knows(f.m,k)))l.push(['weakness known',1.1]);return l};
-const slChance=f=>{if(slGreat(f.m)&&!(f.broke>0))return 0;const left=f.hp/f.mhp,gap=f.lv-LV,up=gap>5?max(.1,1-(gap-5)*.06):1,R=slGreat(f.m)?SLTIER[5]:SLTIER[f.m.tier],w=min(1.7,slWhy(f).reduce((n,q)=>n*q[1],1));return clamp(((.08+.82*(1-left)**1.6)*up*(f.shiny?.8:1)*w+M('seal')+(G.cls==='TA'?.15:0))*R,.01,.95)};
+const slChance=f=>{if(pwNoSeal(f)||slGreat(f.m)&&!(f.broke>0))return 0;const left=f.hp/f.mhp,gap=f.lv-LV,up=gap>5?max(.1,1-(gap-5)*.06):1,R=slGreat(f.m)?SLTIER[5]:SLTIER[f.m.tier],w=min(1.7,slWhy(f).reduce((n,q)=>n*q[1],1));return clamp(((.08+.82*(1-left)**1.6)*up*(f.shiny?.8:1)*w+M('seal')+(G.cls==='TA'?.15:0))*R,.01,.95)};
 /* the game never explains the odds: the owner wants players to find the rules by playing, so only the number is shown */
 const slText=f=>'Seal '+round(slChance(f)*100)+'%';
 
