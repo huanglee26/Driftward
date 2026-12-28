@@ -257,6 +257,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 28 Dec 2026, Claude (Vibecoding chat): the venom check failed on GitHub by luck, because forged gear can resist ailments (`M('ailRes')`). A test of ailments must take the gear off first.
 - 28 Dec 2026, Claude (Vibecoding chat): dungeon traps by level and venom that only an antidote or a curing skill ends; trap rooms with 4 to 9 waves, elites and a champion; forge costs by grade. New: `tools/roombench.py`, `f.base` (size a monster returns to) and `f.rage` (its blows).
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: traps, trap rooms, deeper dreams, boss materials, three chests, the forge, new chest art for every dungeon theme.
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: living dungeons with twelve rules, effects of the place and scattered gifts.
