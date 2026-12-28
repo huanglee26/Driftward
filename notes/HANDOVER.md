@@ -14,7 +14,7 @@ Last updated 26 Dec 2026. Keep this file true: when you change how something wor
 
 ## 2. State today
 
-Working and tested: walking, rolling, ten weapon types (204 weapons, 100 of them legends from ten regions, and 95 helmets, armors and trinkets, with makers and random attachments) with combos, 798 skills in 16 slots with touch gestures, 20 classes with ranks and a skill tree, subclasses and 190 hybrids, ailments, monsters with 692 skills of their own, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 7,122 real towns, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
+Working and tested: walking, rolling, ten weapon types (204 weapons, 100 of them legends from ten regions, and 95 helmets, armors and trinkets, with makers and random attachments) with combos, 907 skills in 16 slots with touch gestures, 20 classes with ranks and a skill tree, subclasses and 190 hybrids, ailments, monsters with 692 skills of their own, town smithies, monster attacks by body shape, shield breaking, perfect dodges, 7,122 real towns, 340 monsters with levels, danger colours and shinies, sealing, card album, 27 recruits with missions and personalities, party of three, chests, levels, Lumens, two upgrades, towns, boat, flying and fast travel, map with search, day and night, simulated weather, the Monster Realm, random worlds, saving on the device.
 
 Not started: a full loot table, quests, monster passives, dungeons, bosses with their own fights, card game, music and sound, story, Android app.
 
@@ -24,7 +24,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, depth, mob, mobs, mofolk, anim, people, powers, rpg, look, bag, minimap, pals, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, depth, mob, mobs, mofolk, anim, people, learn, powers, rpg, look, bag, minimap, pals, seal, tamer |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -44,6 +44,8 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/wilds.js` | Camps, caves, barrows, crypts, stones, towers, 28 famous places; how they blend into the land (`wl`) |
 | `game/dungeon.js` | Dungeon floors under the south edge of the map (`dn`) |
 | `game/depth.js` | Raised shapes seen from above, city walls, sizes of people and creatures (`dp`) |
+| `game/paths.js` | What each class teaches as points go into it, 108 new skills, how rare a skill is, the new effects (names start with `ph`) |
+| `game/learn.js` | Skills found in the world: monsters, missions, merchants, teaching stones (names start with `ln`) |
 | `game/people.js` | Ages, the hero growing up by rank, townsfolk and what they say (`pe`) |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
@@ -142,7 +144,15 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - Choices are picked by direction, not by reaching the bubble, so a short flick works.
 - Four buttons x 4 skills = 16 slots (`G.skills[button][0 active, 1, 2, 3 reserve]`; `fixSlots` widens old saves). The fourth button takes ultimates only. Every skill keeps its own cooldown, also in reserve.
 
-**Skills.** `SKILLS` joins 36 made by hand (`SKILL_ROWS`), 135 converted ones (`SKILL_MORE`) and 627 class and hybrid ones (`SKILL_CLASS`). `shape` decides what a skill does (`castSkill`) and how it is aimed (`drawAim`). A skill is known by level or from the tree (`known`). Hybrid skills have level 999, so only the tree gives them. `boons` applies what a skill grants you, whatever its shape. `skHit` deals the damage and applies ailments (`ail`, `AIL`).
+**Skills.** `SKILLS` joins 36 made by hand (`SKILL_ROWS`), 135 converted ones (`SKILL_MORE`) and 627 class and hybrid ones (`SKILL_CLASS`). `shape` decides what a skill does (`castSkill`) and how it is aimed (`drawAim`). A skill is known from the start (`PHBASE`), from the tree, from the points in a class, or because it was found (`known`). Hybrid skills have level 999, so only the tree gives them. `boons` applies what a skill grants you, whatever its shape. `skHit` deals the damage and applies ailments (`ail`, `AIL`).
+
+**How skills are learned (the owner, 28 Dec: points in a class teach its skills, more points teach rarer ones; all others come from the world).**
+- *Class (`paths.js`):* `PHPATH` has ten skills for each class, in line with its specialty and besides the tree's six, taught at `PHPTS` points spent in that class (10 to 80 by tens, then 100 and 120), from Common to Legendary; steps 3, 7 and 10 are ultimates. `phPts(c)` counts the main class's own side of the tree, or a subclass's lanes and the hybrid's. Resetting the tree takes them away until the points are back.
+- *Rarity:* every skill has `rar` (0 to 5, `RARITY`). Rarer ones are up to 26% stronger (`PHMUL`); the tree's six grow by rank instead.
+- *New effects, read when the button is pressed (`phCast`):* `wardx` (Guardian), `night` (Stargazer), `stride` (Wayfarer), `still` (Hermit), `vow` (Pilgrim), `land` (Geomancer); also `chart` (Cartographer, in `skHit`), `echo` (Chronomancer) and `song` (Bard, Tamer). Say "ward", not "shield", for the hero's own: "shield" means a monster's.
+- *World (`learn.js`):* `G.learnt` keeps what was found, whatever the class. `lnPool` leaves out what the hero's own class will teach. Sources: monsters (`LNDROP`, 1% to 30%, bosses 45%, mostly of their element), chests, missions (`LNJOB`, up to 3 in `G.jobs`, given by about 6 in 10 grown-ups in towns), merchants (four a day, never Legendary; every town has one about), and teaching stones (`lnAt`, at most one in each 1728-pixel square, once each). `LNMAX` caps rarity by level.
+- *Limits stay:* skills outside your classes are weaker, as before. Saves from when skills came by level keep the skills on their buttons (`lnClean`).
+- Measure all classes with `tools/classbench.py`.
 
 **Classes (`classes.js`).** The owner's rule: **anyone can use any skill, with limits.**
 - *Limits:* a skill outside your classes has 75% strength and a 25% longer cooldown, a weapon 60%. Tree nodes raise that to 88% and 80%, then full. `inClass`, `skMul`, `skCd` and `armMul` decide this. With a hybrid open, both parents are at full strength.
@@ -257,6 +267,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: class skills come from the points spent in a class, all others from monsters, missions, merchants and teaching stones. New files `paths.js` and `learn.js`; new in the save: `learnt`, `jobs`, `cleared`; new tool `classbench.py`.
 - 28 Dec 2026, Claude (Vibecoding chat): the venom check failed on GitHub by luck, because forged gear can resist ailments (`M('ailRes')`). A test of ailments must take the gear off first.
 - 28 Dec 2026, Claude (Vibecoding chat): dungeon traps by level and venom that only an antidote or a curing skill ends; trap rooms with 4 to 9 waves, elites and a champion; forge costs by grade. New: `tools/roombench.py`, `f.base` (size a monster returns to) and `f.rage` (its blows).
 - 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: traps, trap rooms, deeper dreams, boss materials, three chests, the forge, new chest art for every dungeon theme.

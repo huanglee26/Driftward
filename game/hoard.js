@@ -91,7 +91,7 @@ const hdBoss=s=>{if(!isBoss(s.m)||s.kin||s.dn||dn)return;hdDrop(s.x,s.y,HDEL[evE
 const hdOpen=c=>{if(c.open)return;c.open=true;G.opened++;const q=c.deep||0,v=.85+random()*.4;let t='',l=round((50+LV*9)*(1+.5*q)*v);fx.push({k:'column',x:c.x,y:c.y,t:0,l:.8,c:['#ffffff',HDCHEST[c.kind]]});puff(c.x,c.y,30,'#ffd25e',60,70);
   if(c.kind==='arms')t=takeWeapon(q>1&&random()<.5?ltRoll(lgFind(),3):findWeapon(true));else if(c.kind==='wear')t=grTake(grFind(true));else if(c.kind==='relic'){t=random()<.5?takeWeapon(ltRoll(lgFind(),3,random,4+(q>0?1:0))):(()=>{const L=Object.values(GEAR).filter(w=>w.set==='lg');return grTake(grRoll(pickFrom(L).id,3,random,4+(q>0?1:0)))})()}
   else if(c.kind==='hoard')l=round(l*4.5);else{const k=random()<.6&&c.mat||pickFrom(Object.keys(HDMAT).filter(k=>k!=='dust')),n=2+q,d=5+q*3;hdGive(k,n);hdGive('dust',d);t=HDMAT[k][0]+' ×'+n+' and Dream Dust ×'+d+'.'}
-  gain(round(need(LV)*.02*(1+.3*q)),l);G.hp=maxHp();G.mp=maxMp();say(l+' Lumens. '+t,4600);save()};
+  gain(round(need(LV)*.02*(1+.3*q)),l);G.hp=maxHp();G.mp=maxMp();{const k=lnChest(c.kind==='relic'?.7:.12,1);if(k)t+=(t?' ':'')+k}say(l+' Lumens. '+t,4600);save()};
 
 /* ---------- what a floor hides ---------- */
 /* how bad the traps are: the hero's level, the floor and the depth. More of them, quicker, harder, and from Lv 8 on some carry venom */

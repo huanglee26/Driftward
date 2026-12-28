@@ -8,7 +8,6 @@ To claim one, write your name and the date after it and push. When it is done, m
 3. Weapon balance on a real phone: see the fight times in HANDOVER section 4.
 4. Nine monsters have no lore in Wake Me There either: thornhog, mossling, venomwasp, duneskink, emberfox, ironbeetle, windkite, frostfang, stormhawk.
 
-5. **[Claude, Vibecoding chat, next; the owner, 28 Dec]** Skills learned by level must not be generic: each class learns skills in line with its own specialty, on top of the skill tree. After that the owner has a new mechanic for handling skills: ask him for it before building.
 
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
@@ -16,7 +15,7 @@ To claim one, write your name and the date after it and push. When it is done, m
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (living in the towns), the Look screen. Weapons are done too
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
 3. (done: helmets, armor, trinkets)
-4. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
+4. Loot, shops and quests (simple missions and skill merchants are in, `game/learn.js`; for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
 5. Monster passives, and more control over the party
 6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
 7. Bosses with their own fights
@@ -26,6 +25,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Class skills taught by points, world skills from monsters, missions, merchants and stones (Claude, Vibecoding chat, 28 Dec 2026)
 - Traps by dungeon level, venom and antidotes, merciless trap rooms, forge grades (Claude, Vibecoding chat, 28 Dec 2026)
 - Traps, trap rooms, deeper dreams, boss materials, the forge, chest art by theme (Claude, Vibecoding chat, 28 Dec 2026)
 - Living dungeons: twelve rules, effects of the place, scattered gifts (Claude, Vibecoding chat, 28 Dec 2026)
