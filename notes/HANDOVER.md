@@ -24,7 +24,8 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg, look, bag, minimap, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, monskills, skills, stats, classes, city, fields, midtown, hamlet, wayside, rpg, look, bag, minimap, seal, tamer |
+| `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
 | `game/hero.js` | How people move and are drawn: poses, body, hair, hats, clothes, hand positions |
@@ -75,7 +76,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Chunks** are 128 x 128 art pixels, built in small steps (`chunkWork` yields) within `budget` milliseconds a frame, and cached. Anything that changes terrain must clear `chunks` and `work`. Same seed, same world.
 
-**Towns.** 7,122 real places. `settle(place)` must run before you read `place.x` and `place.y`; `townsNear(x, y, r)` does it and returns towns whose ground comes within `r`. `nearTown` returns `{t, d, e}`: distance to the middle and to the edge (negative inside). `t.rad` is the city's radius (84 to 2300), `t.core` the square's. `cityPart` gives square, avenue, street or yard; `cityProps` the houses, made block by block. The heart of a town is free of monsters, the outskirts are not. **Never change the order of `PLACE_ROWS`**: saves refer to towns by number.
+**Towns.** 62,304: 7,122 from Natural Earth, 32,105 from GeoNames, 23,077 outposts in the empty lands (named after the nearest town). From a random spot on land the nearest is about 4,100 pixels away, half a minute on foot. **Their order can never change**; a test checks it. `settle(place)` must run before you read `place.x` and `place.y`; `townsNear(x, y, r)` does it and returns towns whose ground comes within `r`. `nearTown` returns `{t, d, e}`: distance to the middle and to the edge (negative inside). `t.rad` is the city's radius (84 to 2300), `t.core` the square's. `cityPart` gives square, avenue, street or yard; `cityProps` the houses, made block by block. The heart of a town is free of monsters, the outskirts are not. **Never change the order of `PLACE_ROWS`**: saves refer to towns by number.
 
 **Large cities (`city.js`).** Towns of size 5 and up (about 1,900) follow one plan, from the middle out: the square with the region's great hall and market stalls; the walled old town with four gates (radius `R1`); a boulevard; six quarters (market, craft, scholars, garden, temple, travellers), each with its own square, and a harbour near water; the ring road (`R2`); farms and windmills. `cityPlan(t)` holds the plan, `bigPart` says what a spot is, `cityGround` colours it, `bigProps` builds the blocks, `districtAt(t, x, y)` names the quarter (shown under the city's name).
 - *Styles:* `loreRegion(t)` gives a town one of the ten lore regions (`REGIONS`), and **townsfolk and quests should use it too**. `STYLES` holds each region's roof shape, walls, roofs and paving; `cityHouse` draws and caches a house, `greatHall` the landmark, `CITYART` stalls, fountains, cranes, walls and so on. All drawn in code. Medium and small towns use the same houses.
@@ -105,7 +106,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **Banks (the owner's rule, 26 Dec): sand or dirt surrounds every body of water.** `rxBank` in `roads.js` measures the distance to water and `rxBankC` colours the bank: sand by the sea and in open country, earth in woods and cold lands. Paving by the water gets a stone edge; fields and yards stop before the bank.
 **Whole fields (the owner's rule):** `fdPlots` fits each plot to the largest rectangle of good ground in its cell and leaves it out when there is none, and only whole plants are drawn. New ground patterns must not be cut off by a town's edge, a cliff or water either.
 
-**Roads reach towns.** The road data ends where a town is on the map, but `settle` moves towns. `roadLink(t)` in `geo.js` adds a lane from a town no road reaches to the nearest road over land; `roadAt` includes it, so ground, streets and houses follow. In large cities the country road runs through the farms to the ring road. Islands and very remote towns have none.
+**Roads reach towns.** The road data ends where a town is on the map, but `settle` moves towns. `roadLink(t)` in `geo.js` adds a lane from a town no road reaches to the nearest road over land; `roadAt` includes it, so ground, streets and houses follow. In large cities the country road runs through the farms to the ring road. Where no road is near, the lane goes to the nearest town with a lower number (`LINKT`), so far lands have a net of lanes. Small islands have none.
 
 **Roads and soft edges (`roads.js`, names start with `rx`).**
 - *Country roads:* `roadBend` (in `geo.js`) gives roads their curves; use it for anything that must meet a road. Surface follows size: paved, packed earth with ruts, or a lane. `rxSide` sends a lane out that joins again.
@@ -219,6 +220,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+- 28 Dec 2026, Claude (Vibecoding chat), asked by the owner: 55,182 more towns and outposts, with lanes between them; map names are drawn over the dots.
 - 28 Dec 2026, Claude (Vibecoding chat): bosses are real fights now, monster damage follows the level difference, bosses always drop something; `tools/bossbench.py`.
 - 28 Dec 2026, Claude (Vibecoding chat): party monsters fight with their own skills; Tamers lead four, others one, a whistle adds one; Soul Link; skills cost half as much again (`game/tamer.js`).
 - 27 Dec 2026, Claude (Vibecoding chat): sealing depends on tier and on the fight; cards have levels and ranks, eat spares, and evolve; 562 evolved looks (`game/seal.js`, `game/evo.js`).

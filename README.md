@@ -8,4 +8,4 @@ The first prototype was called Windmere.
 - **Working on it (people and AIs):** read [notes/HANDOVER.md](notes/HANDOVER.md) first, then claim your task in [notes/TASKS.md](notes/TASKS.md).
 - **Test:** `python3 tests/smoke.py`
 
-Map data: [Natural Earth](https://www.naturalearthdata.com), public domain. Monsters, lore and dialogue come from the owner's own game, Wake Me There.
+Map data: [Natural Earth](https://www.naturalearthdata.com), public domain. 32,105 of the towns (`game/towns.js`): [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed: thinned out and moved to dry ground. Monsters, lore and dialogue come from the owner's own game, Wake Me There.

@@ -10,10 +10,11 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
-2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: villages and camps between towns, travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
+2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (drawn, not placed yet), the Look screen. Weapons are done too. Left: place the townsfolk in towns
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
 3. (done: helmets, armor, trinkets)
+   - **[Claude, Vibecoding chat, 28 Dec, in progress]** The wilds, asked by the owner: enemy camps, dungeons, chests, mountains, volcanoes, rivers and lore places, blended into the land
 4. Loot, shops and quests (for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
 5. Monster passives, and more control over the party
 6. Dungeons: 5 to 10 minute runs, hidden theme and rarity, pick 1 of 3 power-ups between floors
@@ -24,6 +25,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- 55,182 more towns and outposts, with lanes (Claude, Vibecoding chat, 28 Dec 2026)
 - Boss tuning and damage by level difference (Claude, Vibecoding chat, 28 Dec 2026)
 - Party monsters with skills, Tamer party, Soul Link, higher skill costs (Claude, Vibecoding chat, 28 Dec 2026)
 - Sealing by tier and by the fight, feeding, ranks, evolution with new looks (Claude, Vibecoding chat, 27 Dec 2026)
