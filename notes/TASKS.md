@@ -24,6 +24,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Traps, trap rooms, deeper dreams, boss materials, the forge, chest art by theme (Claude, Vibecoding chat, 28 Dec 2026)
 - Living dungeons: twelve rules, effects of the place, scattered gifts (Claude, Vibecoding chat, 28 Dec 2026)
 - Party monsters with health, life bars and their own powers (Claude, Vibecoding chat, 28 Dec 2026)
 - Powers from the tales for 118 monsters, blows that fit the body, Aura and Magic Proficiency (Claude, Vibecoding chat, 28 Dec 2026)
