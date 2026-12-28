@@ -3,7 +3,7 @@
    adventurers, chests, the Monster Realm and travel. Loaded after engine.js. */
 
 /* ---------- save data ---------- */
-const G={xp:0,lum:0,hp:0,mp:-1,st:-1,toil:[0,0],pts:{},cards:{},team:[],chests:{},seen:{},wins:0,big:0,seals:0,leg:0,cls:'',subs:{},tree:{},ranks:{},base:{},forks:{},trips:0,sites:{},found:0,walk:0,opened:0,blade:0,charm:0,weapons:['w_bsword'],gear:{},pack:[],bare:{},fold:{},sort:'rarity',main:'w_bsword',side:'',known:{},mon:{},skills:[['fire','',''],['slash','',''],['','',''],['','','']],got:{fire:1,slash:1},stop:null,realm:0,look:null,tipBreak:0,mats:{}};
+const G={xp:0,lum:0,hp:0,mp:-1,st:-1,toil:[0,0],pts:{},cards:{},team:[],chests:{},seen:{},wins:0,big:0,seals:0,leg:0,cls:'',subs:{},tree:{},ranks:{},base:{},forks:{},trips:0,rooms:0,sites:{},found:0,walk:0,opened:0,blade:0,charm:0,weapons:['w_bsword'],gear:{},pack:[],bare:{},fold:{},sort:'rarity',main:'w_bsword',side:'',known:{},mon:{},skills:[['fire','',''],['slash','',''],['','',''],['','','']],got:{fire:1,slash:1},stop:null,realm:0,look:null,tipBreak:0,mats:{},items:{antidote:1}};
 {const o=saved.G;if(o)for(const k in G)if(k in o&&(typeof o[k]===typeof G[k]||k==='stop'))G[k]=o[k]}
 const need=l=>round(40*l**1.6);                       // the same curve as Wake Me There, no maximum level
 const level=()=>{let l=1;while(need(l)<=G.xp)l++;return l};
@@ -214,11 +214,12 @@ const lifeStep=dt=>{const h=hero;if(!h.fly&&!h.boat){const l=trail[trail.length-
 let ctxKind='',ctxObj=null;
 const doSeal=s=>slThrow(s);
 const context=()=>{let k='',o=null;if(!hero.fly){let bd=95;for(const s of foes)if(s.mad&&!s.gone&&s.hp>0&&s.hp/s.mhp<.45&&!pwNoSeal(s)){const d=min(hypot(s.x-hero.x,s.y-hero.y),hypot(s.x-tmEye().x,s.y-tmEye().y));if(d<bd){bd=d;k='Seal';o=s}}
+    if(!o&&hail.venom>0&&hdLeft()>0){k='Cure '+hdLeft();o={kind:'cure'}}
     if(!o){const f=folk.find(f=>hypot(f.x-hero.x,f.y-hero.y)<(f.vil?19:30));if(f){k='Talk';o=f}else if(siteHere&&SITE[siteHere.kind][1]&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<46){k=SITE[siteHere.kind][1];o=siteHere}}} // a fight comes before a chat
   ctxObj=o;const t=k==='Seal'?slText(o):k;if(t!==ctxKind){ctxKind=t;$('ctx').hidden=!k;$('ctx').textContent=t}};
 const ui=()=>{$('fly').hidden=!!dn;$('fly').textContent=hero.fly?'Land':'Fly';for(const i of['strike','roll','s0','s1','s2','s3'])$(i).hidden=hero.fly;$('fly').setAttribute('aria-pressed',hero.fly);if(hero.fly)$('ctx').hidden=true,ctxKind=''};
 grSet();showWeapon();
-press('ctx',()=>{const o=ctxObj;if(!o)return;if(ctxKind==='Talk')talk(o);else if(o.kind)siteUse(o);else doSeal(o)});
+press('ctx',()=>{const o=ctxObj;if(!o)return;if(o.kind==='cure')hdCure();else if(ctxKind==='Talk')talk(o);else if(o.kind)siteUse(o);else doSeal(o)});
 press('fly',()=>{if(!hero.fly&&!MONS.pegasus)return;takeOff(!hero.fly);if(!hero.fly){hero.boat=height(hero.x,hero.y)<cfg.sea-WADE}});
 addEventListener('keydown',e=>{if(typing(e)||e.repeat)return;if(e.key==='f')takeOff(!hero.fly);if(e.key==='q'&&ctxObj){ctxKind==='Talk'?talk(ctxObj):ctxObj.kind?siteUse(ctxObj):doSeal(ctxObj)}});
 const talk=o=>{if(o.vil){peTalk(o);return}const f=o.f,done=jobDone(f);$('talkName').textContent=f.name;$('talkKind').textContent=PERSONA_NAME[f.persona];$('talkText').textContent=lineFor(f);$('talkJob').textContent=done?'':'Joins you once you: '+jobText(f);$('talkJob').hidden=done;$('talkJoin').hidden=!done;$('talkJoin').onclick=()=>{if(!tmRoom('f'))return;G.team.push({k:'f',id:f.id});folk=folk.filter(q=>q!==o);buildMates();closeSheets();say(f.name+' joined your party!');save()};$('talkMore').onclick=()=>{$('talkText').textContent=lineFor(f)};open('talkSheet')};

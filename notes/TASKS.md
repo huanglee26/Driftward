@@ -8,6 +8,8 @@ To claim one, write your name and the date after it and push. When it is done, m
 3. Weapon balance on a real phone: see the fight times in HANDOVER section 4.
 4. Nine monsters have no lore in Wake Me There either: thornhog, mossling, venomwasp, duneskink, emberfox, ironbeetle, windkite, frostfang, stormhawk.
 
+5. **[Claude, Vibecoding chat, next; the owner, 28 Dec]** Skills learned by level must not be generic: each class learns skills in line with its own specialty, on top of the skill tree. After that the owner has a new mechanic for handling skills: ask him for it before building.
+
 ## Bring over, in this order
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
 2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
@@ -24,6 +26,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Traps by dungeon level, venom and antidotes, merciless trap rooms, forge grades (Claude, Vibecoding chat, 28 Dec 2026)
 - Traps, trap rooms, deeper dreams, boss materials, the forge, chest art by theme (Claude, Vibecoding chat, 28 Dec 2026)
 - Living dungeons: twelve rules, effects of the place, scattered gifts (Claude, Vibecoding chat, 28 Dec 2026)
 - Party monsters with health, life bars and their own powers (Claude, Vibecoding chat, 28 Dec 2026)

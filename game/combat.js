@@ -41,8 +41,8 @@ const FAR={lunge:0,double:0,nova:30,slam:74,charge:92,breath:74,spit:105,quake:1
 const RANGED=/ghost|serpent|tree|jelly/;
 const SHOTC={ghost:ELEM[3].c,winged:['#ffffff','#d8f5e4','#7fc4a5'],dragon:ELEM[0].c,serpent:['#f4ffd0','#a8dc4e','#5b9a34'],jelly:ELEM[1].c,octopus:ELEM[1].c};
 const shotCol=m=>SHOTC[m.shape]||['#fff6d0','#ffb84d','#c96a2c'];
-const pickMove=(s,dx,dy,d,reach)=>{const T=tpPrey(s);{const x=hero.x-s.x,y=hero.y-s.y,l=hypot(x,y)||1;if(foes.filter(f=>f.wind>0).length<2&&l<150&&pwTry(s,x,y,l))return true}if(foes.filter(f=>f.wind>0).length<2&&random()<.5&&foeCast(s,dx,dy,d))return true;const near=d<reach+18,l=s.ail?.silence>0?['lunge']:[...(MOVES[s.m.shape]||MOVES.beast)];if(s.ail?.silence>0);else if(s.m.tier>=4){l.push('nova','volley');if(s.m.tier===5)l.push('slam','quake')}
-  const a=l.filter(k=>FAR[k]?d<FAR[k]+s.r*.5&&(k==='nova'||k==='slam'||d>26||!near):near);if(!a.length||foes.filter(f=>f.wind>0).length>1)return false;
+const pickMove=(s,dx,dy,d,reach)=>{const T=tpPrey(s);{const x=hero.x-s.x,y=hero.y-s.y,l=hypot(x,y)||1;if(foes.filter(f=>f.wind>0).length<hdCrowd()&&l<150&&pwTry(s,x,y,l))return true}if(foes.filter(f=>f.wind>0).length<hdCrowd()&&random()<.5&&foeCast(s,dx,dy,d))return true;const near=d<reach+18,l=s.ail?.silence>0?['lunge']:[...(MOVES[s.m.shape]||MOVES.beast)];if(s.ail?.silence>0);else if(s.m.tier>=4){l.push('nova','volley');if(s.m.tier===5)l.push('slam','quake')}
+  const a=l.filter(k=>FAR[k]?d<FAR[k]+s.r*.5&&(k==='nova'||k==='slam'||d>26||!near):near);if(!a.length||foes.filter(f=>f.wind>0).length>=hdCrowd())return false;
   const k=pickFrom(a),W={lunge:.5,double:.45,charge:.7,orb:.5,volley:.6,breath:.75,spit:.8,quake:.85,nova:.8,slam:.85}[k];s.mk=k;s.anAct=anAct(s,k);s.wind=W;s.wmax=W;s.cd=W+(s.m.area==='boss'?BOSS.pause:1.15)+random()*.9;s.ax=dx/d;s.ay=dy/d;s.again=k==='double'?1:0;
   const ak=auMark(s.m),z=(x,y,r,mul)=>zones.push({x,y,r:k==='nova'||k==='slam'?s.r+(r-s.r)*ak:r*ak,t:0,l:W,s,mul,k});
   if(k==='spit')z(T.x,T.y,14,.95);if(k==='quake')z(T.x,T.y,21,1.2);if(k==='nova')z(s.x,s.y,s.r+27,1.15);

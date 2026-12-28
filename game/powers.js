@@ -185,7 +185,7 @@ const pwStep=(s,dt,dx,dy,d)=>{const k=s.kin;
     else if(u.t<=0){const x=hero.x-hero.dx*24,y=hero.y-hero.dy*20;if(!blocked(x,y,6,s.mode===2?2:0)&&(s.mode===2)===(height(x,y)<cfg.sea-WADE)){s.x=x;s.y=y}s.under=null;s.face=hero.x>s.x?1:-1;s.cd=1.2;puff(s.x,s.y-8,14,'#cbbfe0',40,40);pwZone(s,s.x,s.y,s.r+15,.55,{on:1,mul:1.1,st:u.o.st,ch:.8})}return true}
   if(s.sing){if(off||d>190||hero.fly){s.sing=null}else{const o=s.sing.o,a=hero.act?.n;s.sing.t-=dt;s.sq=sin(time*9)*.05;if(a!=='roll'&&!hero.leap&&!hero.dash){const v=o.f*dt;if(o.f<0||d>s.r+9)tryMove(hero,-dx/d*v,-dy/d*v,4)}if(o.f>0&&d<s.r+13&&s.sing.t>.05){s.sing=null;s.cd=1.4;hitHero(s,isBoss(s.m)?.7:1.25)}else if(s.sing.t<=0){s.sing=null;s.cd=1;if(o.mul&&d<110)hitHero(s,o.mul)}else return true}}
   if(s.rain){if(off)s.rain=null;else{const r=s.rain,o=r.o;r.t-=dt;if(r.t<=0){r.t+=o.gap;const w=r.i++%2;pwZone(s,hero.x+(w?hero.vx*.45+(random()-.5)*34:0),hero.y+(w?hero.vy*.45+(random()-.5)*26:0),o.r,.8,{mul:o.mul,el:o.el});if(--r.n<=0)s.rain=null}}}
-  s.mirrorT=max(0,(s.mirrorT||0)-dt);s.giantT=max(0,(s.giantT||0)-dt);{const want=1+(s.giantT>0?.38:0)+.07*(s.grown||0);if(want!==1||s.big)s.big=(s.big||1)+(want-(s.big||1))*ease(6,dt)}
+  s.mirrorT=max(0,(s.mirrorT||0)-dt);s.giantT=max(0,(s.giantT||0)-dt);{const want=(s.base||1)+(s.giantT>0?.38:0)+.07*(s.grown||0);if(want!==1||s.big)s.big=(s.big||1)+(want-(s.big||1))*ease(6,dt)}
   if(s.shellT>0){s.shellT-=dt;s.flinch-=dt;s.sq+=(-.2-s.sq)*ease(12,dt);if(off)s.shellT=0;return true}
   if(s.flee>0){s.flee-=dt;s.flinch-=dt;if(!off&&d<230){const ox=s.x,oy=s.y,z=68*dt;tryMove(s,-dx/d*z,-dy/d*z,4);if(hypot(s.x-ox,s.y-oy)<z*.4)tryMove(s,dy/d*z,-dx/d*z,4);s.face=dx>0?-1:1;s.air=0;s.z=s.m.fly?8:0;anTick(s,dt,ox,oy,-dx,-dy)}return !off}
   if(!s.mad||k)return false;
@@ -219,13 +219,13 @@ const pwFell=s=>{if(lrBack(s))return true;lrFell(s);if(s.prop){const k=s.kin;s.h
   if(s.lv<3)return false;const v=pwOf(s,'vessel'),r=pwOf(s,'rise');
   if(v&&s.pwThing&&s.pwThing!==1&&pwLive(s.pwThing))return pwDown(s,{hp:v[2].back},v[1],'#cdaeff');
   if(r&&(s.rose||0)<r[2].n){s.rose=(s.rose||0)+1;return pwDown(s,r[2],r[1],r[2].el==='fire'?'#ff9a4d':'#fff3b0')}
-  const p=pwOf(s,'split');if(p&&!s.small)for(let i=0;i<p[2].n;i++){const f=addFoe(MONS[p[2].who],s.x+(i?10:-10),s.y,s.lv,{shiny:false});f.small=true;f.big=.65;f.hp=f.mhp=max(1,round(f.mhp*.3));f.sh=f.shm=0;f.mad=true;f.cd=.8;f.mode=s.mode;f.air=f.airT=.3;f.vx=i?60:-60;f.vy=0}
+  const p=pwOf(s,'split');if(p&&!s.small)for(let i=0;i<p[2].n;i++){const f=addFoe(MONS[p[2].who],s.x+(i?10:-10),s.y,s.lv,{shiny:false});f.small=true;f.base=f.big=.65;f.trap=s.trap;f.rage=s.rage;f.hp=f.mhp=max(1,round(f.mhp*.3));f.sh=f.shm=0;f.mad=true;f.cd=.8;f.mode=s.mode;f.air=f.airT=.3;f.vx=i?60:-60;f.vy=0}
   if(s.bag){G.lum+=s.bag;fx.push({k:'num',x:s.x,y:s.y-26,t:0,l:1.1,n:'+'+s.bag,c:'#ffd25e'});s.bag=0}
   if(pwOf(s,'gold')){const n=round(20+s.lv*6);G.lum+=n;fx.push({k:'num',x:s.x,y:s.y-26,t:0,l:1.2,n:'+'+n,c:'#ffd25e'});puff(s.x,s.y,24,'#ffd25e',70,80)}
   return false};
 const pwDown=(s,o,name,c)=>{s.hp=1;s.downT=1.5;s.backO=o;s.backC=c;s.wind=0;s.lunge=false;s.sing=s.rain=s.volley=null;s.shellT=0;s.kx=s.ky=0;s.ail=null;zones=zones.filter(z=>z.s!==s);pwFloat(s,name,c,1.5);return true};
 /* a blow on the hero: how hard, whether it is real, and what the monster gets from it */
-const pwMight=s=>s.kin?.6:s.small?.5:1+(s.giantT>0?.25:0)+.07*(s.grown||0);
+const pwMight=s=>s.kin?.6:s.small?.5:(s.rage||1)+(s.giantT>0?.25:0)+.07*(s.grown||0);
 const pwBite=s=>{if(s.kin||!(s.mhp>0)||s.hp<=0)return;if(pwOf(s,'drain')){const h=round(s.mhp*.07);s.hp=min(s.mhp,s.hp+h);pwFloat(s,'+'+h,'#ff9f8a',.8)}
   if(pwOf(s,'steal')&&!s.bag&&G.lum>0){const n=min(ceil2(G.lum*.05),5+s.lv*3,G.lum);if(n<1)return;G.lum-=n;s.bag=n;s.flee=isBoss(s.m)?2:6;fx.push({k:'num',x:hero.x+10,y:hero.y-34,t:0,l:1.1,n:'-'+n,c:'#ffd25e'})}};
 
