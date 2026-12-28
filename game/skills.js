@@ -64,7 +64,7 @@ const learnSkills=quiet=>{const fresh=[];for(const s of Object.values(SKILLS).so
 
 /* ---------- casting ---------- */
 let pz=[],lockT=null,atkHeld=false,aiming=null;
-const useSkill=(id,o)=>{let s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;if(s.link&&(G.cls!=='TA'||hero.boat||!mates.some(o=>o.m))){say(G.cls!=='TA'?'Only a Tamer can link with a monster.':hero.boat?'Your monsters wait on the shore.':'Call a monster to your party first.');return}if(hail.silence>0&&!s.cure){say('Silenced: you cannot use skills.',1200);return}if(cdLeft(id)>0){const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}return}
+const useSkill=(id,o)=>{let s=effSkill(id);if(!s||hero.fly||hail.stun>0)return;if(s.link&&(G.cls!=='TA'||hero.boat||!mates.some(o=>o.m))){say(G.cls!=='TA'?'Only a Tamer can link with a monster.':hero.boat?'Your monsters wait on the shore.':'Call a monster to your party first.');return}if(s.link&&!mates.some(o=>o.m&&tpLive(o))){say('Your monsters need a moment to recover.');return}if(hail.silence>0&&!s.cure){say('Silenced: you cannot use skills.',1200);return}if(cdLeft(id)>0){const b=$('s'+G.skills.findIndex(c=>c[0]===id));if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}return}
   if(hero.act&&hero.act.n!=='strike'||hero.dash||hero.leap){hero.next={id,o,t:.35};return}
   s=pay(s);const c=(WT[curW().type].cast||1)*(hero.haste>0?.75:1),a=hero.act={n:'cast',t:0,show:0,hold:0,done:false,s,c:skCols(s),d:(s.ult?.66:.4)*c,h:(s.ult?.34:.16)*c,W:curW()};
   cds[id]=time+(cdMax[id]=s.cd*skCd(s)*(s.tired?1.25:1));const reach=s.range||s.size;let t=o?null:target(max(reach,60));
@@ -102,7 +102,7 @@ const castSkill=a=>{const s=a.s,h=hero,c=a.c,ux=cos(a.ang),uy=sin(a.ang);if(a.t0
     case'chain':{let from={x:h.x,y:h.y-8},pool2=foes.filter(f=>f.hp>0&&!f.gone),r=s.range,at=a.t0||{x:a.px,y:a.py};for(let i=0;i<s.size;i++){pool2.sort((p,q)=>hypot(p.x-at.x,p.y-at.y)-hypot(q.x-at.x,q.y-at.y));const f=pool2.shift();if(!f||hypot(f.x-at.x,f.y-at.y)>r)break;fx.push({k:'zap',x:from.x,y:from.y,x1:f.x,y1:f.y-8,t:0,l:.32,c,s:floor(random()*999)});skHit(f,s,s.pow*(1-i*.1),1,0,{kb:20});from={x:f.x,y:f.y-8};at=f;r=70}break}
     case'flurry':pz.push({x:h.x,y:h.y,r:s.range,t:0,l:s.size*.085+.02,s,c,next:0,n:0,flurry:a.ang});break;
     case'barrage':pz.push({x:h.x,y:h.y,r:s.range,t:0,l:s.size*(s.ult?.085:.1)+.02,s,c,next:0,n:0,volley:a.ang});break;
-    case'heal':if(s.cure)for(const k in hail)hail[k]=0;boons(s);if(!s.pow){puff(h.x,h.y,20,'#a8f0a0',30,60);break}{const n=maxHp()*s.pow*skMul(s)*healPow();G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'},{k:'column',x:h.x,y:h.y,t:0,l:.7,c:['#ffffff','#a8f0a0']})}puff(h.x,h.y,22,'#a8f0a0',30,70);if(s.burst){boom(h.x,h.y,s.size,c,true);area(h.x,h.y,s.size,s,s.burst)}break;
+    case'heal':if(s.cure)for(const k in hail)hail[k]=0;boons(s);if(!s.pow){puff(h.x,h.y,20,'#a8f0a0',30,60);break}{const n=maxHp()*s.pow*skMul(s)*healPow();G.hp=min(maxHp(),G.hp+n);tpHeal(min(1,n/maxHp())*.7);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'},{k:'column',x:h.x,y:h.y,t:0,l:.7,c:['#ffffff','#a8f0a0']})}puff(h.x,h.y,22,'#a8f0a0',30,70);if(s.burst){boom(h.x,h.y,s.size,c,true);area(h.x,h.y,s.size,s,s.burst)}break;
     case'buff':boons(s);puff(h.x,h.y,20,c[1],30,60);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:.9,n:s.name,c:c[1]})}
   if(!/heal|buff/.test(s.shape))boons(s)};
 /* what a skill grants you, whatever its shape */
@@ -129,20 +129,20 @@ const EL_AIL={fire:['burn',.3],ice:['slow',.35],thunder:['stun',.16],dark:['pois
 const foeCols=q=>elemOf(q.el)?.c||(q.el?skCols({el:'arcane'}):['#fff0dc','#ff8a5c','#b8322a']);
 const WARN={line:.85,fan:.75,rush:.7,bite:.5,bolt:.6,barrage:.7,spot:.85,nova:.85,field:.9,slam:.9,self:.7};
 const REACH={line:125,fan:88,rush:96,bite:46,bolt:140,barrage:150,spot:130,nova:0,field:120,slam:80,self:170};
-const foeCast=(s,dx,dy,d)=>{if(s.skcd>time||s.ail?.silence>0)return false;const l=(FOESK[s.m.id]||[]).filter(q=>!pwOwn(s,q)).filter(q=>q.form==='nova'?d<s.r+34:q.form==='self'?q.self!=='heal'||s.hp<s.mhp*.6:d<REACH[q.form]+s.r*.5&&(q.form!=='bite'||d<s.r+34));if(!l.length)return false;
+const foeCast=(s,dx,dy,d)=>{const T=tpPrey(s);if(s.skcd>time||s.ail?.silence>0)return false;const l=(FOESK[s.m.id]||[]).filter(q=>!pwOwn(s,q)).filter(q=>q.form==='nova'?d<s.r+34:q.form==='self'?q.self!=='heal'||s.hp<s.mhp*.6:d<REACH[q.form]+s.r*.5&&(q.form!=='bite'||d<s.r+34));if(!l.length)return false;
   const q=pickFrom(l),W=WARN[q.form];s.sk=q;s.mk='skill';s.anAct=anAct(s,'',q);s.wind=s.wmax=W;s.cd=W+1.1+random()*.8;s.skcd=time+3.6+random()*2.6;s.ax=dx/d;s.ay=dy/d;s.again=0;const col=foeCols(q);
   fx.push({k:'num',x:s.x,y:s.y-s.z-dpH(s.m)-10,t:0,l:1.15,n:q.name,c:q.el==='dark'?'#d6b8ff':q.el?col[1]:'#ffb49a'});
   const ak=auMark(s.m),z=(x,y,r,o={})=>zones.push({x,y,r:/nova|slam/.test(q.form)?s.r+(r-s.r)*ak:r*ak,t:0,l:W,s,mul:q.pow*.8,k:'skill',q,c:col,...o});
-  if(q.form==='spot')z(hero.x,hero.y,23);if(q.form==='nova')z(s.x,s.y,s.r+31,{on:1});if(q.form==='field')z(hero.x,hero.y,31,{stay:3});
-  if(q.form==='slam'){z(hero.x,hero.y,s.r+15);s.wind=0;s.air=s.airT=W;s.jump=40;s.sv=8;s.vx=(hero.x-s.x)/W;s.vy=(hero.y-s.y)/W}
+  if(q.form==='spot')z(T.x,T.y,23);if(q.form==='nova')z(s.x,s.y,s.r+31,{on:1});if(q.form==='field')z(T.x,T.y,31,{stay:3});
+  if(q.form==='slam'){z(T.x,T.y,s.r+15);s.wind=0;s.air=s.airT=W;s.jump=40;s.sv=8;s.vx=(T.x-s.x)/W;s.vy=(T.y-s.y)/W}
   return true};
 const foeShot=(s,q,a,v,mul,l)=>shots.push({x:s.x+cos(a)*s.r,y:s.y+sin(a)*s.r*.7,z:9,dx:cos(a),dy:sin(a),v,mul:q.pow*mul,t:0,l,c:foeCols(q),m:s.m,lv:s.lv,sh:s,q});
 const foeRelease=(s,dx,dy,d)=>{const q=s.sk,a=atan2(dy,dx),c=foeCols(q),rush=(v,t,ax,ay)=>{s.air=s.airT=t;s.sv=6;s.vx=ax*v;s.vy=ay*v;s.lunge=q.pow*.85;s.lungeQ=q};s.sv=6;
   switch(q.form){case'bolt':foeShot(s,q,a,125,.8,1.6);break;case'barrage':s.volley={n:5,t:0,q};break;case'fan':{const b=atan2(s.ay,s.ax);for(let i=-3;i<=3;i++)foeShot(s,q,b+i*.14,155+random()*30,.75,.6);break}
     case'rush':rush(240,.42,s.ax,s.ay);break;case'bite':rush(min(d+6,s.r+48)/.24,.24,dx/d,dy/d);break;
-    case'line':{fx.push({k:'beam',x:s.x,y:s.y,a:atan2(s.ay,s.ax),len:125,w:11,t:0,l:.45,c,el:q.el});const px=hero.x-s.x,py=hero.y-s.y,al=px*s.ax+py*s.ay,of=abs(px*s.ay-py*s.ax);if(al>-4&&al<130&&of<15)hitHero(s,q.pow*.8,q);break}
+    case'line':{fx.push({k:'beam',x:s.x,y:s.y,a:atan2(s.ay,s.ax),len:125,w:11,t:0,l:.45,c,el:q.el});const px=hero.x-s.x,py=hero.y-s.y,al=px*s.ax+py*s.ay,of=abs(px*s.ay-py*s.ax);if(al>-4&&al<130&&of<15)hitHero(s,q.pow*.8,q);for(const o of tpAll()){const x=o.x-s.x,y=o.y-s.y,al=x*s.ax+y*s.ay;if(al>-4&&al<130&&abs(x*s.ay-y*s.ax)<15)tpHurt(o,s,q.pow*.8,q)}break}
     case'self':if(q.self==='heal'){const n=round(s.mhp*.16);s.hp=min(s.mhp,s.hp+n);fx.push({k:'num',x:s.x,y:s.y-dpH(s.m)*.5,t:0,l:.9,n:'+'+n,c:'#a8f0a0'});puff(s.x,s.y,16,'#a8f0a0',30,60)}else{s.up=s.up||{};s.up[q.self==='mag'?'atk':q.self||'atk']=8;puff(s.x,s.y,16,q.self==='def'?'#9fd8f7':q.self==='spd'?'#bdf5d3':'#ff9a7a',30,60)}}};
-const foeSkillStep=(s,dt)=>{if(s.up)for(const k in s.up)s.up[k]=max(0,s.up[k]-dt);const v=s.volley;if(v){if(s.hp<=0||stopped(s)||s.broke>0){s.volley=null;return}v.t-=dt;if(v.t<=0){v.t=.17;v.n--;foeShot(s,v.q,atan2(hero.y-s.y,hero.x-s.x)+(random()-.5)*.5,115,.55,1.6);if(v.n<=0)s.volley=null}}};
+const foeSkillStep=(s,dt)=>{if(s.up)for(const k in s.up)s.up[k]=max(0,s.up[k]-dt);const v=s.volley;if(v){if(s.hp<=0||stopped(s)||s.broke>0){s.volley=null;return}v.t-=dt;if(v.t<=0){v.t=.17;v.n--;const T=tpPrey(s);foeShot(s,v.q,atan2(T.y-s.y,T.x-s.x)+(random()-.5)*.5,115,.55,1.6);if(v.n<=0)s.volley=null}}};
 /* ailments on the hero */
 const H_AIL={burn:4,poison:5,slow:2.6,stun:.75,silence:3.2,blind:4},hail={};
 const hurtAil=q=>{let st=q?.st,ch=q?.ch;if(!st&&EL_AIL[q?.el])[st,ch]=EL_AIL[q.el];if(!st||random()>ch||random()<M('ailRes')||st==='blind'&&M('noBlind')||st==='slow'&&M('noSlow')||st==='silence'&&M('noSilence'))return;if(/freeze|sleep|charm/.test(st)){if(hail.stun>0)return;hail.stun=.95;hero.act=null;hero.stunName=AIL[st][0]}else{if(st==='stun'&&hail.stun>0)return;if(st==='stun'){hero.act=null;hero.stunName='Stun'}hail[st]=max(hail[st]||0,H_AIL[st])}

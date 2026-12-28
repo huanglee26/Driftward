@@ -80,7 +80,7 @@ const pay=s=>{const c=exactCost(s),p=isPhys(s)?1:0,ok=canPay(s);p?addSt(-c):addM
 let tiredAt=-99;
 /* a basic attack takes a little stamina, more for slow weapons. Without stamina it still hits in full. */
 const payStrike=d=>{if(G.st<=0)return;const c=min(G.st,4.2*d*(1-toilOff({id:'slash'})));addSt(-c);toil(1,c,G.st,maxSt())};
-const refill=()=>{G.hp=maxHp();G.mp=maxMp();G.st=maxSt()};
+const refill=()=>{G.hp=maxHp();G.mp=maxMp();G.st=maxSt();tpRest()};
 /* mana returns slowly in a fight and fast outside one. Stamina returns fast, but only when you stop attacking. */
 const powerStep=dt=>{addMp(maxMp()*(time-max(foughtAt,hurtAt)<4?.018:.13)*dt);if(hero.act&&hero.act.n!=='roll'||hero.dash||hero.leap)struckAt=time;else if(time-struckAt>.8)addSt(maxSt()*.24*dt)};
 const paintPower=()=>{$('mpb').style.width=clamp(G.mp/maxMp()*100,0,100)+'%';$('stb').style.width=clamp(G.st/maxSt()*100,0,100)+'%';for(let i=0;i<4&&!tmL;i++){const s=SKILLS[G.skills[i][0]];$('s'+i).classList.toggle('dry',!!s&&!canPay(s))}};
