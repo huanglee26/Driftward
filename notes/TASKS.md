@@ -7,7 +7,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 1. Try it on a real phone: smoothness (night is the heaviest to draw), stick, button reach, text size.
 2. Names overlap when people and monsters stand together.
 3. Weapon balance on a real phone: see the fight times in HANDOVER section 4.
-4. Nine monsters have no lore in Wake Me There either: thornhog, mossling, venomwasp, duneskink, emberfox, ironbeetle, windkite, frostfang, stormhawk.
+4. The Ma Da of Vietnam is the ghost of someone who drowned, but its picture is a horse. The text now says so (`describe.js`); a new picture is the owner's call.
 
 
 ## Bring over, in this order
@@ -28,6 +28,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. **Done:** parry, difficulty, the game without a screen, co-op on a private server with party loot and guilds. **Next:** a first evening with real phones and a real line; the arena against computer players, then online with the rules on the server; public servers with accounts
 
 ## Done
+- Player-facing text, part 3: tales for every monster and item, skills and effects in plain words (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Player-facing text, part 2: a voice for each job, clear missions and lessons, old tales in two steps (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Player-facing text, part 1: a backstory for each class, replies shown, mistakes in talk, skill labels (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Parry, difficulty that follows, several heroes, co-op for 2 to 50 on a private server, parties, guilds (Claude, Vibecoding chat, 29 Dec 2026)

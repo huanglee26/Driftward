@@ -54,6 +54,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/people.js` | Ages, the hero growing up by rank, what townsfolk say (`pe`) |
 | `game/lives.js` | The lives of townsfolk: looks, peoples, traits, jobs, what they do all day, health, defence, healers, raids (names start with `nl`) |
 | `game/voices.js` | How people speak: greetings by job, how each asks for help, old tales in two steps (names start with `vo`) |
+| `game/describe.js` | What things are: tales of monsters (`DCMON`), one line for each plain item (`DCITEM`), and `dcSay`, which rewords skill texts and never changes a number (names start with `dc`) |
 | `game/bonds.js` | Talking to townsfolk: scenes with replies, friendship, memory, prices, rumours and lessons (names start with `bd`) |
 | `game/chatter.js` | Street talk in speech bubbles while the hero walks (names start with `cb`) |
 | `game/dusk.js` | Lanterns along the roads, and what the night does to enemies (names start with `dk`) |
@@ -339,6 +340,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 - 29 Dec 2026, Claude (Vibecoding chat): in co-op, marked ground now stays where it was aimed for the other players too. Two tests that failed by chance (street talk, smithy price) are steady.
+- 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: every monster and item has a tale, and skills and weapon effects are written in plain words (`describe.js`). `data.js` and `skilldata.js` are generated, so new words go in `describe.js`. A new monster or plain item needs a line there, or `smoke.py` fails. The words "Buff", "Debuff" no longer stand in front of effects.
 - 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: a voice for each job, missions and 59 lessons in plain words, 30 old tales with the story behind them (`voices.js`).
 - 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: twenty backstories (`opening.js`), the hero's reply stays above the answer, plurals and names in talk, skills name their cooldown and strength.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: the parry, difficulty that follows the player, the game without a screen, and playing together on a private server with parties, shared loot and guilds (`parry.js`, `mettle.js`, `net.js`, `server/`, `tests/coop.py`).

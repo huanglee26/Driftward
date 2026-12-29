@@ -7,7 +7,7 @@
    kind: how it hits (wpKind). brk: extra stagger. The owner's wish (27 Dec): every weapon has a basic attack of its own. */
 const WT={
  sword:{n:'Sword',kind:'slash',t:'Fast, wide slashes',hits:[{d:.27,h:.09,r:30,c:-.1,m:.92,kb:40},{d:.27,h:.09,r:30,c:-.1,m:.92,kb:40},{d:.4,h:.14,r:35,c:-.45,m:1.35,kb:125}]},
- axe:{n:'Axe',kind:'slash',t:'Heavy chops. +35% damage below 40% HP',brk:1,exec:.35,hits:[{d:.6,h:.27,r:32,c:0,m:1.8,kb:120},{d:.72,h:.32,r:36,c:-1,m:2.4,kb:160}]},
+ axe:{n:'Axe',kind:'slash',t:'Heavy chops. +35% damage to enemies below 40% HP',brk:1,exec:.35,hits:[{d:.6,h:.27,r:32,c:0,m:1.8,kb:120},{d:.72,h:.32,r:36,c:-1,m:2.4,kb:160}]},
  spear:{n:'Polearm',kind:'thrust',t:'Long thrusts through every enemy in line. +20% at the tip',tip:.2,hits:[{d:.33,h:.12,r:52,c:.88,m:.95,kb:45},{d:.33,h:.12,r:52,c:.88,m:.95,kb:45},{d:.48,h:.19,r:62,c:.9,m:1.5,kb:120}]},
  dagger:{n:'Daggers',kind:'twin',t:'Every stab hits twice and may cause bleeding. Ailments land more often',crit:.12,deb:1,hits:[{d:.2,h:.06,r:23,c:.3,m:.28,kb:14},{d:.2,h:.06,r:23,c:.3,m:.28,kb:14},{d:.2,h:.06,r:23,c:.3,m:.28,kb:14},{d:.34,h:.1,r:27,c:.1,m:.55,kb:70}]},
  bow:{n:'Bow',kind:'bow',t:'Tap to shoot. Hold for a wide volley, hold and drag for arrows in a line',far:170,v:350,hits:[{d:.46,h:.2,r:0,c:1,m:1.05,kb:40}]},

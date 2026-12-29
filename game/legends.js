@@ -122,31 +122,31 @@ const LGBASE={sword:[40,0,.3],axe:[40,0,.25],spear:[39,0,.25],dagger:[36,0,.1],b
 
 /* ---------- the effects ---------- [kind, what the player reads, what happens to the hero (h), the monster (f)] */
 const LGDO={
- might:['buff','+25% damage for 5 s',()=>{hero.might=max(hero.mightT>0?hero.might:1,1.25);hero.mightT=max(hero.mightT||0,5)}],
- haste:['buff','faster attacks and steps for 4 s',()=>{hero.haste=max(hero.haste||0,4)}],
- ward:['buff','a ward that takes 12% of your HP in damage',()=>{hero.ward=max(hero.wardT>0?hero.ward:0,maxHp()*.12);hero.wardT=max(hero.wardT||0,8)}],
- guard:['buff','25% less damage taken for 5 s',()=>{hero.lgGuard=time+5}],
- edge:['buff','your next hit is a sure critical',()=>{hero.edge=max(hero.edge||0,2.5)}],
- mana:['buff','6% of your mana back',()=>addMp(maxMp()*.06)],
- heal:['heal','heals you for 2.5% HP',()=>lgHeal(.025)],
- regen:['heal','heals you for 6% HP over 5 s',()=>{hero.lgRegen=5}],
- bite:['heal','heals you for half of the damage, up to 4% HP',(f,m,d)=>lgHeal(min(.04,d*.5/maxHp()))],
- revive:['heal','you stand up again with 30% HP, once every 60 s',()=>{}],
- slow:['debuff','slows',f=>ail(f,'slow',1)],freeze:['debuff','turns to ice',f=>ail(f,'freeze',1,1.3)],stun:['debuff','stuns',f=>ail(f,'stun',1,1)],
- sleep:['debuff','puts to sleep',f=>ail(f,'sleep',1,3)],sleep2:['debuff','puts everyone around the target to sleep',f=>{for(const q of lgNear(f,46))ail(q,'sleep',1,2.5)}],
- blind:['debuff','blinds',f=>ail(f,'blind',1)],silence:['debuff','silences',f=>ail(f,'silence',1)],charm:['debuff','charms, so it fights the others',f=>ail(f,'charm',1,3.5)],
- mark:['debuff','marks: it takes 30% more damage for 4 s',f=>{f.mark=max(f.mark||0,4)}],
+ might:['buff','you deal 25% more damage for 5 seconds',()=>{hero.might=max(hero.mightT>0?hero.might:1,1.25);hero.mightT=max(hero.mightT||0,5)}],
+ haste:['buff','you attack and move faster for 4 seconds',()=>{hero.haste=max(hero.haste||0,4)}],
+ ward:['buff','a ward absorbs damage up to 12% of your HP',()=>{hero.ward=max(hero.wardT>0?hero.ward:0,maxHp()*.12);hero.wardT=max(hero.wardT||0,8)}],
+ guard:['buff','you take 25% less damage for 5 seconds',()=>{hero.lgGuard=time+5}],
+ edge:['buff','your next hit is certain to be critical',()=>{hero.edge=max(hero.edge||0,2.5)}],
+ mana:['buff','you get back 6% of your mana',()=>addMp(maxMp()*.06)],
+ heal:['heal','you heal 2.5% of your HP',()=>lgHeal(.025)],
+ regen:['heal','you heal 6% of your HP over 5 seconds',()=>{hero.lgRegen=5}],
+ bite:['heal','you heal half of the damage, up to 4% of your HP',(f,m,d)=>lgHeal(min(.04,d*.5/maxHp()))],
+ revive:['heal','you stand up again with 30% HP, once every 60 seconds',()=>{}],
+ slow:['debuff','slows the enemy',f=>ail(f,'slow',1)],freeze:['debuff','freezes the enemy',f=>ail(f,'freeze',1,1.3)],stun:['debuff','stuns the enemy',f=>ail(f,'stun',1,1)],
+ sleep:['debuff','puts the enemy to sleep',f=>ail(f,'sleep',1,3)],sleep2:['debuff','puts the enemy to sleep, and everyone around it',f=>{for(const q of lgNear(f,46))ail(q,'sleep',1,2.5)}],
+ blind:['debuff','blinds the enemy',f=>ail(f,'blind',1)],silence:['debuff','silences the enemy',f=>ail(f,'silence',1)],charm:['debuff','charms the enemy, so that it fights the others',f=>ail(f,'charm',1,3.5)],
+ mark:['debuff','marks the enemy, which takes 30% more damage for 4 seconds',f=>{f.mark=max(f.mark||0,4)}],
  sunder:['debuff','strikes the shield with great force',f=>chipShield(f,maxShield(f.m)*.14)],
  fear:['debuff','drives enemies back and stops their attack',f=>{for(const q of lgNear(f,46)){const x=q.x-hero.x,y=q.y-hero.y,d=hypot(x,y)||1,k=q.m.tier>3?.4:1;q.kx=x/d*210*k;q.ky=y/d*210*k;if(q.wind>0&&q.m.area!=='boss'){q.wind=0;q.cd=max(q.cd,.8);zones=zones.filter(z=>z.s!==q)}}}],
- burn:['dot','burns',(f,m)=>ail(f,'burn',max(1.2,m*1.3))],poison:['dot','poisons',(f,m)=>ail(f,'poison',max(1.3,m*1.4))],bleed:['dot','causes bleeding',(f,m)=>ail(f,'bleed',max(1.3,m*1.4))],
- curse:['dot','curses: dark damage that hurts more the weaker the target is',(f,m)=>ail(f,'curse',max(1.3,m*1.4))],
+ burn:['dot','sets the enemy on fire',(f,m)=>ail(f,'burn',max(1.2,m*1.3))],poison:['dot','poisons the enemy',(f,m)=>ail(f,'poison',max(1.3,m*1.4))],bleed:['dot','makes the enemy bleed',(f,m)=>ail(f,'bleed',max(1.3,m*1.4))],
+ curse:['dot','curses the enemy, and the weaker it gets, the more that hurts',(f,m)=>ail(f,'curse',max(1.3,m*1.4))],
  swarm:['dot','hornets sting up to three enemies',(f,m)=>{for(const q of lgNear(f,80).slice(0,3)){ail(q,'poison',max(1,m));fx.push({k:'zap',x:f.x,y:f.y-10,x1:q.x,y1:q.y-8,t:0,l:.25,c:['#fff6d0','#ffb84a','#8a5a24'],s:floor(random()*999)})}}],
- pool:['dot','sets the ground on fire for 3 s',f=>{lgPools.push({x:f.x,y:f.y,t:0,n:.3});if(lgPools.length>5)lgPools.shift()}]};
-const LGWHEN={nth:n=>'Every '+n+(n===3?'rd':'th')+' hit',chance:n=>n+'% of hits',crit:()=>'Critical hits',kill:()=>'Each kill',roll:()=>'The first hit after a roll',swap:()=>'The first hit after a weapon swap',low:()=>'Hits while you are below 40% HP',hurt:()=>'When you are hurt',fall:()=>'When you would fall'};
+ pool:['dot','sets the ground on fire for 3 seconds',f=>{lgPools.push({x:f.x,y:f.y,t:0,n:.3});if(lgPools.length>5)lgPools.shift()}]};
+const LGWHEN={nth:n=>'Every '+n+(n===3?'rd':'th')+' hit',chance:n=>'On '+n+'% of your hits',crit:()=>'Every critical hit',kill:()=>'Whenever you defeat an enemy',roll:()=>'The first hit after a roll',swap:()=>'The first hit after you switch weapons',low:()=>'Every hit while you are below 40% HP',hurt:()=>'When you are hurt',fall:()=>'When you would fall'};
 const lgOf=W=>WEAP[W.base]?.lg;
 const lgRead=e=>{const[w,k]=e.split(':'),m=w.match(/^([a-z]+)(\d*)$/);return{on:m[1],n:+m[2]||0,k,do:LGDO[k],kind:LGDO[k][0]}};
 const LGKIND={buff:'Buff',debuff:'Debuff',dot:'Damage over time',heal:'Healing'};
-const lgText=e=>LGKIND[e.kind]+'. '+LGWHEN[e.on](e.n)+': '+LGDO[e.k][1];
+const lgText=e=>LGWHEN[e.on](e.n)+': '+LGDO[e.k][1];
 
 for(const r of LGROWS)if(r[1]){const[id,type,reg,name,tale,elem,eff,mod,shape,col]=r,b=LGBASE[type];
   WEAP[id]={id,base:id,name,type,atk:b[0],mag:b[1],elem,price:0,rar:4};WSTALE[id]=['lg',tale];WMOD[id]={...mod,dmg:(mod.dmg||0)+b[2]};WPCOL[id]=col;if(WPART[shape])WPART[id]=WPART[shape];else if(shape)WPSHAPE[id]=shape;LGOLD[id]=[reg,eff];
