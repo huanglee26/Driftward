@@ -65,7 +65,7 @@ const nlMemo=new Map(),nlWho=(t,n)=>{const k=t.i+':'+n;let q=nlMemo.get(k);if(q)
   const tr=h()<.55?NLRACE[race][3]:pk(Object.keys(NLTR)),name=NLNAME[reg][floor(H(t.i,0,2520)*7+n*5+floor(n/5))%NLNAME[reg].length];
   q={key:k,age,id:id==='villager'?s.outfit==='dress'?'villager_f':'villager_m':id,job:id,race,trait:tr,name,look:ctLook(s,'n'+k)};trim(nlMemo,500);nlMemo.set(k,q);return q};
 const nlCount=t=>t.size>=5?40:t.size>=3?26:t.size>=1?16:9;
-const nlKind=o=>o.tl?TL[o.tl].role:o.job==='merchant'&&o.age==='adult'?MKT[mkTrade(o)][0]+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.':o.f?.name?o.f.job[0].toUpperCase()+o.f.job.slice(1):(o.age==='child'?'Child':o.age==='teen'?'Young '+NLJOB[o.job][0].toLowerCase():o.age==='elder'&&o.job!=='elder'?'Old '+NLJOB[o.job][0].toLowerCase():NLJOB[o.job][0])+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.';
+const nlKind=o=>o.tl?TL[o.tl].role:o.nb?NB[o.nb].role:o.job==='merchant'&&o.age==='adult'?MKT[mkTrade(o)][0]+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.':o.f?.name?o.f.job[0].toUpperCase()+o.f.job.slice(1):(o.age==='child'?'Child':o.age==='teen'?'Young '+NLJOB[o.job][0].toLowerCase():o.age==='elder'&&o.job!=='elder'?'Old '+NLJOB[o.job][0].toLowerCase():NLJOB[o.job][0])+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.';
 
 /* ---------- health ---------- grows with the hero, so that nobody becomes glass */
 const nlFull=o=>round(100*(1+.14*(LV-1))*({fight:1.6,bow:1.15,arms:1.1,spy:1.1}[NLJOB[o.job][1]]||.85)*({child:.7,teen:.8,elder:.65}[o.age]||1)*(o.trait==='tough'?1.4:1));
@@ -73,7 +73,7 @@ const nlLive=o=>o.vil&&!o.dead&&!o.home&&o.hp>0,nlSpeed=o=>peSize(o)[2]*(o.trait
 const nlHurt=(o,s,mul=1)=>{s=s.foe||s;if(!nlLive(o)||s.fake||time<(o.safe||0))return;o.safe=time+.5;if(o.trait==='lucky'&&random()<.3||o.hid>0){fx.push({k:'num',x:o.x,y:o.y-20,t:0,l:.6,n:'Miss',c:'#cbbfe0'});return}
   const n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*dkMight(s)*(isBoss(s.m)?1.4:.8)*max(.4,min(2,1+.04*(s.lv-LV)))));o.hp-=n;o.flT=.16;o.hurtAt=time;fx.push({k:'num',x:o.x+random()*8-4,y:o.y-16,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,5,'#fff1cf',30,20);
   /* people with a story of their own are beaten, never lost */
-  if(o.hp<=0&&(o.f?.name||o.tl)){o.hp=round(nlFull(o)*.2);o.safe=time+7;o.say=['!',1.5];return}
+  if(o.hp<=0&&(o.f?.name||o.tl||o.nb)){o.hp=round(nlFull(o)*.2);o.safe=time+7;o.say=['!',1.5];return}
   /* the young are never killed: hurt, they run home */
   if((o.age==='child'||o.age==='teen')&&!o.f?.name){if(o.hp<=nlFull(o)*.4)nlHome(o);return}
   if(o.hp<=0){o.hp=0;o.dead=time;o.nlp=null;o.at=null;o.act=null;o.moving=false;o.vx=o.vy=0;o.fall=0;puff(o.x,o.y-4,12,'#cbbfe0',30,30);if(nlTalkTo===o)nlTalkTo=null}};
@@ -214,7 +214,7 @@ const nlDraw=o=>{if(o.home)return;if(o.dead){const u=o.fall||1;peAt(o,()=>{shade
   peAt(o,()=>{shade(SH.s,o.x,o.y,.3);if(o.hid>0)ctx.globalAlpha=.4;compose(o);const back=o.dir===1;if(back)nlTool(o);spr(hc,o.x-24,o.y-40);if(o.flT>0){ctx.globalAlpha=.5;ctx.globalCompositeOperation='lighter';spr(hc,o.x-24,o.y-40);ctx.globalCompositeOperation='source-over'}if(!back)nlTool(o);ctx.globalAlpha=1})};
 /* over their heads: health when hurt or in danger, a bubble, the name when close */
 const nlOver=()=>{for(const o of folk)if(o.vil&&!o.home){const h=34*peSize(o)[1]+(o.look.s.hat?3:0),d=hypot(o.x-hero.x,o.y-hero.y);if(o.dead)continue;if(o.hp<nlFull(o)*.995||o.foe&&d<130){const w=16,p=clamp(o.hp/nlFull(o),0,1),x=o.x-w/2,y=o.y-h-3;ctx.fillStyle='#231c3a';ctx.fillRect(X(x-1),Y(y-1),(w+2)*K,4*K);ctx.fillStyle='#4a3f66';ctx.fillRect(X(x),Y(y),w*K,2*K);ctx.fillStyle=p<.35?'#ff7a5c':'#8ae07a';ctx.fillRect(X(x),Y(y),max(1,round(w*p))*K,2*K)}
-    else if(d<26&&!o.tl&&!o.f?.name&&!o.say&&cbNow?.who!==o)label(o.name,o.x,o.y-h-1,7.5,'#fff6e0');
+    else if(d<26&&!o.tl&&!o.nb&&!o.f?.name&&!o.say&&cbNow?.who!==o)label(o.name,o.x,o.y-h-1,7.5,'#fff6e0');
     if(o.say&&cbNow?.who!==o){const[t]=o.say,x=round(o.x+3),y=round(o.y-h-9);ctx.fillStyle='#231c3a';ctx.fillRect(X(x-1),Y(y-1),9*K,9*K);ctx.fillRect(X(x+1),Y(y+8),3*K,2*K);ctx.fillStyle='#fffaf0';ctx.fillRect(X(x),Y(y),7*K,7*K);ctx.fillRect(X(x+2),Y(y+7),K,2*K);ctx.font=`700 ${round(7*K)}px "Jersey 15",ui-monospace,monospace`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=t==='!'?'#d9403a':t==='♥'?'#e0507a':'#3a2e54';ctx.fillText(t,X(x+3.5),Y(y+6))}}
   for(const a of nlArrows){const k=min(1,a.t*(1/max(.12,hypot(a.f.x-a.x,a.f.y-a.y)/260))),x=a.x+(a.f.x-a.x)*k,y=a.y+(a.f.y-8-a.y)*k;line(x,y,x-(a.f.x-a.x)*.05,y-(a.f.y-a.y)*.05,2,a.c)}};
 
@@ -232,7 +232,7 @@ const nlRaid=(t,n=2+min(3,t.size>>1))=>{const a=random()*TAU,far=hypot(VW,VH)*.4
 const nlFind=(t,part)=>{for(let n=0;n<nlCount(t);n++){const w=nlWho(t,n);if(NLJOB[w.job][1]===part&&w.age==='adult'&&!folk.some(o=>o.key===w.key))return n}return 0};
 const nlPut=(t,n,x,y)=>{const w=nlWho(t,n);if(folk.some(o=>o.key===w.key))return null;const o=actor({vil:1,...w,f:{id:''},x,y,hx:x,hy:y,t:0,mode:0,walk:0,slot:n});folk.push(o);return o};
 /* people come into view from the streets around, those a town cannot do without first. Fewer at night */
-const nlPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,60);if(!n)return;const t=n.t,night=isNight(),want=round((t.size>=5?11:t.size>=3?8:t.size>=1?6:4)*(night?.5:1)),R=nlCount(t);let c=0;for(const f of folk)if(f.vil&&!f.wf&&!f.tl)c++;
+const nlPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,60);if(!n)return;const t=n.t,night=isNight(),want=round((t.size>=5?11:t.size>=3?8:t.size>=1?6:4)*(night?.5:1)),R=nlCount(t);let c=0;for(const f of folk)if(f.vil&&!f.wf&&!f.tl&&!f.nb)c++;
   for(let k=0;k<4&&c<want;k++){const a=random()*TAU,r=stock.on?30+random()*150:far*(.72+random()*.2),x=round(hero.x+cos(a)*r),y=round(hero.y+sin(a)*r);if(!PEP[cityPart(t,townQ(t,x,y),x,y)]&&townQ(t,x,y)>.5||townQ(t,x,y)>1||!nlFree(x,y))continue;let s=NLBASIC.findIndex((j,i)=>i<3&&!folk.some(f=>f.vil&&!f.wf&&f.job===j));if(s<0&&!night&&random()<.4)s=mkSlots(t).find(n=>!folk.some(f=>f.key===t.i+':'+n))??-1;if(s<0||c<2&&random()<.5)s=floor(random()*R);const w=nlWho(t,s);if(night&&(w.age==='child'||w.age==='elder'&&random()<.7))continue;if(nlPut(t,s,x,y))c++}};
 const nlTick=dt=>{nlArrows=nlArrows.filter(a=>{a.t+=dt;if(a.f.hp<=0)return false;if(a.t<max(.12,hypot(a.f.x-a.x,a.f.y-a.y)/260))return true;nlHit(a.o,a.f,a.p,a.el);return false})};
 const nlShift=o=>{for(const q of folk){if(q.mind&&q.mind.x!==undefined)q.mind.x+=o;if(q.at)q.at.x+=o}for(const a of nlArrows)a.x+=o};

@@ -151,7 +151,7 @@ const openChest=c=>{if(c.loose){hdOpen(c);return}if(c.dn){dnOpen(c);return}if(!c
 /* ---------- spawning ---------- */
 const addSpot=(o,far)=>hypot(o.x-cam.x,o.y-cam.y)<far;
 const populate=()=>{const far=hypot(VW,VH)*.95;ntLeave(far);foes=foes.filter(s=>addSpot(s,far)&&!(s.hp<=0&&s.dead<=0)&&(!s.gone||slHeld(s)));fish=fish.filter(f=>addSpot(f.p[0],far));striders=striders.filter(s=>addSpot(s,far));folk=folk.filter(f=>addSpot(f,far*1.3));
-  if(dn){dnPopulate();return}if(hero.fly)return;wlPopulate(far);nlPopulate(far);tlPopulate();wfPopulate(far);fnPopulate(far);
+  if(dn){dnPopulate();return}if(hero.fly)return;wlPopulate(far);nlPopulate(far);tlPopulate();nbPopulate();wfPopulate(far);fnPopulate(far);
   if(foes.length<dkMany()+2*dyPeers&&random()<dkOften()){const[x,y]=nearView(.95);trySpawn(x,y)}
   if(fish.length<7){const x=cam.x+(random()-.5)*VW*1.5,y=cam.y+(random()-.5)*VH*1.5;if(height(x,y)<cfg.sea-.05)addFish(x,y)}
   if(!striders.length&&random()<.02){const[x,y]=nearView(1.1);if(!blocked(x,y,12)&&height(x,y)>cfg.sea+.04&&zoneOf(x,y)==='wild')addStrider(x,y)}
