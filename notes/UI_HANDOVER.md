@@ -49,7 +49,7 @@ Markup and styles are in `game/index.html`; what fills them is in the scripts. `
 | Friends: join a server, party, guild, chat | `#netSheet`, `#netBox`; `#bNet` in the menu while connected; Setup, "Friends on a private server" | `ntPanel` in `net.js` |
 | Party frames and invitations | `#netHud` (under the minimap), `.ntp`, `.nta` | `ntHud` in `net.js` |
 
-Style now: ink `#231c3a`, paper `#fff6e0`, coral `#ff7a59`, sea `#2f8fa8`; headings Pixelify Sans, text DM Sans; 3 px ink borders, 6 px corners.
+Style before 29 Dec evening (see section 9 for today's): ink `#231c3a`, paper `#fff6e0`, coral `#ff7a59`, sea `#2f8fa8`; headings Pixelify Sans, text DM Sans; 3 px ink borders, 6 px corners.
 One art pixel is `K` screen pixels. Icons are 24 by 24 points shown at 48 px (`iconOf`, `ikBook`, `ikGood`, `ikMat` in `icons.js`; `.ik`).
 Skill colours: `skCols`. Rarity names: `RARITY`. Portraits: `hrPaint`, `slFace`. Reuse these; do not draw second versions.
 
@@ -72,7 +72,7 @@ The game is meant to be played online: public servers, and private servers for f
 4. Friends list, server choice, quick phrases, connection state; the world does not stop while a menu is open.
 Solo play must stay complete and uncluttered: show the parts for several players only when there are several.
 
-## 6. Where the UI is weak today (my view, a starting list, not a verdict)
+## 6. Where the UI was weak before the new look (my view, a starting list, not a verdict)
 1. The Hero page is one long column: stories, missions, stats, training and party share it. Perhaps tabs, as on Gear.
 2. The open menu is eight buttons high and covers the right side of the world.
 3. The health bar has no number and is small and far from the thumbs; low health is easy to miss in a fight.
@@ -101,3 +101,15 @@ owner's yes before anything is built: the new dark palette (today: light paper),
 - `localStorage` key `windmere-2`: old saves must load. `G.fold` remembers what is folded.
 - Drawing costs time: the canvas takes 8 to 17 ms a frame on the test machine and most at night. Keep HTML over the canvas light, no blur.
 - This repo is public. Kenney's UI packs are CC0 and may be used; other packs in the project files may not go into the repo unless their licence allows it. Never Wake Me There's private art.
+
+## 9. The new look (UI chat, 29 Dec 2026)
+- **Colours:** use the variables at the top of `ux.css`, never a plain colour, or the light look breaks. `:root.uxlight` holds the light values, `UXF` in `ux.js` the frames of both. `cfg.uxtheme` is `dark` (default), `light` or `auto`.
+- **Fonts:** Jersey 15 (names, numbers) and DM Sans, inside `uxfont.css`; licences in `game/OFL.txt`. Pixelify Sans is gone: its 5 reads as S. Text drawn on the canvas uses "Jersey 15".
+- **Action buttons** are arcs on two rings (`UXARC`): inner Roll and Parry, the changing button, Swap; outer the four skills. Ids and gestures as before. Nothing may touch: `tests/smoke.py` measures the true shapes.
+- **Pages:** `UXTAB` lists the tabs. `#bMenu` opens the last page; it no longer folds anything. In tests use `page('bHero')` and `#uxShut`.
+- **A new part on the Hero page:** make it with `bgFold('hero yourkey', ...)`, then add the key to `UXHK` in `ux.js` to choose its tab. Without that it lands in About.
+- **Gear:** what is in use comes first, the bag below (`bgList`). A flat label (`.bgtag`) says where a thing is; a raised button says what it does. Never one control for both.
+- **Friends:** a tab of its own while connected, else reached through Settings. `#netHud` stands under the minimap, beside it in landscape; messages need not move for it, so `--pty` is unused.
+- **Talk:** room for 255 letters and three replies from 360 x 640 up, and in landscape from 640 x 360.
+- `server/headless.js` leaves `ux.js` out: it needs a real page.
+- A new panel must be looked at in both looks; add it to `tests/text_sweep.py`.
