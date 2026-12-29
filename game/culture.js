@@ -20,6 +20,8 @@ const CUM={
  // tiles in ribs that run down the slope, as in East Asia
  rib:p=>(top,x,y,z,hi,t,e,q)=>wlP(p,q.rim?.95:t+(mod(q.side?y:x,3)===0?-.2:0)),
  thatch:p=>(top,x,y,z,hi,t,e,q)=>wlP(p,t+(noise(x/1.7,(y+q.lv)/6,2111)*.45)+(mod(floor(q.lv),7)===0?-.16:0)),
+ // leaves in soft clumps
+ leaf:p=>(top,x,y,z,hi,t)=>wlP(p,t-.04+noise(x/3.2,(y-z)/2.8,2118)*.42+((x*7+(y-z)*5)%11===0?.14:0)),
  wood:p=>(top,x,y,z,hi,t)=>wlP(p,t+(mod(x,4)===0?-.18:0)+(H(x>>2,1,2112)-.5)*.1),
  log:p=>(top,x,y,z,hi,t)=>wlP(p,top?t:t+(mod(z,4)===0?-.24:mod(z,4)===3?.12:0)),
  mud:p=>(top,x,y,z,hi,t)=>wlP(p,t+noise(x/7,(y+z)/6,2113)*.22),
@@ -34,7 +36,9 @@ const CUM={
  mosaic:(p,q)=>(top,x,y,z,hi,t)=>top?wlP(p,t):mod(x+z,6)===0||mod(x-z,6)===0?wlP(q,t+.15):wlP(p,t+(mod(x*z,3)===0?.08:0))};
 
 /* ---------- solids ---------- */
-const cuBuild=(W,D,hm,make)=>{W=round(W);D=round(D);hm=round(hm);const S=[],cells=Array.from({length:W*D},()=>[]);
+/* cuWork builds in small steps (it yields between them), cuBuild at once */
+const cuBuild=(...a)=>{const g=cuWork(...a);let r;do r=g.next();while(!r.done);return r.value};
+function*cuWork(W,D,hm,make){W=round(W);D=round(D);hm=round(hm);const S=[],cells=Array.from({length:W*D},()=>[]);
  const B={W,D,hm,add(o){o.id=S.length+1;S.push(o);const x0=max(0,floor(o.x)),y0=max(0,floor(o.y)),x1=min(W,Math.ceil(o.x+o.w)),y1=min(D,Math.ceil(o.y+o.d));for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=o.at(x+.5,y+.5);if(v&&v[1]>v[0]){cells[y*W+x].push([v[0],v[1],o]);(o.g??=new Map()).set(y*W+x,v)}}return o},
   /* cr: battlements of that width; bat: how far the foot spreads */
   box(x,y,w,d,z,h,m,o={}){const b=o.bat||0,c=o.cr||0;return B.add({x,y,w,d,m,dec:o.dec,fl:1,bt:b?y+d-b-1:0,at:(X,Y)=>{const u=min(X-x,x+w-X),v=min(Y-y,y+d-Y),e=min(u,v);let t=z+h;if(b&&e<b)t=z+h*Math.pow(max(.03,e/b),1.0);if(c&&e<b+2&&e>=b)t+=mod(floor((u<v?Y-y:X-x-b)/c),2)?0:o.ch||3;return[z,t]}})},
@@ -52,9 +56,9 @@ const cuBuild=(W,D,hm,make)=>{W=round(W);D=round(D);hm=round(hm);const S=[],cell
   pole(x,y,z,h,p=CUC.gold,w=1){return B.add({x,y,w,d:1,thin:1,m:CUM.plain(p),at:()=>[z,z+h]})},
   /* a cloth on a pole */
   flag(x,y,z,h,p,o={}){B.pole(x,y,z,h,CUC.brown);const l=o.l||7,q=o.h||5;return B.add({x:x+1,y,w:l,d:1,thin:1,m:(top,X,Y,Z,hi,t)=>wlP(p,.75-(mod(X-x,4)>1?.2:0)),at:X=>[z+h-q-(X-x>l-2?-1:0),z+h-(X-x>l-1?1:0)]})}};
- make(B);
+ make(B);yield;
  const w2=W+2,h2=D+hm+2,[c,g]=cv(w2,h2),im=g.createImageData(w2,h2),px=im.data,ID=new Int16Array(w2*h2),DP=new Int16Array(w2*h2),topAt=(o,x,y)=>x<0||x>=W?null:o.g.get(y*W+x)||null,hit=(x,y,z)=>{if(x<0||y<0||x>=W||y>=D)return 0;for(const s of cells[y*W+x])if(!s[2].thin&&s[0]<=z&&s[1]>z)return 1;return 0};
- for(let y=0;y<D;y++)for(let x=0;x<W;x++)for(const[z0,z1,o]of cells[y*W+x]){const L=topAt(o,x-1,y),R=topAt(o,x+1,y),F=topAt(o,x,y+1),K_=topAt(o,x,y-1),gx=clamp(((R?R[1]:z1)-(L?L[1]:z1))/((R&&L)?2:1),-3,3),gy=F&&K_?clamp((F[1]-K_[1])/2,-3,3):0,side=abs(gx)>abs(gy),n0=o.R?clamp((x+.5-o.cx)/o.R,-1,1):0;
+ for(let y=0;y<D;y++){yield;for(let x=0;x<W;x++)for(const[z0,z1,o]of cells[y*W+x]){const L=topAt(o,x-1,y),R=topAt(o,x+1,y),F=topAt(o,x,y+1),K_=topAt(o,x,y-1),gx=clamp(((R?R[1]:z1)-(L?L[1]:z1))/((R&&L)?2:1),-3,3),gy=F&&K_?clamp((F[1]-K_[1])/2,-3,3):0,side=abs(gx)>abs(gy),n0=o.R?clamp((x+.5-o.cx)/o.R,-1,1):0;
    for(let z=max(0,floor(z0));z<z1;z++){const top=z1-z<=1,Y=y+hm-z;if(Y<0||Y>=h2-2)continue;let t,e=z1-z;const q={lv:o.base!==undefined?z1-e+1-o.base:0,side,rim:o.roof&&!o.dome&&(!F||z-z0<1&&!F)};
      if(o.roof&&!(o.wall&&!top&&!F&&e>2.6)){t=o.dome?.64-n0*.34+(z-z0>0?(z-o.base)/o.dome-.45:0)*.34:.58+(side?clamp(gx,-1,1)*.24:gy>0?.16:0)-(!F&&e<2?.0:0);if(o.R&&!o.dome)t=.62-n0*.38}
      else if(top){t=.78+(o.fl?0:gx*.1)}else{t=.54-n0*.3+(o.fl&&!o.R?(!L?.14:!R?-.14:0):0);if(o.fl&&L&&R===null)t-=.06}
@@ -63,7 +67,8 @@ const cuBuild=(W,D,hm,make)=>{W=round(W);D=round(D);hm=round(hm);const S=[],cell
      let sh=0;if(!o.thin){for(let k=2;k<15&&!sh;k+=2)if(hit(x-k,top||o.roof?y-(k>>2):y+1+(k>>3),z+k*.8+1))sh=1;if(!top&&!o.roof)for(let k=1;k<4&&!sh;k++)for(const s of y+k<D?cells[(y+k)*W+x]:[])if(s[0]>z&&s[0]<z+5&&!s[2].thin)sh=1}
      let v=null;if(o.dec&&(o.bt?y>=o.bt&&e>1.2:!top&&!F))for(const d of o.dec){const a=x+.5-d.x,b=z+.5-d.z;if(abs(a)<=d.w/2&&b>=0&&b<d.h){v=d.f(a,b,d,t);if(v)break}}
      if(!v)v=(o.wall&&!top&&!F&&e>2.6?o.wall:o.m)(top,x,y,z,z1,clamp(t-(sh?.2:0),0,.99),e,q);if(!v)continue;if(sh)v=[v[0]*.8,v[1]*.76,v[2]*.88];
-     const i=(Y+1)*w2+x+1,j=i*4;px[j]=v[0];px[j+1]=v[1];px[j+2]=v[2];px[j+3]=255;ID[i]=o.id;DP[i]=y}}
+     const i=(Y+1)*w2+x+1,j=i*4;px[j]=v[0];px[j+1]=v[1];px[j+2]=v[2];px[j+3]=255;ID[i]=o.id;DP[i]=y}}}
+ yield;
  // inner edges: what lies clearly behind gets a dark line where something nearer begins
  const O=rgb(INK),line=[];for(let Y=1;Y<h2-1;Y++)for(let x=1;x<w2-1;x++){const i=Y*w2+x;if(!ID[i])continue;for(const k of[1,-1,w2,-w2])if(ID[i+k]&&ID[i+k]!==ID[i]&&DP[i+k]-DP[i]>3){line.push(i*4);break}}
  for(const j of line){px[j]=px[j]*.3+O[0]*.7;px[j+1]=px[j+1]*.3+O[1]*.7;px[j+2]=px[j+2]*.3+O[2]*.7}
