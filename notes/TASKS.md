@@ -26,6 +26,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Street talk in speech bubbles (Claude, Vibecoding chat, 29 Dec 2026)
 - Townsfolk, step 2: replies, friendship, discounts, rumours and lessons (Claude, Vibecoding chat, 29 Dec 2026)
 - Townsfolk, step 1: living people (Claude, Vibecoding chat, 29 Dec 2026)
 - Balance pass: EXP pace, dungeons, trap rooms, joined skills (Claude, Vibecoding chat, 29 Dec 2026)

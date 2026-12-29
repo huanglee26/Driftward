@@ -7,7 +7,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=(rate,dt)=>1-exp(-rate*dt);
 // key: [label, min, max, step, default, unit]
 const FEEL={speed:['Walk speed',2,9,.1,5,' tiles/s'],start:['Start-up',4,40,1,16,'/s'],stop:['Stopping',6,50,1,26,'/s'],lead:['Camera lead',0,2.5,.1,.9,' tiles'],cam:['Camera ease',2,16,.5,7,'/s'],wind:['Wind',0,2,.1,1,'x']};
 const WORLD={sea:['Sea level',-.3,.25,.01,-.07,''],peak:['Mountains',0,1,.05,.5,''],wood:['Forest',0,2,.1,1,'x']};
-const cfg={mode:'earth',time:'auto',weather:true,seed:'windmere',x:null,y:null,fps30:false,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+const cfg={mode:'earth',time:'auto',weather:true,seed:'windmere',x:null,y:null,fps30:false,chat:true,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
 for(const g of[FEEL,WORLD])for(const k in g)cfg[k]=g[k][4];
 const KEY='windmere-2';
 const saved=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}return window.claude?.hot?.data||o||{}})();

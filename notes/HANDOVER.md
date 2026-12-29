@@ -24,7 +24,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, mob, mobs, mofolk, anim, people, lives, bonds, learn, powers, rpg, look, bag, minimap, pals, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, mob, mobs, mofolk, anim, people, lives, bonds, chatter, learn, powers, rpg, look, bag, minimap, pals, seal, tamer |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -50,6 +50,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/people.js` | Ages, the hero growing up by rank, what townsfolk say (`pe`) |
 | `game/lives.js` | The lives of townsfolk: looks, peoples, traits, jobs, what they do all day, health, defence, healers, raids (names start with `nl`) |
 | `game/bonds.js` | Talking to townsfolk: scenes with replies, friendship, memory, prices, rumours and lessons (names start with `bd`) |
+| `game/chatter.js` | Street talk in speech bubbles while the hero walks (names start with `cb`) |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
 | `game/arms.js` | Weapons: basic attacks per type, guns and ammunition, weapon modifiers, drawings (names start with `wp`) |
@@ -228,6 +229,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
   - *Friendship:* `G.bonds` -40 to 100, never shown as a number (keep it so). Up: kind words (+2 to +5; each trait likes one tone more), revived +8, healed +2, defended +4, mission +10, buying +3 every four hours, money given or lent. Down: rude replies, letting someone wait who came to talk (-1). `G.mem[key]` is what one person remembers (300 at most).
   - *Prices:* `bdPrice(o)` is the one place where every shop price gets its discount: the class tree's `shop` (40% at most), then friendship, 4% for each 10 points, 30% at most; 15% more when they are angry. Smithies follow the smith or merchant of the town who likes the hero best (`bdTrade`). Together never below 42% of the price, and things sell for 30%, so nobody can buy and sell for a profit. Keep that.
   - *Voice (the owner, 29 Dec: "the lines should feel natural, as citizens of this world"):* people talk about their own work, neighbours, the war that ended last winter (`LORE.md` section 3.5) and what they saw. Plain words, contractions, concrete things; most lines are not jokes, and children only say what a child would. Never a word of the screen (bar, button, level, rank). Use `{town}`, `{far}`, `{a beast}`, `{name}`, `{root}`: `bdFill` puts in what belongs to the region (`BDLAND`), so avoid snow, turnips or names from one land. Read new lines aloud from several cities before pushing.
+  - *Street talk (the owner, 29 Dec: random conversations in speech bubbles while you walk, about daily life, history and upcoming events):* `game/chatter.js`. `CBDUO` two people in turn, `CBSOLO` at work, `CBHERO` about the hero, `CBNEWS` and `CBFEST` what is coming. `cbNews` may only tell what is true: read it from the game (raid timer, `cbWx` weather ahead, the calendar, camps nearby). Seasonal creatures are only spoken of in their home region (`CBHOME`). One bubble at a time; none in fights, dungeons or behind a page; a switch in Setup (`cfg.chat`). Lines of 64 letters at most, in the voice below.
   - *Lessons:* `BDHINT`: job, level, the rumour, the meaning. Told only in talk, never on the play screen (the owner's rule: no warnings). When a rule of the game changes, change its lesson. Never add the owner's secrets, and never say which skills evolve with which.
   - *Day:* each job lists tasks; `nlNext` picks one, `NLDO` has its pose and tool, `NLPROP` what stands beside it. People with a mission or a bond walk up to the hero to talk (`nlTalkTo`) and give up after 14 s.
   - *Danger:* `nlRaid` every 4 to 10 minutes in a town; otherwise no wild monster appears inside (`nlSafe`). Only raiders and angry monsters go for people (`nlPrey`). Each job has a part: fight, arms, bow, cast, spy, heal, song, throw, run. Enemies beaten without the hero pay a quarter of the EXP (`nlTook`).
@@ -290,6 +292,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 6. Releases happen only when the owner says so.
 
 ## 9. Log (newest first)
+- 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: street talk in speech bubbles (`game/chatter.js`).
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: talking with replies, friendship, what people remember, discounts from friends, and 50 or so lessons told as rumours (`game/bonds.js`).
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: townsfolk with looks, peoples, traits, jobs, daily work, health, defence by job, healers and raids (`game/lives.js`); new hair, peoples, tails, skins and extras on the Look screen, with small bonuses for each people.
 

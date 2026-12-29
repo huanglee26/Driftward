@@ -203,6 +203,7 @@ const overlay=()=>{const d=darkness();if(d>0){ctx.globalCompositeOperation='mult
   for(const s of foes)if(s.hp>0&&!s.gone){const y=s.y-s.z-dpH(s.m)*(1+max(0,s.sq))-3,near=hypot(s.x-hero.x,s.y-hero.y)<92,slim=s.kin&&!s.fake&&!s.prop;if(slim){tpBar(s.x,y,14,s.hp/s.mhp,s.hp/s.mhp<.4?'#ffc14d':'#ff7a59');continue}label((near?s.m.name+' ':'')+'Lv '+s.lv,s.x,y-(s.mad?5:0),9,DANGER(s.lv));if(s.mad){const w=26;ctx.fillStyle='#231c3a';ctx.fillRect(X(s.x-w/2-1),Y(y-3),(w+2)*K,4*K);ctx.fillStyle=s.hp/s.mhp<.4?'#ffc14d':'#ff7a59';ctx.fillRect(X(s.x-w/2),Y(y-2),max(1,round(w*s.hp/s.mhp))*K,2*K);const bk=s.broke>0,p=bk?s.broke/(s.bmax||STAG.open):clamp(s.sh/(s.shm||maxShield(s.m)),0,1);ctx.fillStyle='#231c3a';ctx.fillRect(X(s.x-w/2-1),Y(y+1),(w+2)*K,3*K);if(p>0){ctx.fillStyle=bk?(cfg.calm||floor(time*8)%2?'#ffe27a':'#fff6e0'):time-(s.shT??-9)<.09?'#ffffff':'#6fd0ff';ctx.fillRect(X(s.x-w/2),Y(y+1),max(1,round(w*p))*K,2*K)}}}
   tpBars();nlOver();
   for(const f of folk)if(!f.vil&&hypot(f.x-hero.x,f.y-hero.y)<90)label(f.f.name,f.x,f.y-16,9,'#c9f2ff');
+  cbDraw();
   const g=goal();if(g&&g.d>70){const a=atan2(g.dy,g.dx),rx=VW/2-22,ry=VH/2-(VH>VW?92:46),q=min(rx/max(.001,abs(cos(a))),ry/max(.001,abs(sin(a))),g.d),x=OX+VW/2+cos(a)*q,y=OY+VH/2+sin(a)*q;for(const[s,c]of[[5,'#231c3a'],[3,'#ff7a59']])for(let i=0;i<9;i++)for(const u of[-1,1])dot(x-cos(a)*i-sin(a)*i*u*.8-s/2,y-sin(a)*i+cos(a)*i*u*.8-s/2,s,c)}};
 const drawFx=(f,q)=>{drawSkillFx(f,q);if(f.k==='num')label(f.n,f.x,f.y-sin(min(1,q*1.6)*Math.PI/2)*10,14,f.c||'#fff6e0');
   if(f.k==='star'){const L=(f.big?22:14)*(1-q*q),W=max(1,(f.big?3:2)*(1-q));for(const[a,l]of[[f.a,1],[f.a+Math.PI/2,.62],[f.a+.7,.45]]){const c=cos(a),s=sin(a);for(const[w,col,m]of[[W+1.4,f.c,1],[W,'#ffffff',.8]])for(let i=-L*l*m;i<=L*l*m;i++){const t=w*(1-abs(i)/(L*l*m+.1));if(t>.25)dot(f.x+c*i-t/2,f.y+s*i-t/2,max(1,round(t)),col)}}}
@@ -282,7 +283,7 @@ const show=g=>{for(const k in g){$(k).value=cfg[k];$('o-'+k).textContent=(+cfg[k
 let mapTimer=0;const rebuild=()=>{for(const p of PLACES){delete p.x;delete p.y}chunks.clear();work.clear();frame=0;if(blocked(hero.x,hero.y,4,1))place(hero.x,hero.y);stock();save()};
 sliders('feelSl',FEEL);sliders('worldSl',WORLD,()=>{clearTimeout(mapTimer);mapTimer=setTimeout(rebuild,150)});
 $('reset').onclick=()=>{for(const g of[FEEL,WORLD]){for(const k in g)cfg[k]=g[k][4];show(g)}rebuild()};
-for(const k of['fps30','calm','weather']){$(k).checked=cfg[k];$(k).onchange=()=>{cfg[k]=$(k).checked;save()}}
+for(const k of['fps30','calm','weather','chat']){$(k).checked=cfg[k];$(k).onchange=()=>{cfg[k]=$(k).checked;save()}}
 const seg=(name,f)=>{const bs=[...document.querySelectorAll(`[data-${name}]`)],sync=()=>bs.forEach(b=>b.setAttribute('aria-pressed',cfg[name]===b.dataset[name]));for(const b of bs)b.onclick=()=>{if(cfg[name]===b.dataset[name])return;cfg[name]=b.dataset[name];sync();f()};sync()};
 seg('time',()=>{for(const k in poolMemo)delete poolMemo[k];stock();save()});
 seg('mode',()=>{$('seedRow').hidden=cfg.mode==='earth';hero.fly=false;auto=false;ui();S0=hashStr(cfg.mode==='earth'?'terra':cfg.seed);for(const p of PLACES){delete p.x;delete p.y}if(cfg.mode==='earth')arrive(...HOMEXY());else{chunks.clear();work.clear();arrive(0,0)}chunks.clear();work.clear();frame=0;stock();closeSheets()});
@@ -295,7 +296,7 @@ $('seed').value=cfg.seed;$('seedRow').hidden=cfg.mode==='earth';
 
 /* ---------- one loop ---------- */
 let last=0,tick=0,raf=0,wasRealm=false;
-const slow=()=>{populate();nlSlow();lnSlow();here=nearTown(hero.x,hero.y,200);const e=height(hero.x,hero.y),earth=cfg.mode==='earth',rl=inRealm(hero.y);
+const slow=()=>{populate();nlSlow();cbSlow();lnSlow();here=nearTown(hero.x,hero.y,200);const e=height(hero.x,hero.y),earth=cfg.mode==='earth',rl=inRealm(hero.y);
   let n=dn?dnTitle():hero.fly?'In the sky':hero.boat?'At sea':hero.wade?'Shallows':e<cfg.sea+.05?'Shore':BIOMES[biomeAt(hero.x,hero.y)].name;if(dn);else if(here&&here.e<0)n=here.t.name;else if(rl&&!hero.fly)n='Monster Realm';else if(siteHere&&!siteHere.name&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<80)n=siteHere.wl?wlName(siteHere):SITE[siteHere.kind][0];else if(overWindmere()){n='Over Windmere';if(!slow.w){slow.w=1;say('Bells ring under these waves. Windmere, the drowned land, lies below.',4200)}}$('biome').textContent=n;
   const g=goal(),wh=$('where');wh.textContent=g?G.stop.name+', '+round(kmTo(hero.y,hero.x,latOf(g.y),lonOf(g.x))).toLocaleString('en')+' km':here&&here.e<0&&!hero.fly?districtAt(here.t,hero.x,hero.y):dn?'Floor '+dn.fl+' of '+dn.of+(dn.deep?', depth '+(dn.deep+1):''):siteHere?.name&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<130?siteHere.name:earth?coord(hero.x,hero.y):'Seed: '+cfg.seed;wh.style.fontSize=wh.textContent.length>13?wh.textContent.length>17?wh.textContent.length>23?'12px':'14px':'16px':'';
   $('lv').textContent='Lv '+LV;$('hpb').style.width=clamp(G.hp/maxHp()*100,0,100)+'%';$('xpb').style.width=clamp((G.xp-(LV>1?need(LV-1):0))/(need(LV)-(LV>1?need(LV-1):0))*100,0,100)+'%';
