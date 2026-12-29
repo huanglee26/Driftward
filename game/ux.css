@@ -412,3 +412,4 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 .smhd small.hot{color:var(--gold);font-weight:700}
 #ctx.slcool{filter:grayscale(.75) brightness(.72)}#ctx.slcool::after{display:none}
 #ctx{white-space:pre-line}
+#ctx.arc.arc{box-sizing:border-box;padding:0 9px}
