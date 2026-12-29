@@ -17,7 +17,6 @@ To claim one, write your name and the date after it and push. When it is done, m
 3. (done: helmets, armor, trinkets)
 4. Loot, shops and quests (simple missions and skill merchants are in, `game/learn.js`; for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
    - Townsfolk are done in three steps; next could be stories of the 27 adventurers (`notes/LORE.md` section 10)
-   - **[Claude, Vibecoding chat (texts), 29 Dec, waiting for the owner's yes]** Part 2: missions and hints in plainer words, a voice of its own for each job, one length for the war (five years)
 5. Monster passives, and more control over the party
 6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
 7. Bosses with their own fights
@@ -27,6 +26,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Player-facing text, part 2: a voice for each job, clear missions and lessons, old tales in two steps (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Player-facing text, part 1: a backstory for each class, replies shown, mistakes in talk, skill labels (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - An icon of its own for every skill, new pictures for goods, books and materials (Claude, Vibecoding chat, 29 Dec 2026)
 - Light map, darker nights; stalls, goods, scrolls, books and tomes (Claude, Vibecoding chat, 29 Dec 2026)
