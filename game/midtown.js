@@ -117,5 +117,5 @@ const mdProps=(t,x0,y0,x1,y1,out)=>{const p=mdPlan(t);if(p.hm)return hmProps(t,p
   // boats lie in the water beside the piers
   p.boats.forEach(([u,v],i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&[[0,0],[-13,0],[13,0],[0,-6]].every(([a,b])=>height(x+a,y+b)<cfg.sea-.008))out.push({k:'town',x,y,s:MDART.boat[floor(h(3,i)*3)],r:12,dep:7})});
   for(let j=floor((y0-t.y)/MDM);j<=floor((y1-t.y)/MDM);j++)for(let i=floor((x0-t.x-20)/MDM);i<=floor((x1-t.x+20)/MDM);i++)for(const o of mdBlock(t,p,i,j)){if(!inside(round(t.x+o.u),round(t.y+o.v)))continue;
-    if(o.w)add(cityHouse(reg,o.w,o.fl,o.wi,o.ri,snow,o.sm||o.shop?{smoke:o.sm?1:0,shop:o.shop}:null),o.u,o.v,o.w/2-1,{dep:11,win:1,smoke:o.sm});else if(o.k==='tree')tree(o.u,o.v,o.i);else if(o.k==='fence')add(MDART.fence,o.u,o.v,10,{dep:4});else if(o.k==='well')add(WELL,o.u,o.v,6);else add(A[o.k],o.u,o.v,10,{dep:6})}
+    if(o.w)add(cityHouse(vnOf(t),o.w,o.fl,o.wi,o.ri,snow,o.sm||o.shop?{smoke:o.sm?1:0,shop:o.shop}:null),o.u,o.v,o.w/2-1,{dep:11,win:1,smoke:o.sm});else if(o.k==='tree')tree(o.u,o.v,o.i);else if(o.k==='fence')add(MDART.fence,o.u,o.v,10,{dep:4});else if(o.k==='well')add(WELL,o.u,o.v,6);else add(A[o.k],o.u,o.v,10,{dep:6})}
   return out};
