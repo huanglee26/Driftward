@@ -25,6 +25,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Balance pass: EXP pace, dungeons, trap rooms, joined skills (Claude, Vibecoding chat, 29 Dec 2026)
 - Skill evolution, combinations and fusion (Claude, Vibecoding chat, 29 Dec 2026)
 - Class skills taught by points, world skills from monsters, missions, merchants and stones (Claude, Vibecoding chat, 28 Dec 2026)
 - Traps by dungeon level, venom and antidotes, merciless trap rooms, forge grades (Claude, Vibecoding chat, 28 Dec 2026)

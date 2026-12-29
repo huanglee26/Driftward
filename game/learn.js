@@ -52,7 +52,7 @@ const lnRnd=n=>{let k=0;return()=>H(n,k++,2430)};
 const lnOffer=o=>{if(o.lnO!==undefined&&!(o.lnO&&G.learnt[o.lnO.id]))return o.lnO;o.lnO=null;if(o.age==='child'||o.id==='merchant')return null;const t=here?.t,rnd=lnRnd(hashStr(o.name+o.id+(t?.i??0)+PERIOD()));if(rnd()>.6)return null;const K=Object.keys(LNJOB).filter(k=>LNJOB[k][0](LV)>0&&!G.jobs.some(j=>j.k===k)),k=pickFrom2(K,rnd);if(!k)return null;const s=lnPick(lnRoll(k==='wins'||k==='opened'||k==='towns'?.35:.9,rnd),'',rnd,G.jobs.map(j=>j.id));return o.lnO=s?{k,n:LNJOB[k][0](LV),id:s.id}:null};
 const lnJobText=j=>LNJOB[j.k][1](j.n),lnAtNow=j=>clamp(LNJOB[j.k][2]()-j.b,0,j.n);
 const lnTake=o=>{const q=lnOffer(o);if(!q||G.jobs.length>=3)return false;G.jobs=[...G.jobs,{...q,b:LNJOB[q.k][2]()}];o.lnO=null;save();return true};
-const lnJobs=()=>{for(const j of G.jobs.slice())if(LNJOB[j.k]&&lnAtNow(j)>=j.n){G.jobs=G.jobs.filter(q=>q!==j);const l=round(80+LV*14),s=SKILLS[j.id],t=lnLearn(G.learnt[j.id]||!s||known(s)?lnPick(s?s.rar:1):s,true);gain(round(need(LV)*.05),l);say('Mission done. '+t+' '+l+' Lumens.',5200);return}};
+const lnJobs=()=>{for(const j of G.jobs.slice())if(LNJOB[j.k]&&lnAtNow(j)>=j.n){G.jobs=G.jobs.filter(q=>q!==j);const l=round(80+LV*14),s=SKILLS[j.id],t=lnLearn(G.learnt[j.id]||!s||known(s)?lnPick(s?s.rar:1):s,true);gain(xpPart(.5),l);say('Mission done. '+t+' '+l+' Lumens.',5200);return}};
 
 /* ---------- merchants: four skills a day, never a legendary one ---------- */
 const LNPRICE=[140,300,700,1700,4200,9000],lnCost=s=>round(LNPRICE[s.rar]*(.7+LV*.02)*(1-min(.4,M('shop')))/10)*10;

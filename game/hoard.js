@@ -91,7 +91,7 @@ const hdBoss=s=>{if(!isBoss(s.m)||s.kin||s.dn||dn)return;hdDrop(s.x,s.y,HDEL[evE
 const hdOpen=c=>{if(c.open)return;c.open=true;G.opened++;const q=c.deep||0,v=.85+random()*.4;let t='',l=round((50+LV*9)*(1+.5*q)*v);fx.push({k:'column',x:c.x,y:c.y,t:0,l:.8,c:['#ffffff',HDCHEST[c.kind]]});puff(c.x,c.y,30,'#ffd25e',60,70);
   if(c.kind==='arms')t=takeWeapon(q>1&&random()<.5?ltRoll(lgFind(),3):findWeapon(true));else if(c.kind==='wear')t=grTake(grFind(true));else if(c.kind==='relic'){t=random()<.5?takeWeapon(ltRoll(lgFind(),3,random,4+(q>0?1:0))):(()=>{const L=Object.values(GEAR).filter(w=>w.set==='lg');return grTake(grRoll(pickFrom(L).id,3,random,4+(q>0?1:0)))})()}
   else if(c.kind==='hoard')l=round(l*4.5);else{const k=random()<.6&&c.mat||pickFrom(Object.keys(HDMAT).filter(k=>k!=='dust')),n=2+q,d=5+q*3;hdGive(k,n);hdGive('dust',d);t=HDMAT[k][0]+' ×'+n+' and Dream Dust ×'+d+'.'}
-  gain(round(need(LV)*.02*(1+.3*q)),l);G.hp=maxHp();G.mp=maxMp();{const k=lnChest(c.kind==='relic'?.7:.12,1);if(k)t+=(t?' ':'')+k}say(l+' Lumens. '+t,4600);save()};
+  gain(c.noxp?0:xpPart(.12*(1+.3*q)),l);G.hp=maxHp();G.mp=maxMp();{const k=lnChest(c.kind==='relic'?.7:.12,1);if(k)t+=(t?' ':'')+k}say(l+' Lumens. '+t,4600);save()};
 
 /* ---------- what a floor hides ---------- */
 /* how bad the traps are: the hero's level, the floor and the depth. More of them, quicker, harder, and from Lv 8 on some carry venom */
@@ -116,8 +116,9 @@ const hdFill=free=>{const R=dn.R,rooms=dn.rooms,start=rooms[rooms.length-1],goal
 const hdDeeper=()=>{const o=dn,l=Object.keys(DNK).filter(k=>k!=='maze'&&k!==o.th);dn={th:pickFrom(l),b:o.b,name:o.name,kind:o.kind,seed:floor(random()*1e6),fl:1,of:2+floor(random()*2),back:o.back,hot:o.hot,deep:(o.deep||0)+1};lrStart();dn.boon=o.boon;dn.got=o.got;lrClear();dnFloor();fx.push({k:'num',x:hero.x,y:hero.y-30,t:0,l:1.8,n:'Deeper',c:'#d9c8ff'});if(!cfg.calm)cam.shake=4};
 /* the bait is touched: the room shuts and they come, wave after wave, and the next does not wait for the last one to fall. No way out but through */
 /* in a sealed room more of them strike at once, and they are fiercer than their kind: blows and health by level */
-let HDR=[2,.085,1.6,.05]; // measured with tools/roombench.py
-const hdCrowd=()=>dn&&dn.seal?5:2,hdRage=(l=hdLv())=>HDR[0]+l*HDR[1],hdHide=(l=hdLv())=>HDR[2]+l*HDR[3];
+const HDTEN=10,HDBR=.15;     // monsters in a wave (the owner, 29 Dec: ten, and no EXP from them); HP given back between waves
+let HDR=[.7,.021,.9,.012]; // measured with tools/roombench.py
+const hdCrowd=()=>dn&&dn.seal?3:2,hdRage=(l=hdLv())=>HDR[0]+l*HDR[1],hdHide=(l=hdLv())=>HDR[2]+l*HDR[3];
 const hdWaves=()=>{const l=hdLv();return min(9,(l<12?4:l<30?5:l<60?6:7)+(dn.deep||0))};
 const hdSpring=c=>{if(c.sprung)return;c.sprung=1;const r=c.room;dn.seal={x0:DNX+r.x*DNT+3,y0:DNY+DNT*8+r.y*DNT+4,x1:DNX+(r.x+r.w)*DNT-3,y1:DNY+DNT*8+(r.y+r.h)*DNT-3,wave:0,next:.5,t:0,c,of:hdWaves(),hush:0,sum:0};if(!cfg.calm)cam.shake=3;fx.push({k:'ringfx',x:c.x,y:c.y,t:0,l:.5,c:'#ff8a7a'})};
 const hdIn=(z,o,m=0)=>hypot(o.x-z.x,(o.y-z.y)*1.3)<z.r+m;
@@ -136,7 +137,7 @@ const hdStep=dt=>{if(!dn||!dn.darts)return;const h=hero,feet=hdFeet();let fall=f
   dn.darts=dn.darts.filter(q=>{q.t+=dt;if(q.t<0)return true;q.x+=q.dx*220*dt;if(hypot(q.x-h.x,(q.y-6-h.y+6)*1.2)<7&&hdBite(q,.07,''))return false;for(const f of foes)if(f.hp>0&&!f.gone&&!f.prop&&!f.lead&&!isBoss(f.m)&&hypot(q.x-f.x,q.y-f.y)<f.r+2){f.hp=max(1,f.hp-round(f.mhp*.07));f.flinch=.16;f.mad=true;return false}return q.t<q.l&&!solidGround(q.x,q.y)});
   const s=dn.seal;if(s){s.t+=dt;s.since=(s.since||0)+dt;h.x=clamp(h.x,s.x0+4,s.x1-4);h.y=clamp(h.y,s.y0+6,s.y1-2);const l=foes.filter(f=>f.trap&&f.hp>0&&!f.gone);for(const f of l){f.x=clamp(f.x,s.x0,s.x1);f.y=clamp(f.y,s.y0,s.y1);f.mad=true}
     const last=s.wave>=s.of,calm=s.wave===0||l.length<=(hdLv()>=12&&!last?1:0);if(calm)s.next-=dt;
-    if(!last&&(s.next<=0||s.since>15)){s.wave++;s.next=.8;s.since=0;const T=DNK[dn.th],end=s.wave===s.of,n=end?4:min(8,3+ceil2(s.wave*.7)+min(2,dn.deep||0)+(hdLv()>=40?1:0)),put=(m,lv)=>{let p=null;for(let t=0;t<24&&!p;t++){const x=s.x0+10+random()*(s.x1-s.x0-20),y=s.y0+12+random()*(s.y1-s.y0-18);if(!blocked(x,y,7,0)&&hypot(x-h.x,y-h.y)>30)p=[x,y]}if(!p)p=[s.c.x,s.c.y+16];const f=addFoe(m,p[0],p[1],lv,{});f.trap=1;f.rage=hdRage();f.hp=f.mhp=round(f.mhp*hdHide());f.mad=true;f.cd=.5+random()*.8;f.air=f.airT=.3;f.jump=12;puff(p[0],p[1],14,'#cbbfe0',40,50);return f},lv=max(1,hdLv()+floor(s.wave/2));
+    if(!last&&(s.next<=0||s.since>25&&l.length<=HDTEN)){s.wave++;s.next=.8;s.since=0;if(s.wave>1)G.hp=min(maxHp(),G.hp+maxHp()*HDBR);const T=DNK[dn.th],end=s.wave===s.of,n=HDTEN-(end?1:0),put=(m,lv)=>{let p=null;for(let t=0;t<24&&!p;t++){const x=s.x0+10+random()*(s.x1-s.x0-20),y=s.y0+12+random()*(s.y1-s.y0-18);if(!blocked(x,y,7,0)&&hypot(x-h.x,y-h.y)>30)p=[x,y]}if(!p)p=[s.c.x,s.c.y+16];const f=addFoe(m,p[0],p[1],lv,{});f.trap=1;f.rage=hdRage();f.hp=f.mhp=round(f.mhp*hdHide());f.mad=true;f.cd=.5+random()*.8;f.air=f.airT=.3;f.jump=12;puff(p[0],p[1],14,'#cbbfe0',40,50);return f},lv=max(1,hdLv()+floor(s.wave/2));
       for(let i=0;i<n;i++){const f=put(MONS[T.ids[floor(random()*T.ids.length)]]||MONS.skeleton,lv+floor(random()*3)-1);if(!i&&s.wave>2){f.hp=f.mhp=round(f.mhp*1.8);f.sh=f.shm=f.sh*1.4;f.up={spd:1e9};f.base=1.15;f.big=1.15}}
       if(end){const w=T.boss.filter(id=>MONS[id].tier<4),f=put(MONS[pickFrom(w.length?w:T.boss)],lv+2);f.hp=f.mhp=round(f.mhp*2);f.sh=f.shm=f.sh*1.5;f.lead=1;f.champ=1;f.base=1.25;f.big=1.25;f.pwThing=1;f.up={atk:1e9};if(!cfg.calm)cam.shake=4;fx.push({k:'ringfx',x:f.x,y:f.y,t:0,l:.7,c:'#ff8a7a'})}}
     else if(last&&!l.length&&s.next<=0)hdFree();
@@ -144,7 +145,7 @@ const hdStep=dt=>{if(!dn||!dn.darts)return;const h=hero,feet=hdFeet();let fall=f
     const sum=l.reduce((a,f)=>a+f.hp,0);if(abs(sum-s.sum)>.5){s.sum=sum;s.hush=0}else if(l.length&&(s.hush+=dt)>18){s.hush=0;for(const f of l){const p=pwSpot(h.x,h.y,14,30);if(p){f.x=p[0];f.y=p[1];f.under=null}}}}
   if(dn.go==='deep')hdDeeper();else if(fall&&dn.fl<dn.of){dn.fl++;dnFloor();h.flash=0;lrHurt(.08*hdPow(),'');fx.push({k:'crack',x:h.x,y:h.y,t:0,l:.8,s:7})}};
 /* who lives through it is paid as if by a ruler, and one chest is always a relic */
-const hdFree=()=>{const c=dn.seal.c,q=(dn.deep||0)+1;dn.seal=null;dn.chests=chests=dn.chests.filter(x=>x!==c);hdDrop(c.x,c.y,dn.law,q);hdSummon(c.x,c.y,dn.chests,dn.law,{dn:1,deep:q,sure:'relic'});if(random()<.6)hdFind(2);G.rooms=(G.rooms||0)+1;gain(round(need(LV)*.1),0);if(!cfg.calm)cam.shake=3;fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1,c:['#ffffff','#ffe27a']},{k:'ringfx',x:hero.x,y:hero.y,t:0,l:.5,c:'#a8f0a0'})};
+const hdFree=()=>{const c=dn.seal.c,q=(dn.deep||0)+1;dn.seal=null;dn.chests=chests=dn.chests.filter(x=>x!==c);hdDrop(c.x,c.y,dn.law,q);hdSummon(c.x,c.y,dn.chests,dn.law,{dn:1,deep:q,sure:'relic',noxp:1});if(random()<.6)hdFind(2);G.rooms=(G.rooms||0)+1;if(!cfg.calm)cam.shake=3;fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1,c:['#ffffff','#ffe27a']},{k:'ringfx',x:hero.x,y:hero.y,t:0,l:.5,c:'#a8f0a0'})};
 
 /* ---------- pictures ---------- */
 const hdGround=()=>{if(!dn||!dn.haz)return;for(const z of dn.haz){if(!z.trap&&z.k!=='gate'||abs(z.x-cam.x)>VW/2+90||abs(z.y-cam.y)>VH/2+90)continue;const{x,y}=z;
