@@ -22,7 +22,8 @@ with sync_playwright() as p:
     b=p.chromium.launch();errs=[]
     c=b.new_context(viewport={'width':390,'height':760},device_scale_factor=2,has_touch=True,timezone_id='Asia/Manila')
     c.route('**/fonts.g*',lambda r:r.abort())
-    g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)[:300]));J=g.evaluate
+    g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)[:300]));J0=g.evaluate
+    J=lambda e,*a:(J0("()=>{if(typeof ulList!=='undefined'){ulList=[];G.drops=[]}}"),J0(e,*a))[1] # what one check left on the ground must not be picked up in the next
     page=lambda s:(None if J("document.body.classList.contains('uxopen')") else g.click('#bMenu'),time.sleep(.15),g.click('#uxNav #'+s))
     shot=lambda n:g.screenshot(path=os.path.join(SHOTS,n+'.png'))
     g.goto('file://'+ROOT+'/game/index.html#steady');g.wait_for_function(READY,timeout=40000);time.sleep(1.4)
