@@ -9,10 +9,11 @@ with sync_playwright() as p:
     b=p.chromium.launch();bad=0
     for vw,vh in[(360,740),(892,412)]:
         c=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=2);c.route('**/fonts.g*',lambda r:r.abort());g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)[:200]));g.on('console',lambda m:er.append(m.text[:200]) if m.type=='error' and 'ERR_' not in m.text else None);g.goto('file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))+'/game/index.html');g.wait_for_function("document.getElementById('loading').hidden",timeout=60000);J=g.evaluate
-        J("()=>{cfg.time='day';setClass('W');G.xp=need(35);LV=level();G.lum=9000;for(const k of Object.keys(MONS).slice(0,60))G.cards[k]=1;learnSkills(true)}")
+        J("()=>{closeSheets();cfg.time='day';setClass('W');G.xp=need(35);LV=level();G.lum=9000;for(const k of Object.keys(MONS).slice(0,60))G.cards[k]=1;learnSkills(true)}")
         def chk(n):
             global bad
             g.wait_for_timeout(250);r=J(SW);print(vw,n,r if r else 'ok');bad+=len(r)
+        for k in J('()=>Object.keys(OPS)'):J("k=>{opTell(k);$('talkRep').querySelector('button').click()}",k);chk('backstory '+k)
         J("()=>closeSheets()");chk('game')
         for s in['mapSheet','cardSheet','heroSheet','setSheet']:
             J("s=>{closeSheets();open(s)}",s);chk(s)

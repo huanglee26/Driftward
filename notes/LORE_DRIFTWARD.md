@@ -10,6 +10,7 @@ the tiers, the Untold, Lumens, day and night creatures, the paths and hybrids, s
 years of history, the Rime War and the Undying. This file says what changes, and wins over LORE.md here when they disagree.
 
 ## 1. The hero is a Drifter, not a Waker
+(29 Dec 2026: washed ashore without a memory is now only the Wayfarer's story. See section 4.)
 
 In Wake Me There the player is a Waker whose spirit roams while their body rides a bus. Driftward has no bus. Instead:
 
@@ -48,6 +49,10 @@ LORE.md's Amateur, Class, Advanced and Legendary. The hidden fifth rank and the 
 section 1; LORE.md section 14).
 
 ## 4. The story's start
+**Changed by the owner on 29 Dec 2026:** the beach below is now only the story of a hero whose first class is Wayfarer. Every other class begins
+in its own way (`game/opening.js`): thrown out of the academy, brought up by a thief, asleep on an inn's bench, five years in a clock tower. They
+remember their lives. Common to all: the Mark has just appeared, and nobody can say why. A **Drifter** is anyone with the Mark who travels.
+
 Act I of the campaign (LORE.md section 11) becomes **The Drift**:
 - The Drifter wakes on a beach at dawn while the town bell rings. A fisher finds them and takes them to the inn.
 - The innkeeper sees the Mark and says, half hoping, "You've got the Mark. The Undying had it too."

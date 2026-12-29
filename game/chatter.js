@@ -3,13 +3,13 @@
    daily life, history and what is coming. What they say is coming is true: the raid, the rain, the season's creatures are read from the game.
    One bubble at a time, never in a fight, a dungeon or behind a page. The voice is the one of bonds.js. Names start with cb. Loaded after bonds.js. */
 
-/* ---------- two people: [who, who, the lines in turn, when] ----------  '' is any grown person. Lines of 64 letters at most */
+/* ---------- two people: [who, who, the lines in turn, when] ----------  '' is any grown person. Lines of 64 letters at most. {name} is a neighbour who is not here, {you} the one spoken to */
 const CBDUO=[
  /* daily life */
  ['farmer|gardener','',['How are the {roots}?','Up. Crooked, but up.','Crooked will do. We ate worse.']],
  ['farmer|gardener','farmer|gardener|villager',['Did you water the far row?','I thought you did.','…I’ll get the bucket.']],
  ['villager|weaver','villager|innkeeper|weaver',['She’s had the baby. A girl.','At last! What’s she called?','{name}. After her aunt.']],
- ['','',['Is that my ladder?','You lent it to me.','In the war, {name}. That was in the war.']],
+ ['','',['Is that my ladder?','You lent it to me.','In the war, {you}. That was in the war.']],
  ['','',['You’re limping.','New boots.','They’re not new if you’ve been saying it all month.']],
  ['','',['Have you eaten?','Not since the bell.','Then come by. There’s {root}. There’s always {root}.']],
  ['innkeeper|chef','',['You left your hat last night.','I left it on purpose. It has a hole.','Well, now it has two.']],
@@ -78,7 +78,7 @@ const CBSOLO={smith:['Come on. Bend, you stubborn thing.','That’s it. Now it�
 
 /* ---------- about the hero, as he goes by ---------- */
 const CBHERO={cold:['Don’t look. Just walk.','That one. Yes. That’s who I meant.'],friend:['There you are! Don’t run off without saying hello!','Look who’s back! You’ve lost weight.','I’ve got something on the stove, if you’re hungry!'],known:['Morning! Mind how you go!','Back again? Good.','Oh, it’s you. Hello!'],
- fresh:['Is that one of the Drifters?','That’s the one they found on the beach.','New face.','Look at the Mark on that hand.'],hurt:['You’re bleeding! Sit down, for pity’s sake!','Somebody get that one a chair.'],strong:['That’s the one from the stories, isn’t it?','They say nothing out there has stopped that one yet.','My boy wants to be you. Thanks for that.'],beast:['Is that thing… with you?','It’s looking at me. Is it friendly?','Can I pet it? No? No. All right.'],
+ fresh:['Is that one of the Drifters?','New face.','Look at the Mark on that hand.'],hurt:['You’re bleeding! Sit down, for pity’s sake!','Somebody get that one a chair.'],strong:['That’s the one from the stories, isn’t it?','They say nothing out there has stopped that one yet.','My boy wants to be you. Thanks for that.'],beast:['Is that thing… with you?','It’s looking at me. Is it friendly?','Can I pet it? No? No. All right.'],
  saved:['That’s the one who called me back.','I’d be under the grass, if it weren’t for you.'],kid:['It’s the Drifter! It’s the DRIFTER!','Where are you going? Can I come?','I can run faster than you!'],job:['That’s the one who said they’d help us.','Any luck out there?']};
 
 /* ---------- what is coming, and what has just been: only when it is so ---------- */
@@ -113,7 +113,7 @@ const cbSeen=o=>{const x=(o.x-cam.x)/VW+.5,y=(o.y-cam.y)/VH+.5;return VH>VW?x>.1
 const cbFree=o=>nlLive(o)&&o.key&&!o.foe&&!(o.hid>0)&&nlTalkTo!==o&&!(o.mind?.k==='tag');
 const cbQuiet=()=>!cfg.chat||dn||hero.fly||hero.boat||!here&&!wfAll.length||G.hp<=0||time-foughtAt<5||!SHEETS.every(s=>$(s).hidden);
 const cbLong=t=>1.7+t.length*.055;
-const cbSay=(who,lines,b=null,hero=false)=>{const t=lines.map(q=>bdFill(q,who));cbNow={a:who,b,lines:t,i:0,who,until:time+cbLong(t[0]),wait:!!b,from:time,hero};return cbNow};
+const cbSay=(who,lines,b=null,hero=false)=>{const t=lines.map((q,i)=>bdFill(q,who,b&&(i%2?who:b)));cbNow={a:who,b,lines:t,i:0,who,until:time+cbLong(t[0]),wait:!!b,from:time,hero};return cbNow};
 const cbPick=()=>{const near=folk.filter(o=>cbFree(o)&&cbSeen(o));if(!near.length)return null;const news=cbNews(),top=news.filter(n=>n[0]>=8);
   if(top.length){const t=cbNew(top[0][1]);if(t){const l=near.filter(o=>o.age!=='child');if(l.length)return cbSay(pickFrom(l),[t])}}
   if(random()<.75&&wfChat(near))return cbNow;near.splice(0,near.length,...near.filter(o=>!o.wf));if(!near.length)return null;
@@ -121,7 +121,7 @@ const cbPick=()=>{const near=folk.filter(o=>cbFree(o)&&cbSeen(o));if(!near.lengt
   if(r<.62)for(const a of near.slice().sort(()=>random()-.5)){const l=folk.filter(o=>o!==a&&!o.wf&&cbFree(o)&&hypot(o.x-a.x,o.y-a.y)<125&&hypot(o.x-hero.x,o.y-hero.y)<150);if(!l.length)continue;const b=pickFrom(l),q=CBDUO.filter(d=>cbIs(a,d[0])&&cbIs(b,d[1])&&(!d[3]||cbIf[d[3]]())&&!cbUsed.includes(d[2][0]));if(!q.length)continue;
     const w=q.map(d=>(d[3]?3:1)*(d[0]?2:1));let z=random()*w.reduce((x,y)=>x+y),i=0;while(i<q.length-1&&(z-=w[i])>0)i++;cbUsed.push(q[i][2][0]);return cbSay(a,q[i][2],b)}
   const r2=random();if(r2<.3){const l=near.filter(o=>o.age!=='child');for(const n of news.filter(n=>n[0]<8).sort(()=>random()-.5)){const t=l.length&&cbNew(n[1]);if(t)cbTold[n[2]]=time;if(t)return cbSay(pickFrom(n[2]==='wares'&&l.some(o=>/merchant|smith/.test(o.job))?l.filter(o=>/merchant|smith/.test(o.job)):l),[t])}}
-  if(r2<.62){const l=near.filter(o=>hypot(o.x-hero.x,o.y-hero.y)<70);if(l.length){const o=pickFrom(l),t=cbNew(CBHERO[cbHeroSay(o)]);if(t)return cbSay(o,[t],null,true)}}
+  if(r2<.62){const l=near.filter(o=>hypot(o.x-hero.x,o.y-hero.y)<70);if(l.length){const o=pickFrom(l),q=cbHeroSay(o),t=cbNew(q==='fresh'?[...CBHERO.fresh,opHear()]:CBHERO[q]);if(t)return cbSay(o,[t],null,true)}}
   const o=pickFrom(near),t=cbNew(CBSOLO[o.age==='child'?'child':o.age==='elder'&&!CBSOLO[o.job]?'elder':o.job]||[]);return t?cbSay(o,[t]):null};
 const cbStop=()=>{cbNow=null;cbAt=time+4+random()*6};
 const cbSlow=()=>{if(foes.some(f=>f.raid&&f.hp>0))cbRaid=time;const c=cbNow;
