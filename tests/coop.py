@@ -52,8 +52,16 @@ try:
         r=A.evaluate("()=>{let me=0,he=0;for(let i=0;i<300;i++){F.ntT=0;F.preyAt=0;const T=tpPrey(F);T===hero?me++:T.net?he++:0}return[me,he]}");ok('it chooses between them',r[0]>40 and r[1]>40,r)
         hp=B.evaluate("()=>{G.hp=maxHp();hero.flash=0;return G.hp}");leap=lambda:A.evaluate("()=>{const p=ntPeers()[0];F.x=p.x-14;F.y=p.y;F.air=F.airT=1.2;F.vx=F.vy=0;F.lunge=1;F.ntP=p;F.ntT=time+9}") or until(lambda:B.evaluate("G.hp")<hp,2.5) # a companion may stand in the way, or he may dodge it
         ok('its leap strikes the other hero',any(leap() for _ in range(4)),[hp,B.evaluate("G.hp")])
-        B.evaluate("()=>{G.hp=maxHp();hero.flash=0}");time.sleep(.8);A.evaluate("()=>{const p=ntPeers()[0];F.lunge=false;zones.push({x:p.x,y:p.y,r:22,t:0,l:.7,s:F,mul:1,k:'spit'});shots.push({x:p.x-60,y:p.y,z:9,dx:1,dy:0,v:90,mul:.5,t:0,l:2,c:['#fff','#fff','#fff'],m:F.m,lv:20,sh:F})}")
-        ok('marked ground and shots are passed on',until(lambda:B.evaluate("zones.some(z=>z.s.mir)&&shots.some(q=>q.sh.mir)"),2));hp=B.evaluate("G.hp");ok('and they hurt him there',until(lambda:B.evaluate("G.hp")<B.evaluate("maxHp()")))
+        # marked ground stays where it was aimed, a shot flies, and they hurt whoever stands there (he may dodge, or be pulled aside by a song: four tries)
+        fire="()=>{const p=ntPeers()[0];F.lunge=false;zones.push({x:p.x,y:p.y,r:22,t:0,l:.9,s:F,mul:1,k:'spit'});shots.push({x:p.x-60,y:p.y,z:9,dx:1,dy:0,v:90,mul:.5,t:0,l:2,c:['#fff','#fff','#fff'],m:F.m,lv:20,sh:F});return p.x}"
+        def volley():
+            B.evaluate("()=>{G.hp=maxHp();hero.flash=0;window.Z=null;window.Q=0;clearInterval(window.W);window.W=setInterval(()=>{const z=zones.find(z=>z.s.mir&&z.k==='spit');if(z)Z={x:z.x,on:!!z.on,away:Math.abs(z.x-z.s.x)};if(shots.some(q=>q.sh.mir))Q=1},8)}");time.sleep(.3)
+            x=A.evaluate(fire);got=until(lambda:B.evaluate("Z&&Q"),2);z=B.evaluate("Z");return got,z,x,until(lambda:B.evaluate("G.hp<maxHp()"),2)
+        v=[volley()]
+        while not v[-1][3] and len(v)<4:time.sleep(.6);v.append(volley())
+        ok('marked ground and shots are passed on',all(q[0] for q in v),v);ok('marked ground stays where it was aimed',all(q[1] and not q[1]['on'] and abs(q[1]['x']-q[2])<1 for q in v),v);ok('and they hurt him there',v[-1][3],v);B.evaluate("()=>clearInterval(window.W)")
+        # the server writes these into a message, so no message may use them for something else
+        import re;src=open(os.path.join(ROOT,'game','net.js')).read();ok('no message uses a name of the server',not [m for m in re.findall(r"ntE\('\w+',\{([^\n]*?)\}",src) if re.search(r'(^|,)(o|k|e|to):',m)])
         A.screenshot(path=os.path.join(SHOTS,'40-together.png'));B.screenshot(path=os.path.join(SHOTS,'41-together-other.png'))
         # it falls to the other: both are paid, each with finds of his own
         nid=A.evaluate("F.nid");A.evaluate("n=>{window.F0=n}",nid);B.evaluate("n=>{window.F0=n}",nid);a0=A.evaluate("[G.xp,G.wins,G.lum]");b0=B.evaluate("[G.xp,G.wins,G.lum]");A.evaluate("()=>{F.hp=5}");B.evaluate("()=>{const f=foes.find(f=>f.mir&&f.m.id==='troll');strikeFoe(f,1,'staff',1,0,['#fff','#fff','#fff'],false,{})}")

@@ -287,6 +287,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *Companions:* limits count only while the party has two or more (`ntBench`). `G.team` is never changed.
 - *Dungeons:* a member in a dungeon gives the others a Follow button near its door; what is cleared is shared. Chests are each player's own.
 - *Guilds:* 2,500 Lumens to found, a tag, a motto, ranks, level by deeds, one goal a week, up to 10% more EXP. Kept in `server/guilds.json`.
+- *Names in a message:* the server writes `o` (who sent it), and `k`, `e`, `to`, `p` have their own meaning. Never use them for a value in `ntE`: marked ground once followed the monster because of it. `tests/coop.py` checks this.
 - *New code:* a new monster state must be added to `ntRow` and `ntMirror`; a new attack that is not a zone or shot must be passed on as `ntBeam` and `ntBlow` are; an area skill on friends goes through `ntAid`. Text from others is always set with `textContent`.
 - Positions are places in the game's world, never where the player really is.
 
@@ -337,6 +338,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 7. **Who does what (29 Dec 2026):** the UI chat owns the look and layout (`UI_HANDOVER.md` section 8). The words chat owns dialogue and every text a player reads. The Vibecoding chat owns rules, numbers, world, monsters and playing together. New text needed by new rules is written plainly by whoever adds the rule, and the words chat may change it.
 
 ## 9. Log (newest first)
+- 29 Dec 2026, Claude (Vibecoding chat): in co-op, marked ground now stays where it was aimed for the other players too. Two tests that failed by chance (street talk, smithy price) are steady.
 - 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: a voice for each job, missions and 59 lessons in plain words, 30 old tales with the story behind them (`voices.js`).
 - 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: twenty backstories (`opening.js`), the hero's reply stays above the answer, plurals and names in talk, skills name their cooldown and strength.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: the parry, difficulty that follows the player, the game without a screen, and playing together on a private server with parties, shared loot and guilds (`parry.js`, `mettle.js`, `net.js`, `server/`, `tests/coop.py`).
