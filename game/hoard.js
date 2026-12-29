@@ -102,7 +102,7 @@ const hdVenom=(n=1)=>{if(random()<M('ailRes'))return;hail.venom=min(3,(hail.veno
 let hdTick=0;const hdSick=dt=>{if(!(hail.venom>0)||hero.fly)return;if(random()<dt*7)parts.push({x:hero.x+(random()-.5)*9,y:hero.y,z:5+random()*7,vx:0,vy:0,vz:-7,g:0,t:0,l:.6,c:random()<.5?'#9be04a':'#5a9a2c',s:1});hdTick+=dt;if(hdTick<1.5)return;hdTick-=1.5;const n=min(G.hp-1,max(1,round(maxHp()*.013*hail.venom)));if(n<=0)return;G.hp-=n;hurtAt=time;fx.push({k:'num',x:hero.x+random()*10-5,y:hero.y-22,t:0,l:.6,n:round(n),c:'#9be04a'})};
 const hdLeft=()=>max(0,floor(G.items?.antidote)||0),hdFind=(n=1)=>{G.items={...G.items,antidote:hdLeft()+n};fx.push({k:'num',x:hero.x,y:hero.y-44,t:0,l:1.5,n:'Antidote ×'+n,c:'#b8f07a'})};
 const hdCure=()=>{if(!(hail.venom>0)||!hdLeft())return false;G.items.antidote=hdLeft()-1;for(const k in hail)hail[k]=0;puff(hero.x,hero.y,22,'#b8f07a',34,60);fx.push({k:'num',x:hero.x,y:hero.y-30,t:0,l:1,n:'Cured',c:'#b8f07a'});save();return true};
-const hdPrice=()=>round((40+LV*6)*(1-min(.4,M('shop')))/5)*5;
+const hdPrice=()=>round((40+LV*6)*bdPrice()/5)*5;
 const HDTRAP={cave:['floor','snare'],barrow:['spikes','floor'],crypt:['spikes','blade'],sand:['darts','spikes'],ice:['floor','spikes'],ember:['jet','floor'],green:['snare','darts'],maze:['blade','spikes','darts']};
 const hdFill=free=>{const R=dn.R,rooms=dn.rooms,start=rooms[rooms.length-1],goal=rooms[0],deep=dn.deep||0;dn.darts=[];dn.seal=null;dn.go='';
   /* the trap room: a chest in the middle of a room off the way */
@@ -166,7 +166,7 @@ const hdList=list=>{if(!dn||!dn.haz)return;for(const z of dn.haz)if(z.k==='blade
 const HDGRADE=[['Rare',2,3,0,6,150],['Epic',3,5,0,14,420],['Unique',4,7,10,35,950],['Legend',5,10,22,70,2100]];let hdType='sword',hdG=0;
 /* others: any other materials, taken from the largest heaps */
 const hdRest=k=>Object.keys(HDMAT).filter(q=>q!=='dust'&&q!==k).reduce((n,q)=>n+hdHas(q),0);
-const hdLum=g=>round(HDGRADE[g][5]*(1+LV*.06)*(1-min(.4,M('shop')))/10)*10;
+const hdLum=g=>round(HDGRADE[g][5]*(1+LV*.06)*bdPrice()/10)*10;
 const hdPart=(k,slot)=>{const p=HDMAT[k][2],T=slot==='weapon'?LTPART:GRPART;if(!p||!T[p])return'';return T[p][2].split(' ').includes(slot==='weapon'?ltGroup({type:hdType}):slot)?p:''};
 const hdCan=(k,g)=>{const[,,a,b,d]=HDGRADE[g];return hdHas(k)>=a&&hdRest(k)>=b&&hdHas('dust')>=d&&G.lum>=hdLum(g)};
 const hdForge=(k,g,slot)=>{if(!HDMAT[k]||k==='dust'||!HDGRADE[g]||!hdCan(k,g))return'';const gun=slot==='weapon',[,want,a,b,d]=HDGRADE[g],L=gun?Object.values(WEAP).filter(w=>w.type===hdType):Object.values(GEAR).filter(w=>w.slot===slot);let l=g===3?L.filter(w=>w.rar===5||w.set==='lg'):[];if(!l.length)l=L.filter(w=>w.rar===want&&w.set!=='lg');if(!l.length)for(const q of[want,want-1,want+1,want-2,3,2,1])if((l=L.filter(w=>w.rar===q)).length)break;if(!l.length)return'';

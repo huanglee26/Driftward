@@ -65,7 +65,7 @@ const nlMemo=new Map(),nlWho=(t,n)=>{const k=t.i+':'+n;let q=nlMemo.get(k);if(q)
   const tr=h()<.55?NLRACE[race][3]:pk(Object.keys(NLTR)),name=NLNAME[reg][floor(H(t.i,0,2520)*7+n*5+floor(n/5))%NLNAME[reg].length];
   q={key:k,age,id:id==='villager'?s.outfit==='dress'?'villager_f':'villager_m':id,job:id,race,trait:tr,name,look:ctLook(s,'n'+k)};trim(nlMemo,500);nlMemo.set(k,q);return q};
 const nlCount=t=>t.size>=5?40:t.size>=3?26:t.size>=1?16:9;
-const nlKind=o=>(o.age==='child'?'Child':o.age==='elder'&&o.job!=='elder'?'Old '+NLJOB[o.job][0].toLowerCase():NLJOB[o.job][0])+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.';
+const nlKind=o=>(o.age==='child'?'Child':o.age==='teen'?'Young '+NLJOB[o.job][0].toLowerCase():o.age==='elder'&&o.job!=='elder'?'Old '+NLJOB[o.job][0].toLowerCase():NLJOB[o.job][0])+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.';
 
 /* ---------- health ---------- grows with the hero, so that nobody becomes glass */
 const nlFull=o=>round(100*(1+.14*(LV-1))*({fight:1.6,bow:1.15,arms:1.1,spy:1.1}[NLJOB[o.job][1]]||.85)*({child:.7,teen:.8,elder:.65}[o.age]||1)*(o.trait==='tough'?1.4:1));
@@ -76,13 +76,13 @@ const nlHurt=(o,s,mul=1)=>{s=s.foe||s;if(!nlLive(o)||s.fake||time<(o.safe||0))re
   if(o.age==='child'||o.age==='teen'){if(o.hp<=nlFull(o)*.4)nlHome(o);return}
   if(o.hp<=0){o.hp=0;o.dead=time;o.nlp=null;o.at=null;o.act=null;o.moving=false;o.vx=o.vy=0;o.fall=0;puff(o.x,o.y-4,12,'#cbbfe0',30,30);if(nlTalkTo===o)nlTalkTo=null}};
 const nlHome=o=>{o.home=time;puff(o.x,o.y-6,10,'#f3ead8',30,30);if(nlTalkTo===o)nlTalkTo=null};
-const nlRise=(o,by)=>{o.dead=0;o.hp=round(nlFull(o)*.5);o.safe=time+3;o.mind=null;o.say=['♥',2.5];fx.push({k:'column',x:o.x,y:o.y,t:0,l:.8,c:['#ffffff','#fff3b0']},{k:'ringfx',x:o.x,y:o.y,t:0,l:.6,c:'#a8f0a0'});if(by==='hero')nlBond(o,8)};
+const nlRise=(o,by)=>{o.dead=0;o.hp=round(nlFull(o)*.5);o.safe=time+3;o.mind=null;o.say=['♥',2.5];fx.push({k:'column',x:o.x,y:o.y,t:0,l:.8,c:['#ffffff','#fff3b0']},{k:'ringfx',x:o.x,y:o.y,t:0,l:.6,c:'#a8f0a0'});if(by==='hero'&&o.key){nlBond(o,8);const f=bdMem(o).f;f.saved=1}};
 const nlHeal=(o,k)=>{if(!nlLive(o))return;const m=nlFull(o),n=min(m-o.hp,round(m*k));if(n<1)return;o.hp+=n;fx.push({k:'num',x:o.x,y:o.y-20,t:0,l:.8,n:'+'+n,c:'#a8f0a0'})};
 /* the hero's own healing reaches people near him, the dead too */
-const nlHeroHeal=s=>{if(!(s.shape==='heal'||s.song||s.life))return;for(const o of folk)if(o.vil&&hypot(o.x-hero.x,o.y-hero.y)<46){if(o.dead)nlRise(o,'hero');else nlHeal(o,.4)}};
+const nlHeroHeal=s=>{if(!(s.shape==='heal'||s.song||s.life))return;for(const o of folk)if(o.vil&&hypot(o.x-hero.x,o.y-hero.y)<46){if(o.dead)nlRise(o,'hero');else{if(o.hp<nlFull(o)*.9&&time>(o.thx||0)){o.thx=time+60;nlBond(o,2);o.say=['♥',2]}nlHeal(o,.4)}}};
 /* friendship: kept by person. More of it comes with the next step */
-const nlTidy=b=>{const c={};if(b&&!Array.isArray(b))for(const k in b)if(Number.isFinite(b[k])&&b[k]>0)c[k]=min(100,b[k]);return c};   // friendships from a damaged save
-const nlBond=(o,n)=>{if(!o.key)return;G.bonds={...G.bonds,[o.key]:clamp((G.bonds[o.key]||0)+n,0,100)}};
+const nlTidy=b=>{const c={};if(b&&!Array.isArray(b))for(const k in b)if(Number.isFinite(b[k])&&b[k])c[k]=clamp(b[k],-40,100);return c};   // friendships from a damaged save
+const nlBond=(o,n)=>{if(!o.key)return;G.bonds={...G.bonds,[o.key]:clamp((G.bonds[o.key]||0)+n,-40,100)}};
 
 /* ---------- enemies and people ---------- streets and yards are free of wild monsters: danger comes in as a raid, or behind the hero */
 const nlSafe=(x,y)=>{if(cfg.mode!=='earth')return false;const n=nearTown(x,y,20);return!!n&&townQ(n.t,x,y)<.82};
@@ -94,7 +94,7 @@ const nlTook=s=>s.nlBy&&!s.mine?.25:1;
 let nlArrows=[];
 /* what the hero has worn down is his to finish or to seal */
 const nlLeave=f=>f.hp<f.mhp*.3&&(f.mine||!f.raid)&&time-foughtAt<8&&hypot(f.x-hero.x,f.y-hero.y)<150;
-const nlHit=(o,f,p,el,big)=>{if(!f||f.hp<=0||f.gone||nlLeave(f))return;const sly=o.trait==='sly'||NLJOB[o.job][1]==='spy',d=hypot(f.x-o.x,f.y-o.y)||1;if(o.trait==='learned')el=f.m.weak.find(w=>elemOf(w))||el;p*=(o.trait==='strong'?1.3:1)*(o.trait==='arcane'&&elemOf(el)?1.35:1)*(sly&&random()<.35?2:1)*(o.up>time?1.25:1);f.nlBy=1;const m=f.mine;strikeFoe(f,p*1.6,el,(f.x-o.x)/d,(f.y-o.y)/d,tmCols(elemOf(el)?el:'wind'),big,{ally:true,town:1});f.mine=m;if(f.hp>0){f.mad=true;if(random()<.7){f.nlP=o;f.nlT=time+2}}};
+const nlHit=(o,f,p,el,big)=>{if(!f||f.hp<=0||f.gone||nlLeave(f))return;const sly=o.trait==='sly'||NLJOB[o.job][1]==='spy',d=hypot(f.x-o.x,f.y-o.y)||1;if(o.trait==='learned')el=f.m.weak.find(w=>elemOf(w))||el;p*=1+max(0,bdOf(o))*.004;p*=(o.trait==='strong'?1.3:1)*(o.trait==='arcane'&&elemOf(el)?1.35:1)*(sly&&random()<.35?2:1)*(o.up>time?1.25:1);f.nlBy=1;const m=f.mine;strikeFoe(f,p*1.6,el,(f.x-o.x)/d,(f.y-o.y)/d,tmCols(elemOf(el)?el:'wind'),big,{ally:true,town:1});f.mine=m;if(f.hp>0){f.mad=true;if(random()<.7){f.nlP=o;f.nlT=time+2}}};
 const nlStrike=(o,f)=>{const[,part,p,far,el]=NLJOB[o.job];o.cd=(part==='fight'||part==='spy'?1.1:1.5)*(o.trait==='swift'?.75:1)*(.9+random()*.3);o.dx=f.x-o.x;o.dy=f.y-o.y;const magic=o.trait==='arcane'&&!/cast|heal|song/.test(part);if(far>40||magic&&hypot(o.dx,o.dy)>26){o.nlp={k:part==='bow'?'bow':'cast',t:0,l:.5};const e=magic&&!elemOf(el)?'arcane':el;nlArrows.push({o,f,x:o.x,y:o.y-9,t:0,p:p||.5,el:e,c:part==='bow'||part==='throw'?'#f0e0c0':skCols({el:elemOf(e)?e:'arcane'})[1]})}
   else{o.nlp={k:'hit',t:0,l:.4};nlHit(o,f,p,el);if(part==='spy')o.hid=0}};
 
@@ -129,7 +129,7 @@ const nlStep=(o,dt)=>{if(o.hp===undefined){o.hp=nlFull(o);o.lv=LV;o.cd=random()}
       if(d>far+f.r*.7){if(part==='arms'&&d>80&&o.trait!=='brave'){nlStop(o,dt);nlFace(o,f.x,f.y);if(!o.nlp)o.nlp={k:'guard',t:0,l:.6}}else nlWalk(o,f.x,f.y,v*2.4,dt)}else{nlStop(o,dt);nlFace(o,f.x,f.y);if(o.cd<=0)nlStrike(o,f)}return}
     nlAway(o,f,v*2.2,dt);if(o.age!=='adult'&&d>90&&random()<dt*.5)nlHome(o);return}
   /* a word with the hero */
-  if(nlTalkTo===o){const q=hypot(hero.x-o.x,hero.y-o.y);o.at=null;o.near=(o.near||0)+dt;if(o.near>14||q>230||hero.fly||hero.boat||dn||time-foughtAt<3){nlTalkTo=null;nlTalkAt=time+45;o.near=0;o.mind=null}else if(q>21)nlWalk(o,hero.x,hero.y,min(80,max(v*1.8,q>70?70:0)),dt,20);else{nlStop(o,dt);nlFace(o,hero.x,hero.y);if(!o.nlp)o.nlp={k:'wave',t:0,l:1.4}}if(!o.say)o.say=['…',1];return}
+  if(nlTalkTo===o){const q=hypot(hero.x-o.x,hero.y-o.y);o.at=null;o.near=(o.near||0)+dt;if(o.near>14||q>230||hero.fly||hero.boat||dn||time-foughtAt<3){if(o.near>14&&bdOf(o)>0)nlBond(o,-1);nlTalkTo=null;nlTalkAt=time+45;o.near=0;o.mind=null}else if(q>21)nlWalk(o,hero.x,hero.y,min(80,max(v*1.8,q>70?70:0)),dt,20);else{nlStop(o,dt);nlFace(o,hero.x,hero.y);if(!o.nlp)o.nlp={k:'wave',t:0,l:1.4}}if(!o.say)o.say=['…',1];return}
   if(!SHEETS.every(s=>$(s).hidden)&&nlWith===o){nlStop(o,dt);nlFace(o,hero.x,hero.y);o.nlp=null;return}
   if(!o.mind)nlNext(o);const m=o.mind;m.t-=m.on?dt:0;
   if(m.k==='tag'){const q=folk.filter(q=>q!==o&&q.age==='child'&&nlLive(q)).sort((a,b)=>hypot(a.x-o.x,a.y-o.y)-hypot(b.x-o.x,b.y-o.y))[0];m.t-=dt;if(!q||m.t<=0){o.mind=null;return}if(o.it){if(nlWalk(o,q.x,q.y,v*1.7,dt,9)){o.it=false;q.it=true;q.mind={k:'tag',t:12};q.say=['!',.6]}}else if(q.it){if(hypot(q.x-o.x,q.y-o.y)<70)nlAway(o,q,v*1.5,dt);else nlStop(o,dt)}else{if(!folk.some(q=>q.it&&nlLive(q)))o.it=true;const c=o.t0??=random()*TAU;nlWalk(o,o.hx+cos(c+time*.35)*30,o.hy+sin(c+time*.35)*22,v,dt)}return}
@@ -217,7 +217,7 @@ const nlSlow=()=>{if(dn||hero.fly||!here){nlTalkTo=null;return}const t=here.t,in
   /* nobody left to heal? one comes from the next street */
   const dead=folk.filter(o=>o.vil&&o.dead&&time-o.dead>7);if(dead.length&&!folk.some(o=>nlLive(o)&&NLJOB[o.job][1]==='heal')){const s=pwSpot(dead[0].x,dead[0].y,70,150);if(s)nlPut(t,nlFind(t,'heal'),s[0],s[1])}
   if(!inT)return;
-  if(!nlTalkTo&&time>nlTalkAt&&time-foughtAt>6&&SHEETS.every(s=>$(s).hidden)){const l=folk.filter(o=>nlLive(o)&&!o.foe&&!o.near&&o.age!=='child'&&hypot(o.x-hero.x,o.y-hero.y)<130&&(lnOffer(o)&&G.jobs.length<3||(G.bonds[o.key]||0)>=10||random()<.15));if(l.length){nlTalkTo=pickFrom(l);nlTalkTo.near=0;nlTalkTo.say=['!',2];nlTalkTo.nlp=null;nlTalkTo.mind=null}nlTalkAt=time+30}
+  if(!nlTalkTo&&time>nlTalkAt&&time-foughtAt>6&&SHEETS.every(s=>$(s).hidden)){const l=folk.filter(o=>nlLive(o)&&!o.foe&&!o.near&&o.age!=='child'&&bdOf(o)>=-9&&hypot(o.x-hero.x,o.y-hero.y)<130&&(lnOffer(o)&&G.jobs.length<3||(G.bonds[o.key]||0)>=10||random()<.15));if(l.length){nlTalkTo=pickFrom(l);nlTalkTo.near=0;nlTalkTo.say=['!',2];nlTalkTo.nlp=null;nlTalkTo.mind=null}nlTalkAt=time+30}
   /* now and then something comes in from the fields */
   if(!nlRaidAt)nlRaidAt=time+100+random()*160;if(time>nlRaidAt&&folk.filter(nlLive).length>=3&&foes.filter(f=>f.mad).length<2){nlRaidAt=time+260+random()*320;nlRaid(t)}};
 const nlRaid=(t,n=2+min(3,t.size>>1))=>{const a=random()*TAU,far=hypot(VW,VH)*.42;let k=0;const w=choose(hero.x,hero.y,'rural')||MONS.wolf,m=w.area==='water'||w.tier>3||w.fly&&random()<.5?MONS.wolf:w;for(let i=0;i<30&&k<n;i++){const b=a+(random()-.5)*.8,x=hero.x+cos(b)*far,y=hero.y+sin(b)*far;if(blocked(x,y,7,0)||height(x,y)<cfg.sea+.02)continue;const f=addFoe(m,x,y,max(1,LV-2+floor(random()*3)),{});if(f){f.raid=1;f.mad=true;k++}}if(k){say('The town bell is ringing.',2600);if(!cfg.calm)cam.shake=2}return k};
