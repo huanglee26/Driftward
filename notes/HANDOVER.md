@@ -90,6 +90,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/rpg.js` | Save data, monsters, towns, recruits, chests, spawning, flying, weather and light, panels, the main loop, boot |
 | `game/parry.js` | The parry, and which of Roll and Parry the button is (names start with `pa`) |
 | `game/mettle.js` | Difficulty that follows the hero and the company (names start with `dy`) |
+| `game/carry.js` | Taking a hero to another address, as a code or a file (names start with `cy`) |
 | `game/net.js` | Playing together: other heroes, shared monsters, party, guild, the Friends sheet (names start with `nt`) |
 | `server/server.js`, `server/README.md` | The private server, Node alone, nothing to install. How to run it is in the README |
 | `server/headless.js` | The whole game without a screen, in Node: for measuring, and for the arena's server later |
@@ -98,6 +99,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `tools/1_` to `8_` | Make the generated files. Never edit those by hand |
 | `tests/text_sweep.py`, `tools/check_globals.js` | Text checks on every panel, and a check that no two scripts declare the same name. Both run on GitHub |
 | `tests/coop.py` | A server, two browsers and a crowd of 52: everything about playing together. Runs on GitHub as its own job |
+| `tests/carry.py` | A hero moves between two addresses, in both looks, and what happens when he is broken. Runs on GitHub |
 | `tests/smoke.py` | Plays the game and checks it, with screenshots |
 
 Plain scripts, no libraries and no build step. All scripts share one global scope, so **every new top-level name must be unique**. Put a new system in a new file (for example `game/gear.js`), loaded before `rpg.js` because that file starts the game, with its own name prefix.
@@ -296,6 +298,8 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 
 **Saving.** `scale: 50` marks saves from this map; older ones are moved once at start. `G` is the player's progress, `cfg` the settings, both in localStorage under `windmere-2`. A new field needs a default in `G`, and old saves must still load. Do not rename the key without converting old saves.
 
+**Taking a hero along (`carry.js`, Settings, "Your hero").** A browser keeps a save for one address only. `cyPack(state())` makes a code (`DRIFT1.`, packed, with a checksum), `cyRead` opens one and never throws, `cyPut` puts it in `windmere-2-in`. The next start (`cyCome` in `engine.js`, before anything reads the save) takes it in and keeps the hero from before in `windmere-2-before`. `windmere-2-try` watches that start: an error, or a third try, brings the one from before back (`cyFail`, `cyUndo`); `cyWell` at the end of `boot` ends the watch. Settings of the device (`CYHERE`) stay. It is a copy, so a hero can exist twice: fine among friends, not for public servers, which must keep heroes themselves. **If the shape of a save changes so that old ones need converting, codes go through the same loading and need nothing extra; only a new packing needs `DRIFT2`.**
+
 **Size, updates, offline and online (the owner's plan, 26 Dec 2026; not built yet).** The game may grow large as long as it is optimized. It should update the way modern gacha games do, and the future build plays both offline and online. How to get there:
 - *Small app, separate packs:* the app holds the player code and a starter pack that plays offline at once. Everything else is packs: code, monsters, map by region, music, voices.
 - *Manifest:* one small file lists every pack with its version, size and SHA-256. At start the app compares it with what is stored, shows the total size, asks before using mobile data, then downloads only what changed, with progress, resume and a check of each file. A new version is switched in only when it is complete, so a broken download never breaks the game.
@@ -342,6 +346,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: all 47 short talks (`BDSC` in `bonds.js`) rewritten in plain words, each with a small hook. Same order, same people, same rewards. Limits: 150 letters for what they say, 140 for an answer.
+- 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: a hero can be taken to another address (`carry.js`, `tests/carry.py`). Fixed in `ux.js`: the light look, text size and other display settings were saved but not read at the next start.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: guns are held and aimed: four ways to hold, manual aim by dragging; aim lines of bow and guns show on sand and snow (`arms.js`, `tools/gunbench.py`).
 - 29 Dec 2026, Claude (UI chat), asked by the owner: the new look of the whole interface, dark and light; arc buttons; tabs on the Hero page; a clearer Gear page; the Friends page and party frames in the same look (`ux.js`, `ux.css`, `uxfont.css`). The server sends `.css` now. Seen: the check "townsfolk are all different" fails by chance (`wall`), about once in 20 to 30 runs, on main without this change as well.
 - 29 Dec 2026, Claude (Vibecoding chat): in co-op, marked ground now stays where it was aimed for the other players too. Two tests that failed by chance (street talk, smithy price) are steady.

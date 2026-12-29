@@ -20,7 +20,7 @@ node server/server.js --key OURWORD --name "Our world"
 - Open the game **from the server's own address**. A page opened from `https://` may not call a server without encryption, so a copy of the game hosted elsewhere cannot join.
 
 ## Good to know
-- Each player's hero is saved in his own browser, for that address. A hero from another address does not come along by itself.
+- Each player's hero is saved in his own browser, for that address. To bring one from elsewhere: Settings, Your hero, "Take your hero along" there and "Bring a hero here" here.
 - The server keeps guilds and nothing else about players. It does not write down what is said.
 - It trusts its players: made for friends. Do not run it as a public server.
 - Stop it with Ctrl+C. Players go on alone, and join again when it is back.

@@ -47,6 +47,7 @@ Markup and styles are in `game/index.html`; what fills them is in the scripts. `
 | Look | `#lookSheet` | `look.js` |
 | Setup | `#setSheet` | `rpg.js` |
 | Friends: join a server, party, guild, chat | `#netSheet`, `#netBox`; `#bNet` in the menu while connected; Setup, "Friends on a private server" | `ntPanel` in `net.js` |
+| Your hero: take along, bring here, change back | `#cyBox` in Settings; `.cya`, `.cyr`, `.cyn`, `.cyh` at the end of `ux.css` | `cyPanel` in `carry.js` |
 | Party frames and invitations | `#netHud` (under the minimap), `.ntp`, `.nta` | `ntHud` in `net.js` |
 
 Style before 29 Dec evening (see section 9 for today's): ink `#231c3a`, paper `#fff6e0`, coral `#ff7a59`, sea `#2f8fa8`; headings Pixelify Sans, text DM Sans; 3 px ink borders, 6 px corners.

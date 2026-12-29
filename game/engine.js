@@ -10,7 +10,17 @@ const WORLD={sea:['Sea level',-.3,.25,.01,-.07,''],peak:['Mountains',0,1,.05,.5,
 const cfg={mode:'earth',time:'auto',weather:true,seed:'windmere',x:null,y:null,fps30:false,chat:true,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
 for(const g of[FEEL,WORLD])for(const k in g)cfg[k]=g[k][4];
 const KEY='windmere-2';
-const saved=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}return window.claude?.hot?.data||o||{}})();
+/* a hero brought from another address (carry.js) comes in here, before anything reads the save. The one from before is kept beside him, and comes back
+   if the newcomer cannot be loaded: at once when the start breaks off, or at the third try */
+let cyTry=false,cyBack=false;const cyUndo=()=>{const L=localStorage,b=L.getItem(KEY+'-before');if(b)L.setItem(KEY,b);else L.removeItem(KEY);L.removeItem(KEY+'-before');L.removeItem(KEY+'-try');L.setItem(KEY+'-back','1')};
+const cyCome=()=>{try{const L=localStorage,i=L.getItem(KEY+'-in'),n=+L.getItem(KEY+'-try')||0;cyBack=!!L.getItem(KEY+'-back');L.removeItem(KEY+'-back');
+  if(i){const o=JSON.parse(i);L.removeItem(KEY+'-in');const was=L.getItem(KEY);L.setItem(KEY,i);if(was)L.setItem(KEY+'-before',was);L.setItem(KEY+'-try','1');cyTry=true;return o}
+  if(n>=2){cyUndo();cyBack=true;L.removeItem(KEY+'-back')}else if(n){L.setItem(KEY+'-try',''+(n+1));cyTry=true}}catch{}return null};
+/* the start broke off: the one from before again. Or it went well: nothing more to watch */
+const cyFail=()=>{if(!cyTry)return false;cyTry=false;try{cyUndo();location.reload()}catch{return false}return true};
+const cyWell=()=>{const came=cyTry;cyTry=false;if(came)try{localStorage.removeItem(KEY+'-try')}catch{}return came};
+const cyNew=cyCome();if(cyTry)addEventListener('error',()=>cyFail());
+const saved=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}return cyNew||window.claude?.hot?.data||o||{}})();
 for(const k in cfg)if(k in saved&&(typeof saved[k]===typeof cfg[k]||(k==='x'||k==='y')&&Number.isFinite(saved[k])))cfg[k]=saved[k];
 const state=()=>({...cfg,x:dn?dn.back[0]:hero.x,y:dn?dn.back[1]:hero.y,scale:50,G});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};

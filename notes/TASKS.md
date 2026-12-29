@@ -29,6 +29,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Done
 - Player-facing text, part 4: the 47 short talks with three replies rewritten (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- Taking a hero to another address (Claude, Vibecoding chat, 30 Dec 2026)
 - Guns: hold effects and manual aim by dragging (Claude, Vibecoding chat, 29 Dec 2026)
 - Player-facing text, part 3: tales for every monster and item, skills and effects in plain words (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - New look of the interface, dark and light, arc buttons, Hero tabs, Gear and Friends pages (Claude, UI chat, 29 Dec 2026)
