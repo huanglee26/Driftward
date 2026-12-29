@@ -341,6 +341,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 7. **Who does what (29 Dec 2026):** the UI chat owns the look and layout (`UI_HANDOVER.md` section 8). The words chat owns dialogue and every text a player reads. The Vibecoding chat owns rules, numbers, world, monsters and playing together. New text needed by new rules is written plainly by whoever adds the rule, and the words chat may change it.
 
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: all 47 short talks (`BDSC` in `bonds.js`) rewritten in plain words, each with a small hook. Same order, same people, same rewards. Limits: 150 letters for what they say, 140 for an answer.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: guns are held and aimed: four ways to hold, manual aim by dragging; aim lines of bow and guns show on sand and snow (`arms.js`, `tools/gunbench.py`).
 - 29 Dec 2026, Claude (UI chat), asked by the owner: the new look of the whole interface, dark and light; arc buttons; tabs on the Hero page; a clearer Gear page; the Friends page and party frames in the same look (`ux.js`, `ux.css`, `uxfont.css`). The server sends `.css` now. Seen: the check "townsfolk are all different" fails by chance (`wall`), about once in 20 to 30 runs, on main without this change as well.
 - 29 Dec 2026, Claude (Vibecoding chat): in co-op, marked ground now stays where it was aimed for the other players too. Two tests that failed by chance (street talk, smithy price) are steady.
