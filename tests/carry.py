@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # the other address: somebody else plays there already
     B=page(8942);B.evaluate("()=>{setClass('W');closeSheets();G.op=0;G.xp=need(3);LV=level();G.lum=55;cfg.uxtheme='light';save()}");ok('the other address knows nothing of this hero',B.evaluate("LV")==4)
     B.evaluate(tab,'in');why=[]
-    for t in['','hello','DRIFT1.z.',code[:-9],code[:200]+'x'+code[201:],'DRIFT9.z.abc.def','DRIFT1.p.'+B.evaluate("cyHash('e30')")+'.e30']:
+    for t in['','hello','DRIFT1.z.',code[:-9],code[:200]+('y' if code[200]=='x' else 'x')+code[201:],'DRIFT9.z.abc.def','DRIFT1.p.'+B.evaluate("cyHash('e30')")+'.e30']:
         B.fill('#cyIn',t);B.click('text=Who is it?');B.wait_for_timeout(120);why.append(B.evaluate("[document.querySelector('#cyBox .cyn').textContent.length>10,document.querySelector('#cyOut').textContent==='']"))
     ok('what is no hero is refused in words',all(q==[True,True] for q in why) and B.evaluate("LV")==4,why)
     B.fill('#cyIn','Here you go:\n'+code[:900]+'\n  '+code[900:]+'\n');B.click('text=Who is it?');B.wait_for_function("document.querySelector('#cyOut').textContent");B.wait_for_timeout(200);B.screenshot(path=os.path.join(SHOTS,'51-carry-in.png'));t=B.evaluate("document.querySelector('#cyOut').textContent");ok('one sees who it is before anything changes','Lv 33 Gunner' in t and '4,321' in t and 'Lv 4' in t and B.evaluate("LV")==4,t)
