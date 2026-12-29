@@ -156,3 +156,26 @@ Each grows out of its row in `LORE.md` section 10. New names: Lira's brother Wen
 Bea of Ilse's quilt; Hob's daughter Tilda; Maud, who learned beside Fenna; Vladislav's friends Irina and Anton; Hana's hawk Suzu; the
 Magpie, Kit's ship. The road home on Sela's atlas page, the lady who left Lumi's lantern, what raced the Magpie and what Tala
 heard at the bottom of the world are only hinted at: nobody in these stories knows what lies under the ice.
+
+## 16. The ten labyrinths (30 Dec 2026, in the game: `game/labyrinth.js`)
+Where a light vein comes up under a place whose tale was never finished, the dream does not end after three floors. It goes on
+down for a hundred. Every land has one. Nobody marks them on maps, but everybody has an uncle who has been there. The lamps on
+every fifth floor were lit by those who went first; a lamp remembers whoever lights it. What waits on every tenth floor is a
+tale of that land, older and stronger the deeper it lives. At the bottom lies what the tale was about.
+
+| Region | Labyrinth | Where | The tale (real) | At the bottom |
+|---|---|---|---|---|
+| Southeast Asia | The Well of Seven Moons | Samar | Bakunawa swallowed six of seven moons | The Seventh Moon, dagger |
+| East Asia | The Unpainted Door | Wulingyuan, Hunan | red doors keep Nian out | First Thunder of the Year, gun |
+| South Asia | The Upside-Down Palace | Rajasthan | stepwells; the serpent people under the earth | Jewel of the Lowest Court, staff |
+| Middle East and Central Asia | The Valley of Thirty Birds | Nishapur | Attar's birds look for the Simurgh and find themselves | The Tamarisk Bow |
+| Africa | The Box of Every Story | east of the Volta | Anansi bought all stories | The First Thread, whip |
+| Northern and Eastern Europe | The Chest under the Oak | Karelia | Koschei's death in a needle, egg, duck, hare, chest | Kladenets, sword |
+| Western Europe | The Castle Built in One Night | near Lusignan | Mélusine built unseen | Mason of One Night, hammer |
+| Mediterranean | The Second Labyrinth | Sicily | Daedalus fled there from Crete | Horns of Asterion, fists |
+| The Americas | The Whispering Galleries | near Huaraz | galleries and canals under old temples; the two-headed Amaru | Axe of Two Dawns |
+| Oceania and the Pacific | The River Under the Stars | North Island | glow-worm caves; the taniwha guards his river | Tooth of the River Guardian, spear |
+
+The labyrinths themselves are ours, and so are the mythic weapons, though each grows out of a tale. Nobody at the bottom is
+slain: the serpent lets the moons go, Koschei is almost friendly, the guardian only wanted to know who was coming. The Eldest
+among them test, they do not hate. These weapons are not the seven relics, which nobody may speak of.

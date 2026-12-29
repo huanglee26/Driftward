@@ -39,6 +39,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/midtown.js` | Medium cities: four layouts, the market hall, piers and boats |
 | `game/hamlet.js` | Small towns: fourteen kinds of village, their dwellings, animals and odds and ends |
 | `game/bigart.js` | Generated. Portraits of all 340 monsters (cards, lists), made by `tools/2_monsters.py` (`bi`) |
+| `game/mythic.js` | The ten mythic weapons (`MWROWS`), one for each region and type, and what each does every so many hits (names start with `mw`) |
+| `game/labart.js` | The ten gates and one piece of furniture each (in `CUART`), forty floors (`LBZ`, joined to `DNK` as `lb_sea0` to `lb_oce3`) and their patterns (`LBPAT`) |
+| `game/labyrinth.js` | The ten labyrinths: places, tales, floors, lamps, bosses, rewards, rumours (names start with `lb`) |
 | `game/mob.js`, `game/mobs.js` | The monster engine (bodies, textures, eyes, poses; `mo`) and the look and type of each of the 340 (`MOS`, `MOTYPE`), hit widths (`MOWIDTH`) |
 | `game/mofolk.js` | Monsters shaped like people, on the characters' own drawer: mermaids, snake women, witches (`mf`) |
 | `game/anim.js` | Which pose and view a monster shows, walking, sidesteps, drawing poses ahead in a worker (`an`) |
@@ -354,7 +357,19 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 7. **Who does what (29 Dec 2026):** the UI chat owns the look and layout (`UI_HANDOVER.md` section 8). The words chat owns dialogue and every text a player reads. The Vibecoding chat owns rules, numbers, world, monsters and playing together. New text needed by new rules is written plainly by whoever adds the rule, and the words chat may change it.
 
+**The ten labyrinths (the owner, 30 Dec: end-game; one for each lore region, 100 floors, a save every 5, a boss every 10, much loot, a mythic weapon at the bottom, found by rumours).** `labyrinth.js`.
+- *A labyrinth is a dungeon with `dn.lab` set* (`sea eas sas mea afr nee weu med ame oce`). `lbSet` chooses theme, rule and monsters of each floor from the seed; `lbMake` the shape: rooms (`dnMake`), the shifting maze (`lrMaze`), rings (`lbRings`) or a boss hall (`lbHall`). **Ask `dnEnd()` whether a floor has a ruler, never `dn.fl===dn.of`.** `lbNo()` is true on lamp floors.
+- *Levels:* `lbLv`: 50 on floor 1, 110 on floor 100 (who fights his way down is about Lv 106 there), never more than 5 below the hero. `hdLv` follows it, so traps do too.
+- *Lamps:* `G.lab[k].f` is the deepest one lit. A lamp only counts for someone who has lit the one before (so nobody is carried to the bottom by a friend). A fall costs what came after the last lamp. On boss floors the lamp lights and the stairs open when the boss has fallen.
+- *Bosses:* `lbUp` gives them health and blows by depth, not by kind; `lbStep` lets them call help, strike the ground (from floor 30) and stop holding back (from floor 70). Measured with `tools/labbench.py`: a hero in full legends needs 17 s on floor 10, about 90 s on floor 100; in Epic gear he wins one fight in three down there. Change `LBHP` and `LBMAUL`, then measure again.
+- *Gifts of the dream* last for eight (`lbKeep`); the first floor after entering has more of them.
+- *Rewards:* three chests from each boss, the first victory over each always gives a legend of its land, floor 100 the mythic weapon (`lbPrize`; it goes into the bag even when that is full). Rarity 6, Mythic: never in shops, chests or at the forge. They are not the secret relics of LORE.md 14.1; keep those unspoken.
+- *Rumours:* `lbRumour` (called from `bdNews`): one person tells the tale, **another** knows the place and marks it. The labyrinths are on no map. Lines: `LB`, `LBKNOW`.
+- *Together:* the party follows as in other dungeons (`ntDive` sends `lab`).
+- *Stairs of all dungeons* are drawn by `dnStair`, in the stone of each theme. Flat things may now reach over the edge of a chunk.
+
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (art chat), asked by the owner: ten labyrinths of a hundred floors, ten mythic weapons, and new stairs for all dungeons (`labyrinth.js`, `labart.js`, `mythic.js`, `tools/labbench.py`). The carry test now always changes the letter it means to break.
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: old-fashioned phrases in the stories of the 27 adventurers (`oaths.js`) and the ten of the towns (`tales.js`) are plain English now ("I’ve a post", "stopping in", "budge up"). Plots, tasks, choices and gifts are the same.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: the main class can be swapped, and each class remembers its buttons and weapons (`swap.js`).
 - 30 Dec 2026, Claude (UI chat), asked by the owner: the logo on the loading screen (`logo.png`), the Mark as the app icon (`icon-*.png`, `driftward.webmanifest`), Nunito Sans for all text, Jacquard 24 for the one moment a boss is named, whole names in one font (`uxType`). Text drawn on the canvas uses "Nunito Sans" now, never DM Sans.
