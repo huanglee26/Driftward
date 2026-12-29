@@ -345,6 +345,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 7. **Who does what (29 Dec 2026):** the UI chat owns the look and layout (`UI_HANDOVER.md` section 8). The words chat owns dialogue and every text a player reads. The Vibecoding chat owns rules, numbers, world, monsters and playing together. New text needed by new rules is written plainly by whoever adds the rule, and the words chat may change it.
 
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: old-fashioned phrases in the stories of the 27 adventurers (`oaths.js`) and the ten of the towns (`tales.js`) are plain English now ("I’ve a post", "stopping in", "budge up"). Plots, tasks, choices and gifts are the same.
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: all 47 short talks (`BDSC` in `bonds.js`) rewritten in plain words, each with a small hook. Same order, same people, same rewards. Limits: 150 letters for what they say, 140 for an answer.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: a hero can be taken to another address (`carry.js`, `tests/carry.py`). Fixed in `ux.js`: the light look, text size and other display settings were saved but not read at the next start.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: guns are held and aimed: four ways to hold, manual aim by dragging; aim lines of bow and guns show on sand and snow (`arms.js`, `tools/gunbench.py`).
