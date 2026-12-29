@@ -384,3 +384,10 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 .uxfoe .hd b.long{font-size:14px;letter-spacing:-.2px}
 .uxplace.boss b{padding:10px 48px 12px;color:#ffe2b8;background:linear-gradient(90deg,transparent,#120e1ad9 22% 78%,transparent)}.uxplace.boss{width:100%}.uxfoe .hd b.vlong{font-size:12.5px}
 .uxplace.boss b{font-size:clamp(30px,9vw,40px);padding:5px 40px 7px;white-space:nowrap}.uxplace.boss{animation-duration:1.7s}
+
+/* ---------- seal cards (uxcard.js) ---------- */
+#cardGrid .cardgrid .card.card{border:0!important;border-image:none!important;background:none!important;background-color:transparent!important;box-shadow:none!important;padding:0 0 4px;position:relative;width:104px;min-height:0;gap:2px}#cardGrid .card.card:active .uccard{transform:translateY(3px)}
+#cardGrid .cardgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 6px;justify-items:center}
+.uccard{position:relative;flex:none;transition:transform .08s}.sheet .uccard>canvas{display:block;image-rendering:pixelated;margin:0!important;max-width:none;border:0;background:none}.sheet .uccard .ucmon{position:absolute;left:50%;bottom:37%;transform:translateX(-50%)}
+#cardGrid .card.card>b,.ucname{position:absolute;left:13px;right:13px;top:103px;height:35px;display:grid;place-items:center;font:700 12.5px/14px 'Nunito Sans',sans-serif;color:#33243f;text-align:center;text-wrap:balance}.ucname{left:20px;right:20px;top:153px;height:54px;font-size:17px;line-height:19px}
+.uccard.foil::after{content:'';position:absolute;inset:4px;background:linear-gradient(115deg,#0000 30%,#ff9ad855 40%,#ffe27a66 48%,#8affef66 56%,#0000 68%) no-repeat;background-size:280% 100%;animation:uxglint 3.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}.uccard.foil.gold::after{background-image:linear-gradient(115deg,#0000 40%,#fff6cc80 50%,#0000 60%)}

@@ -19,11 +19,8 @@ const slFree=s=>{s.gone=false;if(!foes.includes(s)&&hypot(s.x-hero.x,s.y-hero.y)
 /* a monster inside a flying card is still on the map: it comes back if the seal fails */
 const slHeld=s=>fx.some(f=>f.k==='seal'&&f.s===s);
 /* each ring is decided when it has closed, at the same moment at any frame rate */
-const slStep=(f,dt)=>{if(f.done)return;const n=slRings(f);while(!f.done&&f.held<n&&f.t+dt>=SLFLY+SLHOLD*(f.held+1)){if(random()<f.each){f.held++;fx.push({k:'ringfx',x:f.s.x,y:f.s.y-8,t:0,l:.3,c:'#ffe27a'});if(f.held===n){f.done=true;slCaught(f.s)}}else{f.done=true;f.l=f.t;slFree(f.s)}}};
-const slDraw=f=>{const s=f.s,n=slRings(f),up=min(1,f.t/SLFLY),x=f.x+(s.x-f.x)*up,y=f.y+(s.y-14-f.y)*up-sin(up*Math.PI)*16,t=max(0,f.t-SLFLY),i=min(n-1,floor(t/SLHOLD)),q=clamp((t-i*SLHOLD)/SLHOLD,0,1);
-  /* the monster is drawn into the card as light */if(t<.28){const k=1-t/.28,b=s.m.box,w=max(2,round(b[2]*k*s.m.z)),h=max(2,round(b[3]*k*s.m.z)),fl=s.face>0;ctx.globalAlpha=.35+.65*k;ctx.drawImage(t>.04?ATW[fl?1:0]:fl?ATF:AT,fl?AW-b[0]-b[2]:b[0],b[1],b[2],b[3],X(s.x-w/2),Y(s.y-h-(1-k)*8),w*K,h*K);ctx.globalAlpha=1}
-  const w=round(10*max(.15,abs(cos(f.t*(up<1?16:q<.8?5:0)))));ctx.fillStyle='#231c3a';ctx.fillRect(X(x-w/2-1),Y(y-8),(w+2)*K,16*K);ctx.fillStyle='#f2c44b';ctx.fillRect(X(x-w/2),Y(y-7),w*K,14*K);ctx.fillStyle='#5b4bb0';ctx.fillRect(X(x-w/2+1),Y(y-6),max(1,w-2)*K,12*K);
-  if(up===1){const e=1-(1-q)**2,r=8+(dpW(s.m)*.5+14)*(1-e);oval(x,y,r,r*.9,'#d9d0ff',2,round(40+r),time*5,3);oval(x,y,r+3,(r+3)*.9,'#8a74e8',1,round(40+r),-time*4,4);if(n>1)for(let j=0;j<n;j++){dot(x-11+j*8,y-20,6,'#231c3a');dot(x-10+j*8,y-19,4,j<f.held?'#ffe27a':'#5a4f86')}}};
+const slStep=(f,dt)=>{if(f.done)return;const n=slRings(f);while(!f.done&&f.held<n&&f.t+dt>=SLFLY+SLHOLD*(f.held+1)){if(random()<f.each){f.held++;fx.push({k:'ringfx',x:f.s.x,y:f.s.y-8,t:0,l:.3,c:'#ffe27a'});if(f.held===n){f.done=true;ucEnd(f,true);slCaught(f.s)}}else{f.done=true;f.l=f.t;ucEnd(f,false);slFree(f.s)}}};
+const slDraw=f=>ucDraw(f); // drawn in uxcard.js
 
 /* ---------- the cards ---------- */
 const SLRANK=6,slMax=()=>LV+5,slNeed=lv=>round(14*lv**1.25),slGive=(id,lv)=>round(14*lv**1.25*(1+.35*(MONS[id].tier-1)));
@@ -32,7 +29,7 @@ const SLEAT=[0,[2,3,4,5,6,7],[2,3,4,5,6,7],[1,2,3,4,5,6],[1,2,3,3,4,4],[1,1,2,2,
 /* own kind still to be eaten before a rank is reached */
 const slLeft=(id,rank)=>{const c=slCard(id);let n=-c.ate;for(let r=c.rank;r<rank;r++)n+=slEat(id)[r];return max(0,n)};
 /* a card from before 27 Dec 2026 starts at the hero's own level, so nobody's party grows weaker */
-const slCard=id=>{const m=MONS[id];let c=G.mon[id];if(!c||typeof c!=='object')c=G.mon[id]={lv:max(1,LV),xp:0,rank:0,ate:0,st:1,sp:[]};if(!Array.isArray(c.sp))c.sp=[];if(!(c.lv>=1))c.lv=1;if(!(c.xp>=0))c.xp=0;c.rank=clamp(floor(c.rank)||0,0,SLRANK);c.ate=c.rank<SLRANK?clamp(floor(c.ate)||0,0,slEat(id)[c.rank]-1):0;c.st=clamp(floor(c.st)||1,1,evStages(m));const n=max(0,(G.cards[id]||1)-1);while(c.sp.length<n)c.sp.push(BAND[m.tier][0]);c.sp.length=n;return c};
+const slCard=id=>{const m=MONS[id];let c=G.mon[id];if(!c||typeof c!=='object')c=G.mon[id]={lv:max(1,LV),xp:0,rank:0,ate:0,st:1,sp:[]};if(!Array.isArray(c.sp))c.sp=[];if(!(c.lv>=1))c.lv=1;if(!(c.xp>=0))c.xp=0;c.rank=clamp(floor(c.rank)||0,0,SLRANK);c.ate=c.rank<SLRANK?clamp(floor(c.ate)||0,0,slEat(id)[c.rank]-1):0;c.st=clamp(floor(c.st)||1,1,evStages(m));const n=max(0,(G.cards[id]||1)-1);while(c.sp.length<n)c.sp.push((BAND[m.tier]||BAND[4])[0]);c.sp.length=n;return c};
 const slEvo=id=>{const m=MONS[id],c=slCard(id);if(c.st>=evStages(m))return null;const lv=m.tier===4?50:c.st===1?20:40,rank=c.st===1?3:6;return{lv,rank,ok:c.lv>=lv&&c.rank>=rank}};
 const slXp=(id,n)=>{const c=slCard(id),l=c.lv;if(c.lv>=slMax())return 0;c.xp+=n;while(c.lv<slMax()&&c.xp>=slNeed(c.lv)){c.xp-=slNeed(c.lv);c.lv++}if(c.lv>=slMax())c.xp=0;return c.lv-l};
 /* a stronger card strikes harder: its level against the hero's, its rank, its look */
@@ -50,7 +47,7 @@ const slKill=s=>{for(const t of G.team)if(t.k==='c'&&G.cards[t.id]){const up=slX
 const slFace=(id,size,st=slCard(id).st,dark,tight)=>{const m=MONS[id],S=evSprite(m,st,!!G.cards['*'+id]),F=tight?evSprite(m,evStages(m),!!G.cards['*'+id]):null,n=tight?max(30,F.w,F.h):max(st>1?80:64,S.w,S.h),c=E('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(S.l,(n-S.w)>>1,n-S.h);if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#4a4266';g.fillRect(0,0,n,n)}c.style.width=c.style.height=size+'px';return c};
 const slPips=c=>{const p=E('span','slp');p.setAttribute('aria-label','Rank '+c.rank+' of '+SLRANK);for(let i=0;i<SLRANK;i++)p.append(E('i',i<c.rank?'on':''));return p};
 const slBar=(v,n)=>{const b=E('div','slbar'),i=E('i');i.style.width=clamp(v/n*100,0,100)+'%';b.append(i);return b};
-const slInfo=(m,seen)=>{const id=m.id,c=slCard(id),box=$('cardInfo'),e=slEvo(id),n=evStages(m),again=()=>{cardList();slInfo(m,true)};box.hidden=false;box.textContent='';const pic=slFace(id,128,c.st,false,true),t=E('div','ct');pic.id='slPic';
+const slInfo=(m,seen)=>{const id=m.id,c=slCard(id),box=$('cardInfo'),e=slEvo(id),n=evStages(m),again=()=>{cardList();slInfo(m,true)};box.hidden=false;box.textContent='';const pic=ucCard(id,c.st,3),t=E('div','ct');pic.id='slPic';
   t.append(E('h3','',m.name),E('p','sub',TIER[m.tier]+', Lv '+c.lv+(c.lv>=slMax()?', the most for now':'')+', rank '+c.rank+' of '+SLRANK),slBar(c.lv>=slMax()?1:c.xp,c.lv>=slMax()?1:slNeed(c.lv)),slPips(c),E('p','sub',c.rank<SLRANK?'Next rank: '+c.ate+' of '+slEat(id)[c.rank]+' of its own kind eaten':'Highest rank'));
   const on=G.team.findIndex(q=>q.k==='c'&&q.id===id),r=E('div','slrow'),b=E('button',on>=0?'':'go',on>=0?'Send home':'Call to party');b.onclick=()=>{if(on>=0)G.team.splice(on,1);else if(!tmRoom('c'))return;else G.team.push({k:'c',id});buildMates();save();slInfo(m,true)};r.append(b);if(e){const v=E('button',e.ok?'go':'','Evolve');v.disabled=!e.ok;v.onclick=()=>{if(!slEvolve(id))return;again();$('slPic').classList.add('evolve');say(m.name+' evolved! It fights harder'+(c.st<evStages(m)?' and uses its skills more often.':', and its skills are wider, stronger and faster.'),3600)};r.append(v)}t.append(r);box.append(pic,t);
   /* its looks: the next ones stay dark until reached */
@@ -63,5 +60,5 @@ const slInfo=(m,seen)=>{const id=m.id,c=slCard(id),box=$('cardInfo'),e=slEvo(id)
   /* the tale */
   const[aw,ab]=bgFold('card about','About',false);aw.classList.add('slw');ab.append(E('p','','Type: '+anType(m)+'.'));ab.append(E('p','','Weak to '+m.weak.map(k=>k==='thunder'?'storm':k).join(', ')+'.'));if(FOESK[id])ab.append(E('p','','Skills: '+FOESK[id].map(q=>q.name).join(', ')+'.'));if(m.lore)ab.append(E('p','',m.lore));box.append(aw);if(!seen)box.scrollIntoView({block:'nearest'})};
 /* what a tile of the album says */
-const slTile=(b,id)=>{const c=slCard(id);b.append(slFace(id,64),E('b','',MONS[id].name),E('small','','Lv '+c.lv+(c.sp.length?', +'+c.sp.length:'')),slPips(c));if(slEvo(id)?.ok)b.append(E('small','newt','Can evolve'))};
+const slTile=(b,id)=>{const c=slCard(id);b.append(ucCard(id,c.st),E('b','',MONS[id].name),E('small','','Lv '+c.lv+(c.sp.length?', +'+c.sp.length:'')),slPips(c));if(slEvo(id)?.ok)b.append(E('small','newt','Can evolve'))};
 slDot();
