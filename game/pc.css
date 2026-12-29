@@ -1,0 +1,52 @@
+/* Playing on a computer or with a controller: one bar at the bottom instead of the stick and the arcs. pc.js sets the classes and --pcz, the size for big screens. */
+:root{--pcz:1}
+kbd{display:none}
+body.pc #stick,body.pcpad #stick{display:none}
+body.pckey #view{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' shape-rendering='crispEdges'%3E%3Cpath fill='%23120e1a' d='M10 1h5v8h-5zM10 16h5v8h-5zM1 10h8v5H1zM16 10h8v5h-8z'/%3E%3Cpath fill='%23ffe9a8' d='M12 2h1v6h-1zM12 17h1v6h-1zM2 12h6v1H2zM17 12h6v1h-6zM12 12h1v1h-1z'/%3E%3C/svg%3E") 12 12,crosshair}
+body.pcpad,body.pcpad *{cursor:none!important}
+/* the top strip, messages and menu buttons grow with the screen */
+body.pc #hud,body.pc #menu,body.pc #uxFoe,body.pc #toast{zoom:var(--pcz)}
+body.pc .uxfoe.uxfoe{left:50%;right:auto;width:260px;max-width:none;margin-left:-130px}
+body.pc #toast#toast,body.pc:has(#uxFoe:not([hidden])) #toast#toast{max-width:420px}
+/* the bar */
+body.pc #acts{right:auto;left:50%;bottom:26px;width:442px;height:64px;margin-left:-221px;zoom:var(--pcz)}
+body.pc #uxRim{display:none}
+body.pc #acts .arc.arc,body.pc #strike{--dx:0px!important;--dy:0px!important;--ix:0px!important;--iy:0px!important;--ra:0deg!important;clip-path:none!important;overflow:visible;top:5px!important;bottom:auto;right:auto;width:54px!important;height:54px!important;margin:0;border-radius:0;box-shadow:0 0 0 2px var(--ol),0 0 0 4px var(--br),0 0 0 6px var(--ol)!important}
+body.pc #acts #strike{left:54px;top:0!important;width:64px!important;height:64px!important;box-shadow:0 0 0 2px var(--ol),0 0 0 4px var(--gold),0 0 0 6px var(--ol)!important}
+body.pc #acts #swap{left:0!important;top:20px!important;width:42px!important;height:42px!important}
+body.pc #acts #s0{left:138px!important}body.pc #acts #s1{left:200px!important}body.pc #acts #s2{left:262px!important}body.pc #acts #s3{left:324px!important}body.pc #acts #roll{left:392px!important}
+body.pc #acts #pcPa{left:454px!important}body.pc #acts #ctx{left:460px!important;width:78px!important}body.pckey #acts #ctx{left:522px!important}
+#pcPa{display:none}body.pckey #acts #pcPa:not([hidden]){display:grid;place-items:center;place-content:center;gap:1px;position:absolute;border:0;padding:0;color:var(--tx);background:linear-gradient(var(--b1),var(--b2))}body.pckey #acts #pcPa>*{position:static}
+body.pc #acts #s3{box-shadow:0 0 0 2px var(--ol),0 0 0 4px var(--gold),0 0 0 6px var(--ol)!important}
+body.pc #acts .sk .ik{left:0;top:0;width:54px!important;height:54px!important}
+body.pc #acts .sk .cd{inset:0}
+body.pc #acts .arc .pips{left:0;top:0;width:54px;rotate:none}
+body.pc #acts .sk.dry::before{left:-6px;top:-6px}
+body.pc #acts .sk.down{box-shadow:0 0 0 2px var(--ol),0 0 0 5px var(--sel),0 0 0 7px var(--ol)!important}
+body.pc #wpRing{border-radius:0}
+body.pc #no{display:none}
+/* the key on each button */
+#pcKeys{display:none}body.pc #pcKeys{display:block;position:absolute;inset:0;pointer-events:none}
+body.pc kbd:not([hidden]){display:block;position:absolute;min-width:20px;padding:0 5px;box-sizing:border-box;font:700 12px/16px 'Nunito Sans',sans-serif;text-align:center;white-space:nowrap;color:#241e2e;background:#f4ead0;box-shadow:0 0 0 2px #120e1a,inset 0 -2px 0 #c9b88c;transform:translateX(-50%)}
+#pcKeys kbd{top:62px}#pcKeys .k-strike{top:66px}#pcKeys .k-swap{left:21px;top:64px}#pcKeys .k-strike{left:86px}#pcKeys .k-s0{left:165px}#pcKeys .k-s1{left:227px}#pcKeys .k-s2{left:289px}#pcKeys .k-s3{left:351px}#pcKeys .k-roll{left:419px}#pcKeys .k-pcPa{left:481px}#pcKeys .k-ctx{left:499px}body.pckey #pcKeys .k-ctx{left:561px}
+#menu kbd{top:62px}
+body.pcnav .sheet :focus{outline:3px solid var(--sel)!important;outline-offset:1px}
+/* pages use the room */
+.pchelp .stat{justify-content:flex-start}.pchelp .stat b{flex:0 0 168px;text-align:left;color:var(--gold)}.pchelp .stat span{color:var(--tx)}
+@media(orientation:landscape){
+ body.pc.uxopen{--rail:calc(88px*var(--pcz))}
+ body.pc.uxopen #uxNav{width:88px;height:calc(100vh/var(--pcz));zoom:var(--pcz);grid-template-rows:auto repeat(6,56px);align-content:start}
+ body.pc.uxopen .sheet{left:calc(88px*var(--pcz))}
+ body.pc.uxopen .sheet>div{max-width:1120px;zoom:calc(var(--ts)*var(--pcz))}
+ body.pc.uxopen #mapSheet>div{zoom:1;max-width:min(1700px,100%)}body.pc.uxopen #lookSheet>div{zoom:1}
+ body.pc #talkSheet#talkSheet{zoom:var(--pcz);left:8px;right:8px;max-width:720px;margin:0 auto;bottom:calc(24px + var(--say,0px))}
+}
+body.pc .uxvit{justify-content:stretch;grid-template-columns:1fr}body.pc .uxvit .bar{width:100%}
+body.pc .uxplace{zoom:var(--pcz)}
+/* a message on a page: as wide as the page, at the page's own scale, or a strip of the world shows under it */
+body.pc.uxopen:has(.sheet:not([hidden])) #toast#toast{zoom:1;left:calc(88px*var(--pcz));font-size:calc(15px*var(--pcz));line-height:calc(20px*var(--pcz));padding-left:calc(28px*var(--pcz))}
+/* the pointer over a monster, and over somebody or something he can use */
+body.pckey #view.pcfoe{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' shape-rendering='crispEdges'%3E%3Cpath fill='%23120e1a' d='M10 1h5v8h-5zM10 16h5v8h-5zM1 10h8v5H1zM16 10h8v5h-8z'/%3E%3Cpath fill='%23ff7a59' d='M12 2h1v6h-1zM12 17h1v6h-1zM2 12h6v1H2zM17 12h6v1h-6zM12 12h1v1h-1z'/%3E%3C/svg%3E") 12 12,crosshair}
+body.pckey #view.pcuse{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' shape-rendering='crispEdges'%3E%3Cpath fill='%23120e1a' d='M10 1h5v8h-5zM10 16h5v8h-5zM1 10h8v5H1zM16 10h8v5h-8z'/%3E%3Cpath fill='%239ff0e0' d='M12 2h1v6h-1zM12 17h1v6h-1zM2 12h6v1H2zM17 12h6v1h-6zM12 12h1v1h-1z'/%3E%3C/svg%3E") 12 12,crosshair}
+#pcLays{margin:4px 0 8px}
+#pcPa path{fill:var(--gold)}#pcPa svg{width:20px;height:20px}#pcPa span{font:600 12px/13px 'Nunito Sans',sans-serif!important;color:var(--tx)}

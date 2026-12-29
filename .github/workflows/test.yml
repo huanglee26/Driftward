@@ -35,6 +35,7 @@ jobs:
       - run: pip install zxing-cpp pillow && python3 tests/nearby.py
       - run: javac -Xlint:-options -d /tmp/near -cp "$(ls -d $ANDROID_HOME/platforms/android-*/android.jar | sort -V | tail -1)" nearby/*.java
       - run: python3 tests/carry.py
+      - run: python3 tests/pc.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: together, path: test-shots }

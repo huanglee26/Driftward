@@ -186,11 +186,13 @@ const tryMove=(o,mx,my,hw)=>{const n=max(1,Math.ceil(max(abs(mx),abs(my))/2));le
 const ELEM=[{n:'Fire',k:'fire',c:['#fff0b8','#ffb03b','#f0612d'],ui:'#ffb45e'},{n:'Ice',k:'ice',c:['#ffffff','#bff0ff','#6ab8ea'],ui:'#c5f0ff'},{n:'Storm',k:'thunder',c:['#ffffff','#ffee70','#e6b422'],ui:'#ffee80'},{n:'Dark',k:'dark',c:['#e2c6ff','#9a5be0','#54309c'],ui:'#cfaef8'},
  {n:'Wind',k:'wind',c:['#ffffff','#bdf5d3','#5fbf95'],ui:'#bdf0d2'},{n:'Water',k:'water',c:['#f0fcff','#6fc8f5','#2f7fc4'],ui:'#9fd8f7'},{n:'Earth',k:'earth',c:['#fff0d0','#d1a05c','#8a5c36'],ui:'#e2bd86'},{n:'Light',k:'light',c:['#ffffff','#fff3b0','#f0c64a'],ui:'#fff3b8'}];
 const DUR={roll:.34};
+/* mouse and controller (pc.js) say here where a blow should go; empty on a phone, where it goes to the nearest enemy */
+let pcAim=null,pcTwo=false; // pcTwo: mouse and keys have a key for the roll and one for the parry
 const act=n=>{if(hero.fly||hail.stun>0)return;if(hero.dash||hero.leap)return;if(n==='parry'&&!paReady())return;if(hero.act&&!(n==='roll'&&hero.act.n!=='roll'&&hero.act.done&&!(hero.act.n==='parry'&&hero.act.t<PA.late))&&!(n==='parry'&&hero.act.n==='strike'&&hero.act.done)){hero.buf={n,t:.2};return}
   if(n==='strike'&&!wpReady())return;const a=hero.act={n,t:0,show:0,hold:0,done:false};
   if(n==='parry'){paAt=time;paStart(a)}
   else if(n==='roll'){a.d=DUR.roll;const m=hypot(aim.x,aim.y);if(m>.15){hero.dx=aim.x/m;hero.dy=aim.y/m;face(hero.dx,hero.dy)}puff(hero.x,hero.y,8,'#fff1cf');wpRoll()}
-  else{if(hero.cAt===time)a.t=a.show=min(.05,hero.over||0);const t=target(startStrike(a));a.t0=t;if(a.aim){a.t0=null;hero.dx=a.aim.dx;hero.dy=a.aim.dy;face(hero.dx,hero.dy)}else if(t){const d=hypot(t.x-hero.x,t.y-hero.y)||1;hero.dx=(t.x-hero.x)/d;hero.dy=(t.y-hero.y)/d;face(hero.dx,hero.dy)}}};
+  else{if(hero.cAt===time)a.t=a.show=min(.05,hero.over||0);const t=target(startStrike(a));a.t0=t;a.aim??=pcAim?.();if(a.aim){a.t0=null;hero.dx=a.aim.dx;hero.dy=a.aim.dy;face(hero.dx,hero.dy)}else if(t){const d=hypot(t.x-hero.x,t.y-hero.y)||1;hero.dx=(t.x-hero.x)/d;hero.dy=(t.y-hero.y)/d;face(hero.dx,hero.dy)}}};
 const target=r=>{if(lockT&&lockT.hp>0&&!lockT.gone&&hypot(lockT.x-hero.x,lockT.y-hero.y)-lockT.r<r+14)return lockT;let b=null,bd=r;for(const s of foes){if(s.hp<=0||s.gone)continue;const d=hypot(s.x-hero.x,s.y-hero.y)-s.r;if(d<bd){bd=d;b=s}}return b};
 const face=(x,y)=>{if(abs(x)>abs(y)*.9){hero.dir=2;hero.flip=x<0?-1:1}else hero.dir=y<0?1:0};
 const heroStep=dt=>{const h=hero,a=h.act,wadeMul=h.ride?tvMul(h):h.boat?1.7:h.wade?.62:1,sp=cfg.speed*T*wadeMul*(h.haste>0?1.35:1)*moveRate()*(hail.slow>0?.55:1)*(hail.stun>0?0:1);
@@ -247,7 +249,7 @@ const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else pwAim(tmHeroStep,dt);pwAll
 
 /* ---------- drawing ---------- */
 const view=$('view'),ctx=view.getContext('2d',{alpha:false});let K=3,VW=130,VH=280,OX=0,OY=0;
-const size=()=>{const d=window.devicePixelRatio||1,w=max(1,innerWidth),h=max(1,innerHeight);view.width=round(w*d);view.height=round(h*d);K=max(1,round((w<700||h<500?3:4)*d));VW=view.width/K;VH=view.height/K;ctx.imageSmoothingEnabled=false};
+const size=()=>{const d=window.devicePixelRatio||1,w=max(1,innerWidth),h=max(1,innerHeight);view.width=round(w*d);view.height=round(h*d);K=max(1,round((w<700||h<500?3:4)*d),Math.ceil(view.width/430)); /* a big screen shows the world larger, not more of it: at most 430 art pixels across */VW=view.width/K;VH=view.height/K;ctx.imageSmoothingEnabled=false};
 const X=x=>round((x-OX)*K),Y=y=>round((y-OY)*K);
 const spr=(s,x,y)=>ctx.drawImage(s,X(x),Y(y),s.width*K,s.height*K);
 const dot=(x,y,s,c)=>{ctx.fillStyle=c;ctx.fillRect(X(round(x)),Y(round(y)),s*K,s*K)};

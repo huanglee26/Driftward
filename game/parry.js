@@ -9,7 +9,7 @@ const PA={perfect:.12,back:1.6,near:34,open:.2,late:.36,d:.48,wait:.3,stag:.45,s
 let paAt=-9,paRow=0,paRowAt=-9;
 /* the button: which of the two it is now. It only changes its picture when there is somebody to parry */
 const paStands=()=>hypot(aim.x,aim.y)<=.15,paFoe=()=>foes.some(s=>s.mad&&s.hp>0&&!s.gone&&hypot(s.x-hero.x,s.y-hero.y)<150)||shots.some(q=>q.t<q.l&&hypot(q.x-hero.x,q.y-hero.y)<150);
-const paPress=()=>act(paStands()?'parry':'roll');
+const paPress=()=>act(!pcTwo&&paStands()?'parry':'roll');
 const paStart=a=>{a.h=PA.open;a.d=PA.d;a.done=true;a.at=time;const f=target(60)||shots.filter(q=>q.t<q.l&&hypot(q.x-hero.x,q.y-hero.y)<130).sort((a,b)=>hypot(a.x-hero.x,a.y-hero.y)-hypot(b.x-hero.x,b.y-hero.y))[0];if(f){const d=hypot(f.x-hero.x,f.y-hero.y)||1;hero.dx=(f.x-hero.x)/d;hero.dy=(f.y-hero.y)/d;face(hero.dx,hero.dy)}};
 /* can he start one: not right after one that met nothing */
 const paReady=()=>time-paAt>PA.d+PA.wait;
@@ -29,7 +29,7 @@ const paBack=q=>{const f=q.sh&&q.sh.hp>0&&!q.sh.gone?q.sh:null,tx=f?f.x-q.x:-q.d
 const paEdge=s=>{if(!(hero.ripT>time))return 1;hero.ripT=0;fx.push({k:'ringfx',x:s.x,y:s.y-dpH(s.m)*.4,t:0,l:.35,c:'#fff3b0'});return PA.rip};
 /* the picture on the button */
 const PASVG={roll:'',parry:'<svg viewBox="0 0 13 13" style="width:19px;height:19px"><path fill="#231c3a" d="M1 1h11v5h-1v2h-1v2H9v1H8v1H5v-1H4v-1H3V8H2V6H1z"/><path fill="#fff6e0" d="M3 3h3v6H5V8H4V6H3z"/><path fill="#ff7a59" d="M7 3h3v3H9v2H8v1H7z"/></svg><span style="font-size:12px">Parry</span>'};let paShown='roll';
-const paButton=()=>{const k=!tmL&&!hero.fly&&paStands()&&paFoe()?'parry':'roll';if(k===paShown)return;const b=$('roll');PASVG.roll||=b.innerHTML;paShown=k;b.innerHTML=PASVG[k]};
+const paButton=()=>{const k=!pcTwo&&!tmL&&!hero.fly&&paStands()&&paFoe()?'parry':'roll';if(k===paShown)return;const b=$('roll');PASVG.roll||=b.innerHTML;paShown=k;b.innerHTML=PASVG[k]};
 
 /* ---------- how it looks (UI chat, 30 Dec 2026) ----------
    The weapon snaps from where it is carried across the body, holds there while a parry is possible, and sinks back. A light stands before him for that time:

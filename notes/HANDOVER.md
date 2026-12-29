@@ -229,6 +229,19 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - Choices are picked by direction, not by reaching the bubble, so a short flick works.
 - Four buttons x 4 skills = 16 slots (`G.skills[button][0 active, 1, 2, 3 reserve]`; `fixSlots` widens old saves). The fourth button takes ultimates only. Every skill keeps its own cooldown, also in reserve.
 
+**Computer and controller (`pc.js`, `pc.css`, 31 Dec 2026).** The last thing used decides (`pcDev`: `touch`, `key`, `pad`); a finger brings the stick and arcs back, and nothing here acts on a phone until a controller is used. The same buttons are laid out as one bar (`body.pc`), with the key on each (`PCLAB`).
+- *Three layouts, the owner's choice (`cfg.pcLay`, Settings):* `lol` League style (right click walks, Q W E R), the first one a new player gets; `wasd` W A S D and mouse, 1 to 4; `pad` controller. A controller works in all three. Keys: `PCK`, pages `PCPAGE`, the list players read `PCHELP`: change all that apply.
+- *Walking by click:* `pcWay` is the errand (`go`, `foe`, `use`), `pcWalk` writes `aim` every frame and nothing else. `pcPath` finds the way (A* within the screen; without a way, the nearest spot). It ends with a key, a roll, a page, a stun, the air, or a jump to another place.
+- *Fighting by click:* `pcStrike` holds the attack with `wpDown` and `wpUp`; bows are drawn halfway and sent in a line. *Using by click:* `pcUses` lists what can be clicked, `pcTake` does what the changing button does. A new kind of thing with a button of its own belongs in `pcUses`.
+- *Roll and parry* are two keys with mouse and keyboard (`pcTwo`, declared in `engine.js`); on phone and controller one button does both, as before.
+- *Aim:* `pcAim` (`engine.js`, null on a phone) gives a blow its direction. Mouse: where it points. Controller: the right stick, else the nearest enemy.
+- *Bow:* hold for the volley, Shift or the right stick for the line; `aim.fan` marks an aimed volley.
+- *Skills:* press shows the reach, letting go casts, Esc or B cancels; Shift or cross down takes the next reserve skill.
+- *Pages:* arrows, cross or stick walk through `pcList()`. A new control needs to be a real `button` or `input`, or it cannot be reached.
+- *The mount* is on T now. R swapped the weapon and mounted at once.
+- *View:* at most 430 art pixels across (`size`), so a big screen does not see more than others.
+- *Test:* `python3 tests/pc.py`, with a pretend controller. `server/headless.js` leaves `pc.js` out.
+
 **Skills.** `SKILLS` joins 36 made by hand (`SKILL_ROWS`), 135 converted ones (`SKILL_MORE`) and 627 class and hybrid ones (`SKILL_CLASS`). `shape` decides what a skill does (`castSkill`) and how it is aimed (`drawAim`). A skill is known from the start (`PHBASE`), from the tree, from the points in a class, or because it was found (`known`). Hybrid skills have level 999, so only the tree gives them. `boons` applies what a skill grants you, whatever its shape. `skHit` deals the damage and applies ailments (`ail`, `AIL`).
 
 **How skills are learned (the owner, 28 Dec: points in a class teach its skills, more points teach rarer ones; all others come from the world).**
