@@ -37,7 +37,7 @@ const lrShift=()=>{const N=DNN,far=l=>lrLink(l).every(([i,j])=>{const[x,y]=dnXY(
 const LRGIFT={might:['Might','atk',[['dmg',.18]]],keen:['Keen Eye','crit',[['crit',.1],['critDmg',.2]]],wide:['Wide Blows','aura',[['aura',.25]]],deep:['Deep Magic','prof',[['prof',.25],['skill',.1]]],swift:['Swift Feet','spd',[['spd',.15]]],stone:['Stone Skin','def',[['def',.25],['mdef',.25]]],thirst:['Thirst','hp',[['drain',.01]]],mind:['Clear Mind','cdr',[['cdr',.15],['cost',.2]]],
  breath:['Second Breath','star',[['surv',1]]],pack:['Heart of the Pack','all',[['pet',.35]]],lantern:['Lantern','mag',[['light',1]]],calm:['Calm Dreamer','mdef',[['calm',.5]]],friend:['Companion','bond',[]],luck:['Fortune','plus',[['lum',.5],['drops',.3]]]};
 const lrM=k=>dn&&dn.boon&&dn.boon[k]||0;
-const lrGift=k=>{const[n,,l]=LRGIFT[k];dn.got.push(k);for(const[a,v]of l)dn.boon[a]=(dn.boon[a]||0)+v;lrClear();if(k==='friend')lrFriend();fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:.8,c:['#ffffff','#c9f2ff']},{k:'num',x:hero.x,y:hero.y-30,t:0,l:1.6,n,c:'#c9f2ff'});puff(hero.x,hero.y-6,24,'#c9f2ff',50,70)};
+const lrGift=k=>{const[n,,l]=LRGIFT[k];dn.got.push(k);for(const[a,v]of l)dn.boon[a]=(dn.boon[a]||0)+v;lbKeep();lrClear();if(k==='friend')lrFriend();fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:.8,c:['#ffffff','#c9f2ff']},{k:'num',x:hero.x,y:hero.y-30,t:0,l:1.6,n,c:'#c9f2ff'});puff(hero.x,hero.y-6,24,'#c9f2ff',50,70)};
 const LRFRIEND={webs:'spider',maze:'wolf',rocks:'boar',bones:'bonehound',wail:'bonehound',vessel:'bonehound',greed:'dunescorpion',storm:'dunescorpion',riddle:'wolf',slide:'icewolf',vents:'lavapup',bog:'treant'};
 const lrFriend=()=>{const n=dn.got.filter(k=>k==='friend').length;while(tpPals.filter(p=>p.own===hero).length<n){const p=pwSpot(hero.x,hero.y,14,40);if(!p)return;tpAdd(hero,MONS[LRFRIEND[dn.law]]||MONS.wolf,p[0],p[1],round(maxHp()*.8),.5,1e9)}};
 
@@ -55,7 +55,7 @@ const lrFill=(free,put)=>{const L=dn.law,R=dn.R,rooms=dn.rooms,start=rooms[rooms
   if(L==='vessel'&&dn.fl===(dn.jarAt??=1+floor(R()*(dn.of-1)))&&!dn.jar){const l=rooms.filter(r=>r!==start&&r!==goal),r=l[l.length-1]||goal,p=spot(r,14);if(p)dn.jarXY=p}else dn.jarXY=null;
   /* gifts: three on a floor, the rooms off the way first */
   const l=rooms.filter(r=>r!==start&&(r!==goal||rooms.length<4)).sort((a,b)=>(b.far+R()*20)-(a.far+R()*20)),keys=Object.keys(LRGIFT).filter(k=>!(k==='pack'&&!mates.some(o=>o.m))&&!(/breath|lantern|calm/.test(k)&&dn.got?.includes(k)));
-  for(const r of l){if(dn.gifts.length>=3)break;const p=spot(r,14);if(!p)continue;const k=keys.splice(floor(R()*keys.length),1)[0];if(k)dn.gifts.push({k,x:p[0],y:p[1]})}};
+  for(const r of l){if(dn.gifts.length>=(dn.lab?lbGifts():3))break;const p=spot(r,14);if(!p)continue;const k=keys.splice(floor(R()*keys.length),1)[0];if(k)dn.gifts.push({k,x:p[0],y:p[1]})}};
 
 /* ---------- the place acts ---------- */
 const lrSoft=()=>1-min(.75,lrM('calm'));
@@ -65,7 +65,7 @@ const lrHurt=(k,st,name)=>{const h=hero;if(h.act?.n==='roll'||h.flash>0||h.dash|
 const lrOthers=(x,y,r,k)=>{for(const f of foes)if(f.hp>0&&!f.gone&&!f.prop&&!f.under&&!(f.downT>0)&&!isBoss(f.m)&&!f.lead&&hypot(f.x-x,(f.y-y)*1.4)<r+f.r*.6){f.hp=max(1,f.hp-round(f.mhp*k));f.flinch=.16;f.mad=true}for(const o of tpAll())if(hypot(o.x-x,(o.y-y)*1.4)<r+4&&!(time<(o.safe||0))){o.safe=time+.5;o.hp=max(1,o.hp-round(o.mhp*k*.6));o.flT=.16;o.hurtAt=time}};
 const lrIn=(h,o,m=0)=>hypot(h.x-o.x,(h.y-o.y)*1.4)<h.r+m;
 const lrWake=(x,y,r)=>{for(const f of foes)if(f.hp>0&&!f.gone&&hypot(f.x-x,f.y-y)<r)f.mad=true};
-const lrOrphan=(id,x,y)=>{const f=addFoe(MONS[id],x,y,max(1,LV+dn.fl-1),{shiny:false});f.kin=f;f.hp=f.mhp=max(1,round(f.mhp*.35));f.sh=f.shm=f.sh*.4;f.mad=true;f.cd=1;f.air=f.airT=.3;f.jump=12;puff(x,y,14,'#cbbfe0',40,50);return f};
+const lrOrphan=(id,x,y)=>{const f=addFoe(MONS[id],x,y,dn.lab?lbLv():max(1,LV+dn.fl-1),{shiny:false});f.kin=f;f.hp=f.mhp=max(1,round(f.mhp*.35));f.sh=f.shm=f.sh*.4;f.mad=true;f.cd=1;f.air=f.airT=.3;f.jump=12;puff(x,y,14,'#cbbfe0',40,50);return f};
 let lrSlip=0;
 const lrGrip=()=>1-.88*lrSlip;
 const lrStep=dt=>{if(!dn||!dn.haz){lrSlip=0;return}const h=hero,L=dn.law;dn.lt+=dt;let ice=false,web=false;
@@ -94,7 +94,7 @@ const lrBoss=f=>{f.pwThing=1;if(dn.law==='vessel')f.lrBack=dn.jar?0:2};
 /* the deathless one stands up again while its vessel is whole */
 const lrBack=s=>{if(!(s.lrBack>0)||!dn||dn.jar)return false;s.lrBack--;return pwDown(s,{hp:.4},'Deathless','#cdaeff')};
 /* the wrong stair leads back to the start, and something followed */
-const lrLie=()=>{const[x,y]=dn.in;arrive(x,y);fx.push({k:'dnfade',x,y,t:0,l:.9});const T=DNK[dn.th];for(let i=0;i<2;i++){const p=pwSpot(x,y,40,70);if(p){const f=addFoe(MONS[T.ids[floor(random()*4)]]||MONS.skeleton,p[0],p[1],max(1,LV+dn.fl-1),{});f.mad=true}}lrFriend()};
+const lrLie=()=>{const[x,y]=dn.in;arrive(x,y);fx.push({k:'dnfade',x,y,t:0,l:.9});const T=DNK[dn.th];for(let i=0;i<2;i++){const p=pwSpot(x,y,40,70);if(p){const f=addFoe(MONS[T.ids[floor(random()*4)]]||MONS.skeleton,p[0],p[1],dn.lab?lbLv():max(1,LV+dn.fl-1),{});f.mad=true}}lrFriend()};
 const lrGreed=c=>{if(dn.law!=='greed'||c.dn===2)return;for(const id of['mummy','scarabswarm','scarabswarm']){const p=pwSpot(c.x,c.y,24,54);if(p)lrOrphan(id,p[0],p[1])}if(!cfg.calm)cam.shake=3};
 const lrDark=d=>dn&&dn.law?clamp(d+(dn.law==='webs'?.03:0)+(dn.dim>0?.12*min(1,dn.dim):0)-(lrM('light')?.14:0),0,.97):d;
 const lrGlow=()=>lrM('light')?150:dn&&dn.dim>0?84-34*min(1,dn.dim):84;

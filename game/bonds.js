@@ -178,7 +178,7 @@ const bdPlay=(o,s)=>{const m=bdMem(o);m.d=PERIOD();m.f.sc=BDSC.indexOf(s);
 const bdPickHint=o=>{const l=Object.keys(BDHINT).filter(k=>!G.heard[k]&&BDHINT[k][1]<=LV);if(!l.length)return'';const me=l.filter(k=>BDHINT[k][0].split('|').includes(o.age==='child'||o.age==='elder'?o.age:o.job)||BDHINT[k][0].split('|').includes(o.job)),a=me.length?me:random()<.5?l:[];return a.length?pickFrom(a):''};
 const bdNews=(o,pre='')=>{const m=bdMem(o);m.f.nd===PERIOD()||(m.f.nd=PERIOD(),m.f.nw=0);
   const most=bdOf(o)>=30?4:3;if(m.f.nw>=most&&!pre){bdHub(o,pickFrom(BDNO.done));return}m.f.nw++;
-  if(!pre&&o.age!=='child'&&random()<.2&&tlRumour(o))return;if(!pre&&o.age!=='child'&&random()<.12&&nbRumour(o))return;
+  if(!pre&&o.age!=='child'&&(!o.nb&&lbRumour(o)||random()<.2&&tlRumour(o)||random()<.12&&nbRumour(o)))return;
   const h=random()<.62?bdPickHint(o):'';
   if(h){const q=BDHINT[h];bdSay(pre+q[2],[['What do you mean?',()=>{G.heard[h]=1;nlBond(o,1);save();bdHub(o,q[3])},1],['I see.',()=>bdHub(o,pickFrom(['That’s how it was told to me.','Well. That’s how I heard it.','You’ll understand it when you’re out there.']))]]);return}
   const near=here?sitesNear(hero.x,hero.y,2600).filter(s=>PER[s.kind]&&!G.sites['f'+s.key]).sort((a,b)=>hypot(a.x-hero.x,a.y-hero.y)-hypot(b.x-hero.x,b.y-hero.y)).slice(0,4):[];

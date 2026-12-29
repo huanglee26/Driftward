@@ -11,7 +11,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 
 ## Bring over, in this order
-0. **[Claude, NPC chat, 30 Dec 2026, waiting for the owner’s yes to go into main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat. On the branch `npc-ten-neighbours`
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
 2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (living in the towns), the Look screen. Weapons are done too
@@ -20,7 +20,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 4. Loot, shops and quests (simple missions and skill merchants are in, `game/learn.js`; for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
    - Townsfolk are done in three steps, and the 27 adventurers have their stories
 5. Monster passives, and more control over the party
-6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
+6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity (the ten labyrinths of a hundred floors are in, `game/labyrinth.js`)
 7. Bosses with their own fights
 8. Card game
 9. Music, recorded battle sounds and voicelines
@@ -29,9 +29,11 @@ To claim one, write your name and the date after it and push. When it is done, m
 12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. **Done:** parry, difficulty, the game without a screen, co-op on a private server with party loot and guilds. **Next:** a first evening with real phones and a real line; the arena against computer players, then online with the rules on the server; public servers with accounts
 
 ## Done
+- End-game: ten labyrinths, one for each lore region, with mythic weapons; new dungeon stairs (Claude, art chat, 30 Dec 2026)
 - Player-facing text, part 5: old-fashioned phrases in the 37 longer stories in plainer English (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Swapping the main class (Claude, Vibecoding chat, 30 Dec 2026)
 - Player-facing text, part 4: the 47 short talks with three replies rewritten (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- Castles, squares and wonders of many cultures, fantasy places in the wild, the far south as a battlefield (Claude, art chat, 30 Dec 2026)
 - Taking a hero to another address (Claude, Vibecoding chat, 30 Dec 2026)
 - Guns: hold effects and manual aim by dragging (Claude, Vibecoding chat, 29 Dec 2026)
 - Player-facing text, part 3: tales for every monster and item, skills and effects in plain words (Claude, Vibecoding chat, texts, 29 Dec 2026)
