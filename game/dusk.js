@@ -48,7 +48,7 @@ const dkLight=d=>{const w=ceil2(VW)+2,h=ceil2(VH)+2;if(dkMap.width!==w||dkMap.he
   for(const z of zones)put(z.x,z.y,max(18,(z.r||12)*1.7),.75,DKRED,.5);for(const s of foes)if(s.wind>0)put(s.x,s.y-4,34,.7,DKRED);
   ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(dkMap,0,0,w,h,X(OX),Y(OY),w*K,h*K);
   /* a small shine on the flames themselves */
-  ctx.globalCompositeOperation='lighter';for(const p of lamps){const y=p.lamp?p.y-(p.gy||(p.s===LAMP?17:10)):p.y-8,r=p.lamp?15:p.win?9:11;ctx.globalAlpha=(p.lamp?.5:.25)*d;ctx.drawImage(GLOW,X(p.x-r),Y(y-r),r*2*K,r*2*K)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false};
+  ctx.globalCompositeOperation='lighter';for(const p of lamps){const y=p.lamp?p.y-(p.gy||p.s.gy||(p.s===LAMP?17:10)):p.y-8,r=p.lamp?15:p.win?9:11;ctx.globalAlpha=(p.lamp?.5:.25)*d;ctx.drawImage(GLOW,X(p.x-r),Y(y-r),r*2*K,r*2*K)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false};
 /* can the hero make it out? In the dark only what is near, lit, or already upon him */
 const dkSeen=s=>{if(dn||hero.fly||darkness()<.55)return true;const d=hypot(s.x-hero.x,s.y-hero.y);return d<(hero.oil>time?128:78)||s.mad&&d<135||dkNear(s.x,s.y,50)};
 /* of the others he sees only the eyes */

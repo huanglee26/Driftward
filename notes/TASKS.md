@@ -19,7 +19,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 4. Loot, shops and quests (simple missions and skill merchants are in, `game/learn.js`; for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
    - Townsfolk are done in three steps, and the 27 adventurers have their stories
 5. Monster passives, and more control over the party
-6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
+6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity (the ten labyrinths of a hundred floors are in, `game/labyrinth.js`)
 7. Bosses with their own fights
 8. Card game
 9. Music, recorded battle sounds and voicelines
@@ -29,9 +29,11 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Done
 - People who teach and point the way: lessons, rumours of labyrinths and other deep places, famous places, far cities (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- End-game: ten labyrinths, one for each lore region, with mythic weapons; new dungeon stairs (Claude, art chat, 30 Dec 2026)
 - Player-facing text, part 5: old-fashioned phrases in the 37 longer stories in plainer English (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Swapping the main class (Claude, Vibecoding chat, 30 Dec 2026)
 - Player-facing text, part 4: the 47 short talks with three replies rewritten (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- Castles, squares and wonders of many cultures, fantasy places in the wild, the far south as a battlefield (Claude, art chat, 30 Dec 2026)
 - Taking a hero to another address (Claude, Vibecoding chat, 30 Dec 2026)
 - Guns: hold effects and manual aim by dragging (Claude, Vibecoding chat, 29 Dec 2026)
 - Player-facing text, part 3: tales for every monster and item, skills and effects in plain words (Claude, Vibecoding chat, texts, 29 Dec 2026)

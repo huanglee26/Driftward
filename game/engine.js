@@ -106,7 +106,7 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
   // slow fields are sampled every 4 pixels and blended
   const grid=grid0,gAt=(a,x,y)=>{const i=x>>2,j=y>>2,u=(x&3)/4,v=(y&3)/4,q=j*33+i;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+33]*(1-u)+a[q+34]*u)*v};
   const LAWN=grid((x,y)=>noise(x/46,y/38,36)+noise(x/13,y/11,37)*.35);yield;
-  const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[],GR=cfg.mode==='earth'?yield*rxGround(ox,oy,towns,SITES,C):null;
+  const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[],GR=cfg.mode==='earth'?yield*rxGround(ox,oy,towns,SITES,C):null,RM=rmOn(oy)?rmChunk(ox,oy,grid):null;
   for(let y=0;y<C;y++){if(y%10===9)yield;for(let x=0;x<C;x++){
     const wx=ox+x,wy=oy+y,p=(y+pad)*hW+x,e=F[p],r=H(wx,wy,20),r2=r*97%1,b=BIOMES[LD.one||e<=pk&&r<=.985&&F[p-hW]<=pk&&F[p-hW*4]<=pk&&F[p-hW*8]<=pk&&F[p-hW*FACE]<=pk?LD.b0:LD.kind(x,y,r2)],o=(y*C+x)*4;let c;
     let d=0;const tr=e>pk?1+floor((e-pk)/MTS):0,lim=pk+tr*MTS;for(let q=1;q<=FACE+3;q++)if(F[p-q*hW]>lim){d=q;break}
@@ -115,19 +115,19 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
     else if(tr&&!(d&&d<=FACE)||d&&d<=FACE){const l=clamp((F[p-(x>1?2:x)]-F[p+(x<C-2?2:C-1-x)])*-14,-.3,.3),sn=mtSnow(b===BIOMES[3]?3:0,lat,cfg.mode==='earth'?bilM(wx,wy):.5,e-pk,wx,wy),as=ASH?gAt(ASH,x,y):0;
       if(d&&d<=FACE){c=mtFace(b,d,FACE,wx,wy,r,l,sn,as).slice();if(!tr&&d>=FACE-1)c=c.map(v=>v*.74)}
       else{c=mtTop(b,tr,(e-lim)/MTS+1,l,wx,wy,r2,b.g[r<.5?1:0],sn,as).slice();const lo=pk+(tr-1)*MTS;if(F[p+hW]<=lo||F[p+hW*2]<=lo){const w=sn>.4?[250,253,255]:tr<3&&as<.4?b.g[2]:b.top[1].map(v=>min(255,v*1.12));c=[0,1,2].map(i=>c[i]*.35+w[i]*.65)}
-        if(d>FACE)c=c.map(v=>v*.82)}}
+        if(d>FACE)c=c.map(v=>v*.82)}if(RM)c=RM(x,y,c,r,wx,wy,1)}
     else{
-      if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];
+      if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];if(RM)c=rmSea(wx,wy,c);
         const m=(sea-e)/WADE,steep=abs(F[p+4*hW>=F.length?p:p+4*hW]-F[p-4*hW])+abs(F[p+(x<C-4?4:0)]-F[p-(x>3?4:0)])>.007;for(let k=0;k<FR;k++){const ph=1.7*(1-k/FR),w=.05+.12*k/FR;if((steep&&abs(m-ph)<w&&H(floor(wx/2),floor(wy/2),40)>.2+.4*(1-k/FR))||m<.06){const Q=fi[k][1].data;Q[o]=240;Q[o+1]=252;Q[o+2]=246;Q[o+3]=m<.06?210:60+150*k/FR}}}
-      else if(e<sea+.009)c=WET;else if(e<sea+.015)c=rxMix(WET,SAND[0],(e-sea-.009)/.006,r);
+      else if(RM)c=RM(x,y,LD.grass(x,y,1,r,r2),r,wx,wy);else if(e<sea+.009)c=WET;else if(e<sea+.015)c=rxMix(WET,SAND[0],(e-sea-.009)/.006,r);
       else{const sh=sea+.05+noise(wx/40,wy/40,34)*.02,sw=(e-sh)/.03+.5;
         if(sw<1.15){c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0]}
         if(sw>-.15){const n=gAt(LAWN,x,y)+(r-.5)*.12,g=LD.grass(x,y,n<-.14?0:n<.2?1:2,r,r2);c=sw<1.15?rxMix(c,g,sw,r2):r>.985?b.f:g;
           if(e>pk-.15){const w=mtScree(e,wx,wy,pk);if(w>0)c=rxMix(c,noise(wx/7,wy/5,1349)+r*.3>.2?b.top[0]:b.face[1],w*.8,r2).slice()}
           if(ASH){const w=gAt(ASH,x,y);if(w>0)c=rxMix(c,MTA[n<-.14?0:n<.2?1:2],w*.92,r2).slice()}}}
       // the bank: its width wavers, and it fades into the land
-      let bd=99,bw=0;if(BK&&e>=sea&&!(d&&d<=FACE)){bd=BK.d(x,y);if(bd<13.5){bw=7.5+noise(wx/26,wy/26,1903)*4.5;const k=(bw-bd)/3+.5;if(k>0){const q=rxBankC(LD.one?LD.b0:LD.kind(x,y,r2),BK.sea(x,y),bd,wx,wy,r);c=k>=1.15?q.slice():rxMix(c,q,k,r2).slice()}}}
-      if(GR&&GR.used&&!(d&&d<=FACE)&&(e>=sea-.045||GR.plank[(y+RXP)*GR.N+x+RXP])){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g){const k=GR.K[(y+RXP)*GR.N+x+RXP];if(bd<13.5&&k!==1&&k!==6&&!GR.plank[(y+RXP)*GR.N+x+RXP]){
+      let bd=99,bw=0;if(BK&&!RM&&e>=sea&&!(d&&d<=FACE)){bd=BK.d(x,y);if(bd<13.5){bw=7.5+noise(wx/26,wy/26,1903)*4.5;const k=(bw-bd)/3+.5;if(k>0){const q=rxBankC(LD.one?LD.b0:LD.kind(x,y,r2),BK.sea(x,y),bd,wx,wy,r);c=k>=1.15?q.slice():rxMix(c,q,k,r2).slice()}}}
+      if(GR&&GR.used&&!(d&&d<=FACE)&&(e>=sea-.045||GR.plank[(y+RXP)*GR.N+x+RXP])){const g=rxBlend(GR,x,y,c,r2,e<sea);if(g){const k=GR.K[(y+RXP)*GR.N+x+RXP];if(RM&&k!==5){const v=g[0]*.4+g[1]*.4+g[2]*.2;c=[v*.84,v*.9,v]}else if(bd<13.5&&k!==1&&k!==6&&!GR.plank[(y+RXP)*GR.N+x+RXP]){
         // fields and yards stop before the bank, paving ends in a stone edge
         if(k===2||k===3)c=bd<2?[118,104,98]:bd<3.4?[206,196,184]:g;else c=rxMix(c,g,(bd-bw-1)/3,r2).slice()}else c=g}}
       if(d>FACE)c=[c[0]*.78,c[1]*.78,c[2]*.78]}
@@ -136,8 +136,10 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
   const props=[],sites=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];for(const s of sites)for(const q of siteProps(s))if(q.x>=ox&&q.x<ox+C&&q.y>=oy&&q.y<oy+C)props.push(q);for(const t of towns){cityProps(t,ox,oy,ox+C,oy+C,props);yield}const roadside=(x,y,m=9)=>GR&&GR.clear(x,y)<m,inCity=(x,y)=>towns.some(t=>townQ(t,x,y)<1.03||hypot(x-t.x,(y-t.y)*1.2)<t.core+8)||sites.some(s=>s.wl?wlClear(s,x,y):hypot(x-s.x,(y-s.y)*1.2)<(s.kind==='blight'?78:62));
   for(let j=0;j<8;j++){yield;for(let i=0;i<8;i++){const tx=cx*8+i,ty=cy*8+j,x=tx*T+3+floor(H(tx,ty,50)*10),y=ty*T+4+floor(H(tx,ty,51)*10),e=height(x,y);
     if(roadside(x,y)||inCity(x,y))continue;const b=biomeAt(x,y),r=H(tx,ty,52),v=H(tx,ty,53);if(e<sea+.045&&cfg.mode==='earth')mtBank(x,y,e,b,H(tx,ty,1353),v,props);if(e<sea+.045)continue;if(VC&&(mtLava(VC,x,y)>0||mtLava(VC,x,y-8)>0))continue;const as=VC?mtAsh(VC,x,y):0;
+    if(RM&&e>pk-.1){if(!solidGround(x,y)&&!solidGround(x,y-6))rmProp(x,y,tx,ty,r,v,props,1);continue}
     if(e>pk-.1&&(e>pk||!solidGround(x,y)&&!solidGround(x,y-6))&&mtProp(x,y,e,b,H(tx,ty,1354),v,props))continue;if(solidGround(x,y)||solidGround(x,y-6))continue;
     if(as>.25){const q=H(tx,ty,1355);if(q<.05)props.push({k:'rock',x,y,s:MTB[4][q<.015?0:2],r:5});else if(q<.05+.05*(1-as)+.012)props.push({k:'tree',x,y,s:SPR.dead[q<.08?0:1],ph:0,r:4,t:0});if(as>.6||r<as)continue}
+    if(RM){rmProp(x,y,tx,ty,r,v,props);continue}
     const dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(GR?1+noise(x/1700,y/1700,55)*1.3:1);
     if(r<dens&&!((tx+ty)&1&&dens>.3)){const s=flTree(b,x,y);if(roadside(x,y-14,2)||roadside(x,y-24,2))props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});else props.push({k:'tree',x,y,s:s.c,ph:v*9,r:5,t:s.t})}
     else if(r<dens+.025)props.push({k:'rock',x,y,s:ROCK[v<.5?0:1],r:v<.5?6:5});
@@ -201,7 +203,7 @@ const heroStep=dt=>{const h=hero,a=h.act,wadeMul=h.boat?1.7:h.wade?.62:1,sp=cfg.
   const ox=h.x,oy=h.y;tryMove(h,mx,my,4);const mv=hypot(h.x-ox,h.y-oy);
   h.moving=mv/dt>4;h.still=h.moving||h.act?0:h.still+dt;
   if(h.moving)h.ph+=mv/30*TAU;else h.ph+=(round(h.ph/Math.PI)*Math.PI-h.ph)*ease(18,dt);
-  const st=floor(h.ph/Math.PI);{const e=height(h.x,h.y),b=e<cfg.sea-WADE;if(b!==h.boat){h.boat=b;puff(h.x,h.y,10,'#e9fbf7',40,30)}h.wade=!b&&e<cfg.sea-.008;if(b&&h.moving&&random()<dt*14)ring(h.x-h.dx*8+random()*6-3,h.y-h.dy*6,7)}
+  const st=floor(h.ph/Math.PI);{const e=height(h.x,h.y),b=e<cfg.sea-WADE;if(b!==h.boat){h.boat=b;puff(h.x,h.y,10,'#e9fbf7',40,30)}h.wade=!b&&(e<cfg.sea-.008||cuWade(h.x,h.y));if(b&&h.moving&&random()<dt*14)ring(h.x-h.dx*8+random()*6-3,h.y-h.dy*6,7)}
   if(st!==h.step){h.step=st;if(h.moving){if(h.wade){ring(h.x,h.y,9);puff(h.x,h.y-1,3,'#e9fbf7',22,22)}else if(hypot(h.vx,h.vy)>50)puff(h.x,h.y,1,'#fff1cf',10,8)}}
   if(h.buf){h.buf.t-=dt;if(!h.act){const n=h.buf.n;h.buf=null;act(n)}else if(h.buf.t<=0)h.buf=null}};
 
@@ -227,7 +229,7 @@ const scarfStep=dt=>{const h=hero,ax=h.x+(h.dir===2?-h.flip*2:h.dir===1?0:-3),ay
   for(let i=1;i<7;i++){const p=scarf[i],q=scarf[i-1];p.vx+=(w+sin(time*9-i)*cfg.wind*14)*dt*4;p.vy+=60*dt;const f=exp(-7*dt);p.vx*=f;p.vy*=f;const px=p.x,py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
     let x=p.x-q.x,y=p.y-q.y,l=hypot(x,y)||1;if(l>2.1){p.x=q.x+x/l*2.1;p.y=q.y+y/l*2.1}p.y=min(p.y,h.y);if(dt>0){p.vx=clamp((p.x-px)/dt,-200,200);p.vy=clamp((p.y-py)/dt,-200,200)}}};
 
-const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else pwAim(tmHeroStep,dt);pwAll(dt);lrStep(dt);hdSick(dt);hdStep(dt);wrapWorld();ntStep(dt);for(const s of foes){if(s.mir){ntFoe(s,dt);continue}ailStep(s,dt);foeStep(s,dt*(s.slow>0?.5:1)*(s.up?.spd>0?1.35:1)*dkPace(s))}for(const f of fish)fishStep(f,dt);fnStep(dt);wfTick(dt);tlStep();for(const s of striders)striderStep(s,dt);scarfStep(dt);lifeStep(dt);classStep(dt);powerStep(dt);sparkStep(dt);mtStep(dt);wlStep(dt);combatStep(dt);skillStep(dt);wpStep(dt);lgStep(dt);tmStep(dt);
+const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else pwAim(tmHeroStep,dt);pwAll(dt);lrStep(dt);hdSick(dt);hdStep(dt);lbStep(dt);wrapWorld();ntStep(dt);for(const s of foes){if(s.mir){ntFoe(s,dt);continue}ailStep(s,dt);foeStep(s,dt*(s.slow>0?.5:1)*(s.up?.spd>0?1.35:1)*dkPace(s))}for(const f of fish)fishStep(f,dt);fnStep(dt);wfTick(dt);tlStep();for(const s of striders)striderStep(s,dt);scarfStep(dt);lifeStep(dt);classStep(dt);powerStep(dt);sparkStep(dt);mtStep(dt);wlStep(dt);combatStep(dt);skillStep(dt);wpStep(dt);lgStep(dt);tmStep(dt);
   bolts=bolts.filter(b=>{if(b.st)return wpFly(b,dt);b.t+=dt;if(b.g&&b.g.hp>0){let x=b.g.x-b.x,y=b.g.y-b.y,l=hypot(x,y)||1,k=ease(14,dt);b.dx+=(x/l-b.dx)*k;b.dy+=(y/l-b.dy)*k;
       if(l<max(9,(b.v||230)*dt*.6)){if(b.o?.sk)skHit(b.g,b.o.sk,b.m,b.dx,b.dy,{...b.o,el:b.el===b.o.sk.el?b.o.el:undefined,kind:b.el});else strikeFoe(b.g,b.m,b.el,b.dx,b.dy,b.c,!b.ally,b.o||{ally:b.ally});if(!b.str)fx.push({k:'column',x:b.g.x,y:b.g.y,t:0,l:.45,c:b.c});b.thru??=b.o?.sk?.thru||0;if(b.thru-->0){(b.hit??=new Set()).add(b.g);b.g=null;return true}return false}}
     if(!b.g||b.g.hp<=0){b.g=null;for(const s of foes)if(s.hp>0&&!s.gone&&!b.hit?.has(s)&&hypot(s.x-b.x,s.y-b.y)<s.r+7){b.g=s;break}}b.x+=b.dx*(b.v||230)*dt;b.y+=b.dy*(b.v||230)*dt;b.em=(b.em||0)+dt*(b.str?0:90);while(b.em>1){b.em--;parts.push({x:b.x+random()*4-2,y:b.y,z:b.z+random()*4-2,vx:-b.dx*20,vy:0,vz:4,g:0,t:0,l:.25+random()*.25,c:b.c[1+(random()*2|0)],s:random()<.5?2:1})}

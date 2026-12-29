@@ -83,8 +83,15 @@ const GDFAM={
  'The Queen\'s Obelisks':['Somebody carved a tower out of a single stone, thirteen storeys high, with a door at the bottom. The door doesn’t open. It was never meant to.','They stand over the graves of kings, and one of them is lying on the ground in pieces. It was the biggest one. It may have fallen on the very first day. I’d have moved to another country.'],
  'The Painted Cave':['Some boys lost their dog down a hole. They climbed in after him with a lamp, and the walls were full of horses.','Bulls, and deer, and a wolf, all of them running. They were painted before the ice melted, by people who had to hold up a burning bone to see. The dog was fine, by the way. Everyone always asks.'],
  'The Fishhook Shore':['Some people catch fish. One man went out with his grandmother’s jawbone on a string, and he caught a country.','Maui, that was, and his brothers never forgave him. They say that the hook came down on that shore. It’s where the new sun arrives first, every single morning. Get up early.']};
-/* for a place that has no tale here yet: its own sentence, passed on */
-const GDNEW=['Somebody told me about a place called {n}. I didn’t believe a word of it. Then I met a second person who had been there.','I only know what they told me: “{t}” They both said it in the same voice, very quietly. I’ve wanted to go there ever since.'];
+/* the ten great labyrinths (s.lab) are never told of here: lbRumour in labyrinth.js does that, in two steps by two people.
+   for a place that has no tale here yet: its own sentence, passed on */
+const GDNEW=[
+ ['Somebody told me about a place called {n}. I didn’t believe a word of it. Then I met a second person who had been there.','I only know what they told me: “{t}” They both said it in the same voice, very quietly. I’ve wanted to go there ever since.'],
+ ['My mother had a list of places to see before she died. She crossed out all of them but one: {n}.','She had written something next to it. “{t}” I still have the list. Go, and cross it out for her.'],
+ ['There’s a painting of {n} in the inn. Everybody who has been there stops in front of it, and nobody says anything.','There are a few words on the frame. “{t}” I asked the painter what they mean. She said, “Go and look.”'],
+ ['A child asked me yesterday if {n} is real. I said no. Now I can’t sleep, because I think that it is.','An old traveler told me this about it, when I was small: “{t}” Would you go and find out for me?'],
+ ['If I had your boots and your knees, I’d go to {n}. I’d go today, and I wouldn’t even pack.','Do you know what they say there? “{t}” Try to hear that, and then stay at home. I can’t explain how I manage it.'],
+ ['I’ve got a letter from my sister. Four pages about the food, and one line about {n}.','That one line is the reason I kept the letter. “{t}” She’s never written anything like it before, or since.']];
 
 /* ---------- a city worth the journey, in each part of the world ---------- */
 const GDLAND={
@@ -107,8 +114,10 @@ const gdRoll=(o,k)=>H(hashStr(o.key||'x'),PERIOD(),2810+k);
 /* {say, more, s: {x, y}, name, tell?} or null */
 const gdDeep=(o,k)=>{if(!here||dn)return null;const l=sitesNear(hero.x,hero.y,5200).filter(s=>GDKIND[s.kind]).sort((a,b)=>hypot(a.x-hero.x,a.y-hero.y)-hypot(b.x-hero.x,b.y-hero.y)).slice(0,6);if(!l.length||LV<4)return null;
   const s=l[floor(gdRoll(o,k)*l.length)],r=gdRules(s.key)||gdRuler(s),q=GDLAW[LRLAW[r]];if(!q)return null;const w=t=>t.replace('#',gdDir(s)).replace('&',GDKIND[s.kind]);return{kind:'deep',say:w(q[0]),more:w(q[1]),s,name:'The '+GDKIND[s.kind]+' '+o.name+' spoke of',tell:()=>{gdTidy();G.dream[s.key]=[r,PERIOD()]}}};
-const gdFam=(o,k)=>{const l=WLF.filter(s=>!G.sites['f'+s.key]&&(LV>=55||latOf(s.y0)>-58));if(!l.length)return null;const d=s=>{let x=s.x0-hero.x;x-=round(x/WW)*WW;return hypot(x,s.y0-hero.y)},n=l.slice().sort((a,b)=>d(a)-d(b)),s=gdRoll(o,k)<.5?n[floor(gdRoll(o,k+20)*min(4,n.length))]:l[floor(gdRoll(o,k+20)*l.length)];
-  wlPlain(()=>wlFamSettle(s));const q=GDFAM[s.name],f=t=>t.replace('{n}',s.name).replace('{t}',s.t||''),c=nearTown(s.x,s.y,40000)?.t;return{kind:'famous',say:f((q||GDNEW)[0]),more:f((q||GDNEW)[1]),s,name:s.name,at:'It’s called '+s.name.replace(/'/g,'’')+(c?', in '+gdLand(c.country):'')+'. Go '+gdDir(s)+'.'}};
+/* on a border, the nearest town may lie in the other country */
+const GDIN={'Father Christmas’s House':'Finland'};
+const gdFam=(o,k)=>{const l=WLF.filter(s=>!s.lab&&!G.sites['f'+s.key]&&(LV>=55||latOf(s.y0)>-58));if(!l.length)return null;const d=s=>{let x=s.x0-hero.x;x-=round(x/WW)*WW;return hypot(x,s.y0-hero.y)},n=l.slice().sort((a,b)=>d(a)-d(b)),s=gdRoll(o,k)<.5?n[floor(gdRoll(o,k+20)*min(4,n.length))]:l[floor(gdRoll(o,k+20)*l.length)];
+  wlPlain(()=>wlFamSettle(s));const q=GDFAM[s.name]||GDNEW[hashStr(s.name)%GDNEW.length],f=t=>t.replace('{n}',s.name).replace('{t}',s.t||''),c=GDIN[s.name]||nearTown(s.x,s.y,40000)?.t.country;return{kind:'famous',say:f(q[0]),more:f(q[1]),s,name:s.name,at:'It’s called '+s.name.replace(/'/g,'’')+(c?', in '+gdLand(c):'')+'. Go '+gdDir(s)+'.'}};
 const gdLand=c=>/^Congo/.test(c)?'the Congo':/^The /.test(c)?'the'+c.slice(3):(/Islands$|Republic$|^(United|Philippines|Netherlands|Maldives|Seychelles|Comoros|Isle of|Federated)/.test(c)?'the ':'')+c.replace(' S.A.R.','');
 const gdName=t=>t.name.replace(/\s+/g,' ').replace(/'/g,'’');
 const gdFar=(o,k)=>{const r0=here?loreRegion(here.t):'',rs=Object.keys(GDLAND).filter(r=>r!==r0),r=rs[floor(gdRoll(o,k)*rs.length)],l=gdCity(r);if(!l.length)return null;const t=l[floor(gdRoll(o,k+20)*l.length)];settle(t);return{kind:'city',say:GDLAND[r][0].replace('{c}',gdName(t)),more:GDLAND[r][1],s:{x:t.x,y:t.y+30},name:gdName(t),at:gdName(t)+' is in '+gdLand(t.country)+', far to the '+gdDir(t)+'.'}};
