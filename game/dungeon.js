@@ -62,7 +62,7 @@ function*dnChunk(cx,cy){const ox=cx*C,oy=cy*C,[base,g]=cv(C,C),im=g.createImageD
 
 /* ---------- going in and out ---------- */
 const dnFloor=()=>{ntLeave(-1);dn.jarF=null;Object.assign(dn,(dn.law==='maze'?lrMaze:dnMake)(dn.seed,dn.fl,dn.of));dn.seen=new Uint8Array(DNN*DNN);for(const s of['props','posts','chests'])dn[s]=[];dnFill();foes=[];zones=[];shots=[];pwPatch=[];tmZ=[];chunks.clear();work.clear();mmX=NaN;mmJob=null;const[x,y]=dn.in;arrive(x,y);for(const o of tpPals){o.x=x;o.y=y}lrFriend();ntDive();fx.push({k:'dnfade',x,y,t:0,l:.9})};
-const dnEnter=s=>{if(dn||hero.fly)return;hero.act=null;dn={th:dnTheme(s),b:s.b===undefined?0:s.b,name:s.name||'',kind:s.kind,seed:floor(random()*1e6),fl:1,of:2+(s.v&1),back:[s.x,s.y+(s.kind==='cave'?16:18)],hot:s.hot};lrStart();G.dives=(G.dives||0)+1;dnFloor()};
+const dnEnter=s=>{if(dn||hero.fly)return;hero.act=null;dn={th:dnTheme(s),b:s.b===undefined?0:s.b,name:s.name||'',key:s.key,kind:s.kind,seed:floor(random()*1e6),fl:1,of:2+(s.v&1),back:[s.x,s.y+(s.kind==='cave'?16:18)],hot:s.hot};lrStart();G.dives=(G.dives||0)+1;dnFloor()};
 const dnLeave=()=>{if(!dn)return;const b=dn.back;dn=null;lrClear();chunks.clear();work.clear();mmX=NaN;mmJob=null;arrive(...b);fx.push({k:'dnfade',x:hero.x,y:hero.y,t:0,l:.9})};
 const dnUse=s=>{if(!dn)return false;if(s.kind==='dnUp'||s.kind==='dnOut'&&dn.won){dnLeave();return true}if(s.kind==='dnDown'){if(s.lie){lrLie();return true}dn.fl++;dnFloor();return true}return false};
 Object.assign(SITE,{dnUp:['','Climb out'],dnDown:['','Go down'],dnOut:['','Leave']});

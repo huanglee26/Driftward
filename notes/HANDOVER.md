@@ -62,6 +62,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/wayfar.js` | People on the road: merchants, gatherers, adventurers, pilgrims, patrols (names start with `wf`) |
 | `game/oaths.js` | The stories of the 27 adventurers, how they talk, wait and join (names start with `ad`) |
 | `game/tales.js` | Ten named people and their stories (names start with `tl`) |
+| `game/guides.js` | People who point the way: more lessons (`GDHINT`), rumours of deep places (`GDLAW`), famous places (`GDFAM`) and far cities (`GDLAND`) (names start with `gd`) |
 | `game/opening.js` | How it began: twenty backstories, one for each class; only that of the first class chosen is played (names start with `op`) |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
@@ -347,6 +348,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 7. **Who does what (29 Dec 2026):** the UI chat owns the look and layout (`UI_HANDOVER.md` section 8). The words chat owns dialogue and every text a player reads. The Vibecoding chat owns rules, numbers, world, monsters and playing together. New text needed by new rules is written plainly by whoever adds the rule, and the words chat may change it.
 
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: people teach more and point the way (`guides.js`). 22 new lessons. "Where would you go, in my place?" gives up to three tips from each grown-up every four hours: a deep place near the town, a famous place of the world, a city in another region; "Show me the way." marks it. **What they say of a deep place is true:** `G.dream[site]` holds its ruler until the four hours are over, and `lrStart` asks `gdRules` first. So a player can now look for a labyrinth on purpose. New famous places at the end of `WLF` are told of by themselves, with their own sentence (`t`); a tale of their own goes in `GDFAM`, by name.
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: old-fashioned phrases in the stories of the 27 adventurers (`oaths.js`) and the ten of the towns (`tales.js`) are plain English now ("I’ve a post", "stopping in", "budge up"). Plots, tasks, choices and gifts are the same.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: the main class can be swapped, and each class remembers its buttons and weapons (`swap.js`).
 - 30 Dec 2026, Claude (UI chat), asked by the owner: the logo on the loading screen (`logo.png`), the Mark as the app icon (`icon-*.png`, `driftward.webmanifest`), Nunito Sans for all text, Jacquard 24 for the one moment a boss is named, whole names in one font (`uxType`). Text drawn on the canvas uses "Nunito Sans" now, never DM Sans.

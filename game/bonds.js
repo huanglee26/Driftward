@@ -179,6 +179,7 @@ const bdPickHint=o=>{const l=Object.keys(BDHINT).filter(k=>!G.heard[k]&&BDHINT[k
 const bdNews=(o,pre='')=>{const m=bdMem(o);m.f.nd===PERIOD()||(m.f.nd=PERIOD(),m.f.nw=0);
   const most=bdOf(o)>=30?4:3;if(m.f.nw>=most&&!pre){bdHub(o,pickFrom(BDNO.done));return}m.f.nw++;
   if(!pre&&o.age!=='child'&&random()<.2&&tlRumour(o))return;
+  if(!pre&&random()<.3&&gdLeft(o)&&gdTell(o))return;
   const h=random()<.62?bdPickHint(o):'';
   if(h){const q=BDHINT[h];bdSay(pre+q[2],[['What do you mean?',()=>{G.heard[h]=1;nlBond(o,1);save();bdHub(o,q[3])},1],['I see.',()=>bdHub(o,pickFrom(['That’s how it was told to me.','Well. That’s how I heard it.','You’ll understand it when you’re out there.']))]]);return}
   const near=here?sitesNear(hero.x,hero.y,2600).filter(s=>PER[s.kind]&&!G.sites['f'+s.key]).sort((a,b)=>hypot(a.x-hero.x,a.y-hero.y)-hypot(b.x-hero.x,b.y-hero.y)).slice(0,4):[];
@@ -204,6 +205,7 @@ const bdHub=(o,t)=>{if(TL[o.tl]?.adv){adHub(o,t);return}const b=bdOf(o),l=[],m=b
   else if(o.job==='smith'&&o.age==='adult'&&here&&!o.wf&&!o.tl)l.push(['Can I see your work?',()=>bgOpen(),1]);
   if(o.job!=='merchant'&&lnOffer(o)&&l.length<2)l.push(['Is there anything you need done?',()=>bdAsk(o),1]);
   if(b>=60&&m.f.sec&&m.f.sd!==PERIOD()){const s=bdStone();if(s)l.push(['Do you know of any more stones?',()=>{m.f.sd=PERIOD();bdMark(s,'The humming stone')}])}
+  if(l.length<3&&gdLeft(o))l.push(['Where would you go, in my place?',()=>gdAsk(o)]);
   l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);bdSay(t,l)};
 const bdAsk=(o,pre='')=>{const back=()=>bdHub(o,pickFrom(['Another time, then.','That’s all right. You’ve enough to do.']));bdSay('',[['Not just now.',back]]);lnTalk(o);if(pre)$('talkText').textContent=pre+$('talkText').textContent};
 const bdTalk=o=>{const came=nlTalkTo===o;$('talkName').textContent=o.name;nlWith=o;$('talkKind').textContent=nlKind(o);bdPic(o);if(came){nlTalkTo=null;nlTalkAt=time+40}$('talkJob').hidden=$('talkJoin').hidden=$('talkMore').hidden=true;
