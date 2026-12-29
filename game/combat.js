@@ -28,7 +28,7 @@ const guardOf=(s,phys,weak,byp)=>s.broke>0?STAG.broken+(phys?0:STAG.brokenMagic)
 const bypText=b=>b>=1?'Ignores shields.':b>0?'Ignores '+(b===.5?'half':round(b*100)+'%')+' of the shield.':'';
 const openTime=m=>isBoss(m)?STAG.openBoss:STAG.open;
 const chipShield=(s,n)=>{if(s.hp<=0||s.sh===undefined||n<=0)return;if(s.broke>0){const T=openTime(s.m),add=min(n/maxShield(s.m)*T*STAG.more,T*(STAG.most-1)-(s.bx||0));if(add>0){s.bx=(s.bx||0)+add;s.broke+=add;s.bmax=max(s.bmax||T,s.broke)}return}s.sh=max(0,s.sh-n);s.shT=time;if(s.sh>.01)return;s.sh=0;s.bx=0;s.broke=s.bmax=openTime(s.m);s.wind=0;s.lunge=false;zones=zones.filter(z=>z.s!==s);fx.push({k:'num',x:s.x,y:s.y-dpH(s.m)-8,t:0,l:1,n:'Break!',c:'#ffe27a'},{k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#9fe8ff'},{k:'star',x:s.x,y:s.y-dpH(s.m)*.5,t:0,l:.4,a:.2,c:'#9fe8ff',big:true});puff(s.x,s.y-8,16,'#9fe8ff',70,60);if(!cfg.calm)cam.shake=3;
-  if(!G.tipBreak){G.tipBreak=1;save();say('Broken! It cannot act. Magic and weaknesses hurt it most now.',4500)}};
+  if(!G.tipBreak&&s.mine){G.tipBreak=1;save();say('Broken! It cannot act. Magic and weaknesses hurt it most now.',4500)}};
 const learn=(m,k)=>{if(!m.weak.includes(k))return;const a=G.known[m.id]||(G.known[m.id]=[]);if(!a.includes(k))a.push(k)};
 const knows=(m,k)=>!!G.cards[m.id]||M('reveal')>0||(G.known[m.id]||[]).includes(k);
 

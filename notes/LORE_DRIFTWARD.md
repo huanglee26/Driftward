@@ -127,3 +127,10 @@ faith is set there as an enemy. People there repeat one line of the tale and lea
 ## 11. Growing up
 The Drifter washes ashore as a teen. Every rank is a stage of growing up: Novice, Class, Master, Legend. The world does not
 remark on it, except for the elders, who notice.
+
+## 12. The peoples (29 Dec 2026, in the game: `game/lives.js`)
+The tales of every land speak of elves, dwarves, people of the tide and people of the fire. Here they are neighbours, in every
+town, and nobody finds it strange. The catfolk, foxfolk, wolfkin, rabbitfolk and hornkin are the *pact-kin*: families who say
+their ancestors kept the First Pact so closely that it shows. The foxes carved on the old pillars are, they say, a family portrait.
+No people is good or evil, and none is tied to one real country or faith. A trait is a person's gift, never a rule of a people.
+Healers call the fallen back while the light is still in them. The old do not speak of those it was too late for.

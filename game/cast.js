@@ -2,8 +2,8 @@
 /* Who people are. Every name starts with ct. The fields are explained in notes/char_sprites/README.md; hero.js draws them, all in code.
    CTHERO, CTOUT (his 20 class outfits) and CTFOLK (the 27 recruits) come from notes/char_sprites/looks.json.
    CTOWN: Wake Me There's 36 townsfolk (the owner's own designs) in the same look; not placed in the world yet. */
-const CTSKIN={fair:'#f6d2b0',light:'#f4c79e',tan:'#dfa274',brown:'#b9774f',deep:'#8a5236',pale:'#ece4ea',green:'#a6d08a',blue:'#a4c6ea'};
-const ctLook=(s,id)=>{const tuck=['hood','helmet','witch','cap','visor','tricorn','tophat','beret','straw','chef','horned','coif','great','corinth','galea','spangen','kabuto','kulah','morion','salakot','plumes','tengu','dome','jaguar','fish','pumpkin','pukao'].includes(s.hat)&&(s.hair==='spiky'||s.hair==='bun');return{id,s,skin:CTSKIN[s.skin]||s.skin||CTSKIN.light,hair:tuck?'short':s.hair||'short'}};
+const CTSKIN={fair:'#f6d2b0',light:'#f4c79e',tan:'#dfa274',brown:'#b9774f',deep:'#8a5236',pale:'#ece4ea',green:'#a6d08a',blue:'#a4c6ea',rose:'#f0b8a0',olive:'#c79a62',ebony:'#5e3826',grey:'#b8bac8',teal:'#7cc8bc',red:'#d8786c',violet:'#b69ad8',leaf:'#7fae6a'};
+const ctLook=(s,id)=>{const tuck=['hood','helmet','witch','cap','visor','tricorn','tophat','beret','straw','chef','horned','coif','great','corinth','galea','spangen','kabuto','kulah','morion','salakot','plumes','tengu','dome','jaguar','fish','pumpkin','pukao'].includes(s.hat)&&/^(spiky|bun|afro|topknot|mohawk|curly)$/.test(s.hair);return{id,s,skin:CTSKIN[s.skin]||s.skin||CTSKIN.light,hair:tuck?'short':s.hair||'short'}};
 const CTHERO={"skin":"light","hair":"spiky","fringe":"spiky","haircol":"#e8662a","eyes":"#3b9fd4","outfit":"tunic","cloth":"#3b6fc4","trim":"#f3d288","pants":"#5a4a3a","boots":"#6b3b2e","hat":"headband","hatc":"#d9503f","extras":["scarf"],"scarfc":"#d9503f"};
 const CTOUT={
  W:{"outfit":"armor","cloth":"#9aa6b4","pants":"#4a4a5c","boots":"#5a5a68","cape":"#b03a3a"},

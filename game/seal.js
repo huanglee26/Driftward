@@ -13,7 +13,7 @@ const slText=f=>'Seal '+round(slChance(f)*100)+'%';
 
 /* ---------- the card in the air ---------- */
 const SLFLY=.3,SLHOLD=.75,slRings=f=>slGreat(f.s.m)?3:1;
-const slThrow=s=>{if(s.gone||s.hp<=0)return;const p=slChance(s),n=slGreat(s.m)?3:1;s.gone=true;fx.push({k:'seal',x:hero.x,y:hero.y-10,s,t:0,l:SLFLY+SLHOLD*n+.1,p,each:p**(1/n),held:0})};
+const slThrow=s=>{if(s)foughtAt=time,s.mine=1;if(s.gone||s.hp<=0)return;const p=slChance(s),n=slGreat(s.m)?3:1;s.gone=true;fx.push({k:'seal',x:hero.x,y:hero.y-10,s,t:0,l:SLFLY+SLHOLD*n+.1,p,each:p**(1/n),held:0})};
 const slCaught=s=>{wlFell(s);dnFell(s);hdBoss(s);const m=s.m,first=!G.cards[m.id];s.dead=-1;s.hp=0;if(first){G.cards[m.id]=1;G.mon[m.id]={lv:s.lv,xp:0,rank:0,ate:0,st:1,sp:[]}}else{const c=slCard(m.id);G.cards[m.id]++;let l=s.lv;if(l>c.lv){[l,c.lv]=[c.lv,l];c.xp=0}c.sp.push(l)}G.seals++;if(s.shiny)G.cards['*'+m.id]=1;puff(s.x,s.y-10,24,'#d9d0ff',60,50);fx.push({k:'column',x:s.x,y:s.y,t:0,l:.7,c:['#ffffff','#d9d0ff']});gain(s.trap?0:xpKill(s,.6),0);say((first?'New card! ':'Sealed another ')+(s.shiny?'Shiny ':'')+m.name+', Lv '+s.lv+(first?'.':'. Feed the spare to a card.'),3000);slDot();save()};
 const slFree=s=>{s.gone=false;if(!foes.includes(s)&&hypot(s.x-hero.x,s.y-hero.y)<400)foes.push(s);s.mad=true;s.sv=6;s.cd=.5;puff(s.x,s.y-10,10,'#fff6e0',50,40);say(s.m.name+' broke free.')};
 /* a monster inside a flying card is still on the map: it comes back if the seal fails */

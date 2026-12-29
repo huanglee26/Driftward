@@ -105,7 +105,7 @@ const castSkill=a=>{const s=a.s,h=hero,c=a.c,ux=cos(a.ang),uy=sin(a.ang);if(a.t0
     case'barrage':pz.push({x:h.x,y:h.y,r:s.range,t:0,l:s.size*(s.ult?.085:.1)+.02,s,c,next:0,n:0,volley:a.ang});break;
     case'heal':if(s.cure)for(const k in hail)hail[k]=0;boons(s);if(!s.pow){puff(h.x,h.y,20,'#a8f0a0',30,60);break}{const n=maxHp()*s.pow*skMul(s)*healPow();G.hp=min(maxHp(),G.hp+n);tpHeal(min(1,n/maxHp())*.7);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'},{k:'column',x:h.x,y:h.y,t:0,l:.7,c:['#ffffff','#a8f0a0']})}puff(h.x,h.y,22,'#a8f0a0',30,70);if(s.burst){boom(h.x,h.y,s.size,c,true);area(h.x,h.y,s.size,s,s.burst)}break;
     case'buff':boons(s);puff(h.x,h.y,20,c[1],30,60);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:.9,n:s.name,c:c[1]})}
-  if(!/heal|buff/.test(s.shape)&&!a.echo)boons(s);if(!a.echo){phSong(s);phEcho(a);mgCast(a)}};
+  if(!/heal|buff/.test(s.shape)&&!a.echo)boons(s);if(!a.echo){phSong(s);nlHeroHeal(s);phEcho(a);mgCast(a)}};
 /* what a skill grants you, whatever its shape */
 const boons=s=>{if(s.link)tmLink(s.link*(s.tired?.5:1));const h=hero,p=skMul(s),l=1+M('buffLen');if(s.haste)h.haste=s.haste*l*(s.tired?.5:1);if(s.ward){h.ward=maxHp()*s.ward[0]*p;h.wardT=s.ward[1]*l;h.thorns=!!s.thorns}if(s.might){h.might=1+(s.might[0]-1)*p;h.mightT=s.might[1]*l}if(s.focus)h.focus=1+(s.focus-1)*p;if(s.life){h.life=s.life[0];h.lifeT=s.life[1]}if(s.regen){h.regen=s.regen[0]/s.regen[1]*p*healPow();h.regenT=s.regen[1]*l}if(s.cure)for(const k in hail)hail[k]=0;
   if(s.mend){const n=maxHp()*s.mend*p*healPow();G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:h.x,y:h.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'})}

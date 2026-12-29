@@ -14,11 +14,11 @@ const tpHeal=(k,only)=>{for(const o of only?[only]:mates)if(o.m&&tpLive(o)&&o.hp
 const tpTop=o=>(o.ev?o.ev.bh*o.m.z:dpH(o.m))*(o.big||1);
 
 /* ---------- whom an enemy goes for ----------  the hero, or a party monster that fights it or stands in the way */
-const tpPrey=s=>{const p=s.prey;if(time<(s.preyAt||0)&&(!p||p!==hero&&(mates.includes(p)||tpPals.includes(p))&&tpLive(p)))return p||hero;
+const tpPrey=s=>{const vq=nlPrey(s);if(vq)return vq;const p=s.prey;if(time<(s.preyAt||0)&&(!p||p!==hero&&(mates.includes(p)||tpPals.includes(p))&&tpLive(p)))return p||hero;
   s.preyAt=time+1.5+random();s.prey=null;if(!s.mad||hero.fly||hero.boat)return hero;const l=tpAll().map(o=>[hypot(o.x-s.x,o.y-s.y),o]).filter(q=>q[0]<130).sort((a,b)=>a[0]-b[0]);if(!l.length)return hero;
   const t=l.find(q=>q[1].tauntT>0||q[1].fake);if(t&&random()<.85)return s.prey=t[1];
   const by=time-(s.byAt??-9)<3&&l.find(q=>q[1]===s.byT),near=l[0][0]<hypot(hero.x-s.x,hero.y-s.y);if(by&&random()<.5)return s.prey=by[1];if(near&&random()<.35)return s.prey=l[0][1];return hero};
-const tpBlow=(s,T,mul,q)=>T===hero?hitHero(s,mul,q):tpHurt(T,s,mul,q);
+const tpBlow=(s,T,mul,q)=>T===hero?hitHero(s,mul,q):T.vil?nlHurt(T,s,mul):tpHurt(T,s,mul,q);
 const tpHurt=(o,s,mul=1)=>{s=s.foe||s;if(!tpLive(o)||s.fake||o.dash||o.leap||time<(o.safe||0))return;o.safe=time+.45;o.hurtAt=time;if(o.fake){tpBye(o);return}
   const lv=o.pal?LV:min(slCard(o.id).lv,slMax()),gap=s.lv-lv,n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*(isBoss(s.m)?BOSS.dmg*.75:s.m.tier>3?.78:1)*(gap>0?min(3,1+.05*gap):max(.4,1+.03*gap))*(s.up?.atk>0?1.3:1)*pwMight(s)*(o.shellT>0?.2:1)/(1+.06*o.m.tier)));
   o.hp-=n;o.flT=.16;fx.push({k:'num',x:o.x+random()*8-4,y:o.y-14,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,6,'#fff1cf',36,24);if(o.spike&&o.shellT>0&&s.hp>0&&hypot(s.x-o.x,s.y-o.y)<s.r+34)strikeFoe(s,tmPow(o)*.6,tmEl(o),0,0,tmCols(tmEl(o)),false,{ally:true});if(o.hp<=0)tpFaint(o)};
@@ -28,8 +28,8 @@ const tpFaint=o=>{const has=k=>!o.pal&&(PW[o.id]||[]).find(p=>p[0]===k),r=has('r
   if(has('fuse')){boom(o.x,o.y,40,foeCols({el:'fire'}),false);tmArea(o,o.x,o.y,40,tmPow(o)*3,'fire',null,true)}
   if(o.pal){tpBye(o);return}o.hp=0;o.out=TPOUT;o.wind=o.dash=o.leap=o.volley=o.singA=null;o.lift=0;tpKeep[o.id]=0;tpPals.filter(q=>q.own===o).forEach(tpBye);puff(o.x,o.y-8,20,'#d9d0ff',50,60);fx.push({k:'column',x:o.x,y:o.y,t:0,l:.5,c:['#ffffff','#d9d0ff']},{k:'num',x:o.x,y:o.y-20,t:0,l:1.1,n:'Fainted',c:'#d9d0ff'});if(tmL?.o===o)tmEnd('The Soul Link breaks.')};
 /* marked ground and shots strike them too */
-const tpZone=(z,k=1)=>{if(z.fn)return;for(const o of tpAll())if(hypot(z.x-o.x,(z.y-o.y)*1.45)<z.r+3)tpHurt(o,z.s,z.mul*k,z.q)};
-const tpShot=q=>{for(const o of tpAll())if(hypot(q.x-o.x,(q.y-o.y)*1.2)<8){tpHurt(o,{...q.sh,foe:q.sh},q.mul,q.q);puff(q.x,q.y-q.z,6,q.c[1],36,10);return true}return false};
+const tpZone=(z,k=1)=>{if(z.fn)return;nlZone(z,k);for(const o of tpAll())if(hypot(z.x-o.x,(z.y-o.y)*1.45)<z.r+3)tpHurt(o,z.s,z.mul*k,z.q)};
+const tpShot=q=>{if(nlShot(q))return true;for(const o of tpAll())if(hypot(q.x-o.x,(q.y-o.y)*1.2)<8){tpHurt(o,{...q.sh,foe:q.sh},q.mul,q.q);puff(q.x,q.y-q.z,6,q.c[1],36,10);return true}return false};
 
 /* ---------- powers on the hero's side ---------- */
 const TPICON={call:'buff',rain:'spot',patch:'field',sing:'nova',gaze:'fan',shell:'buff',mirror:'buff',mend:'heal',burrow:'leap',blink:'dash',lost:'nova',eclipse:'nova',decoy:'buff',giant:'buff',riddle:'spot',doom:'spot'};

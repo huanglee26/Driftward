@@ -20,13 +20,23 @@ const hrHair=(st,d)=>{const m=new Set(),side=d===2,add=(x,y)=>m.add(hrAt(x,y));
   if(to){if(d===0){hrBox(m,0,1,11,min(14,to));hrBox(m,14,15,11,min(14,to));if(to>14){hrBox(m,0,0,15,to);hrBox(m,15,15,15,to)}}if(side)hrBox(m,1,4,12,to);if(d===1){hrBox(m,2,13,11,min(14,to));if(to>14)hrBox(m,3,12,15,to)}}
   if(st==='twin'){if(side)hrBox(m,1,2,10,15);else{hrBox(m,0,1,10,15);hrBox(m,14,15,10,15)}}
   if(st==='pony'){if(d===1){hrBox(m,7,8,11,15);hrPts(m,[[6,12],[9,12]])}if(side)hrBox(m,-1,1,5,12)}
+  /* styles of 29 Dec */
+  const ring=(cx,cy,rx,ry,e=.8)=>{for(let y=-6;y<20;y++)for(let x=-4;x<20;x++){const r=((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2;if(r<=1&&!(y>7&&r<e*.5))add(x,y)}};
+  if(st==='afro'){ring(side?6.6:8,5.4,side?8:8.8,7.4);if(d!==1)for(let x=side?7:4;x<(side?13:12);x++)for(let y=8;y<13;y++)m.delete(hrAt(x,y))}
+  if(st==='curly')hrPts(m,side?[[1,3],[2,2],[4,1],[5,1],[7,1],[9,1],[11,2],[0,5],[0,4],[-1,7],[-1,9],[-1,11],[0,12],[2,12],[4,12],[6,12]]:[[2,2],[4,1],[6,1],[9,1],[11,1],[13,2],[1,3],[14,3],[0,5],[15,5],[0,7],[15,7],[0,11],[15,11],[-1,10],[16,10],[1,12],[14,12],[3,12],[12,12]]);
+  if(st==='locs'){const l=d===1?[2,4,6,8,10,12]:side?[0,2,4]:[0,14];for(const x of l)hrBox(m,x,x+(d===1?0:1),11,d===1?16:15);if(d===1)hrBox(m,2,13,11,12)}
+  if(st==='braid'){if(d===1){for(let y=11;y<18;y++)hrBox(m,y%2?6:7,y%2?8:9,y,y)}else if(side){for(let y=9;y<17;y++)hrBox(m,y%2?-1:0,y%2?1:2,y,y)}else for(let y=11;y<17;y++)hrBox(m,y%2?13:12,y%2?14:13,y,y)}
+  if(st==='braids'){for(let y=11;y<17;y++)if(side)hrBox(m,y%2?1:2,y%2?2:3,y,y);else{hrBox(m,y%2?0:1,y%2?1:2,y,y);hrBox(m,y%2?14:13,y%2?15:14,y,y)}}
+  if(st==='topknot'){if(side){hrBox(m,2,5,-2,0);hrPts(m,[[3,1],[4,1],[1,-1]])}else{hrBox(m,6,9,-2,0);hrPts(m,[[7,1],[8,1],[7,-3]])}}
+  if(st==='mohawk'){for(const p of[...m]){const x=(p&63)-20,y=(p>>6)-20;if(side?y>5||y>3&&(x<1||x>11):y>5||(x<6||x>9)&&y>3&&d!==1)m.delete(p)}if(side)hrPts(m,[[1,1],[2,0],[3,-1],[4,-2],[5,-1],[6,-2],[7,-1],[8,-2],[9,-1],[10,0],[3,0],[4,-1],[4,0],[5,0],[6,-1],[6,0],[7,0],[8,-1],[8,0],[9,0]]);else hrBox(m,6,9,-3,2)}
+  if(st==='wavy'){if(d===0)hrPts(m,[[0,11],[-1,12],[0,13],[1,12],[1,13],[0,14],[15,11],[16,12],[15,13],[14,12],[14,13],[15,14]]);if(side)for(let y=12;y<16;y++)hrBox(m,y%2?0:1,y%2?3:4,y,y);if(d===1){hrBox(m,2,13,11,14);hrPts(m,[[1,12],[14,13],[3,15],[6,15],[9,15],[12,15]])}}
   if(st==='bald')m.clear();
   return m};
 const hrFace=(fr,d)=>{const f=new Set();if(d===0){hrBox(f,4,11,8,11);hrBox(f,5,10,12,12);if(fr==='open')hrBox(f,5,10,7,7);for(const[x,y]of{spiky:[[4,8],[11,8],[7,8]],part:[[4,8],[5,8],[11,8]],swept:[[4,8],[5,8],[6,8],[4,9]]}[fr]||[])f.delete(hrAt(x,y))}
   else if(d===2){hrBox(f,7,11,8,11);hrBox(f,7,10,12,12);f.add(hrAt(12,10));if(fr==='open')hrBox(f,8,11,7,7);if(fr==='spiky'||fr==='straight')f.delete(hrAt(11,8))}return f};
 const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),soft=new Uint8Array(N*N);let ox=0,oy=0;
   const put=(x,y,c,h)=>{x+=HRX+ox;y+=HRY+oy;if(x>0&&y>0&&x<N-1&&y<N-1){col[y*N+x]=c;soft[y*N+x]=h?1:0}},rect=(x0,x1,y0,y1,f,h)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)put(x,y,typeof f==='function'?f(x,y):f,h)},has=(x,y)=>col[(y+HRY+oy)*N+x+HRX+ox];
-  const sk=hrRamp(L.skin),hr=hrRamp(S.haircol),cl=hrRamp(S.cloth),tr=hrRamp(S.trim||S.cloth),sl=hrRamp(S.sleeve||S.cloth),pt=hrRamp(S.pants||'#4a3f5c'),bt=hrRamp(S.boots||'#5a3a2e'),kind=S.outfit||'tunic',long=kind==='robe'||kind==='dress',belt=S.belt??!(long||kind==='suit'),bc=hrRamp(S.beltc||'#6b4a2e'),ex=S.extras||[],full=L.full;
+  const sk=hrRamp(L.skin),hr=hrRamp(S.haircol),cl=hrRamp(S.cloth),tr=hrRamp(S.trim||S.cloth),sl=hrRamp(S.sleeve||S.cloth),pt=hrRamp(S.pants||'#4a3f5c'),bt=hrRamp(S.boots||'#5a3a2e'),kind=S.outfit||'tunic',long=kind==='robe'||kind==='dress',belt=S.belt??!(long||kind==='suit'),bc=hrRamp(S.beltc||'#6b4a2e'),ex=[...(S.extras||[])],full=L.full;
   const hand=[[0,0],[0,0]];
   /* legs and shoes stay on the ground; the body bobs above them */
   const legs=()=>{if(P.wade)return;(side?[1,0]:[0,1]).forEach(i=>{const[dx,up]=P.leg[i],x=(side?6:i?9:4)+dx,far=side&&i===1;
@@ -48,13 +58,15 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
       M.forEach(([a,b],k)=>{const h=k>=n-1;rect(a,a+1,b,b+1,(X,Y)=>h&&k===n?(Y>b?sk.S:sk.B):far?sl.D:Y===b?sl.B:sl.S)})}
     hand[i]=[x+1+HRX+ox,y+1+HRY+oy];ox=oy=0};
   const pads=()=>{if(kind!=='armor')return;ox=P.x;oy=P.y;if(side)rect(5,8,13,13,cl.H);else{rect(2,3,13,13,x=>x===2?cl.L:cl.H);rect(12,13,13,13,cl.L)}ox=oy=0};
+  /* tails of the furred peoples, seen from the side and from behind */
+  const tail=()=>{const k=S.race;if(P.wade||!/^(cat|fox|wolf|rabbit|dragon)$/.test(k)||d===0)return;ox=P.x;oy=P.y;const c=k==='dragon'?sk:hr,l={cat:side?[[3,16],[2,16],[1,15],[0,14],[0,13],[-1,12]]:[[7,16],[8,17],[9,17],[10,16],[11,15],[11,14]],fox:side?[[3,15],[2,15],[1,15],[0,15],[2,16],[1,16],[0,16],[-1,16],[-1,15],[-2,15],[-2,14],[-1,14],[0,14]]:[[7,15],[8,15],[7,16],[8,16],[9,16],[7,17],[8,17],[9,17],[10,17],[8,18],[9,18]],wolf:side?[[3,15],[2,15],[1,16],[2,16],[0,16],[0,17],[1,17]]:[[7,15],[8,15],[7,16],[8,16],[7,17],[8,17],[8,18]],rabbit:side?[[3,15],[2,15],[3,16],[2,16]]:[[7,15],[8,15],[7,16],[8,16]],dragon:side?[[3,16],[2,16],[1,17],[0,17],[-1,17],[-2,16]]:[[7,16],[8,16],[8,17],[9,17],[10,18]]}[k],n=l.length;l.forEach(([x,y],i)=>put(x,y,k==='rabbit'?'#fff6ee':k==='fox'&&i>n*.6?'#fff3e0':i%3===2?c.S:c.B));ox=oy=0};
   const cape=()=>{if(!S.cape)return;const c=hrRamp(S.cape),w=P.wade?14:17,s=P.run;ox=P.x;oy=P.y;
     if(d===1)rect(2,13,12,w,(x,y)=>x<3&&y<15||x>12&&y<15?undefined:x>=10||x===5&&y>14?c.S:x===3?c.L:c.B);
     else if(!side){for(let y=14;y<=w;y++){put(1,y,c.S);put(14,y,c.D)}if(!P.wade){put(s>0?0:1,17,c.S);put(s<0?15:14,17,c.D)}}
     else for(let y=13;y<=w;y++){const k=round((y-13)*(.35+s*.4));rect(3-k,4,y,y,x=>x===3-k?c.L:x>2?c.S:c.B)}ox=oy=0};
   /* the head */
   const D=side?2:d,edge=(m,x,y)=>!m.has(hrAt(x+1,y))||!m.has(hrAt(x-1,y))||!m.has(hrAt(x,y+1))||!m.has(hrAt(x,y-1)),each=(m,f)=>{for(const p of m)f((p&63)-20,(p>>6)-20)};
-  const head=()=>{ox=P.x+P.hx;oy=P.y+P.hy;const bald=S.hair==='bald',m=hrHair(L.hair,d),f=hrFace(S.fringe,d);
+  const head=()=>{ox=P.x+P.hx;oy=P.y+P.hy;const bald=S.hair==='bald'||S.hair==='mohawk',m=hrHair(L.hair,d),f=hrFace(S.fringe,d);
     if(bald)each(hrHair('short',d),(x,y)=>{if(side?x<1||x<3&&y>9:x<1||x>14||(x<2||x>13)&&y>9)return;put(x,y,y>10||x>11?sk.S:y===4&&x>4&&x<8?sk.H:x<3&&y<8?sk.L:sk.B)});
     each(f,(x,y)=>put(x,y,y===11?sk.L:sk.B));
     each(m,(x,y)=>{if(f.has(hrAt(x,y)))return;let c=hr.B;if((x*2+(y>>1))%5===0&&y>3)c=hr.S;if(y>9&&d!==1)c=hr.S;if(d===1&&y>8)c=(x+(y>>2))%3?hr.S:hr.B;
@@ -64,7 +76,21 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
       if(side){if(P.eyes)rect(8,10,8,9,sk.B);eye(P.eyes?8:7,0);put(10,12,sk.S)}else{if(P.eyes){rect(4,6,8,9,sk.B);rect(9,11,8,9,sk.B)}eye(4,0);eye(9,1);put(5,12,sk.S);put(10,12,sk.S)}}
     /* ears, beard, glasses and so on */
     const go=(l,c,h)=>{for(const[x,y]of l)put(x,y,typeof c==='function'?c(x,y):c,h)},g1='#6e5038',g2='#96e1f0';
+    const rc=S.race;
+    if(rc==='elf'||rc==='cat')ex.includes(rc==='cat'?'catears':'elf')||ex.push(rc==='cat'?'catears':'elf');
+    if(rc==='fox'||rc==='wolf'){const w=rc==='wolf'?1:0;go(side?[[3,1],[4,1],[5,1],[3,0],[4,0],[5,0],[4,-1],[4,-2+w],[8,1],[9,1],[10,1],[9,0],[10,0],[9,-1],[9,-2+w]]:[[1,2],[2,2],[2,1],[3,1],[4,1],[2,0],[3,0],[4,0],[2,-1],[3,-1],[2,-2+w],[14,2],[13,2],[11,1],[12,1],[13,1],[11,0],[12,0],[13,0],[12,-1],[13,-1],[13,-2+w]],(x,y)=>y<-1+w?(w?hr.S:'#3a2a2a'):d!==1&&(x===3||x===12||x===9)&&y>-1?'#f3c0a8':hr.B)}
+    if(rc==='rabbit')go(side?[3,4,8,9].flatMap(x=>[1,0,-1,-2,-3,-4].map(y=>[x-(y<-2?1:0),y])):[3,4,11,12].flatMap(x=>[1,0,-1,-2,-3,-4].map(y=>[x,y])),(x,y)=>d!==1&&(side?x===4||x===9:x===4||x===11)&&y>-4?'#f6b8b0':hr.L);
+    if(rc==='horned'||rc==='dragon'){const g='#e8dcc0',k='#b09a78';go(side?rc==='dragon'?[[3,2],[2,1],[1,0],[0,-1],[4,1]]:[[5,1],[5,0],[6,-1],[7,-2],[4,1]]:rc==='dragon'?[[2,2],[1,1],[0,0],[-1,-1],[13,2],[14,1],[15,0],[16,-1]]:[[3,1],[2,0],[2,-1],[3,-2],[4,1],[12,1],[13,0],[13,-1],[12,-2],[11,1]],(x,y)=>y>0?k:g)}
+    if(rc==='fin')go(side?[[3,8],[2,7],[1,6],[3,9],[2,9],[1,9],[0,8],[3,10],[2,11]]:[[0,8],[-1,7],[-2,6],[0,9],[-1,9],[-2,9],[0,10],[-1,11],[15,8],[16,7],[17,6],[15,9],[16,9],[17,9],[15,10],[16,11]],(x,y)=>y%3===0?sk.S:sk.H);
+    if(rc==='orc'&&d!==1)go(side?[[10,12],[10,11]]:[[6,12],[6,11],[9,12],[9,11]],(x,y)=>y===11?'#ffffff':'#e8e0cc');
+    if(rc==='dwarf'&&d!==1){go(side?[[9,11],[10,11],[10,12]]:[[7,11],[8,11],[7,12],[8,12]],(x,y)=>y===12?sk.D:sk.S);go(side?[[6,12]]:[[4,12],[11,12]],'#e08a6a')}
     for(const q of ex){
+      if(q==='stubble'&&d!==1)go(side?[[7,11],[9,11],[8,12],[10,12]]:[[4,11],[6,12],[9,12],[11,11],[5,12],[10,12]],sk.D);
+      if(q==='moustache'&&d!==1)go(side?[[8,11],[9,11],[10,11],[7,12]]:[[5,11],[6,11],[7,11],[8,11],[9,11],[10,11],[4,12],[11,12]],hr.S);
+      if(q==='freckles'&&d!==1)go(side?[[8,11],[10,12]]:[[4,11],[6,11],[9,11],[11,11]],sk.D);
+      if(q==='scar'&&d!==1)go(side?[[8,7],[8,11],[9,12]]:[[10,7],[10,11],[11,12]],'#c86a5a');
+      if(q==='eyepatch'&&d!==1)go(side?[[7,8],[8,8],[9,8],[7,9],[8,9],[9,9],[8,10],[6,7],[5,6]]:[[9,8],[10,8],[11,8],[9,9],[10,9],[11,9],[10,10],[8,7],[7,6],[12,7]],'#221a26',true);
+      if(q==='earrings'&&d!==1)go(side?[[5,11]]:[[3,11],[12,11]],'#ffd65c',true);
       if(q==='elf')go([[[-1,9],[0,10],[1,10],[1,11],[16,9],[14,10],[15,10],[14,11]],[[-1,9],[0,10],[1,10],[16,9],[14,10],[15,10]],[[3,10],[4,10],[4,11],[2,9],[1,8]]][D],(x,y)=>y>10?sk.S:sk.B);
       if(q==='catears')go(side?[[3,1],[4,1],[4,0],[4,-1],[5,1],[5,0],[8,1],[9,1],[9,0],[9,-1],[10,1],[10,0]]:[[2,2],[3,1],[3,0],[3,-1],[4,1],[4,0],[5,1],[10,1],[11,1],[11,0],[12,1],[12,0],[12,-1],[13,2]],(x,y)=>y===1&&(x===4||x===11||x===9)&&d!==1?'#f0a0a0':hr.B);
       if(q==='beard'&&d!==1)go(side?[[7,11],[8,11],[9,11],[10,11],[11,11],[7,12],[8,12],[9,12],[10,12],[11,12],[8,13],[9,13],[10,13]]:[[4,11],[5,11],[6,11],[9,11],[10,11],[11,11],[4,12],[5,12],[6,12],[7,12],[8,12],[9,12],[10,12],[11,12],[5,13],[6,13],[7,13],[8,13],[9,13],[10,13],[7,14],[8,14]],(x,y)=>y>12?hr.S:x%3===1?hr.L:hr.B);
@@ -91,8 +117,8 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
     else if(k==='crown'){const g=hrRamp(S.hatc||'#f4c24a');for(const x of[4,7,8,11])put(x,0,g.H);row(1,4,11,g);row(2,4,11,g);row(3,3,12,{L:g.B,B:g.S,S:g.S});if(d!==1){put(7,2,b.B);put(8,2,b.S)}}
     else if(k==='coral')for(const[x,y]of side?[[6,1],[6,0],[6,-1],[5,-2],[4,-2],[7,-2],[8,-3],[9,1],[10,0],[10,-1],[3,1],[2,0]]:[[4,1],[4,0],[3,-1],[2,-2],[5,-1],[5,-2],[11,1],[11,0],[12,-1],[13,-2],[10,-1],[10,-2],[7,1],[8,1],[8,0],[8,-1],[1,2],[14,2]])put(x,y,y<0?b.L:b.B,true)};
   /* back to front */
-  if(d===1){legs();skirt();torso();arm(0);arm(1);pads();if(P.armTop){cape();head()}else{head();cape()}if(L.hair==='long'||L.hair==='pony'){if(S.cape&&!P.armTop)head()}}
-  else if(side){cape();arm(1,true);legs();skirt();torso();pads();if(P.armTop){head();arm(0)}else{arm(0);head()}}
+  if(d===1){legs();skirt();torso();tail();arm(0);arm(1);pads();if(P.armTop){cape();head()}else{head();cape()}if(L.hair==='long'||L.hair==='pony'){if(S.cape&&!P.armTop)head()}}
+  else if(side){tail();cape();arm(1,true);legs();skirt();torso();pads();if(P.armTop){head();arm(0)}else{arm(0);head()}}
   else{cape();legs();skirt();torso();pads();if(P.armTop){head();arm(0);arm(1)}else{arm(0);arm(1);head()}}
   const[c,g]=cv(N,N);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;let q=col[i];if(!q)for(const j of[i-1,i+1,i-N,i+N])if(col[j]&&!soft[j]){q=HRBLACK;break}if(q){g.fillStyle=q;g.fillRect(x,y,1,1)}}
   return{c,hand}};
@@ -110,6 +136,6 @@ const hrPose=h=>{const d=h.dir,calm=cfg.calm,sp=hypot(h.vx,h.vy),mv=h.moving||ab
     else if(a.n==='roll'){P.y+=2;P.hy=1;P.eyes=1;P.armTop=true;P.arm=side?[[9,14],[9,14]]:d?[1,1]:[[4,14],[10,14]];P.leg=[[side?1:1,0],[side?0:-1,0]]}}
   else if(h.draw&&h===hero){P.armTop=true;P.arm=side?[[14,12],[7,12]]:d?[0,[9,9]]:[1,[6,15]]}
   else if(h.flash>.12&&h===hero){P.hx=side?-1:0;P.hy=1;P.x-=side?1:0;P.eyes=2;P.arm=side?[[11,11],-2]:[[-1,11],[15,11]];P.armTop=true}
-  return P};
-const hrCompose=(h,L=h.look||ctMe())=>{const P=hrPose(h),key=L.id+JSON.stringify(P);let m=hrMemo.get(key);if(!m){if(hrMemo.size>900)hrMemo.clear();hrMemo.set(key,m=hrPaint(P,L))}
+  if(h.nlp)nlPose(h,P);return P};
+const hrCompose=(h,L=h.look||ctMe())=>{const P=hrPose(h),key=L.id+JSON.stringify(P);let m=hrMemo.get(key);if(!m){if(hrMemo.size>1500)hrMemo.clear();hrMemo.set(key,m=hrPaint(P,L))}
   const g=hg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,48,48);const fl=h.dir===2&&h.flip<0;if(fl){g.translate(48,0);g.scale(-1,1)}g.drawImage(m.c,0,0);g.setTransform(1,0,0,1,0,0);for(const i of[0,1]){hrHand[i][0]=(m.hand[i][0]-24)*(fl?-1:1);hrHand[i][1]=m.hand[i][1]-40}return hc};

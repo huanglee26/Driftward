@@ -16,6 +16,7 @@ To claim one, write your name and the date after it and push. When it is done, m
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
 3. (done: helmets, armor, trinkets)
 4. Loot, shops and quests (simple missions and skill merchants are in, `game/learn.js`; for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
+   - **[Claude, Vibecoding chat, 29 Dec, in progress]** Townsfolk, step 2: replies that change what happens, friendship; step 3: named characters with story scenes
 5. Monster passives, and more control over the party
 6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
 7. Bosses with their own fights
@@ -25,6 +26,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- Townsfolk, step 1: living people (Claude, Vibecoding chat, 29 Dec 2026)
 - Balance pass: EXP pace, dungeons, trap rooms, joined skills (Claude, Vibecoding chat, 29 Dec 2026)
 - Skill evolution, combinations and fusion (Claude, Vibecoding chat, 29 Dec 2026)
 - Class skills taught by points, world skills from monsters, missions, merchants and stones (Claude, Vibecoding chat, 28 Dec 2026)
