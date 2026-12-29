@@ -109,7 +109,7 @@ body.uxopen #uxNav{left:0;right:0;bottom:0;height:var(--navh);padding:0 max(4px,
 #uxNav .dot::after{right:calc(50% - 22px);top:7px}
 #uxShut .pic::before,.sheet button.uxx::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-x) center/100% no-repeat;mask:var(--i-x) center/100% no-repeat}
 .uxvit{position:fixed;left:0;right:0;top:0;height:calc(38px + var(--sat));padding:var(--sat) calc(14px + var(--sar)) 0 calc(14px + var(--sal));display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--deep);box-shadow:inset 0 -2px 0 var(--ol)}
-.uxvit .bar{position:relative;flex:0 1 190px;height:18px;margin:0;background:var(--ol);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}.uxvit .bar span{position:absolute;inset:0;display:grid;place-items:center;font:700 13px/18px 'Nunito Sans',sans-serif;color:#fff;text-shadow:0 1px 0 var(--ol),1px 0 0 var(--ol),-1px 0 0 var(--ol),0 -1px 0 var(--ol)}
+.uxvit .bar{position:relative;flex:0 1 190px;height:18px;margin:0;background:var(--ol);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}.uxvit .bar span{position:absolute;inset:0;display:grid;place-items:center;white-space:nowrap;font:700 13px/18px 'Nunito Sans',sans-serif;color:#fff;text-shadow:0 1px 0 var(--ol),1px 0 0 var(--ol),-1px 0 0 var(--ol),0 -1px 0 var(--ol)}
 .uxvit .lum{display:flex;align-items:center;gap:6px;font:700 16px/20px 'Nunito Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
 #uxNav.hit .uxvit{animation:uxhit .5s}@keyframes uxhit{20%{background:#a8391f}}
 body.uxopen:has(.sheet:not([hidden])) #toast{top:auto!important;bottom:var(--navh);left:0;right:0;z-index:30}

@@ -2,11 +2,12 @@ name: Test the game
 on:
   push:
   pull_request:
+  workflow_call: # the release runs all of this first
 permissions: { contents: read }
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - run: for f in game/*.js server/*.js; do node --check $f; done
@@ -14,6 +15,11 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python3 tests/smoke.py
       - run: python3 tests/text_sweep.py
+      - run: python3 tests/app.py
+      - name: The updater's own rules, and a download that is cut short or changed
+        run: |
+          javac -d /tmp/rt android/app/src/main/java/app/driftward/Release.java android/test/ReleaseTest.java
+          java -cp /tmp/rt app.driftward.ReleaseTest
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: test-shots }

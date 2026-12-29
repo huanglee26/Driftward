@@ -6,3 +6,5 @@ __pycache__/
 /test-shots/
 server/guilds*.json
 /server/data/
+/android/**/build/
+/android/.gradle/

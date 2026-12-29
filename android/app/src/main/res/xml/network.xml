@@ -1,0 +1,5 @@
+<!-- A friend's private server is an address like 192.168.1.20:8080, which has no certificate. Only that uses
+     plain connections: the updater's addresses are https in the code. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

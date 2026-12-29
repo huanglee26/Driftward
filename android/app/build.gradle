@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+// The key and its password are never in this public repo. The release workflow writes them from the
+// SIGNING_KEY and SIGNING_PASSWORD secrets, and stops when they are missing: a player's phone only
+// accepts an update signed with the same key as the version it has.
+def signingPassword = System.getenv('SIGNING_PASSWORD') ?: ''
+def releaseKey = file('signing.jks')
+def haveKey = releaseKey.exists() && !signingPassword.isEmpty()
+
+android {
+    namespace 'app.driftward'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.driftward' // never change: another name is another app, without the player's hero
+        minSdk 28
+        targetSdk 35
+        versionCode 1        // raise by 1 for every release
+        versionName '0.1.0'  // notes/releases/v<this>.md must exist
+    }
+    // the game itself, as it is: no copy to keep in step
+    sourceSets { main { assets.srcDirs = ['../../game'] } }
+    signingConfigs {
+        app {
+            storeFile releaseKey
+            storePassword signingPassword
+            keyAlias 'app'
+            keyPassword signingPassword
+        }
+    }
+    buildTypes {
+        release { signingConfig haveKey ? signingConfigs.app : null }
+        // installs next to the real app, with a hero of its own; it never looks for updates
+        beta {
+            initWith release
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+            matchingFallbacks = ['release']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { checkReleaseBuilds false }
+}

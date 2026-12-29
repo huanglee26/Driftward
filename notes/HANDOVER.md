@@ -18,7 +18,7 @@ Working and tested: walking, rolling, ten weapon types (204 weapons, 100 of them
 
 Since then: loot, sets and a forge; living dungeons with traps and sealed rooms; townsfolk who live, fight, trade, talk and fall; ten people and 27 adventurers with stories; life on the roads; dark nights and lanterns; stalls, goods, scrolls, books and tomes; skill proficiency, evolution and fusion; an icon for every skill.
 
-Not started: the main story, bosses with their own fights, monster passives, card game, music and sound, Android app, the arena and public servers (the owner's plan, `TASKS.md` number 12).
+Not started: the main story, bosses with their own fights, monster passives, card game, music and sound, the arena and public servers (the owner's plan, `TASKS.md` number 12).
 
 It has only been tested in a simulated phone browser, not on a real phone.
 
@@ -26,7 +26,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, culture, culart, culand, fable, realm, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux. Styles: its own, then `ux.css` (last, so it wins) |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, culture, culart, culand, fable, realm, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux, app. Styles: its own, then `ux.css` (last, so it wins) |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -88,6 +88,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/seal.js` | Sealing, card levels, ranks, feeding, evolution, the card page (names start with `sl`) |
 | `game/tamer.js` | Party limits, how party monsters fight with their skills, Soul Link, and the computer playing the Tamer (names start with `tm`) |
 | `game/ux.js`, `game/ux.css`, `game/uxfont.css` | How everything looks: frames, the pages with one row of tabs, the panel at the top left, the enemy plate, the arc buttons, dark and light, Hero tabs, fonts (names start with `ux`). Loaded last; it wraps and decorates, never changes a rule. Read `UI_HANDOVER.md` section 9 |
+| `game/app.js`, `android/` | The Android app and its updater (names start with `ap`). Read `RELEASE.md` |
 | `game/combat.js` | Slashes, the stagger meter, monster attacks, shots, warnings, smithies, swapping |
 | `game/skills.js` | Skills, ailments, monster casting, the 16 slots, touch gestures, icons, the Skills panel |
 | `game/stats.js` | Base stats per class, stat points, mana and stamina, the Stats panel |
@@ -330,7 +331,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *Offline:* with no connection the stored version starts as it is. Saves live on the device and must never depend on a download.
 - *Online:* accounts, cloud saves, co-op and events come later and must be optional. Anything competitive has to be checked by a server.
 - *Rules now:* keep data in its own files, away from code; load what is needed when it is needed; never put secrets or signing keys in a pack. Updates to code must follow the store's rules if the game is sold there.
-- The other AI owns the Android app, so agree on the pack format in this section before building either side.
+- The Android app is in `android/` with an updater that fetches the whole app (about 5 MB), see `RELEASE.md`. Packs become worth it when music and voices arrive.
 
 ## 5. Making the data again
 
@@ -380,6 +381,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 - *Stairs of all dungeons* are drawn by `dnStair`, in the stone of each theme. Flat things may now reach over the edge of a chunk.
 
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (release chat), asked by the owner: the Android app and its updater (`android/`, `game/app.js`, `tests/app.py`, `.github/workflows/release.yml`, `RELEASE.md`), not built yet. Also: the HP number on the menu in landscape was cut off; the `wall` check in `smoke.py` failed by chance because the test sometimes put the healer inside a house, from where she heals without a step.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: tempers, hunters and prey, rival species, quick blows and dodging between skills for monsters and companions, people who go for the dangerous first (`temper.js`); blood, stains and bodies with switches (`blood.js`).
 - 30 Dec 2026, Claude (art chat), asked by the owner: ten labyrinths of a hundred floors, ten mythic weapons, and new stairs for all dungeons (`labyrinth.js`, `labart.js`, `mythic.js`, `tools/labbench.py`). The carry test now always changes the letter it means to break.
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: old-fashioned phrases in the stories of the 27 adventurers (`oaths.js`) and the ten of the towns (`tales.js`) are plain English now ("I’ve a post", "stopping in", "budge up"). Plots, tasks, choices and gifts are the same.

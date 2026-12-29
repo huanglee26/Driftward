@@ -1,0 +1,87 @@
+name: Release the Android app
+# Only by hand, or by a tag that starts with "v" (players) or "test" (the owner's test app), and only when the owner says so (notes/RELEASE.md).
+# Everything in test.yml must pass first. "test" makes a second app, Driftward Test, that players' updaters never see.
+on:
+  workflow_dispatch:
+    inputs:
+      kind: { description: "test = Driftward Test for the owner, players = everybody gets it", type: choice, options: [test, players], default: test }
+  push:
+    tags: ['v[0-9]*', 'test-[0-9]*']
+permissions: { contents: read }
+concurrency: release
+jobs:
+  checks:
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KIND: ${{ inputs.kind || (startsWith(github.ref_name, 'v') && 'players' || 'test') }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version, notes, and that this one is newer than the last
+        run: |
+          V=$(grep -oP "versionName '\K[0-9.]+" android/app/build.gradle); C=$(grep -oP 'versionCode \K[0-9]+' android/app/build.gradle)
+          M=$(grep -oP 'minSdk \K[0-9]+' android/app/build.gradle)
+          echo "V=$V" >> $GITHUB_ENV; echo "C=$C" >> $GITHUB_ENV; echo "M=$M" >> $GITHUB_ENV
+          test -s "notes/releases/v$V.md" || { echo "::error::notes/releases/v$V.md is missing"; exit 1; }
+          if [ "$KIND" = players ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] || [ "$GITHUB_REF_NAME" = "v$V" ] || { echo "::error::The tag must be v$V"; exit 1; }
+            if gh api "repos/$GITHUB_REPOSITORY/releases/latest" >/dev/null 2>&1; then
+              curl -fsSL -o /tmp/last.json "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json"
+              [ "$C" -gt "$(jq -r .code /tmp/last.json)" ] || { echo "::error::versionCode $C is not above the last one"; exit 1; }
+            fi
+          fi
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - name: The signing key, from the secrets
+        env: { SIGNING_KEY: "${{ secrets.SIGNING_KEY }}", SIGNING_PASSWORD: "${{ secrets.SIGNING_PASSWORD }}" }
+        run: |
+          [ -n "$SIGNING_KEY" ] && [ -n "$SIGNING_PASSWORD" ] || { echo "::error::The secrets SIGNING_KEY and SIGNING_PASSWORD are missing"; exit 1; }
+          echo "$SIGNING_KEY" | base64 -d > android/app/signing.jks
+      - name: Build
+        working-directory: android
+        env: { SIGNING_PASSWORD: "${{ secrets.SIGNING_PASSWORD }}" }
+        run: gradle --no-daemon $([ "$KIND" = players ] && echo assembleRelease || echo assembleBeta)
+      - name: Remove the key
+        if: always()
+        run: rm -f android/app/signing.jks
+      - name: Look into the finished app
+        run: |
+          mkdir -p out; T="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
+          if [ "$KIND" = players ]; then N="Driftward-$V.apk"; P=app.driftward; cp android/app/build/outputs/apk/release/*.apk "out/$N"
+          else N="Driftward-Test.apk"; P=app.driftward.test; cp android/app/build/outputs/apk/beta/*.apk "out/$N"; fi
+          "$T/apksigner" verify --print-certs "out/$N" | tee /tmp/cert.txt
+          grep -qi 'CN=Android Debug' /tmp/cert.txt && { echo "::error::signed with a debug key"; exit 1; }
+          "$T/aapt2" dump badging "out/$N" > /tmp/b.txt; head -3 /tmp/b.txt
+          grep -q "name='$P' versionCode='$C'" /tmp/b.txt || { echo "::error::wrong name or version"; exit 1; }
+          grep -q 'application-debuggable' /tmp/b.txt && { echo "::error::debuggable"; exit 1; }
+          mkdir /tmp/x && unzip -q "out/$N" 'assets/*' -d /tmp/x && diff -r game /tmp/x/assets
+          jq -n --arg v "$V" --argjson c "$C" --arg a "$N" --argjson z "$(stat -c %s "out/$N")" --arg s "$(sha256sum "out/$N" | cut -d' ' -f1)" --rawfile n "notes/releases/v$V.md" --argjson m "$M" \
+            '{version:$v, code:$c, apk:$a, size:$z, sha256:$s, minSdk:$m, notes:($n | gsub("(?m)^- "; "• ") | rtrimstr("\n"))}' > out/latest.json
+          cat out/latest.json; echo "N=$N" >> $GITHUB_ENV
+      - name: Put the test app up
+        if: env.KIND == 'test'
+        run: |
+          gh release delete test-app --yes --cleanup-tag 2>/dev/null || true
+          gh release create test-app "out/$N" --prerelease --latest=false --target "$GITHUB_SHA" --title "Test app $V" --notes "For the owner. Not for players."
+      - name: Publish to players
+        if: env.KIND == 'players'
+        run: |
+          # a draft first, so nobody finds a release that is only half there
+          gh release create "v$V" "out/$N" out/latest.json --draft --target "$GITHUB_SHA" --title "Driftward $V" --notes-file "notes/releases/v$V.md"
+          gh release edit "v$V" --draft=false --latest
+      - name: Is it live, and the same file?
+        if: env.KIND == 'players'
+        run: |
+          for i in $(seq 12); do
+            curl -fsSL -o /tmp/l.json "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" && cmp -s /tmp/l.json out/latest.json && break
+            [ $i = 12 ] && { echo "::error::latest.json is not live"; exit 1; }; sleep 10
+          done
+          curl -fsSL -o /tmp/l.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$N"
+          echo "$(jq -r .sha256 /tmp/l.json)  /tmp/l.apk" | sha256sum -c -
