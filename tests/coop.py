@@ -43,7 +43,7 @@ try:
         bad0=[]
         for w,h in((360,740),(360,640),(740,360),(892,412)):
             A.set_viewport_size({'width':w,'height':h});A.evaluate("say('Found Steadfast Band! Riveted II. You put it on.')");time.sleep(.4)
-            bad0+=A.evaluate("()=>{const b=e=>e.getBoundingClientRect(),h=(p,q)=>p.left<q.right&&q.left<p.right&&p.top<q.bottom&&q.top<p.bottom,n=$('netHud'),o=[];for(const e of document.querySelectorAll('#toast,#chip,#miniB,#uxFoe,#bMenu,#fly,#stick,.arc,#strike'))if(b(e).width&&h(b(n),b(e)))o.push(innerWidth+'x'+innerHeight+' '+e.id);return o}")
+            bad0+=A.evaluate("()=>{const b=e=>e.getBoundingClientRect(),h=(p,q)=>p.left<q.right&&q.left<p.right&&p.top<q.bottom&&q.top<p.bottom,n=$('netHud'),o=[];for(const e of document.querySelectorAll('#toast,#chip,#miniB,#uxFoe,#bMenu,#summon,#stick,.arc,#strike'))if(b(e).width&&h(b(n),b(e)))o.push(innerWidth+'x'+innerHeight+' '+e.id);return o}")
         A.set_viewport_size({'width':360,'height':740});ok('party frames cover nothing',not bad0,bad0)
         ok('the server sends the logo, icons and the page for the home screen',A.evaluate("async()=>{for(const f of['logo.png','icon-192.png','icon-512.png','icon-maskable-512.png','driftward.webmanifest'])if(!(await fetch(f)).ok)return false;return(await(await fetch('driftward.webmanifest')).json()).icons.length===3}"))
         ok('the server sends the styles',A.evaluate("getComputedStyle($('uxNav')).position")=='fixed')

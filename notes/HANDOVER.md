@@ -89,6 +89,8 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/evo.js` | Evolved looks, drawn by the monster engine with spines, horns and new colours (names start with `ev`) |
 | `game/seal.js` | Sealing, card levels, ranks, feeding, evolution, the card page (names start with `sl`) |
 | `game/tamer.js` | Party limits, how party monsters fight with their skills, Soul Link, and the computer playing the Tamer (names start with `tm`) |
+| `game/uxcard.js` | How seal cards look, the sealing and its two endings, the Mark (names start with `uc`). What happens is still decided in `seal.js` |
+| `game/uxsummon.js` | The binder on the screen, calling monsters out and back (names start with `sm`). The limit is `tmMax`, as before |
 | `game/ux.js`, `game/ux.css`, `game/uxfont.css` | How everything looks: frames, the pages with one row of tabs, the panel at the top left, the enemy plate, the arc buttons, dark and light, Hero tabs, fonts (names start with `ux`). Loaded last; it wraps and decorates, never changes a rule. Read `UI_HANDOVER.md` section 9 |
 | `game/combat.js` | Slashes, the stagger meter, monster attacks, shots, warnings, smithies, swapping |
 | `game/skills.js` | Skills, ailments, monster casting, the 16 slots, touch gestures, icons, the Skills panel |
@@ -383,6 +385,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 - *Stairs of all dungeons* are drawn by `dnStair`, in the stone of each theme. Flat things may now reach over the edge of a chunk.
 
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (UI chat), asked by the owner: seal cards and the sealing drawn anew (`uxcard.js`), a binder of nine and summoning in place of the Fly button (`uxsummon.js`, `G.binder` in the save); flying starts on the Map page. Fixed: the Cards page stopped when an old save held two cards of one legendary monster (`slCard`).
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: people teach more and point the way (`guides.js`). 22 new lessons. "Where would you go, in my place?" gives up to three tips from each grown-up every four hours: a deep place near the town, a famous place of the world, a city in another region; "Show me the way." marks it. **What they say of a deep place is true:** `G.dream[site]` holds its ruler until the four hours are over, and `lrStart` asks `gdRules` first. So a player can now look for a labyrinth on purpose. New famous places at the end of `WLF` are told of by themselves, with their own sentence (`t`); a tale of their own goes in `GDFAM`, by name.
 - 30 Dec 2026, Claude (NPC chat), asked by the owner: ten named neighbours with pictures, histories and talks (`game/neighbors.js`), small edits in `hero.js`, `lives.js`, `bonds.js`, `tales.js`, `rpg.js`, `index.html`, and a check in `smoke.py`. The words chat has checked every line.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: tempers, hunters and prey, rival species, quick blows and dodging between skills for monsters and companions, people who go for the dangerous first (`temper.js`); blood, stains and bodies with switches (`blood.js`).

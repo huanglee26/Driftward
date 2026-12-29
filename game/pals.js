@@ -67,6 +67,6 @@ const tpStep=dt=>{const war=foes.some(f=>f.mad&&f.hp>0&&!f.gone&&hypot(f.x-hero.
 
 /* ---------- life bars ---------- */
 const tpBar=(x,y,w,q,c)=>{ctx.fillStyle='#231c3a';ctx.fillRect(X(x-w/2-1),Y(y-3),(w+2)*K,4*K);ctx.fillStyle=c;ctx.fillRect(X(x-w/2),Y(y-2),max(1,round(w*clamp(q,0,1)))*K,2*K)};
-const tpBars=()=>{if(hero.fly||hero.boat)return;const war=foes.some(f=>f.mad&&f.hp>0&&!f.gone);for(const o of[...mates,...tpPals]){if(!o.m||!tpLive(o)||!(war||o.hp<o.mhp))continue;const y=o.y-(o.lift||0)-(o.m.fly?6:0)-tpTop(o)-3,q=o.hp/o.mhp;tpBar(o.x,y,o.pal?14:22,o.fake?1:q,q<.35?'#ffc14d':'#6fdc7a');
+const tpBars=()=>{if(hero.fly||hero.boat)return;const war=foes.some(f=>f.mad&&f.hp>0&&!f.gone);for(const o of[...mates,...tpPals]){if(!o.m||!tpLive(o)||smHid(o)||!(war||o.hp<o.mhp))continue;const y=o.y-(o.lift||0)-(o.m.fly?6:0)-tpTop(o)-3,q=o.hp/o.mhp;tpBar(o.x,y,o.pal?14:22,o.fake?1:q,q<.35?'#ffc14d':'#6fdc7a');
     if(o.shellT>0){const w=max(8,dpW(o.m)*.5);oval(o.x,o.y-tpTop(o)*.45,w,tpTop(o)*.62,o.spike?'#ffb0a0':'#bfe8ff',1,round(w*5),0,o.spike?0:5)}
     if(o.singA)for(let i=0;i<8;i++){const u=(time*.8+i/8)%1,r=(o.singA.a.f<0?u:1-u)*52+8,a=i/8*TAU+time;ctx.globalAlpha=.8;dot(o.x+cos(a)*r-1,o.y+sin(a)*r*.7-6,2,i%2?o.singA.a.c:'#ffffff');ctx.globalAlpha=1}}};

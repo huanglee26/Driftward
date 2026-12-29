@@ -131,3 +131,6 @@ $('bNet').setAttribute('aria-label','Friends');new MutationObserver(uxPages).obs
 /* a town on the map keeps to one font as well; the app icon can be put on a phone's home screen when the game comes from a server */
 new MutationObserver(()=>$('pickName').classList.toggle('uxlat',!UXJER.test($('pickName').textContent))).observe($('pickName'),{childList:true});
 if(/^http/.test(location.protocol)){const l=E('link');l.rel='manifest';l.href='driftward.webmanifest';l.onerror=()=>l.remove();document.head.append(l)}
+
+/* the Summon button: a card with the Mark, where Fly was */
+{const b=$('summon');b.textContent='';const c=ucBack(17,23),k=E('canvas');k.width=17;k.height=23;k.getContext('2d').drawImage(c,0,0);k.style.cssText='width:26px!important;height:35px!important;image-rendering:pixelated';k.setAttribute('aria-hidden','true');b.append(k,E('span','tx','Summon'));b.setAttribute('aria-expanded',false)}
