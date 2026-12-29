@@ -46,6 +46,8 @@ Markup and styles are in `game/index.html`; what fills them is in the scripts. `
 | Map with search | `#mapSheet` | `drawMap`, `showPick` in `rpg.js` |
 | Look | `#lookSheet` | `look.js` |
 | Setup | `#setSheet` | `rpg.js` |
+| Friends: join a server, party, guild, chat | `#netSheet`, `#netBox`; `#bNet` in the menu while connected; Setup, "Friends on a private server" | `ntPanel` in `net.js` |
+| Party frames and invitations | `#netHud` (under the minimap), `.ntp`, `.nta` | `ntHud` in `net.js` |
 
 Style now: ink `#231c3a`, paper `#fff6e0`, coral `#ff7a59`, sea `#2f8fa8`; headings Pixelify Sans, text DM Sans; 3 px ink borders, 6 px corners.
 One art pixel is `K` screen pixels. Icons are 24 by 24 points shown at 48 px (`iconOf`, `ikBook`, `ikGood`, `ikMat` in `icons.js`; `.ik`).
@@ -58,11 +60,13 @@ Skill colours: `skCols`. Rarity names: `RARITY`. Portraits: `hrPaint`, `slFace`.
 - Stalls by trade; skills as scrolls, books and tomes; a satchel of goods; "Drink 2" on the action button.
 - Dungeons with a rule of the day, gifts, traps, sealed rooms with waves; the forge with 13 materials.
 - Skill proficiency, evolution and fusion; class points that teach skills; party monsters with their own skills and life bars.
+- **Roll and Parry** (the owner, 29 Dec: keep both; you decide how they look). Now one button: `#roll` rolls with the stick pushed and parries when standing; `paButton` in `parry.js` changes its picture to a shield when an angry enemy is near. The label sits tight in the circle. If you make two buttons, call `act('roll')` and `act('parry')` and tell the Vibecoding chat, since the tests press `#roll`.
+- **Playing with friends:** party frames, names and life bars over other heroes, speech over their heads, the Friends sheet with three pages. Plain on purpose: yours to design. To see it: `node server/server.js --key moon`, two browser windows at `http://localhost:8080`.
 - More EXP until level 50, so points to spend arrive often in the early hours.
 
-## 5. Plans that need room in the layout (the owner, 29 Dec 2026; not built)
+## 5. Plans that need room in the layout (the owner, 29 Dec 2026; 1, 2 and 4 are built in a plain form)
 The game is meant to be played online: public servers, and private servers for friends.
-1. **A parry**: probably one more fight button, or a change to Roll. Keep a place free next to the attack button.
+1. **A parry**: in, see section 4.
 2. **Difficulty that follows the group**, and **loot for the whole party** (each player his own drops): needs party frames (names, health, who fell) and a drop message for several people.
 3. **1v1, 3v3 and 5v5 like a MOBA** with one's own characters or set builds: team bars, a score, a clock, towers on the minimap, a build screen before the match, a result screen.
 4. Friends list, server choice, quick phrases, connection state; the world does not stop while a menu is open.
@@ -88,6 +92,7 @@ owner's yes before anything is built: the new dark palette (today: light paper),
 ## 8. Working side by side
 - **The UI chat owns:** the styles and markup in `index.html`, `bag.js`, `minimap.js`, `look.js`, and how the panels of section 3 are laid out.
 - **The Vibecoding chat owns:** rules, numbers, world, stories, monsters, and the data inside the panels. It adds new panels in the present style and leaves their design to you.
+- **The words chat owns:** dialogue and every text a player reads, buttons and labels as well. Length matters to both of you: agree in `TASKS.md` when a label must be short.
 - Shared, so make small commits and push them at once: `rpg.js` (`heroPanel`, `context`), `skills.js` (`skillPanel`), `icons.js`.
 - `git pull --rebase` before you start and before every push. Claim the task in `TASKS.md`. **Every push needs the owner's own yes.** Never a release without his word.
 - Every top-level name must be unique across all files: `node tools/check_globals.js`. Give yours a new prefix; `ui` is free apart from `ui()` in `rpg.js`.

@@ -24,10 +24,11 @@ To claim one, write your name and the date after it and push. When it is done, m
 8. Card game
 9. Music, recorded battle sounds and voicelines
 10. Updater with packs, like modern gacha games, for a build that plays offline and online (plan in HANDOVER section 4)
-11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
-12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. Order proposed to the owner, not yet chosen: parry and difficulty by group; then rules apart from drawing and more than one hero in the code; co-op on a private server with party loot; the arena against computer players, then online; public servers with accounts
+11. Co-op dungeons: a first version is in (`ntDive`, the party follows through the same door); sealed rooms and chests are still each player's own
+12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. **Done:** parry, difficulty, the game without a screen, co-op on a private server with party loot and guilds. **Next:** a first evening with real phones and a real line; the arena against computer players, then online with the rules on the server; public servers with accounts
 
 ## Done
+- Parry, difficulty that follows, several heroes, co-op for 2 to 50 on a private server, parties, guilds (Claude, Vibecoding chat, 29 Dec 2026)
 - Stories of the 27 adventurers; the first 20 levels eased; more EXP until Lv 50 (Claude, Vibecoding chat, 29 Dec 2026)
 - An icon of its own for every skill, new pictures for goods, books and materials (Claude, Vibecoding chat, 29 Dec 2026)
 - Light map, darker nights; stalls, goods, scrolls, books and tomes (Claude, Vibecoding chat, 29 Dec 2026)

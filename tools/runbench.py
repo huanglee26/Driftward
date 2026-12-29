@@ -6,8 +6,8 @@ from playwright.sync_api import sync_playwright
 if __name__=="__main__":D,N,LV,KI,RE=sys.argv[1],int(sys.argv[2]),[int(x) for x in sys.argv[3].split(',')],sys.argv[4].split(','),float(sys.argv[5])
 SETUP=re.search(r'SETUP=r"""(.*?)"""',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bossbench.py')).read(),re.S)[1]
 def frozen(D):
-    T=tempfile.mkdtemp()+'/game';shutil.copytree(D,T);s=open(T+'/rpg.js').read();a='G.xp+=round(xp*xpEarly()*(1+M(\'xp\'))*(rankWaits()?.5:1));';assert s.count(a)==1
-    open(T+'/rpg.js','w').write(s.replace(a,'if(window.LIVE)'+a+'else window.XPS=(window.XPS||0)+round(xp*xpEarly()*(1+M(\'xp\')));'));return T
+    T=tempfile.mkdtemp()+'/game';shutil.copytree(D,T);s=open(T+'/rpg.js').read();a='G.xp+=round(xp*xpEarly()*ntPerk()*(1+M(\'xp\'))*(rankWaits()?.5:1));';assert s.count(a)==1
+    open(T+'/rpg.js','w').write(s.replace(a,'if(window.LIVE)'+a+'else window.XPS=(window.XPS||0)+round(xp*xpEarly()*ntPerk()*(1+M(\'xp\')));'));return T
 RUN=r"""([q,react])=>{for(const k in cds)cds[k]=0;for(const k in hail)hail[k]=0;for(const k of['ward','wardT','haste','mightT','focus','edge','regenT','lifeT','lgGuard','flash'])hero[k]=0;hero.act=hero.dash=hero.leap=hero.next=hero.buf=null;G.mats={};G.items={antidote:2};refill();
  const sim=Date.now(),kinds=['cave','barrow','crypt','cave','ruin'];foes=[];dnEnter({x:hero.x,y:hero.y,kind:kinds[q%5],v:q,b:q%8,name:''});window.XPS=0;const D0=dn,R={law:dn.law,th:dn.th,of:dn.of,won:0,t:0,taken:0,trap:0,low:1,kills:0,fl:1,boss:0,bossTaken:0,warp:0,rest:0,why:'',heals:0},lum0=G.lum,xp0=G.xp,op0=G.opened,w0=G.wins;let last=G.hp,sk=new Map(),way=null,wayT=0,stuck=0,px=hero.x,py=hero.y,bossOn=false,fl=1;
  const see=z=>{if(!sk.has(z))sk.set(z,random()<react);return sk.get(z)},tile=(x,y)=>[floor((x-DNX)/DNT),floor((y-DNY)/DNT)-8];
@@ -30,7 +30,7 @@ RUN=r"""([q,react])=>{for(const k in cds)cds[k]=0;for(const k in hail)hail[k]=0;
  R.lum=G.lum-lum0;{let l=LV,x=(LV>1?need(LV-1):0)+(window.LIVE?G.xp-xp0:XPS);while(need(l)<=x)l++;R.up=l-LV}R.mats=Object.values(G.mats).reduce((a,b)=>a+b,0);R.kills=G.wins-w0;R.chests=G.opened-op0;const m=maxHp();R.taken/=m;R.bossTaken/=m;R.trap/=m;R.ms=Date.now()-sim;for(const k in R)if(typeof R[k]==='number')R[k]=+R[k].toFixed(2);G.xp=xp0;LV=level();if(dn)dnLeave();foes=[];return R}"""
 if __name__=='__main__':
   with sync_playwright() as p:
-    g=p.chromium.launch().new_page(viewport={'width':360,'height':640});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(f'file://{frozen(D)}/index.html');g.wait_for_function("document.getElementById('loading').hidden",timeout=60000);g.evaluate("()=>{cancelAnimationFrame(raf);cfg.time='day';"+("window.LIVE=1;" if os.environ.get("LIVE") else "")+"window.hp0=h=>h/maxHp()<.55;"+(sys.argv[6] if len(sys.argv)>6 else '')+"}")
+    g=p.chromium.launch().new_page(viewport={'width':360,'height':640});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(f'file://{frozen(D)}/index.html#steady');g.wait_for_function("document.getElementById('loading').hidden",timeout=60000);g.evaluate("()=>{cancelAnimationFrame(raf);cfg.time='day';"+("window.LIVE=1;" if os.environ.get("LIVE") else "")+"window.hp0=h=>h/maxHp()<.55;"+(sys.argv[6] if len(sys.argv)>6 else '')+"}")
     ALL=[]
     for lv in LV:
         for k in KI:

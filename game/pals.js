@@ -14,11 +14,11 @@ const tpHeal=(k,only)=>{for(const o of only?[only]:mates)if(o.m&&tpLive(o)&&o.hp
 const tpTop=o=>(o.ev?o.ev.bh*o.m.z:dpH(o.m))*(o.big||1);
 
 /* ---------- whom an enemy goes for ----------  the hero, or a party monster that fights it or stands in the way */
-const tpPrey=s=>{const vq=nlPrey(s);if(vq)return vq;const p=s.prey;if(time<(s.preyAt||0)&&(!p||p!==hero&&(mates.includes(p)||tpPals.includes(p))&&tpLive(p)))return p||hero;
+const tpPrey=s=>{const vq=nlPrey(s);if(vq)return vq;{const p=ntPrey(s);if(p)return p}const p=s.prey;if(time<(s.preyAt||0)&&(!p||p!==hero&&(mates.includes(p)||tpPals.includes(p))&&tpLive(p)))return p||hero;
   s.preyAt=time+1.5+random();s.prey=null;if(!s.mad||hero.fly||hero.boat)return hero;const l=tpAll().map(o=>[hypot(o.x-s.x,o.y-s.y),o]).filter(q=>q[0]<130).sort((a,b)=>a[0]-b[0]);if(!l.length)return hero;
   const t=l.find(q=>q[1].tauntT>0||q[1].fake);if(t&&random()<.85)return s.prey=t[1];
   const by=time-(s.byAt??-9)<3&&l.find(q=>q[1]===s.byT),near=l[0][0]<hypot(hero.x-s.x,hero.y-s.y);if(by&&random()<.5)return s.prey=by[1];if(near&&random()<.35)return s.prey=l[0][1];return hero};
-const tpBlow=(s,T,mul,q)=>T===hero?hitHero(s,mul,q):T.vil?nlHurt(T,s,mul):tpHurt(T,s,mul,q);
+const tpBlow=(s,T,mul,q)=>T.net?ntBlow(s,T,mul,q):T===hero?hitHero(s,mul,q):T.vil?nlHurt(T,s,mul):tpHurt(T,s,mul,q);
 const tpHurt=(o,s,mul=1)=>{s=s.foe||s;if(!tpLive(o)||s.fake||o.dash||o.leap||time<(o.safe||0))return;o.safe=time+.45;o.hurtAt=time;if(o.fake){tpBye(o);return}
   const lv=o.pal?LV:min(slCard(o.id).lv,slMax()),gap=s.lv-lv,n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*(isBoss(s.m)?BOSS.dmg*.75:s.m.tier>3?.78:1)*(gap>0?min(3,1+.05*gap):max(.4,1+.03*gap))*(s.up?.atk>0?1.3:1)*pwMight(s)*(o.shellT>0?.2:1)/(1+.06*o.m.tier)));
   o.hp-=n;o.flT=.16;fx.push({k:'num',x:o.x+random()*8-4,y:o.y-14,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,6,'#fff1cf',36,24);if(o.spike&&o.shellT>0&&s.hp>0&&hypot(s.x-o.x,s.y-o.y)<s.r+34)strikeFoe(s,tmPow(o)*.6,tmEl(o),0,0,tmCols(tmEl(o)),false,{ally:true});if(o.hp<=0)tpFaint(o)};
