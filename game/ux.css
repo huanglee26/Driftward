@@ -407,3 +407,8 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 @media(orientation:portrait) and (max-height:700px){.smbook{top:calc(6px + var(--sat))}}
 .smbook{background-color:var(--bg);background-clip:padding-box}#cardGrid .card.card>b,.ucname{background:#f4e6c4}.smlv{left:6px;right:6px;background:#f4e6c4}
 #cardGrid .card.card>b{top:110px;height:28px}.ucname{top:165px;height:42px}
+/* the wait between two summons: a shade that turns away like a clock hand, and the seconds */
+#summon{position:relative}#summon.smcool::after{content:attr(data-wait);position:absolute;inset:0;translate:none;border-radius:0;display:grid;place-items:center;padding-bottom:14px;font:700 24px/1 'Nunito Sans',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 0 #000;background:conic-gradient(#120c1cc4 var(--smq,360deg),#120c1c59 0);animation:none;pointer-events:none}
+.smhd small.hot{color:var(--gold);font-weight:700}
+#ctx.slcool{filter:grayscale(.75) brightness(.72)}#ctx.slcool::after{display:none}
+#ctx{white-space:pre-line}

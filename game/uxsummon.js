@@ -2,8 +2,11 @@
    The Summon button opens a small binder with up to nine cards (G.binder). A tap calls that monster: the card is thrown, opens like a gate, and the
    monster walks out of the light. How many may be out at once is the old rule (tmMax): when there is no room, the one that came first goes back into its card.
    A monster keeps its wounds in the card; one that fainted has to rest there first. Flying starts from the map now. */
-const SMN=9,SMWAIT=3,SMREST=30,SMT={fly:.28,open:.42,out:1.05,end:1.35};
-let smAt=-99;const smFell={};
+/* Between summons: 10 seconds. A Tamer may call two, then waits 5 (the owner, 30 Dec 2026). Calling a monster back costs nothing.
+   One call alone is forgotten after the same time, so a Tamer who waited always has both again. */
+const SMN=9,SMWAIT=10,SMWAITT=5,SMREST=30,SMT={fly:.28,open:.42,out:1.05,end:1.35};
+let smAt=-99,smN=0,smTap=-9;const smGap=()=>G.cls==='TA'?SMWAITT:SMWAIT,smMany=()=>G.cls==='TA'?2:1,smFree=()=>time-smAt>=smGap()?smMany():max(0,smMany()-smN),smLeft=()=>smFree()>0?0:smGap()-(time-smAt),smUse=()=>{if(time-smAt>=smGap())smN=0;smN++;smAt=time};
+const smFell={};
 const smBinder=()=>{if(!Array.isArray(G.binder))G.binder=[...new Set([...G.team.filter(t=>t.k==='c').map(t=>t.id),...Object.keys(G.cards).filter(i=>MONS[i]).sort((a,b)=>slPow(b)*MONS[b].tier-slPow(a)*MONS[a].tier)])].slice(0,SMN);return G.binder=G.binder.filter((k,i,l)=>MONS[k]&&G.cards[k]>0&&l.indexOf(k)===i).slice(0,SMN)};
 const smIn=id=>smBinder().includes(id),smToggle=id=>{const l=smBinder(),i=l.indexOf(id);if(i>=0)l.splice(i,1);else{if(l.length>=SMN)return false;l.push(id)}save();return true};
 const smMate=id=>mates.find(o=>o.m&&o.id===id),smOut=id=>G.team.some(t=>t.k==='c'&&t.id===id);
@@ -14,7 +17,7 @@ const smBuild=()=>{const was=new Map(mates.map(o=>[o.k+o.id,o]));buildMates();ma
 const smSpot=()=>{const f=target(150),a=f?atan2(f.y-hero.y,f.x-hero.x):atan2(hero.dy||0,hero.dx||1);for(const r of[34,26,18])for(const d of[0,.6,-.6,1.2,-1.2,2.2,-2.2,3.1]){const x=hero.x+cos(a+d)*r,y=hero.y+sin(a+d)*r*.85;if(!blocked(x,y,5,1))return[x,y]}return[hero.x,hero.y]};
 const smBack=id=>{const o=smMate(id),i=G.team.findIndex(t=>t.k==='c'&&t.id===id);if(i<0)return;if(tmL?.o===o)tmEnd('The Soul Link ends.');if(o&&tpLive(o)){tpKeep[id]=clamp(o.hp/o.mhp,.01,1);fx.push({k:'smback',x:o.x,y:o.y,o,t:0,l:.55})}G.team.splice(i,1);if(o)tpPals.filter(q=>q.own===o).forEach(tpBye);smBuild()};
 const smCan=()=>!hero.fly&&!hero.boat&&G.hp>0;
-const smCall=id=>{if(!smCan()||!G.cards[id]||time-smAt<SMWAIT||smTired(id)>0)return false;smAt=time;if(smOut(id)){smBack(id);save();return true}
+const smCall=id=>{if(!smCan()||!G.cards[id]||time-smTap<.6)return false;if(smTired(id)>0)return false;if(smOut(id)){smTap=time;smBack(id);save();return true}if(smLeft()>0)return false;smTap=time;smUse();
   const n=tmMax().c;while(tmHas('c')>=n){const t=G.team.find(t=>t.k==='c');if(!t)break;smBack(t.id)}
   G.team.push({k:'c',id});smBuild();const o=smMate(id);if(o){const[x,y]=smSpot();o.x=x;o.y=y;o.smT=time+SMT.end;o.safe=time+SMT.out+.4;o.cd=SMT.out+.2;o.skcd=SMT.out+.6;const f=target(150);o.flip=(f?f.x:x)<(f?x:hero.x)?-1:1;fx.push({k:'smcall',x:hero.x,y:hero.y-8,o,gx:x,gy:y,t:0,l:SMT.end})}save();return true};
 const smHid=o=>o.smT>time;
@@ -37,13 +40,15 @@ let _smG=null;const smGlow=()=>_smG??=(()=>{const[c,g]=cv(40,56);for(const[r,q]o
 /* ---------- the binder on the screen: the world goes on behind it ---------- */
 const smBox=E('div','smbook');smBox.id='smBook';smBox.hidden=true;smBox.setAttribute('role','dialog');smBox.setAttribute('aria-label','Your binder');document.body.append(smBox);
 const smShut=()=>{smBox.hidden=true;document.body.classList.remove('smopen');$('summon').setAttribute('aria-expanded',false)};
-const smDraw=()=>{smBox.textContent='';const l=smBinder(),h=E('div','smhd'),x=E('button','smx','');x.setAttribute('aria-label','Close the binder');x.onclick=smShut;const n=tmMax().c;h.append(E('b','','Binder'),E('small','',tmHas('c')+' of '+n+' out'),x);const g=E('div','smgrid');
+const smDraw=()=>{smBox.textContent='';const l=smBinder(),h=E('div','smhd'),x=E('button','smx','');x.setAttribute('aria-label','Close the binder');x.onclick=smShut;const n=tmMax().c;const w=E('small');w.id='smSay';w.dataset.n=tmHas('c')+' of '+n+' out';h.append(E('b','','Binder'),w,x);const g=E('div','smgrid');
   for(let i=0;i<SMN;i++){const id=l[i],b=E('button','smc');if(!id){b.classList.add('none');b.append(E('span','','+'));b.setAttribute('aria-label','Empty pocket: choose a card');b.onclick=()=>{smShut();open('cardSheet')};g.append(b);continue}
     const c=slCard(id),o=smMate(id);b.dataset.id=id;b.append(ucCard(id,c.st,2,26,36),E('i','smlv','Lv '+c.lv));const hp=E('i','smhp'),f=E('i');hp.append(f);b.append(hp,E('i','smwait'));b.onclick=()=>{if(smCall(id))smShut()};g.append(b)}
   smBox.append(h,g);smTick()};
-const smTick=()=>{if(smBox.hidden)return;if(!smCan()||SHEETS.some(s=>!$(s).hidden)){smShut();return}for(const b of smBox.querySelectorAll('.smc[data-id]')){const id=b.dataset.id,o=smMate(id),t=smTired(id),on=smOut(id),w=max(t,SMWAIT-(time-smAt)),q=o?clamp(o.hp/o.mhp,0,1):tpKeep[id]??1;b.classList.toggle('on',on);b.classList.toggle('tired',t>0);b.disabled=w>0;b.setAttribute('aria-label',(on?'Call back ':'Summon ')+MONS[id].name+(t>0?', rests '+Math.ceil(t)+' s':''));b.querySelector('.smwait').textContent=t>0?Math.ceil(t):'';b.querySelector('.smhp i').style.width=q*100+'%'}};
+const smTick=()=>{{const q=$('summon'),l=smLeft(),k=smMany();q.classList.toggle('smcool',l>0);if(l>0){q.style.setProperty('--smq',round(l/smGap()*360)+'deg');q.dataset.wait=Math.ceil(l)}q.dataset.free=k>1?smFree():''}if(smBox.hidden)return;if(!smCan()||SHEETS.some(s=>!$(s).hidden)){smShut();return}for(const b of smBox.querySelectorAll('.smc[data-id]')){const id=b.dataset.id,o=smMate(id),t=smTired(id),on=smOut(id),w=on?0:max(t,smLeft()),q=o?clamp(o.hp/o.mhp,0,1):tpKeep[id]??1;b.classList.toggle('on',on);b.classList.toggle('tired',t>0);b.disabled=w>0;b.setAttribute('aria-label',(on?'Call back ':'Summon ')+MONS[id].name+(t>0?', rests '+Math.ceil(t)+' s':''));b.querySelector('.smwait').textContent=t>0?Math.ceil(t):'';b.querySelector('.smhp i').style.width=q*100+'%'}const y=$('smSay'),l=smLeft();y.textContent=l>0?'Next in '+Math.ceil(l)+' s':smMany()>1&&smFree()>0?y.dataset.n+', '+smFree()+' ready':y.dataset.n;y.classList.toggle('hot',l>0)};
 const smOpen=()=>{if(!smBox.hidden){smShut();return}if(!smCan())return;closeBubbles();smBox.hidden=false;document.body.classList.add('smopen');$('summon').setAttribute('aria-expanded',true);smDraw()};
 setInterval(smTick,200);
 press('summon',smOpen);addEventListener('pointerdown',e=>{if(!smBox.hidden&&!smBox.contains(e.target)&&!e.target.closest?.('#summon,#stick'))smShut()},true);
 addEventListener('keydown',e=>{if(typing(e)||e.repeat)return;if(e.key==='b')smOpen();if(!smBox.hidden){if(e.key==='Escape')smShut();const id=smBinder()[+e.key-1];if(id){e.stopImmediatePropagation();if(smCall(id))smShut()}}},true);
 $('mapFly').onclick=()=>{if(dn||hero.fly)return;closeSheets();takeOff(true);ui()};
+/* things still on the ground when the game was closed (uxloot.js) */
+ulStart();
