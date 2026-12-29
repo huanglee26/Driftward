@@ -146,3 +146,8 @@ swells and sails south, as in the old story, and comes home. None of them knows 
 Fear tales walk by night, and the light in them runs stronger then. After the war people lit the roads again; the light of a
 lantern is a small promise, and most creatures would rather not look at it.
 
+## 15. The adventurers' stories (29 Dec 2026, in the game: `game/oaths.js`)
+Each grows out of its row in `LORE.md` section 10. New names: Lira's brother Wen; Oswin's student Perrin; Garran's successor Oren; little
+Bea of Ilse's quilt; Hob's daughter Tilda; Maud, who learned beside Fenna; Vladislav's friends Irina and Anton; Hana's hawk Suzu; the
+Magpie, Kit's ship. The road home on Sela's atlas page, the lady who left Lumi's lantern, what raced the Magpie and what Tala
+heard at the bottom of the world are only hinted at: nobody in these stories knows what lies under the ice.

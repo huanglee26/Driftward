@@ -228,7 +228,7 @@ const bdOnce=o=>{const m=bdMem(o),f=m.f,b=bdOf(o),kid=o.age==='child';
   if(b>=80&&!f.g2){f.g2=1;const t=random()<.5?takeWeapon(findWeapon(true)):grLoot(true);save();bdHub(o,(kid?'This was in our attic. Papa says you should have it.':'This was my brother’s. He took it to the Line and it came home without him. I’d like it to be out there again, with you.')+' '+t);return true}
   return false};
 /* what can be asked of anyone */
-const bdHub=(o,t)=>{const b=bdOf(o),l=[],m=bdMem(o),back=pickFrom(['Was there something else?','What else can I do for you?','I’ve got a minute yet.']);
+const bdHub=(o,t)=>{if(TL[o.tl]?.adv){adHub(o,t);return}const b=bdOf(o),l=[],m=bdMem(o),back=pickFrom(['Was there something else?','What else can I do for you?','I’ve got a minute yet.']);
   if(b<-9){bdSay(t,[['I’m sorry about before.',()=>{if(m.f.sp===PERIOD()){bdSay('You’ve said so. Let it be, for today.',[]);return}m.f.sp=PERIOD();nlBond(o,7);save();bdSay(pickFrom(['Well. It takes something to say that. All right.','I was short with you too, I suppose.','We’ll see. But thank you for saying it.']),[])}]]);return}
   if(o.job==='merchant'&&o.age!=='child')l.push(['What are you selling?',()=>{bdSay('Have a look. Take your time.',[['Let’s talk about something else.',()=>bdHub(o,back)]]);lnTalk(o)},1]);
   else if(o.job==='smith'&&o.age==='adult'&&here&&!o.wf&&!o.tl)l.push(['Can I see your work?',()=>bgOpen(),1]);
