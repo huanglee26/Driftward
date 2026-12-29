@@ -348,6 +348,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: the main class can be swapped, and each class remembers its buttons and weapons (`swap.js`).
+- 30 Dec 2026, Claude (UI chat), asked by the owner: the logo on the loading screen (`logo.png`), the Mark as the app icon (`icon-*.png`, `driftward.webmanifest`), Nunito Sans for all text, Jacquard 24 for the one moment a boss is named, whole names in one font (`uxType`). Text drawn on the canvas uses "Nunito Sans" now, never DM Sans.
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: all 47 short talks (`BDSC` in `bonds.js`) rewritten in plain words, each with a small hook. Same order, same people, same rewards. Limits: 150 letters for what they say, 140 for an answer.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: a hero can be taken to another address (`carry.js`, `tests/carry.py`). Fixed in `ux.js`: the light look, text size and other display settings were saved but not read at the next start.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: guns are held and aimed: four ways to hold, manual aim by dragging; aim lines of bow and guns show on sand and snow (`arms.js`, `tools/gunbench.py`).

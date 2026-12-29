@@ -38,12 +38,16 @@ const uxHpN=E('span','uxn'),uxLv=E('div','uxlv'),uxLvN=E('b');
 const uxFoe=E('div','uxfoe');uxFoe.id='uxFoe';uxFoe.hidden=true;const uxFoeN=E('b'),uxFoeL=E('span','lv'),uxFoeH=E('i'),uxFoeG=E('i','ghost'),uxFoeS=E('i'),uxFoeW=E('div','weak');
 {const h=E('div','hd'),a=E('div','bar hp'),b=E('div','bar sg');h.append(uxFoeN,uxFoeL);a.append(uxFoeG,uxFoeH);b.append(uxFoeS);uxFoe.append(h,a,b,uxFoeW);$('hud').after(uxFoe)}
 let uxFoeKey='';
+/* a name with a letter that Jersey 15 lacks (509 of the 55,182 towns) is written whole in Nunito Sans, never in two fonts */
+const UXJER=/^[\u0020-\u007e\u00a0-\u00a3\u00a5\u00a7-\u00ab\u00ae-\u00b0\u00b4\u00b6-\u00b8\u00ba-\u00bb\u00bf-\u0107\u010a-\u0113\u0116-\u011b\u011e-\u0123\u0126-\u0127\u012a-\u012b\u012e-\u0133\u0136-\u0137\u0139-\u013e\u0141-\u0148\u014a-\u014d\u0150-\u015b\u015e-\u0161\u0164-\u0165\u016a-\u017e\u0218-\u021b\u0237\u02c6-\u02c7\u02da\u02dc-\u02dd\u0300-\u0301\u0303-\u0304\u0308\u1e80-\u1e85\u1e9e\u1ef2-\u1ef3\u2013-\u2014\u2018-\u201a\u201c-\u201e\u2022\u2026\u2039-\u203a\u20ac\u2122\u2212]*$/,uxType=t=>UXJER.test(t)?'"Jersey 15",ui-monospace,monospace':'"Nunito Sans",system-ui,sans-serif';
+/* a boss is named once, in Jacquard 24, when the fight begins */
+const uxBosses=new WeakSet();
 const uxFoeShow=()=>{let b=lockT&&lockT.hp>0&&!lockT.gone&&foes.includes(lockT)&&hypot(lockT.x-hero.x,lockT.y-hero.y)<190?lockT:null,bd=150;if(!b)for(const s of foes)if(s.mad&&s.hp>0&&!s.gone&&!s.kin){const d=hypot(s.x-hero.x,s.y-hero.y);if(d<bd){bd=d;b=s}}
-  uxFoe.hidden=!b||!!tmL||hero.fly;if(!b)return;const w=clamp(b.hp/b.mhp*100,0,100)+'%',k=b.broke>0,key=b.m.id+b.lv+b.m.weak.map(x=>+!!knows(b.m,x));uxFoeH.style.width=uxFoeG.style.width=w;uxFoeS.style.width=(k?clamp(b.broke/(b.bmax||STAG.open),0,1):clamp(b.sh/(b.shm||maxShield(b.m)),0,1))*100+'%';uxFoe.classList.toggle('broken',k);uxFoe.classList.toggle('boss',isBoss(b.m));
-  if(key!==uxFoeKey){uxFoeKey=key;uxFoeN.textContent=b.m.name;uxFoeL.textContent='Lv '+b.lv;{const d=b.lv-LV;uxFoeL.dataset.d=d<=-3?0:d<=3?1:d<=10?2:3}uxFoeW.replaceChildren(...b.m.weak.map(x=>{const y=knows(b.m,x),e=E('span',y?'k-'+x:'un',y?x==='thunder'?'storm':x:'?');return e}))}};
+  uxFoe.hidden=!b||!!tmL||hero.fly;if(!b)return;const w=clamp(b.hp/b.mhp*100,0,100)+'%',k=b.broke>0,key=b.m.id+b.lv+b.m.weak.map(x=>+!!knows(b.m,x));uxFoeH.style.width=uxFoeG.style.width=w;uxFoeS.style.width=(k?clamp(b.broke/(b.bmax||STAG.open),0,1):clamp(b.sh/(b.shm||maxShield(b.m)),0,1))*100+'%';uxFoe.classList.toggle('broken',k);uxFoe.classList.toggle('boss',isBoss(b.m));if(isBoss(b.m)&&b.mad&&!uxBosses.has(b)){uxBosses.add(b);if(cfg.uxPlace)uxBanner(b.m.name,'',true)}
+  if(key!==uxFoeKey){uxFoeKey=key;uxFoeN.textContent=b.m.name;uxFoeN.classList.toggle('long',b.m.name.length>14);uxFoeN.classList.toggle('vlong',b.m.name.length>17);uxFoeL.textContent='Lv '+b.lv;{const d=b.lv-LV;uxFoeL.dataset.d=d<=-3?0:d<=3?1:d<=10?2:3}uxFoeW.replaceChildren(...b.m.weak.map(x=>{const y=knows(b.m,x),e=E('span',y?'k-'+x:'un',y?x==='thunder'?'storm':x:'?');return e}))}};
 /* ---------- the name of a place ---------- */
 const uxPlace=E('div','uxplace');uxPlace.setAttribute('aria-hidden','true');uxPlace.hidden=true;document.body.append(uxPlace);
-const uxBanner=(a,b)=>{if(document.body.classList.contains('uxopen')||SHEETS.some(s=>!$(s).hidden))return;uxPlace.replaceChildren(E('b','',a),E('span','',b));uxPlace.hidden=true;void uxPlace.offsetWidth;uxPlace.hidden=false;clearTimeout(uxBanner.t);uxBanner.t=setTimeout(()=>uxPlace.hidden=true,2700)};
+const uxBanner=(a,b,boss)=>{if(document.body.classList.contains('uxopen')||SHEETS.some(s=>!$(s).hidden))return;uxPlace.classList.toggle('boss',!!boss);uxPlace.replaceChildren(E('b',UXJER.test(a)?'':'uxlat',a),...(b?[E('span','',b)]:[]));uxPlace.hidden=true;void uxPlace.offsetWidth;uxPlace.hidden=false;clearTimeout(uxBanner.t);uxBanner.t=setTimeout(()=>uxPlace.hidden=true,boss?1700:2700)};
 /* ---------- the menu: one page at a time, one set of tabs ---------- */
 const UXTAB=[['bHero','heroSheet','Hero'],['bGear','gearSheet','Gear'],['bSkills','skillSheet','Skills'],['bCards','cardSheet','Cards'],['bMap','mapSheet','Map'],['bNet','netSheet','Friends'],['bSet','setSheet','Settings']];
 const uxNav=E('nav','');uxNav.id='uxNav';uxNav.setAttribute('aria-label','Menu');const uxVit=E('div','uxvit'),uxVitH=E('i'),uxVitN=E('span'),uxVitL=E('span');
@@ -123,3 +127,7 @@ PASVG.parry='<svg viewBox="0 0 13 13"><path d="M1 1h5v11H5v-1H4v-1H3V8H2V6H1zM7 
 new MutationObserver(()=>$('roll').classList.toggle('uxparry',/Parry/.test($('roll').textContent))).observe($('roll'),{childList:true});
 /* ---------- party frames stand under the minimap, so messages need not move ---------- */
 $('bNet').setAttribute('aria-label','Friends');new MutationObserver(uxPages).observe($('bNet'),{attributes:true,attributeFilter:['hidden']});
+
+/* a town on the map keeps to one font as well; the app icon can be put on a phone's home screen when the game comes from a server */
+new MutationObserver(()=>$('pickName').classList.toggle('uxlat',!UXJER.test($('pickName').textContent))).observe($('pickName'),{childList:true});
+if(/^http/.test(location.protocol)){const l=E('link');l.rel='manifest';l.href='driftward.webmanifest';l.onerror=()=>l.remove();document.head.append(l)}
