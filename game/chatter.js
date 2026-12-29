@@ -111,13 +111,14 @@ const cbNew=l=>{const q=l.filter(t=>!cbUsed.includes(t)),t=q.length?pickFrom(q):
 /* well inside the picture, clear of the buttons */
 const cbSeen=o=>{const x=(o.x-cam.x)/VW+.5,y=(o.y-cam.y)/VH+.5;return VH>VW?x>.1&&x<.9&&y>.36&&y<.68:x>.27&&x<.76&&y>.34&&y<.86};
 const cbFree=o=>nlLive(o)&&o.key&&!o.foe&&!(o.hid>0)&&nlTalkTo!==o&&!(o.mind?.k==='tag');
-const cbQuiet=()=>!cfg.chat||dn||hero.fly||hero.boat||!here||G.hp<=0||time-foughtAt<5||!SHEETS.every(s=>$(s).hidden);
+const cbQuiet=()=>!cfg.chat||dn||hero.fly||hero.boat||!here&&!wfAll.length||G.hp<=0||time-foughtAt<5||!SHEETS.every(s=>$(s).hidden);
 const cbLong=t=>1.7+t.length*.055;
 const cbSay=(who,lines,b=null,hero=false)=>{const t=lines.map(q=>bdFill(q,who));cbNow={a:who,b,lines:t,i:0,who,until:time+cbLong(t[0]),wait:!!b,from:time,hero};return cbNow};
 const cbPick=()=>{const near=folk.filter(o=>cbFree(o)&&cbSeen(o));if(!near.length)return null;const news=cbNews(),top=news.filter(n=>n[0]>=8);
   if(top.length){const t=cbNew(top[0][1]);if(t){const l=near.filter(o=>o.age!=='child');if(l.length)return cbSay(pickFrom(l),[t])}}
+  if(random()<.75&&wfChat(near))return cbNow;near.splice(0,near.length,...near.filter(o=>!o.wf));if(!near.length)return null;
   const r=random();
-  if(r<.62)for(const a of near.slice().sort(()=>random()-.5)){const l=folk.filter(o=>o!==a&&cbFree(o)&&hypot(o.x-a.x,o.y-a.y)<125&&hypot(o.x-hero.x,o.y-hero.y)<150);if(!l.length)continue;const b=pickFrom(l),q=CBDUO.filter(d=>cbIs(a,d[0])&&cbIs(b,d[1])&&(!d[3]||cbIf[d[3]]())&&!cbUsed.includes(d[2][0]));if(!q.length)continue;
+  if(r<.62)for(const a of near.slice().sort(()=>random()-.5)){const l=folk.filter(o=>o!==a&&!o.wf&&cbFree(o)&&hypot(o.x-a.x,o.y-a.y)<125&&hypot(o.x-hero.x,o.y-hero.y)<150);if(!l.length)continue;const b=pickFrom(l),q=CBDUO.filter(d=>cbIs(a,d[0])&&cbIs(b,d[1])&&(!d[3]||cbIf[d[3]]())&&!cbUsed.includes(d[2][0]));if(!q.length)continue;
     const w=q.map(d=>(d[3]?3:1)*(d[0]?2:1));let z=random()*w.reduce((x,y)=>x+y),i=0;while(i<q.length-1&&(z-=w[i])>0)i++;cbUsed.push(q[i][2][0]);return cbSay(a,q[i][2],b)}
   const r2=random();if(r2<.3){const l=near.filter(o=>o.age!=='child');for(const n of news.filter(n=>n[0]<8).sort(()=>random()-.5)){const t=l.length&&cbNew(n[1]);if(t)cbTold[n[2]]=time;if(t)return cbSay(pickFrom(n[2]==='wares'&&l.some(o=>/merchant|smith/.test(o.job))?l.filter(o=>/merchant|smith/.test(o.job)):l),[t])}}
   if(r2<.62){const l=near.filter(o=>hypot(o.x-hero.x,o.y-hero.y)<70);if(l.length){const o=pickFrom(l),t=cbNew(CBHERO[cbHeroSay(o)]);if(t)return cbSay(o,[t],null,true)}}
@@ -129,7 +130,7 @@ const cbSlow=()=>{if(foes.some(f=>f.raid&&f.hp>0))cbRaid=time;const c=cbNow;
     if(time>c.until){if(++c.i>=c.lines.length){cbStop();return}c.who=c.i%2?c.b||c.a:c.a;c.until=time+cbLong(c.lines[c.i])}return}
   if(cbQuiet()){cbAt=max(cbAt,time+2);return}if(time>cbAt&&!cbPick())cbAt=time+2};
 /* the two stand and look at each other; whoever is at work goes on working */
-const cbHold=(o,dt,v)=>{const c=cbNow;if(!c||o!==c.a&&o!==c.b)return false;if(c.hero){nlStop(o,dt);nlFace(o,hero.x,hero.y);return true}if(!c.b)return false;const p=o===c.a?c.b:c.a,d=hypot(p.x-o.x,p.y-o.y);
+const cbHold=(o,dt,v)=>{const c=cbNow;if(!c||c.walk||o!==c.a&&o!==c.b)return false;if(c.hero){nlStop(o,dt);nlFace(o,hero.x,hero.y);return true}if(!c.b)return false;const p=o===c.a?c.b:c.a,d=hypot(p.x-o.x,p.y-o.y);
   if(o.mind?.on&&o.at&&d<34){o.mind.t=max(o.mind.t,1.5);return false}if(o===c.b&&d>24){o.at=null;nlWalk(o,p.x,p.y,v*1.7,dt,22);return true}nlStop(o,dt);nlFace(o,p.x,p.y);return true};
 
 /* ---------- the bubble ---------- */

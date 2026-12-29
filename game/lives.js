@@ -55,7 +55,7 @@ const NLWEAR={guard:[['armor','vest'],['helmet'],{cape:.4}],knight:[['armor'],['
  villager:[['tunic','vest','dress','coat','tunic'],['','','','cap','headband','bandana','coif'],{}],child:[['tunic','vest','dress'],['','','','cap','straw'],{}],elder:[['robe','coat','dress','vest'],['','','coif','cap'],{}]};
 const NLHELM={SE:'helmet',EA:'kabuto',SA:'dome',ME:'kulah',AF:'helmet',NE:'spangen',WE:'morion',MD:'galea',AM:'helmet',OC:'helmet'};
 const nlMemo=new Map(),nlWho=(t,n)=>{const k=t.i+':'+n;let q=nlMemo.get(k);if(q)return q;let j=0;const h=()=>H(t.i*7+n*131,j++,2500),pk=l=>l[floor(h()*l.length)],reg=loreRegion(t);
-  const a=h(),basic=NLBASIC[n],age=basic?'adult':a<.15?'child':a<.28?'teen':a<.82?'adult':'elder';let id=basic||(age==='child'?'child':age==='elder'&&h()<.6?'elder':pk(NLPICK));if(age==='teen'&&/knight|priest|smith|noble|witch|healer|innkeeper/.test(id))id='villager';
+  const a=h(),basic=NLBASIC[n]||(n>=60&&n<64?'merchant':''),age=basic?'adult':a<.15?'child':a<.28?'teen':a<.82?'adult':'elder';let id=basic||(age==='child'?'child':age==='elder'&&h()<.6?'elder':pk(NLPICK));if(age==='teen'&&/knight|priest|smith|noble|witch|healer|innkeeper/.test(id))id='villager';
   const race=h()<.62?'human':pk(['elf','dwarf','cat','fox','wolf','rabbit','horned','dragon','fin','orc']),W=NLWEAR[id],[O,HT,x]=W,s={race};
   s.skin=NLRSKIN[race]&&h()<.8?pk(NLRSKIN[race]):h()<.78?pk(NLSKIN[reg]):pk(['fair','light','tan','brown','deep','rose','olive','ebony']);
   s.hair=pk(LKC.hair.slice(0,-1));if(age==='elder'&&h()<.25||h()<(x.bald||.03))s.hair='bald';s.fringe=pk(LKC.fringe);s.haircol=age==='elder'?pk(NLGREY):h()<.14?pk(NLFANCY):pk(/fox/.test(race)?['#c8742a','#d9742a','#e8e4e0','#9a4a2e']:NLHAIR);s.eyes=pk(LKC.eyes);
@@ -65,15 +65,17 @@ const nlMemo=new Map(),nlWho=(t,n)=>{const k=t.i+':'+n;let q=nlMemo.get(k);if(q)
   const tr=h()<.55?NLRACE[race][3]:pk(Object.keys(NLTR)),name=NLNAME[reg][floor(H(t.i,0,2520)*7+n*5+floor(n/5))%NLNAME[reg].length];
   q={key:k,age,id:id==='villager'?s.outfit==='dress'?'villager_f':'villager_m':id,job:id,race,trait:tr,name,look:ctLook(s,'n'+k)};trim(nlMemo,500);nlMemo.set(k,q);return q};
 const nlCount=t=>t.size>=5?40:t.size>=3?26:t.size>=1?16:9;
-const nlKind=o=>(o.age==='child'?'Child':o.age==='teen'?'Young '+NLJOB[o.job][0].toLowerCase():o.age==='elder'&&o.job!=='elder'?'Old '+NLJOB[o.job][0].toLowerCase():NLJOB[o.job][0])+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.';
+const nlKind=o=>o.tl?TL[o.tl].role:o.job==='merchant'&&o.age==='adult'?MKT[mkTrade(o)][0]+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.':o.f?.name?o.f.job[0].toUpperCase()+o.f.job.slice(1):(o.age==='child'?'Child':o.age==='teen'?'Young '+NLJOB[o.job][0].toLowerCase():o.age==='elder'&&o.job!=='elder'?'Old '+NLJOB[o.job][0].toLowerCase():NLJOB[o.job][0])+', '+NLRACE[o.race][0]+'. '+NLTR[o.trait]+'.';
 
 /* ---------- health ---------- grows with the hero, so that nobody becomes glass */
 const nlFull=o=>round(100*(1+.14*(LV-1))*({fight:1.6,bow:1.15,arms:1.1,spy:1.1}[NLJOB[o.job][1]]||.85)*({child:.7,teen:.8,elder:.65}[o.age]||1)*(o.trait==='tough'?1.4:1));
 const nlLive=o=>o.vil&&!o.dead&&!o.home&&o.hp>0,nlSpeed=o=>peSize(o)[2]*(o.trait==='swift'?1.3:1);
 const nlHurt=(o,s,mul=1)=>{s=s.foe||s;if(!nlLive(o)||s.fake||time<(o.safe||0))return;o.safe=time+.5;if(o.trait==='lucky'&&random()<.3||o.hid>0){fx.push({k:'num',x:o.x,y:o.y-20,t:0,l:.6,n:'Miss',c:'#cbbfe0'});return}
-  const n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*(isBoss(s.m)?1.4:.8)*max(.4,min(2,1+.04*(s.lv-LV)))));o.hp-=n;o.flT=.16;o.hurtAt=time;fx.push({k:'num',x:o.x+random()*8-4,y:o.y-16,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,5,'#fff1cf',30,20);
+  const n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*dkMight(s)*(isBoss(s.m)?1.4:.8)*max(.4,min(2,1+.04*(s.lv-LV)))));o.hp-=n;o.flT=.16;o.hurtAt=time;fx.push({k:'num',x:o.x+random()*8-4,y:o.y-16,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,5,'#fff1cf',30,20);
+  /* people with a story of their own are beaten, never lost */
+  if(o.hp<=0&&(o.f?.name||o.tl)){o.hp=round(nlFull(o)*.2);o.safe=time+7;o.say=['!',1.5];return}
   /* the young are never killed: hurt, they run home */
-  if(o.age==='child'||o.age==='teen'){if(o.hp<=nlFull(o)*.4)nlHome(o);return}
+  if((o.age==='child'||o.age==='teen')&&!o.f?.name){if(o.hp<=nlFull(o)*.4)nlHome(o);return}
   if(o.hp<=0){o.hp=0;o.dead=time;o.nlp=null;o.at=null;o.act=null;o.moving=false;o.vx=o.vy=0;o.fall=0;puff(o.x,o.y-4,12,'#cbbfe0',30,30);if(nlTalkTo===o)nlTalkTo=null}};
 const nlHome=o=>{o.home=time;puff(o.x,o.y-6,10,'#f3ead8',30,30);if(nlTalkTo===o)nlTalkTo=null};
 const nlRise=(o,by)=>{o.dead=0;o.hp=round(nlFull(o)*.5);o.safe=time+3;o.mind=null;o.say=['♥',2.5];fx.push({k:'column',x:o.x,y:o.y,t:0,l:.8,c:['#ffffff','#fff3b0']},{k:'ringfx',x:o.x,y:o.y,t:0,l:.6,c:'#a8f0a0'});if(by==='hero'&&o.key){nlBond(o,8);const f=bdMem(o).f;f.saved=1}};
@@ -118,7 +120,7 @@ const nlStep=(o,dt)=>{if(o.hp===undefined){o.hp=nlFull(o);o.lv=LV;o.cd=random()}
   if(o.say&&(o.say[1]-=dt)<=0)o.say=null;if(o.dead){o.fall=min(1,(o.fall||0)+dt*4);return}if(o.home)return;if(o.nlp){o.nlp.t+=dt;if(o.nlp.l&&o.nlp.t>o.nlp.l)o.nlp=null}o.cd-=dt;o.hid=max(0,(o.hid||0)-dt);if(o.flT>0)o.flT-=dt;if(time-(o.hurtAt||-99)>8&&o.hp<nlFull(o))o.hp=min(nlFull(o),o.hp+nlFull(o)*.04*dt);
   const v=nlSpeed(o),[,part,,far]=NLJOB[o.job],grown=o.age==='adult'||o.age==='elder'&&/cast|heal/.test(part)&&o.job!=='elder';
   /* danger: the nearest enemy that is awake or close */
-  o.look2=(o.look2||0)-dt;if(o.look2<=0){o.look2=.35+random()*.2;let b=null,bd=part==='fight'||part==='bow'?210:part==='spy'?170:135;for(const f of foes)if(f.hp>0&&!f.gone&&!f.fake&&!f.prop&&!(f.mode===2)&&(f.mad||f.raid)&&!nlLeave(f)){const d=hypot(f.x-o.x,f.y-o.y);if(d<bd){bd=d;b=f}}o.foe=b}
+  o.look2=(o.look2||0)-dt;if(o.look2<=0){o.look2=.35+random()*.2;let b=null,bd=part==='fight'||part==='bow'?210:part==='spy'?170:135;for(const f of foes)if(f.hp>0&&!f.gone&&!f.fake&&!f.prop&&!(f.mode===2)&&(f.mad||f.raid||o.hunt)&&!nlLeave(f)){const d=hypot(f.x-o.x,f.y-o.y);if(d<bd){bd=d;b=f}}o.foe=b}
   const f=o.foe&&o.foe.hp>0&&!o.foe.gone?o.foe:null,d=f?hypot(f.x-o.x,f.y-o.y):0;
   if(part==='heal'&&grown&&nlMercy(o,dt,v))return;
   if(f){o.at=null;if(o.mind){o.mind=null;if(!(o.say&&o.say[0]==='!'))o.say=['!',1.2]}if(nlTalkTo===o)nlTalkTo=null;const low=o.hp<nlFull(o)*.3&&o.trait!=='brave';
@@ -132,6 +134,7 @@ const nlStep=(o,dt)=>{if(o.hp===undefined){o.hp=nlFull(o);o.lv=LV;o.cd=random()}
   if(nlTalkTo===o){const q=hypot(hero.x-o.x,hero.y-o.y);o.at=null;o.near=(o.near||0)+dt;if(o.near>14||q>230||hero.fly||hero.boat||dn||time-foughtAt<3){if(o.near>14&&bdOf(o)>0)nlBond(o,-1);nlTalkTo=null;nlTalkAt=time+45;o.near=0;o.mind=null}else if(q>21)nlWalk(o,hero.x,hero.y,min(80,max(v*1.8,q>70?70:0)),dt,20);else{nlStop(o,dt);nlFace(o,hero.x,hero.y);if(!o.nlp)o.nlp={k:'wave',t:0,l:1.4}}if(!o.say)o.say=['…',1];return}
   if(!SHEETS.every(s=>$(s).hidden)&&nlWith===o){nlStop(o,dt);nlFace(o,hero.x,hero.y);o.nlp=null;return}
   if(cbNow&&cbHold(o,dt,v))return;
+  if(o.wf){wfStep(o,dt,v);return}
   if(!o.mind)nlNext(o);const m=o.mind;m.t-=m.on?dt:0;
   if(m.k==='tag'){const q=folk.filter(q=>q!==o&&q.age==='child'&&nlLive(q)).sort((a,b)=>hypot(a.x-o.x,a.y-o.y)-hypot(b.x-o.x,b.y-o.y))[0];m.t-=dt;if(!q||m.t<=0){o.mind=null;return}if(o.it){if(nlWalk(o,q.x,q.y,v*1.7,dt,9)){o.it=false;q.it=true;q.mind={k:'tag',t:12};q.say=['!',.6]}}else if(q.it){if(hypot(q.x-o.x,q.y-o.y)<70)nlAway(o,q,v*1.5,dt);else nlStop(o,dt)}else{if(!folk.some(q=>q.it&&nlLive(q)))o.it=true;const c=o.t0??=random()*TAU;nlWalk(o,o.hx+cos(c+time*.35)*30,o.hy+sin(c+time*.35)*22,v,dt)}return}
   if(m.k==='idle'){nlStop(o,dt);if((m.t-=dt)<=0)o.mind=null;return}
@@ -191,9 +194,13 @@ const nlTool=o=>{const k=o.nlp?.tool||({hit:NLJOB[o.job][4],bow:'bow',strum:'lut
   else if(k==='crate'){const cx=s?x-1*f:o.x;dot(cx-5,y-8,10,'#3a2616');dot(cx-4,y-7,8,'#b0793f');line(cx-4,y-3,cx+4,y-3,1,'#7a5028')}};
 
 /* ---------- what stands beside a task ---------- */
-const NLART={},nlArt=(k,c='#c43a3a')=>NLART[k+c]??=(()=>{const S={anvil:[22,18],stall:[42,40],pot:[20,22],bench:[26,12],crops:[26,12],loom:[22,24],drill:[14,26],basket:[14,12],flowers:[22,12]}[k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},K0='#2b2030';
+const NLART={},nlArt=(k,c='#c43a3a')=>NLART[k+c]??=(()=>{const S={anvil:[22,18],stall:[42,40],pot:[20,22],bench:[26,12],crops:[26,12],loom:[22,24],drill:[14,26],basket:[14,12],flowers:[22,12]}[k.startsWith('stall')?'stall':k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},K0='#2b2030';
   if(k==='anvil'){f(6,9,10,8,K0);f(7,10,8,6,'#7a4e2a');f(7,10,8,1,'#a06c3c');f(1,2,19,7,K0);f(2,3,16,3,'#8a94a4');f(2,3,16,1,'#d0d8e2');f(5,6,10,2,'#5c6676');f(17,4,3,2,'#6c7686')}
-  if(k==='stall'){const r=hrRamp(c);f(3,14,3,24,K0);f(36,14,3,24,K0);f(4,14,1,24,'#9a6a3c');f(37,14,1,24,'#9a6a3c');f(2,24,38,13,K0);f(3,25,36,11,'#a8733e');f(3,25,36,2,'#cf9a5c');for(let i=0;i<6;i++)f(5+i*6,29,4,6,i%2?'#8a5a30':'#96643a');for(const[x,q]of[[5,'#e0503a'],[10,'#e8a030'],[15,'#7ac25a'],[21,'#8fc8e0'],[27,'#c87ad0'],[32,'#f0d060']]){f(x,20,5,5,K0);f(x+1,21,3,3,q);f(x+1,21,1,1,'#fff6e0')}f(0,2,42,13,K0);for(let i=0;i<7;i++){const q=i%2?{L:'#fff6e4',B:'#f0e4cc',S:'#cdbf9f'}:r;f(1+i*6,3,i===6?4:6,8,q.B);f(1+i*6,3,i===6?4:6,2,q.L);f(1+i*6,11,i===6?4:5,3,q.S)}}
+  if(k.startsWith('stall')){const r=hrRamp(c);f(3,14,3,24,K0);f(36,14,3,24,K0);f(4,14,1,24,'#9a6a3c');f(37,14,1,24,'#9a6a3c');f(2,24,38,13,K0);f(3,25,36,11,'#a8733e');f(3,25,36,2,'#cf9a5c');for(let i=0;i<6;i++)f(5+i*6,29,4,6,i%2?'#8a5a30':'#96643a');if(k==='stallbooks')for(const[x,h2,q]of[[5,7,'#8a3a4a'],[9,8,'#3a5a8a'],[13,6,'#c8a050'],[17,8,'#4a7a4a'],[22,4,'#6a4a8a'],[29,7,'#a85a3a'],[33,8,'#3a7a8a']]){f(x,24-h2,x===22?7:4,h2,K0);f(x+1,25-h2,x===22?5:2,h2-1,q);if(x===22)f(x+1,23,5,1,'#fff3d6');else f(x+1,26-h2,2,1,'#ffd25e')}
+    else if(k==='stallarms')for(const x of[7,14,21,28]){f(x,13,3,9,K0);f(x+1,13,1,8,'#d8e0ea');f(x-1,21,5,2,K0);f(x,21,3,1,'#d8a840');f(x,23,3,2,'#6a4226')}
+    else if(k==='stallwear')for(const[x,q]of[[5,'#c85a6a'],[15,'#4a7ab0'],[25,'#7a9a4a']]){f(x,15,9,9,K0);f(x+1,16,7,8,q);f(x+3,16,3,2,'#fff3d6');f(x+1,16,1,7,'#ffffff55')}
+    else if(k==='stallcure')for(const[x,q]of[[5,'#e0503a'],[11,'#8ad05a'],[17,'#4a8fe0'],[23,'#d8702a'],[29,'#c87ad0'],[34,'#8ad05a']]){f(x+1,17,2,3,K0);f(x,19,4,5,K0);f(x+1,20,2,3,q);f(x+1,20,1,1,'#fff6e0')}
+    else for(const[x,q]of[[5,'#e0503a'],[10,'#e8a030'],[15,'#7ac25a'],[21,'#8fc8e0'],[27,'#c87ad0'],[32,'#f0d060']]){f(x,20,5,5,K0);f(x+1,21,3,3,q);f(x+1,21,1,1,'#fff6e0')}f(0,2,42,13,K0);for(let i=0;i<7;i++){const q=i%2?{L:'#fff6e4',B:'#f0e4cc',S:'#cdbf9f'}:r;f(1+i*6,3,i===6?4:6,8,q.B);f(1+i*6,3,i===6?4:6,2,q.L);f(1+i*6,11,i===6?4:5,3,q.S)}}
   if(k==='pot'){f(3,16,14,4,'#5a3a22');f(5,15,3,4,'#ff8a3a');f(9,14,3,5,'#ffd25e');f(13,15,3,4,'#ff8a3a');f(2,5,16,11,K0);f(3,6,14,9,'#4a4e5a');f(4,7,3,6,'#7a8090');f(1,4,18,3,K0);f(3,5,14,1,'#d8a85a')}
   if(k==='bench'){f(1,3,24,5,K0);f(2,4,22,3,'#b07a44');f(2,4,22,1,'#d8a468');f(3,8,3,4,K0);f(20,8,3,4,K0)}
   if(k==='crops')for(const x of[2,10,18]){f(x,9,7,3,'#6a4a2e');f(x+2,4,1,6,'#4f8a3a');f(x+4,3,1,7,'#6fae4a');f(x+1,5,1,2,'#8acb5a');f(x+5,4,1,2,'#8acb5a')}
@@ -202,7 +209,7 @@ const NLART={},nlArt=(k,c='#c43a3a')=>NLART[k+c]??=(()=>{const S={anvil:[22,18],
   if(k==='drill'){f(6,8,3,18,K0);f(7,8,1,17,'#a8733e');f(2,11,11,3,K0);f(3,12,9,1,'#a8733e');f(3,2,9,9,K0);f(4,3,7,7,'#d8b878');f(5,5,2,1,K0);f(9,5,2,1,K0)}
   if(k==='basket'){f(1,4,12,8,K0);f(2,5,10,6,'#c8954e');f(2,7,10,1,'#9a6c34');f(3,2,8,3,'#7ac25a');f(5,1,3,3,'#e0503a')}return v})();
 const NLPROP={forge:['anvil',10,3],stall:['stall',0,9],cook:['pot',10,4],sit:['bench',0,1],hoe:['crops',10,3],water:['flowers',11,3],weave:['loom',14,1],drill:['drill',15,1],herbs:['basket',10,3],mend:['basket',10,3]};
-const nlList=list=>{for(const o of folk)if(o.vil&&o.at){const p=NLPROP[o.at.k];if(!p||p[0]==='drill'&&o.nlp?.tool!=='sword')continue;const s=nlArt(p[0],o.look.s.trim||'#c43a3a'),z=.62,x=o.at.x+p[1]*(p[1]&&/hoe|water|drill|forge/.test(o.at.k)?o.flip:1)*.8,y=o.at.y+p[2];list.push({y:y+(o.at.k==='sit'?-3:0),d:()=>{ctx.globalAlpha=.25;ctx.fillStyle='#1a1430';ctx.fillRect(X(x-s.width*z/2+2),Y(y-3),s.width*z*K,4*K);ctx.globalAlpha=1;ctx.drawImage(s,X(x-s.width*z/2),Y(y-s.height*z),s.width*z*K,s.height*z*K);if(p[0]==='pot'||p[0]==='anvil')lamps.push({x,y,s:null,dim:.3})}})}};
+const nlList=list=>{for(const o of folk)if(o.vil&&o.at){const p=NLPROP[o.at.k];if(!p||p[0]==='drill'&&o.nlp?.tool!=='sword')continue;const s=nlArt(p[0]==='stall'?'stall'+(o.job==='merchant'?mkTrade(o):''):p[0],o.look.s.trim||'#c43a3a'),z=.62,x=o.at.x+p[1]*(p[1]&&/hoe|water|drill|forge/.test(o.at.k)?o.flip:1)*.8,y=o.at.y+p[2];list.push({y:y+(o.at.k==='sit'?-3:0),d:()=>{ctx.globalAlpha=.25;ctx.fillStyle='#1a1430';ctx.fillRect(X(x-s.width*z/2+2),Y(y-3),s.width*z*K,4*K);ctx.globalAlpha=1;ctx.drawImage(s,X(x-s.width*z/2),Y(y-s.height*z),s.width*z*K,s.height*z*K);if(p[0]==='pot'||p[0]==='anvil')lamps.push({x,y,s:null,dim:.3})}})}};
 const nlDraw=o=>{if(o.home)return;if(o.dead){const u=o.fall||1;peAt(o,()=>{shade(SH.m,o.x,o.y,.3);o.dir=2;hrCompose(o);ctx.save();const cx=X(o.x),cy=Y(o.y-4);ctx.translate(cx,cy);ctx.rotate(-Math.PI/2*u*(o.flip||1));ctx.translate(-cx,-cy);ctx.filter='saturate(.6) brightness(.95)';spr(hc,o.x-24,o.y-31);ctx.restore()});return}
   peAt(o,()=>{shade(SH.s,o.x,o.y,.3);if(o.hid>0)ctx.globalAlpha=.4;compose(o);const back=o.dir===1;if(back)nlTool(o);spr(hc,o.x-24,o.y-40);if(o.flT>0){ctx.globalAlpha=.5;ctx.globalCompositeOperation='lighter';spr(hc,o.x-24,o.y-40);ctx.globalCompositeOperation='source-over'}if(!back)nlTool(o);ctx.globalAlpha=1})};
 /* over their heads: health when hurt or in danger, a bubble, the name when close */
@@ -225,7 +232,7 @@ const nlRaid=(t,n=2+min(3,t.size>>1))=>{const a=random()*TAU,far=hypot(VW,VH)*.4
 const nlFind=(t,part)=>{for(let n=0;n<nlCount(t);n++){const w=nlWho(t,n);if(NLJOB[w.job][1]===part&&w.age==='adult'&&!folk.some(o=>o.key===w.key))return n}return 0};
 const nlPut=(t,n,x,y)=>{const w=nlWho(t,n);if(folk.some(o=>o.key===w.key))return null;const o=actor({vil:1,...w,f:{id:''},x,y,hx:x,hy:y,t:0,mode:0,walk:0,slot:n});folk.push(o);return o};
 /* people come into view from the streets around, those a town cannot do without first. Fewer at night */
-const nlPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,60);if(!n)return;const t=n.t,night=isNight(),want=round((t.size>=5?11:t.size>=3?8:t.size>=1?6:4)*(night?.5:1)),R=nlCount(t);let c=0;for(const f of folk)if(f.vil)c++;
-  for(let k=0;k<4&&c<want;k++){const a=random()*TAU,r=stock.on?30+random()*150:far*(.72+random()*.2),x=round(hero.x+cos(a)*r),y=round(hero.y+sin(a)*r);if(!PEP[cityPart(t,townQ(t,x,y),x,y)]&&townQ(t,x,y)>.5||townQ(t,x,y)>1||!nlFree(x,y))continue;let s=NLBASIC.findIndex((j,i)=>i<3&&!folk.some(f=>f.vil&&f.job===j));if(s<0||c<2&&random()<.5)s=floor(random()*R);const w=nlWho(t,s);if(night&&(w.age==='child'||w.age==='elder'&&random()<.7))continue;if(nlPut(t,s,x,y))c++}};
+const nlPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,60);if(!n)return;const t=n.t,night=isNight(),want=round((t.size>=5?11:t.size>=3?8:t.size>=1?6:4)*(night?.5:1)),R=nlCount(t);let c=0;for(const f of folk)if(f.vil&&!f.wf&&!f.tl)c++;
+  for(let k=0;k<4&&c<want;k++){const a=random()*TAU,r=stock.on?30+random()*150:far*(.72+random()*.2),x=round(hero.x+cos(a)*r),y=round(hero.y+sin(a)*r);if(!PEP[cityPart(t,townQ(t,x,y),x,y)]&&townQ(t,x,y)>.5||townQ(t,x,y)>1||!nlFree(x,y))continue;let s=NLBASIC.findIndex((j,i)=>i<3&&!folk.some(f=>f.vil&&!f.wf&&f.job===j));if(s<0&&!night&&random()<.4)s=mkSlots(t).find(n=>!folk.some(f=>f.key===t.i+':'+n))??-1;if(s<0||c<2&&random()<.5)s=floor(random()*R);const w=nlWho(t,s);if(night&&(w.age==='child'||w.age==='elder'&&random()<.7))continue;if(nlPut(t,s,x,y))c++}};
 const nlTick=dt=>{nlArrows=nlArrows.filter(a=>{a.t+=dt;if(a.f.hp<=0)return false;if(a.t<max(.12,hypot(a.f.x-a.x,a.f.y-a.y)/260))return true;nlHit(a.o,a.f,a.p,a.el);return false})};
 const nlShift=o=>{for(const q of folk){if(q.mind&&q.mind.x!==undefined)q.mind.x+=o;if(q.at)q.at.x+=o}for(const a of nlArrows)a.x+=o};

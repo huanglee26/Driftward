@@ -134,3 +134,15 @@ town, and nobody finds it strange. The catfolk, foxfolk, wolfkin, rabbitfolk and
 their ancestors kept the First Pact so closely that it shows. The foxes carved on the old pillars are, they say, a family portrait.
 No people is good or evil, and none is tied to one real country or faith. A trait is a person's gift, never a rule of a people.
 Healers call the fallen back while the light is still in them. The old do not speak of those it was too late for.
+
+## 13. Ten people (29 Dec 2026, in the game: `game/tales.js`)
+Amparo (Iloilo) rings the bell for the moon; Shinobu (Kyoto) carves a mask for a fox; Meera (Jaipur) keeps a puppet king who
+will not dance; Shirin (Isfahan) weaves a carpet with a hole where the Simurgh belongs; Nana Abena (Kumasi) has lost her stories
+to the grey; Sigrid (Bergen) builds her father's ship again; Tom Marsh (Norwich) is followed by a black dog; Eleni (Iraklio)
+holds the thread of a brother in the maze; Itzel (Oaxaca) has a painted donkey that walked off; Teremoana (Avarua) reads the
+swells and sails south, as in the old story, and comes home. None of them knows what lies under the ice, and none may tell it.
+
+## 14. Night and lanterns
+Fear tales walk by night, and the light in them runs stronger then. After the war people lit the roads again; the light of a
+lantern is a small promise, and most creatures would rather not look at it.
+

@@ -10,7 +10,7 @@ const bdOf=o=>o&&o.key&&G.bonds[o.key]||0,bdStage=b=>b<-9?'cold':b<10?'new':b<30
 const bdMem=o=>{const k=o.key;let m=G.mem[k];if(!m){m={d:0,b:0,n:0,t:0,f:{}};const l=Object.keys(G.mem);if(l.length>=300){l.sort((a,b)=>G.mem[a].t-G.mem[b].t);for(const q of l.slice(0,40))if(!(G.bonds[q]>=30))delete G.mem[q]}G.mem[k]=m}return m};
 const bdTidy=()=>{const o=G.mem,c={};if(o&&!Array.isArray(o))for(const k in o){const m=o[k];if(!m||typeof m!=='object')continue;const f={};if(m.f&&typeof m.f==='object')for(const q in m.f)if(Number.isFinite(m.f[q]))f[q]=m.f[q];const n=q=>Number.isFinite(m[q])?m[q]:0;c[k]={d:n('d'),b:n('b'),n:n('n'),t:n('t'),f}}G.mem=c;const h={};if(G.heard&&!Array.isArray(G.heard))for(const k in G.heard)if(BDHINT[k])h[k]=1;G.heard=h};
 /* the trader of a town who sets the smithy's prices: the one who likes the hero best */
-const bdTrade=t=>{let b=0,low=0,key='';if(!t)return{b,key};for(let n=0;n<nlCount(t);n++){const w=nlWho(t,n);if(!/^(smith|merchant)$/.test(w.job))continue;const v=G.bonds[w.key]||0;key||=w.key;if(v>b){b=v;key=w.key}low=min(low,v)}return{b:b||low,key}};
+const bdTrade=t=>{let b=0,low=0,key='';if(!t)return{b,key};for(const n of[...Array(nlCount(t)).keys(),...mkSlots(t)]){const w=nlWho(t,n);if(!/^(smith|merchant)$/.test(w.job))continue;const v=G.bonds[w.key]||0;key||=w.key;if(v>b){b=v;key=w.key}low=min(low,v)}return{b:b||low,key}};
 const bdCut=b=>b<-9?-.15:min(.3,floor(max(0,b)/10)*.04);
 /* what a price is multiplied by: the class tree's bonus and friendship */
 const bdPrice=o=>(1-min(.4,M('shop')))*(1-bdCut(o?bdOf(o):bdTrade(here?.t).b));
@@ -75,6 +75,13 @@ const BDHINT={
  bell:['guard|innkeeper|villager|farmer',2,'When the bell rings out of its hour, my wife counts the children and I get the hayfork.','It means something’s come in from the fields. We all do what we can. And we notice who stays.'],
  price:['merchant|smith|villager',1,'{name} pays less for nails than I do. But then, {name} sat with the smith’s mother when she was ill.','People here don’t charge a friend what they charge a stranger. It’s not a secret. We just don’t say it to strangers.'],
  aid:['bard|knight|villager',3,'My uncle never raised his hand in his life. Then they went for his neighbour.','People fight harder for someone they care about. I’ve seen it. That’s how {town} is still standing.'],
+ night:['guard|hunter|farmer|courier',2,'I came home after dark once this year. Once. They were waiting by the ditch, a whole ring of them.','They’re bolder at night, and stronger. There’s more light in them, too, if you live to collect it. Best be home by the bell until you’re ready.'],
+ lantern:['lamplighter|courier|merchant|child',2,'My father never walked between the lanterns. He walked from one to the next.','They don’t care for lantern light. Stand under one and they’ll lose sight of you sooner. It’s why we keep the roads lit.'],
+ helping:['healer|weaver|villager|chef',1,'I was out for redcaps all day, and a stranger just started picking beside me. Didn’t say a word till the basket was full.','You’ll meet people out in the fields, gathering for the town. Ask if they want help. They’ll remember it.'],
+ books:['scholar|merchant|mage_npc',2,'My sergeant couldn’t read. He learned to throw lightning from a picture book. We never let him forget it.','What people know, they write down, and the stalls sell it. A scroll’s for something small, a tome for something you’ll regret. Read it, and it’s yours.'],
+ stalls:['merchant|innkeeper|villager',2,'I went to market for bread and came home with a sword and a hat. My wife asked where the bread was.','Every stall’s different. One has books, another blades, a third what the healer ordered. And they put out new things each morning.'],
+ oil:['lamplighter|courier|miner',3,'I poured the whole flask in once, and I could see the river from the gate. I could see everything ELSE from the gate, too.','Lamp oil makes your own light carry farther in the dark. The road merchants have it, and the apothecary, if there is one.'],
+ caravan:['merchant|smith|noble',4,'The best knife I own came off a donkey.','The merchants on the road carry things you won’t find in any town. If you see a donkey with red packs, stop it.'],
  heroes:['bard|innkeeper|noble',2,'We’ve had real adventurers stay here. One of them left her lance in the hallway and I fell over it.','They’ll travel with you, if you’ve done something they respect. Each has their own idea of what that is. Just ask.'],
  blind:['witch|healer|chef',5,'I gave the dog something for his tooth, and he slept through a thunderstorm and half a robbery.','If you can put a creature to sleep, your first blow will land right where you want it. So make it a good one.']};
 
@@ -182,7 +189,7 @@ const bdReplies=(l=[])=>{const b=$('talkRep');b.textContent='';for(const[t,f,go]
 /* what belongs to a region: creatures that trouble a village there, and what goes into the soup */
 const BDLAND={SE:['wild boar,sigbin,tikbalang,tiyanak','sweet potato'],EA:['tanuki,wild boar,kamaitachi','radish'],SA:['wild boar,vampire bat,vetala','pumpkin'],ME:['dune scorpion,ghoul,wild boar','onion'],AF:['tokoloshe,wild boar,kongamato','yam'],NE:['frost wolf,troll,wolf','turnip'],WE:['wolf,redcap,loup-garou','turnip'],MD:['harpy,wolf,cockatrice','onion'],AM:['chupacabra,jersey devil,wolf','squash'],OC:['drop bear,wild boar,yowie','sweet potato']};
 /* names from where they live: the town, one nearby, a neighbour, a creature and a crop of the land around. The same all day for one person */
-const bdFill=(t,o)=>{if(!/\{/.test(t))return t;const T=here?.t,reg=T?loreRegion(T):'WE',h=n=>H(hashStr(o?.key||''),PERIOD(),2700+n),pk=(l,n)=>l[floor(h(n)*l.length)],near=T?townsNear(T.x,T.y,6000).filter(q=>q.i!==T.i&&q.name!==T.name).slice(0,6):[],
+const bdFill=(t,o)=>{if(!/\{/.test(t))return t;const T=here?.t||nearTown(hero.x,hero.y,9000)?.t,reg=T?loreRegion(T):'WE',h=n=>H(hashStr(o?.key||''),PERIOD(),2700+n),pk=(l,n)=>l[floor(h(n)*l.length)],near=T?townsNear(T.x,T.y,6000).filter(q=>q.i!==T.i&&q.name!==T.name).slice(0,6):[],
   b=pk(BDLAND[reg][0].split(','),1),a=(/^[aeiou]/.test(b)?'an ':'a ')+b,w=NLNAME[reg].filter(q=>q!==o?.name),root=BDLAND[reg][1],V={town:T?.name||'this place',far:near.length?pk(near,2).name:'the coast','a beast':a,'A beast':a[0].toUpperCase()+a.slice(1),beast:b,name:pk(w,3),root,roots:root.replace(/o$/,'oe')+'s',Root:root[0].toUpperCase()+root.slice(1)};
   return t.replace(/\{([\w ]+)\}/g,(m,k)=>V[k]??m)};
 const bdSay=(t,l,o=nlWith)=>{$('talkText').textContent=bdFill(t,o);$('talkMoreBox').textContent='';bdReplies(l);$('talkSheet').scrollTop=0};
@@ -201,6 +208,7 @@ const bdPlay=(o,s)=>{const m=bdMem(o);m.d=PERIOD();m.f.sc=BDSC.indexOf(s);
 const bdPickHint=o=>{const l=Object.keys(BDHINT).filter(k=>!G.heard[k]&&BDHINT[k][1]<=LV);if(!l.length)return'';const me=l.filter(k=>BDHINT[k][0].split('|').includes(o.age==='child'||o.age==='elder'?o.age:o.job)||BDHINT[k][0].split('|').includes(o.job)),a=me.length?me:random()<.5?l:[];return a.length?pickFrom(a):''};
 const bdNews=(o,pre='')=>{const m=bdMem(o);m.f.nd===PERIOD()||(m.f.nd=PERIOD(),m.f.nw=0);
   const most=bdOf(o)>=30?4:3;if(m.f.nw>=most&&!pre){bdHub(o,pickFrom(BDNO.done));return}m.f.nw++;
+  if(!pre&&o.age!=='child'&&random()<.2&&tlRumour(o))return;
   const h=random()<.62?bdPickHint(o):'';
   if(h){const q=BDHINT[h];bdSay(pre+q[2],[['What do you mean?',()=>{G.heard[h]=1;nlBond(o,1);save();bdHub(o,q[3])},1],['I see.',()=>bdHub(o,pickFrom(['That’s how it was told to me.','Well. That’s how I heard it.','You’ll understand it when you’re out there.']))]]);return}
   const near=here?sitesNear(hero.x,hero.y,2600).filter(s=>PER[s.kind]&&!G.sites['f'+s.key]).sort((a,b)=>hypot(a.x-hero.x,a.y-hero.y)-hypot(b.x-hero.x,b.y-hero.y)).slice(0,4):[];
@@ -223,13 +231,15 @@ const bdOnce=o=>{const m=bdMem(o),f=m.f,b=bdOf(o),kid=o.age==='child';
 const bdHub=(o,t)=>{const b=bdOf(o),l=[],m=bdMem(o),back=pickFrom(['Was there something else?','What else can I do for you?','I’ve got a minute yet.']);
   if(b<-9){bdSay(t,[['I’m sorry about before.',()=>{if(m.f.sp===PERIOD()){bdSay('You’ve said so. Let it be, for today.',[]);return}m.f.sp=PERIOD();nlBond(o,7);save();bdSay(pickFrom(['Well. It takes something to say that. All right.','I was short with you too, I suppose.','We’ll see. But thank you for saying it.']),[])}]]);return}
   if(o.job==='merchant'&&o.age!=='child')l.push(['What are you selling?',()=>{bdSay('Have a look. Take your time.',[['Let’s talk about something else.',()=>bdHub(o,back)]]);lnTalk(o)},1]);
-  else if(lnOffer(o))l.push(['Is there anything you need done?',()=>bdAsk(o),1]);
+  else if(o.job==='smith'&&o.age==='adult'&&here&&!o.wf&&!o.tl)l.push(['Can I see your work?',()=>bgOpen(),1]);
+  if(o.job!=='merchant'&&lnOffer(o)&&l.length<2)l.push(['Is there anything you need done?',()=>bdAsk(o),1]);
   if(b>=60&&m.f.sec&&m.f.sd!==PERIOD()){const s=bdStone();if(s)l.push(['Do you know of any more stones?',()=>{m.f.sd=PERIOD();bdMark(s,'The humming stone')}])}
   l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);bdSay(t,l)};
 const bdAsk=(o,pre='')=>{const back=()=>bdHub(o,pickFrom(['Another time, then.','That’s all right. You’ve enough to do.']));bdSay('',[['Not just now.',back]]);lnTalk(o);if(pre)$('talkText').textContent=pre+$('talkText').textContent};
 const bdTalk=o=>{const came=nlTalkTo===o;$('talkName').textContent=o.name;nlWith=o;$('talkKind').textContent=nlKind(o);bdPic(o);if(came){nlTalkTo=null;nlTalkAt=time+40}$('talkJob').hidden=$('talkJoin').hidden=$('talkMore').hidden=true;
+  if(o.tl){tlTalk(o);open('talkSheet');return}
   const m=bdMem(o),st=bdStage(bdOf(o)),hi=o.age!=='child'&&/new|known/.test(st)&&random()<.35?pickFrom(BDTIME[tod()]):pickFrom((o.age==='child'?BDKID:BDHI)[st]);m.n++;m.t=Date.now();
-  if(st==='cold')bdHub(o,hi);else if(bdOnce(o)){}else if(came&&lnOffer(o)&&G.jobs.length<3)bdAsk(o,pickFrom(['There you are, I was hoping to catch you. ','Wait, please, have you a moment? ','Sorry to stop you in the street. ']));
+  if(st==='cold')bdHub(o,hi);else if(o.wf&&wfTalk(o)){}else if(bdOnce(o)){}else if(came&&lnOffer(o)&&G.jobs.length<3)bdAsk(o,pickFrom(['There you are, I was hoping to catch you. ','Wait, please, have you a moment? ','Sorry to stop you in the street. ']));
   else{const s=m.d!==PERIOD()&&bdScene(o);if(s)bdPlay(o,s);else bdHub(o,hi)}
   open('talkSheet')};
 
