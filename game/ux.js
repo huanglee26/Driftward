@@ -13,7 +13,7 @@ const UXF={
   btn:['#efe2c0','#b29c6c','#fbf3dc','#d3c196','#3a2f4a'],btnd:['#ddcda3','#b29c6c','','','#3a2f4a'],gold:['#f2c14e','#ffe6a0','#ffd877','#c98f2c','#3a2f4a'],off:['#e6dabb','#cdbf9a','','','#8b7f86'],well:['#e8d9b3','#b29c6c','#cfbd8e','','#6a5d6e'],
   r0:['#ece4d2','#8b8371','','','#3a2f4a'],r1:['#dcefd0','#3f8a45','','#3f8a45','#3a2f4a'],r2:['#d5e7f7','#2f75b5','','#2f75b5','#3a2f4a'],r3:['#e8dcf8','#7d4fbf','','#7d4fbf','#3a2f4a'],r4:['#fde3bd','#c0700f','','#c0700f','#3a2f4a','#c0700f'],r5:['#ffd9d2','#c8402f','','#c8402f','#3a2f4a','#8a1f12'],paper:['#f4ead0','#8a6b3f','#fff8e4','#d9c79c','#120e1a','#c98f2c']}};
 const uxPhone=matchMedia('(prefers-color-scheme:light)'),uxTheme=()=>{const l=cfg.uxtheme==='light'||cfg.uxtheme==='auto'&&uxPhone.matches,e=document.documentElement;e.classList.toggle('uxlight',l);for(const[k,v]of Object.entries(UXF[l?'light':'dark']))e.style.setProperty('--f-'+k,uxFrame(...v))};
-if(!['dark','light','auto'].includes(cfg.uxtheme))cfg.uxtheme='dark';uxTheme();uxPhone.addEventListener('change',uxTheme);
+for(const l of[saved.uxtheme,'dark'])if(!['dark','light','auto'].includes(cfg.uxtheme))cfg.uxtheme=l;uxTheme();uxPhone.addEventListener('change',uxTheme);
 /* ---------- icons, 16 by 16 points ---------- */
 const uxPix=(rows,P)=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),h=rows.length,w=Math.max(...rows.map(r=>r.length)),x0=(16-w)>>1,y0=(16-h)>>1;rows.forEach((r,y)=>[...r].forEach((k,x)=>{if(P[k]){g.fillStyle=P[k];g.fillRect(x0+x,y0+y,1,1)}}));return c};
 const UXP={o:'#1a1424',b:'#f2c14e',a:'#ffe9a8',c:'#b9782a',w:'#f4ead0',g:'#cbb98f',r:'#d8523f',s:'#8f86a6',l:'#cfc8dd',d:'#5d5474',v:'#8a5fd0',p:'#c9a9ff',t:'#4fb0a5'};
@@ -28,7 +28,7 @@ const UXI={
 document.documentElement.style.setProperty('--i-x',`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'><path d='M0 1h1v-1h2v1h1v1h2v-1h1v-1h2v1h1v2h-1v1h-1v2h1v1h1v2h-1v1h-2v-1h-1v-1h-2v1h-1v1h-2v-1h-1v-2h1v-1h1v-2h-1v-1h-1z'/></svg>")}")`);
 const uxIcon=(k,px=32)=>{const c=uxPix(UXI[k],UXP);c.style.cssText=`width:${px}px;height:${px}px;image-rendering:pixelated;display:block`;c.setAttribute('aria-hidden','true');return c};
 /* ---------- settings of its own ---------- */
-for(const[k,v]of Object.entries({uxText:1,uxHud:1,uxPlace:true,uxCalm:true}))if(typeof cfg[k]!==typeof v)cfg[k]=v;
+for(const[k,v]of Object.entries({uxText:1,uxHud:1,uxPlace:true,uxCalm:true}))if(typeof cfg[k]!==typeof v)cfg[k]=typeof saved[k]===typeof v?saved[k]:v;
 const uxApply=()=>{const s=document.documentElement.style;s.setProperty('--ts',cfg.uxText);s.setProperty('--hud',cfg.uxHud);document.body.classList.toggle('uxstill',!!cfg.calm)};
 /* ---------- the panel at the top left ---------- */
 const uxBar=(id,n)=>{const i=$(id),b=i.parentElement;b.classList.add('ux-'+n);b.prepend(E('i','ghost'));return b};

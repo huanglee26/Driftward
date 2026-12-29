@@ -371,3 +371,7 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 #talkMoreBox:empty{display:none}#talkSheet>div>:last-child,#talkSheet>div>.row:last-child{margin-bottom:0}
 @media(orientation:landscape) and (min-width:800px){#talkSheet#talkSheet{left:calc(var(--cw) + 14px + var(--sal))}}
 @media(orientation:landscape) and (max-height:385px){#talkSheet#talkSheet{max-height:calc(96% - var(--say,0px))}#talkSheet #talkText{font-size:16px!important;line-height:22px}#talkSheet #talkPic{width:50px;height:50px}}
+
+/* ---------- taking a hero along (carry.js) ---------- */
+.cya{display:block;width:100%;resize:none;border:8px solid transparent;border-image:var(--f-well) 8 fill/8px;border-radius:0;background:none;color:var(--tx);padding:2px 4px;margin:8px 0;font:500 13px/18px 'DM Sans',sans-serif;word-break:break-all;user-select:text;-webkit-user-select:text}.cya::placeholder{color:var(--qt)}
+.cyr{flex-wrap:wrap;gap:8px;justify-content:flex-start}.cyn{color:var(--gold);font-weight:600;min-height:22px}.cyh{font-weight:700}
