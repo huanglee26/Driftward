@@ -3,6 +3,7 @@
 To claim one, write your name and the date after it and push. When it is done, move it to Done.
 
 ## Improve what is there
+0. **[Reserved by the owner for the UI chat, 29 Dec 2026]** Revise the UI: start with `notes/UI_HANDOVER.md`
 1. Try it on a real phone: smoothness (night is the heaviest to draw), stick, button reach, text size.
 2. Names overlap when people and monsters stand together.
 3. Weapon balance on a real phone: see the fight times in HANDOVER section 4.
@@ -16,18 +17,21 @@ To claim one, write your name and the date after it and push. When it is done, m
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
 3. (done: helmets, armor, trinkets)
 4. Loot, shops and quests (simple missions and skill merchants are in, `game/learn.js`; for townsfolk talk and lore quests, follow `notes/PROMPT_LORE_QUESTS.md`; shrines, inns and the Rime Line now exist, see HANDOVER section 4)
-   - Townsfolk are done in three steps; next could be stories of the 27 adventurers (`notes/LORE.md` section 10)
+   - Townsfolk are done in three steps, and the 27 adventurers have their stories
 5. Monster passives, and more control over the party
 6. Dungeons, what is left (living dungeons are in, `game/lairs.js`): rarity, special ones from the lore such as an endless descent
 7. Bosses with their own fights
 8. Card game
 9. Music, recorded battle sounds and voicelines
 10. Updater with packs, like modern gacha games, for a build that plays offline and online (plan in HANDOVER section 4)
-11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
+11. Co-op dungeons: a first version is in (`ntDive`, the party follows through the same door); sealed rooms and chests are still each player's own
+12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. **Done:** parry, difficulty, the game without a screen, co-op on a private server with party loot and guilds. **Next:** a first evening with real phones and a real line; the arena against computer players, then online with the rules on the server; public servers with accounts
 
 ## Done
 - Player-facing text, part 2: a voice for each job, clear missions and lessons, old tales in two steps (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Player-facing text, part 1: a backstory for each class, replies shown, mistakes in talk, skill labels (Claude, Vibecoding chat, texts, 29 Dec 2026)
+- Parry, difficulty that follows, several heroes, co-op for 2 to 50 on a private server, parties, guilds (Claude, Vibecoding chat, 29 Dec 2026)
+- Stories of the 27 adventurers; the first 20 levels eased; more EXP until Lv 50 (Claude, Vibecoding chat, 29 Dec 2026)
 - An icon of its own for every skill, new pictures for goods, books and materials (Claude, Vibecoding chat, 29 Dec 2026)
 - Light map, darker nights; stalls, goods, scrolls, books and tomes (Claude, Vibecoding chat, 29 Dec 2026)
 - Townsfolk, step 3: ten named people with stories; people and animals on the road; lanterns; stronger nights (Claude, Vibecoding chat, 29 Dec 2026)

@@ -183,7 +183,7 @@ const phCast=s=>{let k=1;if(s.wardx&&hero.ward>0&&hero.wardT>0)k+=s.wardx;if(s.n
   if(s.vow){const n=min(G.hp-1,round(maxHp()*s.vow));if(n>0){G.hp-=n;fx.push({k:'num',x:hero.x,y:hero.y-20,t:0,l:.8,n,c:'#ff9a9a'})}}
   if(k===1&&!s.land)return s;const o={...s,pow:s.pow*k};if(s.land)o.el=phGround();return o};
 const phKnown=f=>!!G.cards[f.m.id]||M('reveal')>0||(G.known[f.m.id]||[]).length>0;
-const phSong=s=>{if(!s.song)return;const n=round(maxHp()*s.song*healPow());G.hp=min(maxHp(),G.hp+n);tpHeal(s.song);fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:1,n:'+'+n,c:'#a8f0a0'},{k:'ringfx',x:hero.x,y:hero.y,t:0,l:.6,c:'#ffd9f0'})};
+const phSong=s=>{if(!s.song)return;const n=round(maxHp()*s.song*healPow());G.hp=min(maxHp(),G.hp+n);tpHeal(s.song);ntAid(s.song);fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:1,n:'+'+n,c:'#a8f0a0'},{k:'ringfx',x:hero.x,y:hero.y,t:0,l:.6,c:'#ffd9f0'})};
 let phAgain=[];                                               // echoes on their way
 const phEcho=a=>{if(a.s.echo&&!a.echo)phAgain.push({t:1,a:{...a,echo:1,s:{...a.s,pow:a.s.pow*a.s.echo,echo:0,reload:0,haste:0}}})};
 const phStep=dt=>{if(!phAgain.length)return;phAgain=phAgain.filter(e=>{e.t-=dt;if(e.t>0)return true;if(G.hp>0&&!hero.fly){fx.push({k:'circle',x:hero.x,y:hero.y,t:0,l:.35,c:e.a.c});castSkill(e.a)}return false})};

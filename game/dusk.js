@@ -20,11 +20,12 @@ const dkLamps=(ox,oy,C,props)=>{if(cfg.mode!=='earth')return;for(let j=floor(oy/
 
 /* ---------- the night ---------- how deep it is, 0 to 1; beginners meet a milder one. Numbers: [health, damage, reward, pace] at midnight */
 const DKUP=[.25,.25,.25,.12],DKSEE=52;let dkLit=false;
-const dkNight=()=>dn||hero.fly?0:darkness()*min(1,.4+LV*.06);
+const dkNight=()=>dn||hero.fly?0:darkness()*min(1,.25+LV*.0375);
 const dkMight=s=>1+DKUP[1]*(s.nt||0),dkPay=s=>1+DKUP[2]*(s.nt||0),dkPace=s=>1+DKUP[3]*(s.mad?s.nt||0:0);
 /* how far off they notice the hero: farther in the dark, less so when he stands in the light */
 const dkSee=s=>(78+DKSEE*(s.nt||0))*(dkLit&&s.nt?.55:1);
-const dkMany=()=>5+round(3*dkNight()),dkOften=()=>.4+.25*dkNight();
+/* the night sends one more against a lone hero, and one more for each companion, three at most */
+const dkMany=()=>5+round(min(3,1+G.team.length)*dkNight()),dkOften=()=>.4+.25*dkNight();
 const dkNear=(x,y,r)=>lamps.some(p=>p.lamp&&hypot(p.x-x,p.y-y)<r);
 /* every enemy of the open land takes on the night it was met in */
 const dkSlow=()=>{const n=dkNight();dkLit=!dn&&dkNear(hero.x,hero.y,46);if(dn)return;for(const s of foes)if(s.nt===undefined){s.nt=n;if(n&&s.hp===s.mhp&&!s.kin&&!s.pal&&!s.trap)s.hp=s.mhp=round(s.mhp*(1+DKUP[0]*n))}};

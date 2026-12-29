@@ -4,3 +4,5 @@ __pycache__/
 *.keystore
 .DS_Store
 /test-shots/
+server/guilds*.json
+/server/data/

@@ -225,7 +225,7 @@ const pwFell=s=>{if(lrBack(s))return true;lrFell(s);if(s.prop){const k=s.kin;s.h
   return false};
 const pwDown=(s,o,name,c)=>{s.hp=1;s.downT=1.5;s.backO=o;s.backC=c;s.wind=0;s.lunge=false;s.sing=s.rain=s.volley=null;s.shellT=0;s.kx=s.ky=0;s.ail=null;zones=zones.filter(z=>z.s!==s);pwFloat(s,name,c,1.5);return true};
 /* a blow on the hero: how hard, whether it is real, and what the monster gets from it */
-const pwMight=s=>dkMight(s)*(s.kin?.6:s.small?.5:(s.rage||1)+(s.giantT>0?.25:0)+.07*(s.grown||0));
+const pwMight=s=>dkMight(s)*dyMight(s)*(s.kin?.6:s.small?.5:(s.rage||1)+(s.giantT>0?.25:0)+.07*(s.grown||0));
 const pwBite=s=>{if(s.kin||!(s.mhp>0)||s.hp<=0)return;if(pwOf(s,'drain')){const h=round(s.mhp*.07);s.hp=min(s.mhp,s.hp+h);pwFloat(s,'+'+h,'#ff9f8a',.8)}
   if(pwOf(s,'steal')&&!s.bag&&G.lum>0){const n=min(ceil2(G.lum*.05),5+s.lv*3,G.lum);if(n<1)return;G.lum-=n;s.bag=n;s.flee=isBoss(s.m)?2:6;fx.push({k:'num',x:hero.x+10,y:hero.y-34,t:0,l:1.1,n:'-'+n,c:'#ffd25e'})}};
 

@@ -73,7 +73,7 @@ const startStrike=a=>{const W=curW(),t=WT[W.type],mod=wpMod(W),i=time-(hero.cAt?
   a.mv=mv;a.i=i;a.last=i===t.hits.length-1;if(mod.fin&&a.last&&t.hits.length>1)mv.m*=1+mod.fin;wpSpin=time-wpSpinAt<(mv.spin?.35:.9)+mv.d?min(20,wpSpin+1):0;wpSpinAt=time;if(mv.spin){const k=1-.5*min(1,wpSpin/12);mv.d*=k}a.kind=mod.kind||t.kind;a.shot=hero.shot||null;hero.shot=null;if(a.shot){a.aim=a.shot.aim;mv.d=.36;mv.h=.06}
   {const q=(hero.haste>0?.75:1)/atkRate()/max(.5,1+(mod.spd||0)+(wsNow.spd||0)+min(.3,(mod.ramp||0)*wpSpin))*(a.shot?1:mod.slow||1);a.d=mv.d*q;a.h=mv.h*q}
   a.W=W;hero.ci=i;hero.cW=W.id;payStrike(a.shot?.7:min(mv.d,.7));return mod.throw?95:t.far?((gunOf(W).far&&W.type==='gun'?gunOf(W).far:t.far)+(mod.far||0))*(1+(mod.rng||0)):mv.r+4};
-const poseT=a=>a.n==='roll'?a.show:a.n==='cast'?(a.show<a.h?a.show/a.h*.24:.24+(a.show-a.h)/(a.d-a.h)*.3):a.show<a.h?a.show/a.h*.1:.1+(a.show-a.h)/(a.d-a.h)*.25;
+const poseT=a=>a.n==='roll'||a.n==='parry'?a.show:a.n==='cast'?(a.show<a.h?a.show/a.h*.24:.24+(a.show-a.h)/(a.d-a.h)*.3):a.show<a.h?a.show/a.h*.1:.1+(a.show-a.h)/(a.d-a.h)*.25;
 const wpCols=W=>W.set==='wm'&&!W.elem&&!wpMod(W).el3?['#ffffff','#7ff4e8','#2f9c90']:elemOf(W.elem||wpMod(W).el3)?elemOf(W.elem||wpMod(W).el3).c:['#ffffff','#ff9db5','#a8325e'];
 /* every hit of a basic attack ends here: bonuses of the type and the weapon, the damage, then what it leaves behind */
 const wpHit=(f,m,W,dx,dy,heavy,o={},x={})=>{if(f.hp<=0||f.gone)return;const t=WT[W.type],mod=wpMod(W),sick=f.ail&&Object.values(f.ail).some(v=>v>0);
