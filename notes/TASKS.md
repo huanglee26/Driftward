@@ -26,6 +26,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 11. Co-op dungeons (needs a design without GPS: the old rule was friends within 150 m)
 
 ## Done
+- An icon of its own for every skill, new pictures for goods, books and materials (Claude, Vibecoding chat, 29 Dec 2026)
 - Light map, darker nights; stalls, goods, scrolls, books and tomes (Claude, Vibecoding chat, 29 Dec 2026)
 - Townsfolk, step 3: ten named people with stories; people and animals on the road; lanterns; stronger nights (Claude, Vibecoding chat, 29 Dec 2026)
 - Street talk in speech bubbles (Claude, Vibecoding chat, 29 Dec 2026)

@@ -6,7 +6,7 @@
 const HDMAT={webs:['Steel Silk','#dfe4f2','St'],maze:['Horn of the Maze','#e0c08a','Cl'],rocks:['Heartstone','#b8a090','ea'],bones:['Grave Iron','#8a94a2','dk'],wail:['Silver Tear','#c9e2ff','li'],vessel:['Vessel Shard','#9a7af0','dk'],greed:['Royal Linen','#e8d08a','lu'],storm:['Singing Glass','#bdf0e0','wi'],riddle:['Riddle Stone','#e8a860','Cr'],slide:['Evercold Ice','#8fdcff','ic'],vents:['Living Ember','#ff8a3a','fi'],bog:['Old Heartwood','#8fb85a','wa'],dust:['Dream Dust','#d9c8ff','']};
 const HDEL={fire:'vents',ice:'slide',water:'bog',thunder:'storm',wind:'storm',earth:'rocks',light:'wail',dark:'vessel',arcane:'riddle'};
 const hdHas=k=>max(0,floor(G.mats[k])||0),hdGive=(k,n)=>{if(HDMAT[k]&&n>0)G.mats[k]=hdHas(k)+n};
-const hdPic=(k,px=28)=>{const c=E('canvas');c.width=c.height=11;const g=c.getContext('2d'),R=k==='dust'?['...........','.....w.....','.....c.....','.w..ccc..w.','...cc.cc...','.ccc...ccc.','...cc.cc...','.w..ccc..w.','.....c.....','.....w.....','...........']:['...........','....ooo....','...owcco...','..owccddo..','.owcccddeo.','.occccddeo.','.occcddeeo.','..occddeo..','...oddeo...','....ooo....','...........'],P=hrRamp(HDMAT[k][1]),C={o:'#231c3a',w:'#ffffff',c:P.L,d:P.B,e:P.S};R.forEach((r,y)=>[...r].forEach((q,x)=>{if(C[q]){g.fillStyle=C[q];g.fillRect(x,y,1,1)}}));c.style.width=c.style.height=px+'px';return c};
+const hdPic=(k,px=28)=>{const c=E('canvas'),q=ikMat(k);c.width=c.height=IKN;c.getContext('2d').drawImage(q,0,0);c.style.width=c.style.height=px+'px';c.style.imageRendering='pixelated';return c};
 
 /* ---------- chests with a purpose ---------- */
 const HDCHEST={arms:'#a8403a',wear:'#3f66ae',hoard:'#c08a24',craft:'#2f8a78',relic:'#7a4ac0'};
