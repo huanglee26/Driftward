@@ -71,7 +71,7 @@ const nlKind=o=>o.tl?TL[o.tl].role:o.job==='merchant'&&o.age==='adult'?MKT[mkTra
 const nlFull=o=>round(100*(1+.14*(LV-1))*({fight:1.6,bow:1.15,arms:1.1,spy:1.1}[NLJOB[o.job][1]]||.85)*({child:.7,teen:.8,elder:.65}[o.age]||1)*(o.trait==='tough'?1.4:1));
 const nlLive=o=>o.vil&&!o.dead&&!o.home&&o.hp>0,nlSpeed=o=>peSize(o)[2]*(o.trait==='swift'?1.3:1);
 const nlHurt=(o,s,mul=1)=>{s=s.foe||s;if(!nlLive(o)||s.fake||time<(o.safe||0))return;o.safe=time+.5;if(o.trait==='lucky'&&random()<.3||o.hid>0){fx.push({k:'num',x:o.x,y:o.y-20,t:0,l:.6,n:'Miss',c:'#cbbfe0'});return}
-  const n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*dkMight(s)*(isBoss(s.m)?1.4:.8)*max(.4,min(2,1+.04*(s.lv-LV)))));o.hp-=n;o.flT=.16;o.hurtAt=time;fx.push({k:'num',x:o.x+random()*8-4,y:o.y-16,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,5,'#fff1cf',30,20);
+  const n=max(1,round((1+growth(s.lv)*.25)*s.m.atk*(1+.14*(s.lv-1))*(.85+random()*.3)*mul*dkMight(s)*(isBoss(s.m)?1.4:.8)*max(.4,min(2,1+.04*(s.lv-LV)))));o.hp-=n;o.flT=.16;o.hurtAt=time;{const x=o.x-s.x,y=o.y-s.y,l=hypot(x,y)||1;bvHit(o.x,o.y,x/l,y/l,n/nlFull(o),BVRED);if(o.hp<=0)bvPool(o.x,o.y,7,BVRED)}fx.push({k:'num',x:o.x+random()*8-4,y:o.y-16,t:0,l:.6,n,c:'#ffb48a'});puff(o.x,o.y-6,5,'#fff1cf',30,20);
   /* people with a story of their own are beaten, never lost */
   if(o.hp<=0&&(o.f?.name||o.tl)){o.hp=round(nlFull(o)*.2);o.safe=time+7;o.say=['!',1.5];return}
   /* the young are never killed: hurt, they run home */
@@ -120,11 +120,12 @@ const nlStep=(o,dt)=>{if(o.hp===undefined){o.hp=nlFull(o);o.lv=LV;o.cd=random()}
   if(o.say&&(o.say[1]-=dt)<=0)o.say=null;if(o.dead){o.fall=min(1,(o.fall||0)+dt*4);return}if(o.home)return;if(o.nlp){o.nlp.t+=dt;if(o.nlp.l&&o.nlp.t>o.nlp.l)o.nlp=null}o.cd-=dt;o.hid=max(0,(o.hid||0)-dt);if(o.flT>0)o.flT-=dt;if(time-(o.hurtAt||-99)>8&&o.hp<nlFull(o))o.hp=min(nlFull(o),o.hp+nlFull(o)*.04*dt);
   const v=nlSpeed(o),[,part,,far]=NLJOB[o.job],grown=o.age==='adult'||o.age==='elder'&&/cast|heal/.test(part)&&o.job!=='elder';
   /* danger: the nearest enemy that is awake or close */
-  o.look2=(o.look2||0)-dt;if(o.look2<=0){o.look2=.35+random()*.2;let b=null,bd=part==='fight'||part==='bow'?210:part==='spy'?170:135;for(const f of foes)if(f.hp>0&&!f.gone&&!f.fake&&!f.prop&&!(f.mode===2)&&(f.mad||f.raid||o.hunt)&&!nlLeave(f)){const d=hypot(f.x-o.x,f.y-o.y);if(d<bd){bd=d;b=f}}o.foe=b}
+  o.look2=(o.look2||0)-dt;if(o.look2<=0){o.look2=.35+random()*.2;o.foe=wwFolkPick(o,part==='fight'||part==='bow'?210:part==='spy'?170:135)}
   const f=o.foe&&o.foe.hp>0&&!o.foe.gone?o.foe:null,d=f?hypot(f.x-o.x,f.y-o.y):0;
   if(part==='heal'&&grown&&nlMercy(o,dt,v))return;
   if(f){o.at=null;if(o.mind){o.mind=null;if(!(o.say&&o.say[0]==='!'))o.say=['!',1.2]}if(nlTalkTo===o)nlTalkTo=null;const low=o.hp<nlFull(o)*.3&&o.trait!=='brave';
     if(grown&&!low&&part!=='run'||o.trait==='brave'&&o.age!=='child'&&!low&&part!=='run'){
+      if(/fight|spy|arms/.test(part)&&wwFolkDodge(o,f,dt))return;
       if(part==='song'){if(d<60)nlAway(o,f,v*1.7,dt);else nlStop(o,dt);if(!o.nlp)o.nlp={k:'strum',t:0};if(o.cd<=0){o.cd=5;o.say=['♪',1.5];for(const q of folk)if(nlLive(q)&&hypot(q.x-o.x,q.y-o.y)<140)q.up=time+6;if(hypot(hero.x-o.x,hero.y-o.y)<140&&!(hero.mightT>0)){hero.might=1.1;hero.mightT=6}fx.push({k:'ringfx',x:o.x,y:o.y,t:0,l:.7,c:'#ffd9f0'})}return}
       if(part==='spy'&&d>30)o.hid=.4;
       if(far>40){if(d<44){nlAway(o,f,v*1.9,dt);if(o.cd<=0)nlStrike(o,f)}else if(d>far)nlWalk(o,f.x,f.y,v*2.1,dt);else{nlStop(o,dt);nlFace(o,f.x,f.y);if(o.cd<=0)nlStrike(o,f)}return}

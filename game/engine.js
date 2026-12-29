@@ -7,7 +7,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=(rate,dt)=>1-exp(-rate*dt);
 // key: [label, min, max, step, default, unit]
 const FEEL={speed:['Walk speed',2,9,.1,5,' tiles/s'],start:['Start-up',4,40,1,16,'/s'],stop:['Stopping',6,50,1,26,'/s'],lead:['Camera lead',0,2.5,.1,.9,' tiles'],cam:['Camera ease',2,16,.5,7,'/s'],wind:['Wind',0,2,.1,1,'x']};
 const WORLD={sea:['Sea level',-.3,.25,.01,-.07,''],peak:['Mountains',0,1,.05,.5,''],wood:['Forest',0,2,.1,1,'x']};
-const cfg={mode:'earth',time:'auto',weather:true,seed:'windmere',x:null,y:null,fps30:false,chat:true,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+const cfg={mode:'earth',time:'auto',weather:true,seed:'windmere',x:null,y:null,fps30:false,chat:true,blood:true,bodies:true,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
 for(const g of[FEEL,WORLD])for(const k in g)cfg[k]=g[k][4];
 const KEY='windmere-2';
 /* a hero brought from another address (carry.js) comes in here, before anything reads the save. The one from before is kept beside him, and comes back
@@ -235,7 +235,7 @@ const step=dt=>{time+=dt;if(hero.fly)flyStep(dt);else pwAim(tmHeroStep,dt);pwAll
     if(!b.g||b.g.hp<=0){b.g=null;for(const s of foes)if(s.hp>0&&!s.gone&&!b.hit?.has(s)&&hypot(s.x-b.x,s.y-b.y)<s.r+7){b.g=s;break}}b.x+=b.dx*(b.v||230)*dt;b.y+=b.dy*(b.v||230)*dt;b.em=(b.em||0)+dt*(b.str?0:90);while(b.em>1){b.em--;parts.push({x:b.x+random()*4-2,y:b.y,z:b.z+random()*4-2,vx:-b.dx*20,vy:0,vz:4,g:0,t:0,l:.25+random()*.25,c:b.c[1+(random()*2|0)],s:random()<.5?2:1})}
     if(b.t>(b.str?.55:.75)||height(b.x,b.y)>peakAt()){puff(b.x,b.y-8,12,b.c[1],50,20);return false}return true});
   const a=hero.act;if(a&&a.n==='cast'&&a.t<a.h&&random()<dt*60){const q=random()*TAU;fx.push({k:'mote',x:hero.x+cos(q)*18,y:hero.y-8+sin(q)*14,t:0,l:.2,c:a.c})}
-  parts=parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z=max(0,p.z+p.vz*dt);p.vz-=p.g*4*dt;p.vx*=exp(-3*dt);p.vy*=exp(-3*dt);return p.t<p.l}).slice(-400);
+  bvStep(dt);bvBodyStep(dt);parts=parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z=max(0,p.z+p.vz*dt);p.vz-=p.g*4*dt;p.vx*=exp(-3*dt);p.vy*=exp(-3*dt);return p.t<p.l}).slice(-400);
   rings=rings.filter(r=>(r.t+=dt)<.8);fx=fx.filter(f=>(f.t+=dt)<f.l);
   const fs=hero.fly?1e9:cfg.speed*T||1,k=ease(cfg.cam,dt);const eye=tmEye();cam.lx=clamp(eye.vx/fs,-1,1)*cfg.lead*T;cam.ly=clamp(eye.vy/fs,-1,1)*cfg.lead*T;cam.x+=(eye.x+cam.lx-cam.x)*k;cam.y+=(eye.y-6+cam.ly-cam.y)*k;cam.shake*=exp(-14*dt)};
 
@@ -284,10 +284,10 @@ const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.
   if(chunks.size>70)for(const[k,c]of chunks)if(c.used<frame-120)chunks.delete(k);
   ctx.globalAlpha=.8;for(const f of fish)for(let i=5;i>=0;i--){const p=f.p[i],s=[3,4,4,3,2,3][i];dot(p.x-s/2,p.y-s/2,s,i%3===1?f.c[1]:f.c[0])}ctx.globalAlpha=1;
   for(const r of rings){ctx.globalAlpha=.8*(1-r.t/.8);oval(r.x,r.y-1,3+r.t*r.r*1.6,1.4+r.t*r.r*.7,'#effffb')}ctx.globalAlpha=1;
-  rsDraw();tmDraw();drawMine();lgDraw();drawWarnings();for(const f of fx)if(f.k==='circle'){const q=f.t/f.l,a=min(1,q*5)*min(1,(1-q)*4);ctx.globalAlpha=a;oval(f.x,f.y,12,4.8,f.c[1],1,48);oval(f.x,f.y,9,3.6,f.c[0],1,30,time*3,4);for(let i=0;i<3;i++){const p=time*2.4+i*TAU/3,r=time*2.4+(i+1)*TAU/3;line(f.x+cos(p)*9,f.y+sin(p)*3.6,f.x+cos(r)*9,f.y+sin(r)*3.6,1,f.c[2])}ctx.globalAlpha=1}
+  bvGround();bvBodyDraw();rsDraw();tmDraw();drawMine();lgDraw();drawWarnings();for(const f of fx)if(f.k==='circle'){const q=f.t/f.l,a=min(1,q*5)*min(1,(1-q)*4);ctx.globalAlpha=a;oval(f.x,f.y,12,4.8,f.c[1],1,48);oval(f.x,f.y,9,3.6,f.c[0],1,30,time*3,4);for(let i=0;i<3;i++){const p=time*2.4+i*TAU/3,r=time*2.4+(i+1)*TAU/3;line(f.x+cos(p)*9,f.y+sin(p)*3.6,f.x+cos(r)*9,f.y+sin(r)*3.6,1,f.c[2])}ctx.globalAlpha=1}
   lifeList(list);ntList(list);for(const f of fx)if(f.k==='thrust')list.push({y:hero.y+(sin(f.a)>0?.1:-.1),d:()=>drawThrust(f)});else if(f.k==='slash')list.push({y:hero.y-.1,d:()=>drawSlash(f,false)},{y:hero.y+.1,d:()=>drawSlash(f,true)});for(const o of striders)list.push({y:o.y+2,d:()=>drawStrider(o)});list.push({y:hero.y,d:()=>{if(hero.fly)drawHero();else{drawBowAim();peAt(hero,drawHero)}}});
   flShade(list);list.sort((a,b)=>a.y-b.y);for(const p of list)p.d?p.d():drawProp(p);dpGhost(list);
-  for(const p of parts){ctx.globalAlpha=min(1,(1-p.t/p.l)*2);dot(p.x,p.y-p.z,p.s,p.c)}ctx.globalAlpha=1;
+  bvAir();for(const p of parts){ctx.globalAlpha=min(1,(1-p.t/p.l)*2);dot(p.x,p.y-p.z,p.s,p.c)}ctx.globalAlpha=1;
   for(const b of bolts){if(b.str){drawBolt(b);continue}const y=b.y-b.z;ctx.globalAlpha=.35;dot(b.x-4,y-4,8,b.c[2]);ctx.globalAlpha=1;dot(b.x-2,y-2,5,b.c[1]);dot(b.x-1,y-1,3,b.c[0])}
   for(const f of fx){const q=f.t/f.l;if(f.k==='mote'){const e=q*q;dot(f.x+(hero.x-f.x)*e,f.y+(hero.y-10-f.y)*e,2,f.c[1])}
     if(f.k==='column'){const w=round(7*(1-q)),h=36;ctx.globalAlpha=.75*(1-q);ctx.fillStyle=f.c[1];ctx.fillRect(X(f.x-w),Y(f.y-h),w*2*K,h*K);ctx.fillStyle=f.c[0];ctx.fillRect(X(f.x-w/2),Y(f.y-h-6),w*K,(h+6)*K);ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*9,3.2+q*3.6,f.c[0],1,50);ctx.globalAlpha=1}
