@@ -52,7 +52,7 @@ const ntFell=s=>{if(ntPart(s)){s.mine=1;felled(s);return}if(pwFell(s))return;s.h
 /* the owner tells everybody that it is over (from felled) */
 const ntFelled=s=>{if(!ntOn()||s.mir||!s.nid)return;ntE('fell',{i:s.nid,b:[...s.by||[],...(s.mine?[NT.me]:[])],x:ntR(s.x),y:ntR(s.y)})};
 const ntGrave=i=>{NT.graves.add(i);if(NT.graves.size>400)NT.graves=new Set([...NT.graves].slice(200))};
-const ntOver2=m=>{if(NT.graves.has(m.i))return;ntGrave(m.i);const s=foes.find(f=>f.nid===m.i&&f.mir);if(!s)return;s.x=ntNum(m.x,-1e8,1e8,s.x);s.y=ntNum(m.y,-1e8,1e8,s.y);if(!dn)s.x-=round((s.x-hero.x)/WW)*WW;const b=Array.isArray(m.b)?m.b:[];s.hp=0;if(s.mine||b.includes(NT.me)||b.some(ntMate)&&hypot(s.x-hero.x,s.y-hero.y)<460){s.mine=1;felled(s)}else{s.dead=.3;wlFell(s);if(s.dn&&dn)s.dn.done=1;puff(s.x,s.y-6,14,'#fff1cf',60,50)}};
+const ntOver2=m=>{if(NT.graves.has(m.i))return;ntGrave(m.i);const s=foes.find(f=>f.nid===m.i&&f.mir);if(!s)return;s.x=ntNum(m.x,-1e8,1e8,s.x);s.y=ntNum(m.y,-1e8,1e8,s.y);if(!dn)s.x-=round((s.x-hero.x)/WW)*WW;const b=Array.isArray(m.b)?m.b:[];s.hp=0;if(s.mine||b.includes(NT.me)||b.some(ntMate)&&hypot(s.x-hero.x,s.y-hero.y)<460){s.mine=1;felled(s)}else{s.dead=.3;bvPool(s.x,s.y,s.r,bvOf(s.m));bvBody(s);wlFell(s);if(s.dn&&dn)s.dn.done=1;puff(s.x,s.y-6,14,'#fff1cf',60,50)}};
 /* sealed on a card by somebody who only saw the mirror */
 const ntCaught=s=>{if(!ntOn()||!s.nid)return;ntGrave(s.nid);if(s.mir)ntE('seal',{i:s.nid},s.mir);else ntE('fell',{i:s.nid,b:[]})};
 /* walking away: what fights with somebody else is handed over */

@@ -21,7 +21,7 @@ const tmSkills=o=>o.pal?[]:tpSkills(o.id);
 /* seconds between skills, and how hard they hit */
 const tmWait=o=>tmTop(o)?4.4:o.st>1?6:7.5,tmMul=o=>tmTop(o)?2.2:o.st>1?1.8:1.4;
 const TMREACH={line:110,fan:80,rush:96,bite:40,bolt:140,barrage:140,spot:130,nova:30,field:120,slam:84,self:999,power:130};
-const tmFoe=o=>{if(lockT&&lockT.hp>0&&!lockT.gone&&hypot(lockT.x-hero.x,lockT.y-hero.y)<190)return lockT;let b=null,bd=1e9;for(const f of foes)if(f.mad&&f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<165){const d=hypot(f.x-o.x,f.y-o.y);if(d<bd){bd=d;b=f}}return b};
+const tmFoe=o=>{if(lockT&&lockT.hp>0&&!lockT.gone&&hypot(lockT.x-hero.x,lockT.y-hero.y)<190)return lockT;const w=o.foeWas;if(w&&w.hp>0&&!w.gone&&w.mad&&time<(o.foeT||0)&&hypot(w.x-hero.x,w.y-hero.y)<175)return w;o.foeT=time+.5;const hot=wwOwn(o)==='fierce';return wwPick(o,foes.filter(f=>f.hp>0&&!f.gone&&!f.fake&&(f.mad&&hypot(f.x-hero.x,f.y-hero.y)<165||hot&&!f.rival&&wwMood(f)==='fierce'&&f.lv<=LV+3&&f.mode!==2&&hypot(f.x-hero.x,f.y-hero.y)<85)),f=>hypot(f.x-o.x,f.y-o.y))};
 const tmHit=(o,f,p,el,q,big)=>{const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1;if(p>0)strikeFoe(f,p,el,dx/d,dy/d,tmCols(el),big,{ally:true});tpAfter(o,f);if(!q)return;let st=q.st,ch=q.ch;if(!st&&EL_AIL[q.el])[st,ch]=EL_AIL[q.el];if(st&&f.hp>0&&random()<ch)ail(f,st,p)};
 const tmArea=(o,x,y,r,p,el,q,big)=>{for(const f of[...foes])if(f.hp>0&&!f.gone&&hypot(f.x-x,(f.y-y)*1.35)<r+f.r*.7)tmHit(o,f,p,el,q,big)};
 let tmZ=[]; // places where a party monster's skill will land or burns on
@@ -42,7 +42,7 @@ const tmRelease=o=>{const{q,el,f,ang}=o.wind,p=tmPow(o)*tmMul(o),c=tmCols(el),ux
     case'spot':tmZ.push({o,x,y,r:25*wide,t:0,l:.3,p,el,q,c});break;
     case'field':tmZ.push({o,x,y,r:32*wide,t:0,l:3,p:p*.3,el,q,c,next:.3});break;
     case'self':if(q.self==='heal'){tpHeal(.14);const n=round(maxHp()*.08);G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:1,n:'+'+n,c:'#a8f0a0'});puff(hero.x,hero.y,14,'#a8f0a0',30,60)}else if(q.self==='def'){hero.ward=max(hero.ward||0,maxHp()*.1);hero.wardT=max(hero.wardT||0,6);puff(hero.x,hero.y,14,'#9fd8f7',30,60)}else{o.up=8;puff(o.x,o.y,14,'#ff9a7a',30,60)}}};
-const tmBasic=(o,f,ang)=>{if(f){f.byT=o;f.byAt=time}const el=tmEl(o),p=tmPow(o);o.hopT=.25;if(RANGED.test(o.m.shape)||!f){const a=ang??atan2(f.y-o.y,f.x-o.x);if(RANGED.test(o.m.shape)){bolts.push({x:o.x,y:o.y,z:9,dx:cos(a),dy:sin(a),t:0,g:f||null,m:p,el,c:tmCols(el),ally:true});return}fx.push({k:'slash',x:o.x+cos(a)*8,y:o.y-6+sin(a)*6,a,sd:o.flip,t:0,l:.2,r:22,w:7,full:false,c:tmCols(el)});return}
+const tmBasic=(o,f,ang,k=1)=>{if(f){f.byT=o;f.byAt=time}const el=tmEl(o),p=tmPow(o)*k;o.hopT=.25;if(RANGED.test(o.m.shape)||!f){const a=ang??atan2(f.y-o.y,f.x-o.x);if(RANGED.test(o.m.shape)){bolts.push({x:o.x,y:o.y,z:9,dx:cos(a),dy:sin(a),t:0,g:f||null,m:p,el,c:tmCols(el),ally:true});return}fx.push({k:'slash',x:o.x+cos(a)*8,y:o.y-6+sin(a)*6,a,sd:o.flip,t:0,l:.2,r:22,w:7,full:false,c:tmCols(el)});return}
   fx.push({k:'slash',x:o.x,y:o.y-6,a:atan2(f.y-o.y,f.x-o.x),sd:o.flip,t:0,l:.22,r:hypot(f.x-o.x,f.y-o.y)*.8,w:7,full:false,c:tmCols(el)});tmHit(o,f,p,el)};
 const tmClose=(o,f)=>f.r+MOWIDE[o.m.id]*(1+.09*((o.ev?.st||1)-1))*.32+8;
 /* what is under way: a wind-up, a dash, a leap, a volley. Returns true while the monster is not free to walk */
@@ -55,14 +55,16 @@ const tmGo=(o,mx,my,dt)=>{const x=o.x,y=o.y;tryMove(o,mx*dt,my*dt,4);o.vx=(o.x-x
 /* one step of a party monster. False: nothing to do, so it follows the hero as before */
 const tmMate=(o,i,dt)=>{o.mode??=o.m.fly?3:1;o.cd-=dt;o.up=max(0,(o.up||0)-dt);o.skcd=(o.skcd??1.5+i*.8)-dt;o.hopT=max(0,(o.hopT||0)-dt);const man=tmL&&tmL.o===o;
   if(tmBusy(o,dt))return true;if(man){tmHand(o,dt);return true}
+  /* the body follows a blow: in, and out again */
+  if(o.nip>0){o.nip-=dt;const k=o.nip>.1?150:-95;tmGo(o,o.nipX*k,o.nipY*k,dt);return true}if(wwMateDodge(o,dt))return true;
   const f=tmFoe(o),home=hypot(o.x-hero.x,o.y-hero.y);if(home>260){o.x=hero.x;o.y=hero.y;return false}
   if(!f){if(home<58)return false;tmGo(o,(hero.x-o.x)/home*135,(hero.y-o.y)/home*135,dt);return true}
-  const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1,far=RANGED.test(o.m.shape),near=tmClose(o,f),want=far?72:near;
+  if(wwMateBack(o,dt))return true;const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1,far=RANGED.test(o.m.shape),near=tmClose(o,f),own=wwOwn(o),rest=!far&&o.cd>.3&&o.skcd>.3,want=far?72:near+(rest?own==='shy'?30:own==='fierce'?3:12:0);
   /* walk up, or keep a distance; those side by side spread around the enemy */
-  const side=(i%2?1:-1)*(d<want+30?26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,(((o.ev?.bw*o.m.z)||dpW(o.m))+((q.ev?.bw*q.m.z)||dpW(q.m)))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
+  const side=(i%2?1:-1)*(d<want+30?rest?40:26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,(((o.ev?.bw*o.m.z)||dpW(o.m))+((q.ev?.bw*q.m.z)||dpW(q.m)))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
   if(hypot(mx,my)>14)tmGo(o,mx,my,dt);else tmGo(o,0,0,dt);if(abs(dx)>4&&!o.moving)o.flip=dx<0?-1:1;
   if(o.skcd<=0||o.calls>0){const l=tmSkills(o).filter(q=>q.form==='self'?q.self==='heal'?G.hp<maxHp()*.7||mates.some(m=>m.m&&tpLive(m)&&m.hp<m.mhp*.5):!(o.up>0):(q.form!=='power'||tpCan(o,q))&&d<TMREACH[q.form]+f.r);if(l.length){if(o.calls>0)o.calls--;o.sn=(o.sn||0)+1;o.skcd=tmWait(o)*(.9+random()*.2);tmCast(o,l[o.sn%l.length],f);return true}o.skcd=max(o.skcd,.3)}
-  if(o.cd<=0&&(far?d<130:d<near+8)){o.cd=1.5;tmBasic(o,f)}return true};
+  if(o.cd<=0&&(far?d<130:d<near+10)){const c=o.cbo=time-(o.cboT||-9)<1.6?((o.cbo||0)+1)%3:0;o.cboT=time;o.cd=(far?1.5:WWCOMBO[c][1])*(own==='fierce'?.92:1);if(far)tmBasic(o,f);else{o.nip=.2;o.nipX=dx/d;o.nipY=dy/d;o.nipF=f;tmBasic(o,f,undefined,WWCOMBO[c][0])}}return true};
 
 /* ---------- Soul Link: the player's hand on one monster ---------- */
 let tmA={x:0,y:0},tmHeld=false,tmAim=null,tmThink=0,tmGoal={x:0,y:0};
