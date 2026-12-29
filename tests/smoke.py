@@ -765,7 +765,7 @@ function fine(x,y){return !blocked(x,y,4,1)}}""")
   G.cls='W';readTree();clean();o.w1=smCall(ids[0]);wait(9);o.w9=!smCall(ids[1])&&smLeft()>.5;o.back=smCall(ids[0])&&!smOut(ids[0]);wait(1.2);o.w10=smCall(ids[1]);
   G.cls='TA';readTree();clean();o.t2=smCall(ids[0])&&(wait(.7),smCall(ids[1]))&&(wait(.7),!smCall(ids[2]));wait(3.5);o.t4=!smCall(ids[2]);wait(1);o.t5=smCall(ids[2])&&(wait(.7),smCall(ids[3]));clean();smCall(ids[0]);wait(6);o.both=smFree()===2;
   const seal=()=>{fx.length=0;foes=[];const f=addFoe(MONS.wolf,hero.x+24,hero.y,LV,{shiny:false});f.mad=true;f.hp=1;f.cd=99;doSeal(f);return fx.some(q=>q.k==='seal')};
-  for(const[c,n]of[['W',10],['TA',5]]){G.cls=c;readTree();clean();o['s'+c]=seal()&&(wait(n-.6),!seal())&&(context(),/^Wait 1\\ss$/.test(ctxKind))&&(wait(.8),seal())}
+  for(const[c,n]of[['W',10],['TA',5]]){G.cls=c;readTree();clean();o['s'+c]=seal()&&(wait(n-.6),!seal())&&(context(),/^Wait\\s1 s$/.test(ctxKind))&&(wait(.8),seal())}
   /* killing gives, sealing does not */
   fx.length=0;foes=[];ulList=[];G.drops=[];const all=()=>G.weapons.length+G.pack.length+G.drops.length+hdLoose.length+JSON.stringify(G.mats).length+G.lum;hdLoose=[];{const f=addFoe(MONS.kraken,hero.x+50,hero.y,LV,{shiny:false});f.lead=1;f.post='w9,9:9';const a=all();slCaught(f);o.sealed=all()===a&&!ulList.length&&G.cards.kraken>0;delete wlGone['w9,9:9'];const g=addFoe(MONS.kraken,hero.x+50,hero.y,LV,{shiny:false}),b=all();g.hp=0;felled(g);o.killed=ulList.length===1&&hdLoose.length===3&&all()>b;hdLoose=[]}
   /* every rarity and every number of attachments draws; walking up takes it; a closed game keeps it */
