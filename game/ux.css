@@ -375,3 +375,5 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 /* ---------- taking a hero along (carry.js) ---------- */
 .cya{display:block;width:100%;resize:none;border:8px solid transparent;border-image:var(--f-well) 8 fill/8px;border-radius:0;background:none;color:var(--tx);padding:2px 4px;margin:8px 0;font:500 13px/18px 'DM Sans',sans-serif;word-break:break-all;user-select:text;-webkit-user-select:text}.cya::placeholder{color:var(--qt)}
 .cyr{flex-wrap:wrap;gap:8px;justify-content:flex-start}.cyn{color:var(--gold);font-weight:600;min-height:22px}.cyh{font-weight:700}
+/* ---------- the classes held (swap.js) ---------- */
+.cwr+button{margin-top:12px!important}.cwr>div:first-child{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center;min-width:0}.cwr canvas{grid-row:1/3}

@@ -90,6 +90,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/rpg.js` | Save data, monsters, towns, recruits, chests, spawning, flying, weather and light, panels, the main loop, boot |
 | `game/parry.js` | The parry, and which of Roll and Parry the button is (names start with `pa`) |
 | `game/mettle.js` | Difficulty that follows the hero and the company (names start with `dy`) |
+| `game/swap.js` | Swapping the main class, and what each class remembers (names start with `cw`) |
 | `game/carry.js` | Taking a hero to another address, as a code or a file (names start with `cy`) |
 | `game/net.js` | Playing together: other heroes, shared monsters, party, guild, the Friends sheet (names start with `nt`) |
 | `server/server.js`, `server/README.md` | The private server, Node alone, nothing to install. How to run it is in the README |
@@ -172,6 +173,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **Skills.** `SKILLS` joins 36 made by hand (`SKILL_ROWS`), 135 converted ones (`SKILL_MORE`) and 627 class and hybrid ones (`SKILL_CLASS`). `shape` decides what a skill does (`castSkill`) and how it is aimed (`drawAim`). A skill is known from the start (`PHBASE`), from the tree, from the points in a class, or because it was found (`known`). Hybrid skills have level 999, so only the tree gives them. `boons` applies what a skill grants you, whatever its shape. `skHit` deals the damage and applies ailments (`ail`, `AIL`).
 
 **How skills are learned (the owner, 28 Dec: points in a class teach its skills, more points teach rarer ones; all others come from the world).**
+- *Swapping the main class (`swap.js`, the owner, 30 Dec):* a class once held (`k in G.tree`) is free to take up again anywhere outside a fight, a dungeon and the air (`cwStop`); a new one costs 1,000 Lumens in a town. `G.kits[class]` keeps its skill buttons, both weapons and, for the Tamer, the monsters that walked along; `cwKeep` before the change, `cwWear` after it, then `fixSlots` drops what is not known. Health, mana and stamina keep their share. The subclass can be made the main class; the old main becomes its subclass. `cwRows` draws the list on the Hero page (Stats) and on the class page of the tree.
 - *Class (`paths.js`):* `PHPATH` has ten skills for each class, in line with its specialty and besides the tree's six, taught at `PHPTS` points spent in that class (10 to 80 by tens, then 100 and 120), from Common to Legendary; steps 3, 7 and 10 are ultimates. `phPts(c)` counts the main class's own side of the tree, or a subclass's lanes and the hybrid's. Resetting the tree takes them away until the points are back.
 - *Rarity:* every skill has `rar` (0 to 5, `RARITY`). Rarer ones are up to 26% stronger (`PHMUL`); the tree's six grow by rank instead.
 - *New effects, read when the button is pressed (`phCast`):* `wardx` (Guardian), `night` (Stargazer), `stride` (Wayfarer), `still` (Hermit), `vow` (Pilgrim), `land` (Geomancer); also `chart` (Cartographer, in `skHit`), `echo` (Chronomancer) and `song` (Bard, Tamer). Say "ward", not "shield", for the hero's own: "shield" means a monster's.
@@ -346,6 +348,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: old-fashioned phrases in the stories of the 27 adventurers (`oaths.js`) and the ten of the towns (`tales.js`) are plain English now ("I’ve a post", "stopping in", "budge up"). Plots, tasks, choices and gifts are the same.
+- 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: the main class can be swapped, and each class remembers its buttons and weapons (`swap.js`).
 - 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: all 47 short talks (`BDSC` in `bonds.js`) rewritten in plain words, each with a small hook. Same order, same people, same rewards. Limits: 150 letters for what they say, 140 for an answer.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: a hero can be taken to another address (`carry.js`, `tests/carry.py`). Fixed in `ux.js`: the light look, text size and other display settings were saved but not read at the next start.
 - 29 Dec 2026, Claude (Vibecoding chat), asked by the owner: guns are held and aimed: four ways to hold, manual aim by dragging; aim lines of bow and guns show on sand and snow (`arms.js`, `tools/gunbench.py`).
