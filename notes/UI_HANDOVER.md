@@ -106,7 +106,7 @@ owner's yes before anything is built: the new dark palette (today: light paper),
 
 ## 9. The new look (UI chat, 29 Dec 2026)
 - **Colours:** use the variables at the top of `ux.css`, never a plain colour, or the light look breaks. `:root.uxlight` holds the light values, `UXF` in `ux.js` the frames of both. `cfg.uxtheme` is `dark` (default), `light` or `auto`.
-- **Fonts:** Jersey 15 (names, numbers) and DM Sans, inside `uxfont.css`; licences in `game/OFL.txt`. Pixelify Sans is gone: its 5 reads as S. Text drawn on the canvas uses "Jersey 15".
+- **Fonts:** Jersey 15 (names, numbers), Nunito Sans (text) and Jacquard 24 (a boss is named once when the fight begins, nothing else), inside `uxfont.css`; licences in `game/OFL.txt`. Pixelify Sans is gone: its 5 reads as S. Text drawn on the canvas uses "Jersey 15".
 - **Action buttons** are arcs on two rings (`UXARC`): inner Roll and Parry, the changing button, Swap; outer the four skills. Ids and gestures as before. Nothing may touch: `tests/smoke.py` measures the true shapes.
 - **Pages:** `UXTAB` lists the tabs. `#bMenu` opens the last page; it no longer folds anything. In tests use `page('bHero')` and `#uxShut`.
 - **A new part on the Hero page:** make it with `bgFold('hero yourkey', ...)`, then add the key to `UXHK` in `ux.js` to choose its tab. Without that it lands in About.

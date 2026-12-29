@@ -135,7 +135,7 @@ const cbHold=(o,dt,v)=>{const c=cbNow;if(!c||c.walk||o!==c.a&&o!==c.b)return fal
 
 /* ---------- the bubble ---------- */
 const cbWrap=(t,w)=>{const l=[];let q='';for(const s of t.split(' ')){const n=q?q+' '+s:s;if(q&&ctx.measureText(n).width>w){l.push(q);q=s}else q=n}l.push(q);return l};
-const cbDraw=()=>{const c=cbNow;if(!c||c.wait||cbQuiet())return;const o=c.who,u=ctx.canvas.width/innerWidth,fs=round(13*u);ctx.font=`600 ${fs}px "DM Sans",system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+const cbDraw=()=>{const c=cbNow;if(!c||c.wait||cbQuiet())return;const o=c.who,u=ctx.canvas.width/innerWidth,fs=round(13*u);ctx.font=`600 ${fs}px "Nunito Sans",system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';
   const L=cbWrap(c.lines[c.i],168*u),w=max(...L.map(t=>ctx.measureText(t).width))+18*u,h=L.length*17*u+11*u,p=round(2*u),W=ctx.canvas.width,sx=X(o.x),top=Y(o.y-13*peSize(o)[1]-(o.look.s.hat||/cat|fox|wolf|rabbit|horned/.test(o.race)?5:2)),x=round(clamp(sx-w/2,8*u,W-w-8*u)),y=round(max(8*u,top-h-7*u));
   /* corners stepped like the rest of the drawing */
   const box=(d,q)=>{ctx.fillStyle=q;ctx.fillRect(x+p-d,y-d,w-2*p+2*d,h+2*d);ctx.fillRect(x-d,y+p-d,w+2*d,h-2*p+2*d)};box(p,'#231c3a');box(0,'#fffaf0');
