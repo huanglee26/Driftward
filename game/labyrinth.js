@@ -84,7 +84,7 @@ const lbStep=dt=>{if(!dn?.lab||!dn.haz)return;const f=lbBoss();if(!dn.lit&&lbNo(
  /* near the end it stops holding back */
  if(n>6&&q<.3&&!f.lbR){f.lbR=1;f.rage*=1.2;f.up={...f.up,spd:1e9};fx.push({k:'ringfx',x:f.x,y:f.y,t:0,l:.7,c:'#ff8a7a'})}};
 /* the reward grows with the floor. The first victory over each boss always gives a legend of its land */
-const lbFell=f=>{const L=LB[dn.lab],q=lbOf(dn.lab),n=dn.fl/10,deep=min(3,floor(n/3)),reg=dn.lab,{x,y}=dn.goal;dn.won=1;G.cleared=(G.cleared||0)+1;gain(xpPart(.8),round((120+LV*24)*(1+n*.15)));hdDrop(f.x,f.y,dn.law||'riddle',deep,true);hdSummon(x+4,y+40,dn.chests,dn.law||'riddle',{dn:2,deep,...(n>2?{sure:'relic'}:{})});
+const lbFell=f=>{const L=LB[dn.lab],q=lbOf(dn.lab),n=dn.fl/10,deep=min(3,floor(n/3)),reg=dn.lab,{x,y}=dn.goal;dn.won=1;G.cleared=(G.cleared||0)+1;gain(xpPart(.8),round((120+LV*24)*(1+n*.15)));if(f.slain)hdDrop(f.x,f.y,dn.law||'riddle',deep,true);hdSummon(x+4,y+40,dn.chests,dn.law||'riddle',{dn:2,deep,...(n>2?{sure:'relic'}:{})});
  dn.props.push(dn.fl<LBTOP?{k:'town',x:round(x),y:round(y+8),s:dnS('down'),r:0,flat:1}:{k:'town',x:round(x),y:round(y+4),s:dnS('up'),r:0,lamp:1});chunks.clear();work.clear();fx.push({k:'column',x,y,t:0,l:1.2,c:['#ffffff','#ffd25e']});
  let t='';if(n>q.b){q.b=n;if(n<10){const l=[...Object.values(WEAP),...Object.values(GEAR)].filter(w=>w.set==='lg'&&w.reg===reg),w=l[floor(random()*l.length)];t=w.slot?grTake(grRoll(w.id,3,random,3+floor(n/4))):takeWeapon(ltRoll(w.id,3,random,3+floor(n/4)))}}
  if(dn.fl===LBTOP){lbPrize();return}save();if(t)say(t,5200)};

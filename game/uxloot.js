@@ -8,20 +8,20 @@
 const ULC=[['#efe8da','#a79f94'],['#8ae88a','#3f9a52'],['#7cc4ff','#2f74c8'],['#d0a0ff','#8446d0'],['#ffc65a','#d07a18'],['#ff8a72','#d8362c']],ULG=['','#8ff09a','#7cc8ff','#ffb347'];
 const ULAIR=.55,ULREST=1.1,ULNEAR=24,ULFAR=400,ULKEEP=60,ULPULL=.4;
 let ulList=[];
-const ulGet=id=>ltGet(id)||grGet(id),ulTake=id=>ltGet(id)?takeWeapon(id):grTake(id);
+const ulGet=id=>wkGet(id)||ltGet(id)||grGet(id),ulTake=id=>wkGet(id)?wkTake(id):ltGet(id)?takeWeapon(id):grTake(id);
 const ulRoll=(rare,ruin)=>random()<.5?ruin?wsRuin():findWeapon(rare):grFind(rare,ruin);
 const ulDrops=()=>Array.isArray(G.drops)?G.drops:G.drops=[];
 /* puts one piece on the ground beside the monster, on the side away from the hero if it can, so that it is seen */
 const ulDrop=(s,id)=>{const w=ulGet(id);if(!w)return;const a0=atan2(s.y-hero.y,s.x-hero.x)+(random()-.5)*1.6;let x=s.x,y=s.y;
   find:for(const r of[24,16,9])for(const d of[0,.7,-.7,1.5,-1.5,2.4,-2.4,3.1]){const u=s.x+cos(a0+d)*r,v=s.y+sin(a0+d)*r*.8;if(!blocked(u,v,4,1)&&!ulList.some(o=>hypot(o.x-u,o.y-v)<14)){x=u;y=v;break find}}
   ulDrops().push(id);const p=w.parts||[];ulList.push({id,w,fx:s.x,fy:s.y-6,x,y,t:0,rar:clamp(w.rar||0,0,5),p,seed:random()*9,far:0,go:0});save();return ulList[ulList.length-1]};
-const ulGive=o=>{const l=ulDrops(),i=l.indexOf(o.id);if(i>=0)l.splice(i,1);const c=ULC[o.rar];say(ulTake(o.id),4200);fx.push({k:'ringfx',x:hero.x,y:hero.y,t:0,l:.35,c:c[0]});save()};
+const ulGive=o=>{const l=ulDrops(),i=l.indexOf(o.id);if(i>=0)l.splice(i,1);const c=ULC[o.rar];const t=ulTake(o.id);fx.push({k:'ringfx',x:hero.x,y:hero.y,t:0,l:.35,c:c[0]});return t};
 const ulStep=dt=>{if(!ulList.length)return;const done=[];for(const o of ulList){const was=o.t;o.t+=dt;if(was<ULAIR&&o.t>=ULAIR){puff(o.x,o.y,6+o.rar*4,ULC[o.rar][0],36+o.rar*6,40);if(o.rar>=3)fx.push({k:'ringfx',x:o.x,y:o.y,t:0,l:.45,c:ULC[o.rar][0]});if(o.rar>=4&&!cfg.calm)cam.shake=max(cam.shake,1.6)}
     if(!o.go){const d=hypot(o.x-hero.x,o.y-hero.y);if(d>ULFAR||hero.fly||o.t>ULKEEP&&!foes.some(f=>f.mad&&!f.gone&&f.hp>0)){done.push(o);continue}if(o.t>=ULREST&&d<ULNEAR&&G.hp>0)o.go=1e-6}
     if(o.go){o.go+=dt;if(o.go>=ULPULL)done.push(o)}}
-  if(done.length){ulList=ulList.filter(o=>!done.includes(o));done.forEach(ulGive)}};
+  if(done.length){ulList=ulList.filter(o=>!done.includes(o));say(done.map(ulGive).join(' '),4200);save()}};
 /* ---------- drawing ---------- */
-const ulPics=new Map(),ulPic=o=>{let c=ulPics.get(o.id);if(!c){const s=ltGet(o.id)?wpIcon(o.id,32):grIcon(o.id,32),n=20,z=min(1,(n-2)/max(s.width,s.height)),w=max(1,round(s.width*z)),h=max(1,round(s.height*z)),[k,g]=cv(w+2,h+2);g.imageSmoothingEnabled=false;const[t,q]=cv(w+2,h+2);q.imageSmoothingEnabled=false;q.drawImage(s,1,1,w,h);q.globalCompositeOperation='source-in';q.fillStyle=ULC[o.rar][0];q.fillRect(0,0,w+2,h+2);for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(t,x,y);g.drawImage(s,1,1,w,h);if(ulPics.size>80)ulPics.clear();ulPics.set(o.id,c=k)}return c};
+const ulPics=new Map(),ulPic=o=>{let c=ulPics.get(o.id);if(!c){const s=o.w.wk?wkPic(o.w.wk):ltGet(o.id)?wpIcon(o.id,32):grIcon(o.id,32),n=o.w.wk?26:20,z=min(1,(n-2)/max(s.width,s.height)),w=max(1,round(s.width*z)),h=max(1,round(s.height*z)),[k,g]=cv(w+2,h+2);g.imageSmoothingEnabled=false;const[t,q]=cv(w+2,h+2);q.imageSmoothingEnabled=false;q.drawImage(s,1,1,w,h);q.globalCompositeOperation='source-in';q.fillStyle=ULC[o.rar][0];q.fillRect(0,0,w+2,h+2);for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(t,x,y);g.drawImage(s,1,1,w,h);if(ulPics.size>80)ulPics.clear();ulPics.set(o.id,c=k)}return c};
 const ulGlows={},ulGlow=r=>ulGlows[r]??=(()=>{const[c,g]=cv(48,28);for(let y=0;y<28;y++)for(let x=0;x<48;x++){const d=hypot((x-23.5)/24,(y-13.5)/14);if(d<1){const v=(1-d)**1.5,q=floor(v*6+((x+y)%2)*.5)/6;if(q>0){g.globalAlpha=q*.85;g.fillStyle=v>.6?'#ffffff':ULC[r][v>.25?0:1];g.fillRect(x,y,1,1)}}}return c})();
 /* its own light: the shape of the thing, three points wider, in the colour of its rarity */
 const ulHalos=new Map(),ulHalo=o=>{let c=ulHalos.get(o.id);if(!c){const s=ulPic(o),w=s.width+8,h=s.height+8,[t,q]=cv(w,h);q.drawImage(s,4,4);q.globalCompositeOperation='source-in';q.fillStyle=ULC[o.rar][1];q.fillRect(0,0,w,h);const[k,g]=cv(w,h);for(const[r,a]of[[3,.2],[2,.3],[1,.5]]){const[u,v]=cv(w,h);for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(hypot(x,y)<=r+.3)v.drawImage(t,x,y);g.globalAlpha=a;g.drawImage(u,0,0)}if(ulHalos.size>80)ulHalos.clear();ulHalos.set(o.id,c=k)}return c};

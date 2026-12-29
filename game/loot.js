@@ -76,11 +76,10 @@ const ltPips=w=>{const e=E('span','ltp');for(let i=0;i<LTMAX;i++){const p=(w.par
 const ltName=p=>LTPART[p.k][1]+' '+LTG[p.n],ltDoes=p=>LTPART[p.k][4](LTQ[p.n]);
 const ltList=w=>(w.parts||[]).map(ltName).join(', ');
 
-/* ---------- at a smithy: fit an attachment into an empty place, or change one ---------- */
-const ltCost=(w,at)=>{const p=(w.parts||[]).find(p=>p.at===at),n=(w.parts||[]).length;return round((p?50:80)*(1+LV*.12)*(1+n*.35)/5)*5};
-const ltFit=(id,at)=>{const w=ltGet(id),c=w&&ltCost(w,at),i=G.weapons.indexOf(id);if(!w||i<0)return;if(G.lum<c){say('You need '+c+' Lumens.');return}
+/* ---------- a Wakestone (wake.js) unseals an empty place, or rerolls what is in it ---------- */
+const ltFit=(id,at)=>{const w=ltGet(id),i=G.weapons.indexOf(id);if(!w||i<0)return;if(!wkHas(at+1)){say('You need a Wakestone '+(at+1)+'.');return}
   const old=(w.parts||[]).find(p=>p.at===at),rest=(w.parts||[]).filter(p=>p.at!==at);let key='',p;for(let t=0;t<30&&(!key||G.weapons.includes(key));t++){p=ltPart(w,at,1,random,old?.k);key=ltId(w.base,w.maker,rest.concat(p))}
-  if(G.weapons.includes(key))return;G.lum-=c;G.weapons[i]=key;if(G.main===id)G.main=key;if(G.side===id)G.side=key;showWeapon();save();say('Fitted '+ltName(p)+': '+ltDoes(p)+'.',4200);return key};
+  if(G.weapons.includes(key))return;wkAdd(at+1,-1);G.weapons[i]=key;if(G.main===id)G.main=key;if(G.side===id)G.side=key;showWeapon();save();say((old?'Rerolled: ':'Unsealed: ')+ltName(p)+'. '+ltDoes(p)+'.',4200);return key};
 const ltWorth=w=>max(30,round((w.worth||w.price||w.atk*30)*.3));
 const ltSell=id=>{if(G.weapons.length<2||id===G.main)return;const w=ltGet(id);G.weapons=G.weapons.filter(k=>k!==id);if(G.side===id)G.side='';G.lum+=ltWorth(w);showWeapon();save();say('Sold '+w.name+' for '+ltWorth(w)+' Lumens.')};
 /* the weapon list. One weapon is open at a time and shows its five places. */
@@ -88,6 +87,6 @@ let ltOpen='';
 const ltCard=(w,smith,again)=>{const d=E('div','ltc'),r=E('div','up'),l=E('button','ltn'),op=ltOpen===w.id;l.append(wpIcon(w.id,32),E('b','',w.name),E('small','',WT[w.type].n+', ATK '+w.atk+(w.mag?', MAG '+w.mag:'')),ltPips(w),bgDiff(w));if(bgNew.has(w.id))l.querySelector('small').append(E('span','newt',' New'));l.setAttribute('aria-expanded',op);l.onclick=()=>{ltOpen=op?'-':w.id;again()};
   r.append(l,bgPick?bgBox(w,again):bgEquip(w,again));d.append(r);if(!bgPick&&bgHand===w.id)d.append(bgAsk(w,again));if(!op)return d;
   d.append(E('p','ltt',RARITY[w.rar]+'. '+wText(w)+'. '+wpText(w)+'.'));if(armMul(w.type)<1)d.append(E('p','ltt weaker',round(armMul(w.type)*100)+'% strength for your class'));if(w.maker)d.append(E('p','ltt',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));d.append(...wsCard(w));
-  const[pw,pb]=bgFold('parts','Attachments, '+(w.parts||[]).length+' of 5');d.append(pw);LTSLOT[ltGroup(w)].forEach((n,at)=>{const p=(w.parts||[]).find(p=>p.at===at),s=E('div','lts'),t=E('div');t.append(E('b','',n+': '+(p?ltName(p):'empty')));if(p)t.append(E('small','',ltDoes(p)));s.append(t);if(smith){const c=ltCost(w,at),u=E('button',G.lum>=c?'go':'',(p?'Change ':'Fit ')+c);u.setAttribute('aria-label',(p?'Change ':'Fit ')+n+' for '+c+' Lumens');u.disabled=G.lum<c;u.onclick=()=>{const k=ltFit(w.id,at);if(k)ltOpen=k;again()};s.append(u)}pb.append(s)});
+  const[pw,pb]=bgFold('parts','Attachments, '+(w.parts||[]).length+' of 5');d.append(pw);LTSLOT[ltGroup(w)].forEach((n,at)=>{const p=(w.parts||[]).find(p=>p.at===at);pb.append(wkRow(w,at,n,p,p&&ltName(p),p&&ltDoes(p),()=>{const k=ltFit(w.id,at);if(k)ltOpen=k;setTimeout(again);return k}))});
   if(bgWorn(w)&&G.main&&G.side){const u=E('button','lte','Swap hands');u.onclick=()=>{bgHold(G.side,'main');again()};d.append(u)}
   if(w.id!==G.main&&G.weapons.length>1){const u=E('button','lte','Sell for '+ltWorth(w)+' Lumens');u.onclick=()=>{ltSell(w.id);again()};d.append(u)}return d};
