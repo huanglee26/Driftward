@@ -131,12 +131,12 @@ const waterNear=(x,y)=>shoreAt(x,y)<240||riverAt(x,y)<110;
 /* the name of the part of a large city around a spot, for the screen */
 const districtAt=(t,x,y)=>{if(mdPlanned(t))return mdPlan(t).name;if(!isBig(t))return'';const u=x-t.x,v=y-t.y,p=cityPlan(t),r=hypot(u,v*1.12);return QUARTERS[r<p.R1?'old':r>p.R2+26?'farm':waterNear(x,y)?'harbour':quarterOf(p,u,v)]};
 const quarterOf=(p,u,v)=>p.ty[floor(mod((atan2(v*1.12,u)-p.rot)/TAU,1)*6)];
-const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A=CITYART,h=(k,a,b)=>H(t.i*131+a,b,k),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
+const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A={...CITYART,stall:cuStalls(reg)},LAMP=cuLamp(reg),h=(k,a,b)=>H(t.i*131+a,b,k),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w=14)=>height(x,y)>cfg.sea+.02&&height(x-w,y)>cfg.sea+.01&&height(x+w,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-12,y-8)&&!solidGround(x+12,y-8),partAt=(x,y)=>bigPart(t,.5,x,y);
   const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,min(14,s.width/2)))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i,s)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=flTree(biomeAt(x,y),x,y);out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   // only where the whole footprint is a yard
   const build=(s,u,v,o={})=>{const x=t.x+u,y=t.y+v,w=s.width/2-1;if(!inside(round(x),round(y)))return false;for(const[a,b]of[[-w,-1],[w,-1],[-w,-11],[w,-11]]){const z=partAt(x+a,y+b);if(z!==4&&z!==6&&z!==8)return false}const n=out.length;add(s,u,v,w,{dep:11,win:1,...o});return out.length>n};
-  if(t.x+90>x0&&t.x-90<x1&&t.y+90>y0&&t.y-100<y1){add(dpClock,0,0,8);add(greatHall(reg,snow),0,-t.core*.78,34,{dep:15,win:1});for(const s of[-1,1]){add(LAMP,s*(t.core-10),10,3,{dep:3,lamp:1});add(A.banner[t.i%4],s*44,-t.core*.62,3,{dep:3});}
+  if(t.x+90>x0&&t.x-90<x1&&t.y+90>y0&&t.y-100<y1){add(cuHeart(t),0,8,cuHeartR(t),{dep:reg==='WE'?6:18});add(greatHall(reg,snow),0,-t.core*.78,34,{dep:15,win:1});for(const s of[-1,1]){add(LAMP,s*(t.core-10),10,3,{dep:3,lamp:1});add(A.banner[t.i%4],s*44,-t.core*.62,3,{dep:3});}
     for(let i=0;i<12;i++){const a=i/12*TAU+.26,u=cos(a)*(t.core-14),v=sin(a)*(t.core-14)/1.2;if(abs(u)<24||abs(v)<24||v<-t.core*.5)continue;add(A.stall[floor(h(1230,i,0)*5)],u,v+8,11,{dep:7})}}
   // the wall and its gates
   dpWall(t,x0,y0,x1,y1,out);

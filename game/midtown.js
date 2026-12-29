@@ -110,9 +110,9 @@ const mdProps=(t,x0,y0,x1,y1,out)=>{const p=mdPlan(t);if(p.hm)return hmProps(t,p
   if(p.statue&&!t.cap)add(A.statue,0,4,9,{dep:9});else if(p.kind==='green'||p.kind==='quay'||t.cap)add(t.cap?TOWER:WELL,0,0,t.cap?8:7);else add(t.i&1?A.fountain:WELL,0,p.kind==='high'?-6:0,t.i&1?19:7,{dep:t.i&1?14:6});
   if(hall)add(mdHall(reg,snow),hall[0],hall[1],28,{dep:15,win:1});
   // stalls around the market
-  for(let i=0;i<9;i++){const a=i/9*TAU+.35,ex=p.kind==='high'?1.35:.72,q=cos(a)*c*ex,w=sin(a)*c*(p.kind==='high'?.62:.72),u=cos(p.a)*q-sin(p.a)*w,v=sin(p.a)*q+cos(p.a)*w;if(p.kind==='green'||hypot(u,v)<30||h(1,i)>.9||part(u,v)!==1||part(u-11,v)!==1||part(u+11,v)!==1)continue;if(p.seg.some(s=>s[5]===2&&segD(u,v-3,s[0],s[1],s[2],s[3])<21*21))continue;add(A.stall[floor(h(2,i)*5)],u,v+5,11,{dep:7})}
+  for(let i=0;i<9;i++){const a=i/9*TAU+.35,ex=p.kind==='high'?1.35:.72,q=cos(a)*c*ex,w=sin(a)*c*(p.kind==='high'?.62:.72),u=cos(p.a)*q-sin(p.a)*w,v=sin(p.a)*q+cos(p.a)*w;if(p.kind==='green'||hypot(u,v)<30||h(1,i)>.9||part(u,v)!==1||part(u-11,v)!==1||part(u+11,v)!==1)continue;if(p.seg.some(s=>s[5]===2&&segD(u,v-3,s[0],s[1],s[2],s[3])<21*21))continue;add(cuStalls(loreRegion(t))[floor(h(2,i)*5)],u,v+5,11,{dep:7})}
   for(const[k,u,v,r]of p.spots){const s=MDART[k]||A[k];if(part(u,v)!==2&&part(u,v)!==3)add(s,u,v+s.height/3,r,{dep:k==='pond'?18:k==='bench'?4:7})}
-  for(const[u,v]of p.lamps){const z=part(u,v);if(z===4||z===1)add(LAMP,u,v,3,{dep:3,lamp:1})}
+  for(const[u,v]of p.lamps){const z=part(u,v);if(z===4||z===1)add(cuLamp(loreRegion(t)),u,v,3,{dep:3,lamp:1})}
   for(const[u,v]of p.trees)if(part(u,v)===4)tree(u,v,0);
   // boats lie in the water beside the piers
   p.boats.forEach(([u,v],i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&[[0,0],[-13,0],[13,0],[0,-6]].every(([a,b])=>height(x+a,y+b)<cfg.sea-.008))out.push({k:'town',x,y,s:MDART.boat[floor(h(3,i)*3)],r:12,dep:7})});

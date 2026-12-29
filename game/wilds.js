@@ -126,17 +126,18 @@ const wlLay=s=>{const out=[],h=k=>H(s.m+7,s.j,1700+k),b=s.b,put=(n,v,x,y,r,o={})
   if(K==='obelisks'){for(const[x,y]of[[-60,-10],[-22,-26],[24,-22],[64,-4]])put('obelisk',0,x,y,6);put('fallen',0,-6,24,14);put('fallen',1,22,28,14);put('table',0,-52,36,21,{dep:8})}
   if(K==='paint'){put('cave',1,0,-20,0);ring(6,50,(x,y,i)=>put(i%2?'stone':'fallen',i%4,x,y+14,i%2?6:13),.2);put('fire',0,0,24,7,{dep:4,lamp:1,fire:1})}
   if(K==='hook'){put('blade',0,0,-10,6);ring(6,44,(x,y,i)=>put(i%2?'cairn':'stone',i%4,x,y,i%2?9:6),.3);put('wreck',0,70,40,36,{dep:12})}
-  wlDress(s,out);return out};
+  if(s.cu)cuLay(s,put,ring,h,out);
+  if(!cuBare(s))wlDress(s,out);return out};
 /* grass, stones and shrubs against the foot of what stands there */
 const wlDress=(s,out)=>{const n=out.length,b=s.b;for(let i=0;i<n;i++){const p=out[i];if(!p.s||p.s.width<13)continue;const w=p.s.width/2,m=2+floor(w/6);for(let k=0;k<m;k++){const a=H(round(p.x)+k*7,round(p.y),1801),q=H(round(p.x)+k*7,round(p.y),1802),x=round(p.x+(a*2-1)*(w+2)),mid=p.door&&abs(x-p.x)<15||s.kind==='camp'&&p.y<s.y+30&&q>.5;if(mid)continue;const y=round(p.y+1+q*3);if(q<.62)out.push({k:'tuft',x,y,b,ph:a*20,bend:0});else if(q<.8&&w>18)out.push({k:'bush',x,y:y+1,s:flBush(b,x,y),ph:a*9});else if(q<.93)out.push({k:'rock',x,y:y+1,s:MTB[b][2],r:0})}}};
 const wlProps=s=>s.pr??=wlLay(s);
 /* the ground: worn earth that thins out unevenly, so that grass comes through at its edge */
-const wlGround=(s,x,y,r)=>{const dx=x-s.x,dy=(y-s.y)*1.28,d=hypot(dx,dy),n=noise(x/23,y/19,1811)*20+noise(x/8,y/7,1812)*8,B=RXBK[s.b],K=s.kind,e=(c)=>c[noise(x/12,y/9,1813)+r*.3>.2?2:1];
+const wlGround=(s,x,y,r)=>{const dx=x-s.x,dy=(y-s.y)*1.28,d=hypot(dx,dy),n=noise(x/23,y/19,1811)*20+noise(x/8,y/7,1812)*8,B=RXBK[s.b],K=s.kind,e=(c)=>c[noise(x/12,y/9,1813)+r*.3>.2?2:1];if(s.cu){const c=cuGround(s,x,y,r);if(c)return c}
   if(K==='camp'){if(d<13&&r<.8)return[70,58,58];return d+n<70?e(B):null}
   if(K==='spring'){const q=d+n*.35;if(q<24)return q<9?[70,176,190]:q<18?[98,202,206]:[158,226,220];return q<37?wlP(WLS[s.b],.45+noise(x/7,y/6,1814)*.5+r*.15):null}
   if(K==='blight')return null;const R=K==='famous'?s.l==='giza'||s.l==='army'?150:112:K==='stones'||K==='field'?58:K==='cairn'?17:K==='elder'?34:40;
   if(d+n*1.5>R)return null;const patch=noise(x/30,y/24,1815)+noise(x/9,y/8,1816)*.4+(1-d/R)*.75;if(patch<.22)return null;
-  if(/crypt|gate|statue|famous/.test(K)&&!/bones|elder|mounds|moai|barrows|cairns|hook|paint/.test(s.l||'')&&patch>.5){const sx=x+(floor(y/9)&1)*6,j=!mod(floor(y),9)||!mod(floor(sx),12);return j?wlP(WLS[s.b],.28):wlP(WLS[s.b],.62+(H(floor(sx/12),floor(y/9),1817)-.5)*.24+noise(x/9,y/7,1818)*.16)}
+  if(/crypt|gate|statue|famous/.test(K)&&!/bones|elder|mounds|moai|barrows|cairns|hook|paint|choc|shilin|dragon|baobab|causeway|chimney|rootbridge/.test(s.l||'')&&patch>.5){const sx=x+(floor(y/9)&1)*6,j=!mod(floor(y),9)||!mod(floor(sx),12);return j?wlP(WLS[s.b],.28):wlP(WLS[s.b],.62+(H(floor(sx/12),floor(y/9),1817)-.5)*.24+noise(x/9,y/7,1818)*.16)}
   return e(B)};
 const wlClear=(s,x,y)=>{const d0=hypot(x-s.x,(y-s.y)*1.2);if(d0>s.R+20)return false;if(s.name&&d0<104)return true;if(wlGround(s,x,y,.5))return true;for(const p of wlProps(s)){if(!p.s||!p.wlp)continue;const w=p.s.width/2;if(abs(x-p.x)<w+6&&y>p.y-(p.dep||5)-8&&y<p.y+(w>12?20:7))return true}return false};
 
@@ -150,7 +151,7 @@ const wlPosts=s=>{if(s.po)return s.po;const l=[],h=k=>H(s.m,s.j,1900+k);if(s.kin
 const wlPopulate=far=>{for(const s of sitesNear(hero.x,hero.y,far+120)){if(!s.wl)continue;const l=wlPosts(s);if(!l.length||wlOut(s.key))continue;l.forEach((p,i)=>{const k=s.key+':'+i;if(wlGone[k]>Date.now()||foes.some(f=>f.post===k))return;if(hypot(p.x-cam.x,p.y-cam.y)>far*.92||foes.length>16)return;const m=MONS[p.id];if(!m)return;for(let a=0;a<24&&blocked(p.x,p.y,6,0);a++){p.x=s.x+cos(a*1.9)*(18+a*2.4);p.y=s.y+16+sin(a*1.9)*(12+a*1.6)}if(blocked(p.x,p.y,6,0))return;const f=addFoe(m,p.x,p.y,min(levelFor(m,'open',p.y),LV+8)+(p.lead?2:0),{});f.post=k;f.site=s.key;if(p.lead){f.hp=f.mhp=round(f.mhp*2);f.lead=1}})}};
 const wlFell=f=>{if(!f.post)return;wlGone[f.post]=Date.now()+18e5;if(f.lead){gain(0,round(30+LV*5));if(random()<.35)say(grLoot(false),4200)}const s=f.site;if(!s||s[0]!=='w')return;const[m,j]=s.slice(1).split(',').map(Number),q=wlAt(m,j);if(q&&wlPosts(q).every((p,i)=>wlGone[s+':'+i]>Date.now())){G.sites['c'+s]=Date.now()+864e5;save()}};
 /* where a chest stands, or null */
-const wlChestAt=s=>s.kind==='camp'?[-16,-22]:s.kind==='watch'?[0,14]:s.kind==='bones'?[20,4]:s.kind==='wreck'?[-34,18]:s.kind==='stones'&&s.v%3===0?[0,20]:s.kind==='field'&&s.v%2?[-18,16]:s.kind==='gate'?[0,-18]:s.kind==='famous'?[0,82]:null;
+const wlChestAt=s=>s.kind==='camp'?[-16,-22]:s.kind==='watch'?[0,14]:s.kind==='bones'?[20,4]:s.kind==='wreck'?[-34,18]:s.kind==='stones'&&s.v%3===0?[0,20]:s.kind==='field'&&s.v%2?[-18,16]:s.kind==='gate'?[0,-18]:s.kind==='famous'?s.l==='rootbridge'?null:[0,82]:null;
 const wlChests=()=>{for(const s of sitesNear(hero.x,hero.y,520)){if(!s.wl)continue;const c=wlChestAt(s);if(!c)continue;const key='s:'+s.key;if(chests.some(q=>q.key===key))continue;s.ch??={x:s.x+c[0],y:s.y+c[1],key};if(s.ch.open||chestFull(key))chests.push(s.ch)}};
 const WLSAY=['A name is cut here, worn smooth by many hands.','Someone left bread. It is still warm.','Two armies met here. Nobody remembers who won.','The stones lean south, all of them.','A small drawing of a wolf. The paint is older than the road.','Here a promise was made, and kept.','The moss has grown over a date. The year is before the count.','Travellers add one stone each. You add yours.'];
 /* true when the place was one of these */
