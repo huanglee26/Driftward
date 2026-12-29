@@ -121,7 +121,7 @@ const skillStep=dt=>{const h=hero;hailStep(dt);phStep(dt);h.mightT=max(0,(h.migh
     if(z.t>=z.next){z.next+=s.rate||.5;area(z.x,z.y,z.r,s,s.pow,{kb:8,brk:z.n%3?0:1});z.n++}
     const n=dt*z.r*1.6;for(let i=0;i<n||random()<n-i;i++){const a=random()*TAU,r=sqrt(random())*z.r;fx.length<160&&fx.push({k:'fall',x:z.x+cos(a)*r,y:z.y+sin(a)*r/1.35,t:0,l:.26,c:z.c,el:s.el})}return z.t<z.l});
   if(lockT&&(lockT.hp<=0||lockT.gone||hypot(lockT.x-h.x,lockT.y-h.y)>250))lockT=null;
-  if(atkHeld&&!h.act&&!h.fly)act('strike')};
+  if(atkHeld&&!h.act&&!h.fly){if(h.draw?.gun)wpGunShot(h.draw);act('strike')}};
 
 /* ---------- monsters use skills too ----------
    Each one has its own from Wake Me There. It calls out the name, marks where it will land, then lets go. */
@@ -198,9 +198,9 @@ for(let i=0;i<4;i++){const b=$('s'+i);let g=null;
   const end=(e,cancel)=>{if(!g||e.pointerId!==g.id)return;clearTimeout(g.timer);const q=g,A=aiming;g=null;aiming=null;$('no').hidden=true;$('no').classList.remove('on');b.classList.remove('down','held');if(q.bub){const p=closeBubbles();if(p&&!cancel)switchSkill(i,p.j);return}if(cancel||q.dead)return;const id=G.skills[i][0];if(!id){if(i<3)open('skillSheet');return}if(q.aim){if(A&&!A.x)useSkill(id,A)}else useSkill(id)};
   b.addEventListener('pointerup',e=>end(e,false));b.addEventListener('pointercancel',e=>end(e,true));b.addEventListener('click',e=>{if(e.detail===0&&G.skills[i][0])useSkill(G.skills[i][0])})}
 const foeIcon=(m,px)=>{const[x,y,w,h]=m.box,c=E('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(AT,x,y,w,h,0,0,w,h);const q=px/max(w,h);c.style.width=w*q+'px';c.style.height=h*q+'px';return c};
-{const b=$('strike');let g=null;b.addEventListener('pointerdown',e=>{e.preventDefault();if(g||hero.fly)return;try{b.setPointerCapture(e.pointerId)}catch{}g={id:e.pointerId,x:e.clientX,y:e.clientY};b.classList.add('down');g.bow=curW().type==='bow';wpDown();if(g.bow)return;
+{const b=$('strike');let g=null;b.addEventListener('pointerdown',e=>{e.preventDefault();if(g||hero.fly)return;try{b.setPointerCapture(e.pointerId)}catch{}g={id:e.pointerId,x:e.clientX,y:e.clientY};b.classList.add('down');g.bow=/bow|gun/.test(curW().type);wpDown();if(g.bow)return;
     g.timer=setTimeout(()=>{if(!g)return;atkRing=true;const l=[];if(ltGet(G.side))l.push({icon:wpIcon(G.side),name:ltGet(G.side).name,ang:2.62,weapon:true});const f=foes.filter(f=>f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<190).sort((p,q)=>hypot(p.x-hero.x,p.y-hero.y)-hypot(q.x-hero.x,q.y-hero.y)).slice(0,3);if(f.length>1||f.length&&f[0]!==lockT)f.forEach((o,k)=>l.push({icon:foeIcon(o.m,46),name:o.m.name,ang:2.16-k*.36,foe:o}));if(l.length){g.bub=true;openBubbles(b,l,innerWidth>innerHeight?186:196,2,.4);$('bub').className='quiet'}},320)});
-  b.addEventListener('pointermove',e=>{if(g&&g.bow&&e.pointerId===g.id&&hero.draw){const x=e.clientX-g.x,y=e.clientY-g.y,m=hypot(x,y);hero.draw.aim=m>16?{dx:x/m,dy:y/m}:null;return}if(g&&e.pointerId===g.id&&g.bub)pickBubble(e.clientX-g.x,e.clientY-g.y,46)});
+  b.addEventListener('pointermove',e=>{if(g&&g.bow&&e.pointerId===g.id&&hero.draw){const x=e.clientX-g.x,y=e.clientY-g.y,m=hypot(x,y);hero.draw.aim=m>16?{dx:x/m,dy:y/m,mag:min(1,m/70)}:null;return}if(g&&e.pointerId===g.id&&g.bub)pickBubble(e.clientX-g.x,e.clientY-g.y,46)});
   const end=(e,cancel)=>{if(!g||e.pointerId!==g.id)return;clearTimeout(g.timer);const q=g;g=null;wpUp(cancel);atkRing=false;b.classList.remove('down','held');if(q.bub){const p=closeBubbles();if(p&&!cancel){if(p.weapon)swapWeapon();else{lockT=p.foe;lockT.mad=true}}}};
   b.addEventListener('pointerup',e=>end(e,false));b.addEventListener('pointercancel',e=>end(e,true));b.addEventListener('click',e=>{if(e.detail===0)act('strike')})}
 $('swap').onclick=()=>{if(!hero.fly)swapWeapon()};

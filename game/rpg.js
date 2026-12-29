@@ -234,7 +234,7 @@ const talk=o=>{$('talkMoreBox').textContent='';if(o.vil&&!o.f?.name){peTalk(o);r
 /* ---------- panels ---------- */
 const SHEETS=['netSheet','mapSheet','cardSheet','heroSheet','setSheet','talkSheet','skillSheet'];
 const closeSheets=()=>{document.body.style.removeProperty('--say');for(const s of SHEETS)$(s).hidden=true;$('acts').hidden=stick.hidden=false};
-const open=id=>{const was=!$(id).hidden;closeSheets();if(was)return;$(id).hidden=false;if(!$('toast').hidden)document.body.style.setProperty('--say',$('toast').offsetHeight+'px');$(id).scrollTop=0;$('acts').hidden=stick.hidden=true;closeBubbles();atkHeld=atkRing=false;letGo();if(id==='mapSheet'){mv=null;drawMap();showPick()}if(id==='cardSheet')cardList();if(id==='heroSheet')heroPanel();if(id==='skillSheet'){pickCls=subPick='';freshTree=true;skillPanel()}};
+const open=id=>{const was=!$(id).hidden;closeSheets();if(was)return;$(id).hidden=false;if(!$('toast').hidden)document.body.style.setProperty('--say',$('toast').offsetHeight+'px');$(id).scrollTop=0;$('acts').hidden=stick.hidden=true;closeBubbles();atkHeld=atkRing=false;hero.draw=null;letGo();if(id==='mapSheet'){mv=null;drawMap();showPick()}if(id==='cardSheet')cardList();if(id==='heroSheet')heroPanel();if(id==='skillSheet'){pickCls=subPick='';freshTree=true;skillPanel()}};
 $('bNet').onclick=$('goNet').onclick=()=>ntOpen();
 for(const[b,s]of[['bMap','mapSheet'],['bCards','cardSheet'],['bHero','heroSheet'],['bSet','setSheet'],['bSkills','skillSheet']])$(b).onclick=()=>open(s);
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=closeSheets;
