@@ -26,7 +26,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux. Styles: its own, then `ux.css` (last, so it wins) |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
@@ -81,6 +81,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/evo.js` | Evolved looks, drawn by the monster engine with spines, horns and new colours (names start with `ev`) |
 | `game/seal.js` | Sealing, card levels, ranks, feeding, evolution, the card page (names start with `sl`) |
 | `game/tamer.js` | Party limits, how party monsters fight with their skills, Soul Link, and the computer playing the Tamer (names start with `tm`) |
+| `game/ux.js`, `game/ux.css`, `game/uxfont.css` | How everything looks: frames, the pages with one row of tabs, the panel at the top left, the enemy plate, the arc buttons, dark and light, Hero tabs, fonts (names start with `ux`). Loaded last; it wraps and decorates, never changes a rule. Read `UI_HANDOVER.md` section 9 |
 | `game/combat.js` | Slashes, the stagger meter, monster attacks, shots, warnings, smithies, swapping |
 | `game/skills.js` | Skills, ailments, monster casting, the 16 slots, touch gestures, icons, the Skills panel |
 | `game/stats.js` | Base stats per class, stat points, mana and stamina, the Stats panel |
@@ -339,6 +340,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 7. **Who does what (29 Dec 2026):** the UI chat owns the look and layout (`UI_HANDOVER.md` section 8). The words chat owns dialogue and every text a player reads. The Vibecoding chat owns rules, numbers, world, monsters and playing together. New text needed by new rules is written plainly by whoever adds the rule, and the words chat may change it.
 
 ## 9. Log (newest first)
+- 29 Dec 2026, Claude (UI chat), asked by the owner: the new look of the whole interface, dark and light; arc buttons; tabs on the Hero page; a clearer Gear page; the Friends page and party frames in the same look (`ux.js`, `ux.css`, `uxfont.css`). The server sends `.css` now. Seen: the check "townsfolk are all different" fails by chance (`wall`), about once in 20 to 30 runs, on main without this change as well.
 - 29 Dec 2026, Claude (Vibecoding chat): in co-op, marked ground now stays where it was aimed for the other players too. Two tests that failed by chance (street talk, smithy price) are steady.
 - 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: every monster and item has a tale, and skills and weapon effects are written in plain words (`describe.js`). `data.js` and `skilldata.js` are generated, so new words go in `describe.js`. A new monster or plain item needs a line there, or `smoke.py` fails. The words "Buff", "Debuff" no longer stand in front of effects.
 - 29 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: a voice for each job, missions and 59 lessons in plain words, 30 old tales with the story behind them (`voices.js`).

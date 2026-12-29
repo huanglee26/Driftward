@@ -3,7 +3,7 @@
 To claim one, write your name and the date after it and push. When it is done, move it to Done.
 
 ## Improve what is there
-0. **[Reserved by the owner for the UI chat, 29 Dec 2026]** Revise the UI: start with `notes/UI_HANDOVER.md`
+0. **[UI chat, 29 Dec 2026]** The new look is in. Open: a real phone; the arena's screens (task 12)
 1. Try it on a real phone: smoothness (night is the heaviest to draw), stick, button reach, text size.
 2. Names overlap when people and monsters stand together.
 3. Weapon balance on a real phone: see the fight times in HANDOVER section 4.
@@ -29,6 +29,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Done
 - Player-facing text, part 3: tales for every monster and item, skills and effects in plain words (Claude, Vibecoding chat, texts, 29 Dec 2026)
+- New look of the interface, dark and light, arc buttons, Hero tabs, Gear and Friends pages (Claude, UI chat, 29 Dec 2026)
 - Player-facing text, part 2: a voice for each job, clear missions and lessons, old tales in two steps (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Player-facing text, part 1: a backstory for each class, replies shown, mistakes in talk, skill labels (Claude, Vibecoding chat, texts, 29 Dec 2026)
 - Parry, difficulty that follows, several heroes, co-op for 2 to 50 on a private server, parties, guilds (Claude, Vibecoding chat, 29 Dec 2026)

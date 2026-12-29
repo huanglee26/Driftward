@@ -20,7 +20,7 @@ const mmDraw=()=>{const S=MMV*2,half=MMV*MMC/2;if(hero.fly){/* from the sky: the
   /* the hero: an arrow that points where he looks */const a=mmTurn();mmg.save();mmg.translate(c,c);mmg.rotate(a);mmg.beginPath();mmg.moveTo(7,0);mmg.lineTo(-5,-5);mmg.lineTo(-2,0);mmg.lineTo(-5,5);mmg.closePath();mmg.fillStyle='#fff';mmg.strokeStyle='#231c3a';mmg.lineWidth=2;mmg.lineJoin='round';mmg.stroke();mmg.fill();mmg.restore()};
 let mmA0=Math.PI/2;const mmTurn=()=>{if(hypot(aim.x,aim.y)>.2)mmA0=Math.atan2(aim.y,aim.x);return mmA0};
 const mmTick=now=>{requestAnimationFrame(mmTick);if($('miniBox').classList.contains('shut')||!$('loading').hidden||SHEETS.some(s=>!$(s).hidden))return;if(mmJob&&mmJob.next().done)mmJob=null;if(now-mmAt<(hero.fly?250:100))return;mmAt=now;mmDraw()};
-const mmFold=()=>{const on=bgIsOpen('minimap',true),b=$('miniF');$('miniBox').classList.toggle('shut',!on);b.textContent=on?'Hide':'Minimap';b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Hide the minimap':'Show the minimap')};
+const mmFold=()=>{const on=bgIsOpen('minimap',true),b=$('miniF');$('miniBox').classList.toggle('shut',!on);b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Hide the minimap':'Show the minimap')};
 $('miniF').onclick=()=>{bgSetFold('minimap',$('miniBox').classList.contains('shut'));mmFold()};$('miniB').onclick=()=>open('mapSheet');mmFold();
 /* the panel at the top left grows when it names a target, and the minimap makes room */
 new ResizeObserver(()=>document.body.style.setProperty('--chip',$('chip').offsetHeight+'px')).observe($('chip'));

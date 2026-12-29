@@ -25,7 +25,7 @@ try:
         b=p.chromium.launch();errs=[]
         def player(name,cls,lv,w=360,h=740):
             c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1);c.route('**/fonts.g*',lambda r:r.abort());g=c.new_page();g.on('pageerror',lambda e:errs.append(name+': '+str(e)[:300]));g.on('console',lambda m:errs.append(name+': '+m.text[:300]) if m.type=='error' and 'fonts' not in m.text and 'Failed to load' not in m.text else None)
-            g.goto(f'http://127.0.0.1:{PORT}/#steady');g.wait_for_function("document.getElementById('loading').hidden",timeout=60000);g.evaluate("([c,l])=>{setClass(c);closeSheets();cfg.time='day';cfg.weather=false;cfg.chat=false;G.xp=need(l);LV=level();readTree();refill();$('bMenu').click()}",[cls,lv]);return g
+            g.goto(f'http://127.0.0.1:{PORT}/#steady');g.wait_for_function("document.getElementById('loading').hidden",timeout=60000);g.evaluate("([c,l])=>{setClass(c);closeSheets();cfg.time='day';cfg.weather=false;cfg.chat=false;G.xp=need(l);LV=level();readTree();refill()}",[cls,lv]);return g
         A=player('Ana','W',20);B=player('Ben','M',20)
         def join(g,n,key='moon'):g.evaluate(f"()=>{{ntJoin('127.0.0.1:{PORT}','{n}','{key}');clearInterval(window.T0);window.T0=setInterval(()=>ntSkew=null,30)}}") # by day, whatever the hour of the server
         join(A,'Ana','sun');ok('a wrong password stays outside',until(lambda:A.evaluate("NT&&NT.over&&/password/.test(NT.why)")))
@@ -40,6 +40,12 @@ try:
         # a party
         A.evaluate("()=>ntSend({k:'party',do:'invite',who:[...NT.peers.keys()][0]})");ok('an invitation waits for an answer',until(lambda:B.evaluate("!$('netHud').hidden&&/Ana: party/.test($('netHud').textContent)")));B.click('#netHud .go');ok('a party of two',until(lambda:A.evaluate("ntParty()") and B.evaluate("ntParty()")))
         ok('its health stands under the map',until(lambda:A.evaluate("/Ben/.test($('netHud').textContent)")))
+        bad0=[]
+        for w,h in((360,740),(360,640),(740,360),(892,412)):
+            A.set_viewport_size({'width':w,'height':h});A.evaluate("say('Found Steadfast Band! Riveted II. You put it on.')");time.sleep(.4)
+            bad0+=A.evaluate("()=>{const b=e=>e.getBoundingClientRect(),h=(p,q)=>p.left<q.right&&q.left<p.right&&p.top<q.bottom&&q.top<p.bottom,n=$('netHud'),o=[];for(const e of document.querySelectorAll('#toast,#chip,#miniB,#uxFoe,#bMenu,#fly,#stick,.arc,#strike'))if(b(e).width&&h(b(n),b(e)))o.push(innerWidth+'x'+innerHeight+' '+e.id);return o}")
+        A.set_viewport_size({'width':360,'height':740});ok('party frames cover nothing',not bad0,bad0)
+        ok('the server sends the styles',A.evaluate("getComputedStyle($('uxNav')).position")=='fixed')
         r=B.evaluate("()=>{G.team=[{k:'f',id:'brom'},{k:'c',id:'wolf'}];G.cards.wolf=1;G.mon.wolf={lv:20,xp:0,rank:0,ate:0,st:1,sp:[]};buildMates();const a=mates.map(m=>m.id).join();G.cls='TA';G.team=['wolf','boar','bat','slime'].map(id=>{G.cards[id]=1;G.mon[id]={lv:20,xp:0,rank:0,ate:0,st:1,sp:[]};return{k:'c',id}});buildMates();const t=mates.length;G.cls='M';G.team=[{k:'c',id:'wolf'}];buildMates();return[a,t,G.team.length]}");ok('one companion each, three for a Tamer, nobody sent home',r==['wolf',3,1],r)
         ok('companions are seen as well',until(lambda:A.evaluate("ntPeers()[0].mates.map(o=>o.id).join()")=='wolf'))
         # one monster for both
