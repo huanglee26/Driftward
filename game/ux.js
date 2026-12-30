@@ -95,6 +95,14 @@ new MutationObserver(uxWho).observe($('heroBox'),{childList:true,subtree:true});
  $('setSheet').querySelector('.fold').before(w);sliders('uxSl',{uxText:['Text size',.9,1.4,.05,1,'x'],uxHud:['Play screen opacity',.4,1,.05,1,'']},uxApply);ck('uxPlace','Show the name of a place on arrival');ck('uxCalm','Fold the bars away when all is calm');seg('uxtheme',()=>{uxTheme();save()});
  {const l=E('label','ck'),i=E('input');i.type='checkbox';i.id='uxMini';i.checked=!$('miniBox').classList.contains('shut');i.onchange=()=>$('miniF').click();l.append(i,'Show the minimap');b.append(l)}}
 $('calm').addEventListener('change',uxApply);uxApply();
+/* ---------- developer sliders (the owner, 30 Dec 2026: hidden from players) ----------
+   Sea level, mountains, walking feel and the like, with their Reset. Seven quick taps on the title of the Settings page show or hide them (cfg.uxDev).
+   A save whose sliders were moved before they were hidden keeps them in view, so that nobody is stuck with a changed world. */
+const uxDevSet=on=>{cfg.uxDev=on;$('uxDev').hidden=!on};
+{const[w,b]=bgFold('set dev','Developer sliders'),r=E('div','row'),q=E('button','','Hide these'),t=$('setSheet').querySelector('h2');w.id='uxDev';w.style.scrollMarginTop='70px';$('reset').textContent='Reset sliders';q.id='uxDevOff';q.onclick=()=>{uxDevSet(false);save()};r.append($('reset'),q);
+ b.append(E('p','','These change the world and how the hero moves. They are for testing.'),$('worldSl'),$('feelSl'),r);const l=[...$('setSheet').querySelectorAll('.fold')];l.at(-1).after(w);
+ let n=0,at=0;t.addEventListener('click',()=>{const z=performance.now();n=z-at<900?n+1:1;at=z;if(n<7)return;n=0;uxDevSet(!cfg.uxDev);save();if(cfg.uxDev)w.scrollIntoView()});
+ uxDevSet(typeof saved.uxDev==='boolean'?saved.uxDev:[FEEL,WORLD].some(g=>Object.keys(g).some(k=>abs(cfg[k]-g[k][4])>1e-6)))}
 /* ---------- names in the world step up when they would cover each other ---------- */
 let uxBox=[],uxBoxT=-1;const uxSpot=(t,x,y,s)=>{if(uxBoxT!==tick+time){uxBoxT=tick+time;uxBox=[]}const w=t.length*s*.2+2,h=s*.42;for(let i=0;i<5;i++){const q=uxBox.find(b=>abs(b[0]-x)<b[2]+w&&abs(b[1]-y)<h+1.2);if(!q)break;y=q[1]-h-1.4}uxBox.push([x,y,w]);if(/Lv \d+$/.test(t))uxBox.push([x,y+3.6,15]);return y};
 /* the reserve skills open outside the outer arc and, in portrait, above the stick */
