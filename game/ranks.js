@@ -24,7 +24,7 @@ const gfWalk=(o,dt)=>{if(o===mates[0])gfTurn(dt);const n=mates.reduce((a,q)=>a+!
   const idle=hero.still>2.5;if(idle){if(!(o.gfT>time)){o.gfT=time+2.5+random()*4;const a=random()*TAU,r=random()*11;o.gfx=cos(a)*r;o.gfy=sin(a)*r}}else o.gfx=o.gfy=0;
   let p=gfPos(o,o.gfk,min(7,n)),goal=p;const f=!o.m&&gfFoe(o);if(f){/* an adventurer takes a stand within shot, on his own side of the enemy */const x=p.x-f.x,y=p.y-f.y,l=hypot(x,y)||1;goal={x:f.x+x/l*66,y:f.y+y/l*58};const u=goal.x-hero.x,v=goal.y-hero.y,q=hypot(u,v);if(q>96){goal.x=hero.x+u/q*96;goal.y=hero.y+v/q*96}}
   if(blocked(goal.x,goal.y,5,o.mode||1)){let ok=0;for(const k of[.6,.3]){const x=hero.x+(goal.x-hero.x)*k,y=hero.y+(goal.y-hero.y)*k;if(!blocked(x,y,5,o.mode||1)){goal={x,y};ok=1;break}}if(!ok){o.gfTrail=.5;return false}}
-  const dx=goal.x-o.x,dy=goal.y-o.y,d=hypot(dx,dy),hv=hypot(hero.vx||0,hero.vy||0),[rx,ry]=gfRoom(o);if(d>230)return false;
+  const dx=goal.x-o.x,dy=goal.y-o.y,d=hypot(dx,dy),hv=hypot(hero.vx||0,hero.vy||0),[rx,ry]=gfRoom(o);if(d>230||hypot(o.x-hero.x,o.y-hero.y)>125){/* left behind: straight onto the hero's trail */o.gfTrail=.5;return false}
   const v=min(d*5,max(hv*1.12+34,96)*(d>80?1.5:1)),near=d<(o.gfGo?3:hv<12?9:4);o.gfGo=!near;let mx=near?0:dx/d*v,my=near?0:dy/d*v;const push=hypot(rx,ry);if(push>(near?26:0)){mx+=rx;my+=ry}
   /* round a tree or a corner */
   const m=hypot(mx,my);if(m>20&&blocked(o.x+mx/m*11,o.y+my/m*11,4,o.mode||1)){const a=atan2(my,mx);for(const e of[.7,-.7,1.35,-1.35])if(!blocked(o.x+cos(a+e)*12,o.y+sin(a+e)*12,4,o.mode||1)){mx=cos(a+e)*m;my=sin(a+e)*m;break}}
@@ -34,7 +34,7 @@ const gfWalk=(o,dt)=>{if(o===mates[0])gfTurn(dt);const n=mates.reduce((a,q)=>a+!
 const gfFoe=o=>{const f=o.foeWas;return f&&f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<185?f:null};
 
 /* ---------- sharing the enemies out ---------- how much less an enemy tempts because friends are at it already. A ruler is worth everybody */
-const gfCrowd=(o,f)=>{let n=0;for(const q of mates)if(q!==o&&q.foeWas===f&&!(gfOut(q))&&(!q.m||tpLive(q)))n++;if(!n)return 0;const one=isBoss(f.m)?4:f.lv>LV+6||f.big>1?22:50;return n*one+(f.hp<f.mhp*.25&&!isBoss(f.m)?30:0)};
+const gfCrowd=(o,f)=>{let n=0;for(const q of mates)if(q!==o&&q.foeWas===f&&!(gfOut(q))&&(!q.m||tpLive(q)))n++;if(!n)return 0;const one=isBoss(f.m)?4:f.lv>LV+6||f.big>1?22:50;return(f===lockT?/* a second one is welcome, more are not needed */n===1?0:n*60:n*one)+(f.hp<f.mhp*.25&&!isBoss(f.m)?30:0)};
 /* those who share one enemy stand round it: which way round takes this one farther from its neighbour */
 const gfRound=(o,f)=>{const a=atan2(o.y-f.y,o.x-f.x);let b=9,s=0;for(const q of mates){if(q===o||q.foeWas!==f||gfOut(q))continue;let d=atan2(q.y-f.y,q.x-f.x)-a;d=atan2(sin(d),cos(d));if(abs(d)<abs(b)){b=d;s=1}}return!s||abs(b)>.9?0:b>0?-1:1};
 /* whom its element hurts most, or least */
