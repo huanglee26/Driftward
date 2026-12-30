@@ -608,7 +608,7 @@ function fine(x,y){return !blocked(x,y,4,1)}}""")
       [G.bonds,G.stop,G.lum]=JSON.parse(keep);cfg.time=t0;clearLife();arrive(...HOMEXY());$('toast').hidden=true;context();save();o.bad=bad.slice(0,10);return o}""")
     ok('pets and farm animals live where people keep them, stay the same, make room, and can be petted',all(v is True for k,v in r.items() if k!='bad') and not r['bad'],{k:v for k,v in r.items() if v is not True and v!=[]})
     # ten neighbours with talks of their own (game/neighbors.js): homes, texts, pictures, and every talk played to both ends
-    r=J("""()=>{const o={},bad=[],K=['bonds','mem','stop','heard'],keep=JSON.stringify(K.map(k=>G[k]??null)),btn=()=>[...$('talkRep').querySelectorAll('button')],tx=()=>$('talkText').textContent,ids=Object.keys(NB),pic=new Set();
+    r=J("""()=>{const o={},bad=[],K=['bonds','mem','stop','heard','tales'],keep=JSON.stringify(K.map(k=>G[k]??null)),btn=()=>[...$('talkRep').querySelectorAll('button')],tx=()=>$('talkText').textContent,ids=Object.keys(NB),pic=new Set();/* with their missions done, which would take a place in the list: those have a check of their own */for(const k of ids)G.tales['nb_'+k]={c:1,s:0,n:0,f:''};
       o.ten=ids.length===10&&new Set(ids.map(k=>NB[k].reg)).size===10;
       const flat=p=>p.flatMap(q=>typeof q==='string'?[[q,0]]:[[q[0],0],...q[1].flatMap(a=>[[a[0],1],[a[1],0]])]);
       for(const id of ids){const N=NB[id],t=nbTown(id);if(t.name!==N.town||loreRegion(t)!==N.reg)bad.push(id+' town '+t.name);if(!NLJOB[N.job]||!NLRACE[N.race]||!NLTR[N.trait]||!PEA[N.age]||!NB[N.know[0]]||N.know[0]===id||N.ask.length!==3||N.again.length!==3||!N.hook.includes('{t}'))bad.push(id+' form');
