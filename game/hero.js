@@ -120,6 +120,7 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
   if(d===1){legs();skirt();torso();tail();arm(0);arm(1);pads();if(P.armTop){cape();head()}else{head();cape()}if(L.hair==='long'||L.hair==='pony'){if(S.cape&&!P.armTop)head()}}
   else if(side){tail();cape();arm(1,true);legs();skirt();torso();pads();if(P.armTop){head();arm(0)}else{arm(0);head()}}
   else{cape();legs();skirt();torso();pads();if(P.armTop){head();arm(0);arm(1)}else{arm(0);arm(1);head()}}
+  if(S.kit)nbKit(S.kit,{d,skin:sk.B,B:(x,y,c,h)=>put(x+P.x,y+P.y,c,h),T:(x,y,c,h)=>put(x+P.x+P.hx,y+P.y+P.hy,c,h)}); // a detail of a named person (neighbors.js)
   const[c,g]=cv(N,N);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;let q=col[i];if(!q)for(const j of[i-1,i+1,i-N,i+N])if(col[j]&&!soft[j]){q=HRBLACK;break}if(q){g.fillStyle=q;g.fillRect(x,y,1,1)}}
   return{c,hand}};
 /* the pose. arm: a number is an arm at the side (front and back: how far the hand is up; side: how far it swings), [x,y] reaches there. leg: [along, up] */

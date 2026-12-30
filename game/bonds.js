@@ -178,8 +178,8 @@ const bdPlay=(o,s)=>{const m=bdMem(o);m.d=PERIOD();m.f.sc=BDSC.indexOf(s);
 const bdPickHint=o=>{const l=Object.keys(BDHINT).filter(k=>!G.heard[k]&&BDHINT[k][1]<=LV);if(!l.length)return'';const me=l.filter(k=>BDHINT[k][0].split('|').includes(o.age==='child'||o.age==='elder'?o.age:o.job)||BDHINT[k][0].split('|').includes(o.job)),a=me.length?me:random()<.5?l:[];return a.length?pickFrom(a):''};
 const bdNews=(o,pre='')=>{const m=bdMem(o);m.f.nd===PERIOD()||(m.f.nd=PERIOD(),m.f.nw=0);
   const most=bdOf(o)>=30?4:3;if(m.f.nw>=most&&!pre){bdHub(o,pickFrom(BDNO.done));return}m.f.nw++;
-  if(!pre&&o.age!=='child'&&(lbRumour(o)||random()<.2&&tlRumour(o)))return;
-  if(!pre&&random()<.3&&gdLeft(o)&&gdTell(o))return;
+  if(!pre&&o.age!=='child'&&(!o.nb&&lbRumour(o)||random()<.2&&tlRumour(o)||random()<.12&&nbRumour(o)))return;
+  if(!pre&&!o.nb&&random()<.3&&gdLeft(o)&&gdTell(o))return;
   const h=random()<.62?bdPickHint(o):'';
   if(h){const q=BDHINT[h];bdSay(pre+q[2],[['What do you mean?',()=>{G.heard[h]=1;nlBond(o,1);save();bdHub(o,q[3])},1],['I see.',()=>bdHub(o,pickFrom(['That’s how it was told to me.','Well. That’s how I heard it.','You’ll understand it when you’re out there.']))]]);return}
   const near=here?sitesNear(hero.x,hero.y,2600).filter(s=>PER[s.kind]&&!G.sites['f'+s.key]).sort((a,b)=>hypot(a.x-hero.x,a.y-hero.y)-hypot(b.x-hero.x,b.y-hero.y)).slice(0,4):[];
@@ -201,6 +201,7 @@ const bdOnce=o=>{const m=bdMem(o),f=m.f,b=bdOf(o),kid=o.age==='child';
 /* what can be asked of anyone */
 const bdHub=(o,t)=>{if(TL[o.tl]?.adv){adHub(o,t);return}const b=bdOf(o),l=[],m=bdMem(o),back=pickFrom(['Was there something else?','What else can I do for you?','I’ve got a minute yet.']);
   if(b<-9){bdSay(t,[['I’m sorry about before.',()=>{if(m.f.sp===PERIOD()){bdSay('You’ve said so. Let it be, for today.',[]);return}m.f.sp=PERIOD();nlBond(o,7);save();bdSay(pickFrom(['Well. It takes something to say that. All right.','I was short with you too, I suppose.','We’ll see. But thank you for saying it.']),[])}]]);return}
+  if(o.nb){nbHub(o,t);return}
   if(o.job==='merchant'&&o.age!=='child')l.push(['What are you selling?',()=>{bdSay('Have a look. Take your time.',[['Let’s talk about something else.',()=>bdHub(o,back)]]);lnTalk(o)},1]);
   else if(o.job==='smith'&&o.age==='adult'&&here&&!o.wf&&!o.tl)l.push(['Can I see your work?',()=>bgOpen(),1]);
   if(o.job!=='merchant'&&lnOffer(o)&&l.length<2)l.push(['Is there anything you need done?',()=>bdAsk(o),1]);
@@ -210,6 +211,7 @@ const bdHub=(o,t)=>{if(TL[o.tl]?.adv){adHub(o,t);return}const b=bdOf(o),l=[],m=b
 const bdAsk=(o,pre='')=>{const back=()=>bdHub(o,pickFrom(['Another time, then.','That’s all right. You’ve enough to do.']));bdSay('',[['Not just now.',back]]);lnTalk(o);if(pre)$('talkText').textContent=pre+$('talkText').textContent};
 const bdTalk=o=>{const came=nlTalkTo===o;$('talkName').textContent=o.name;nlWith=o;$('talkKind').textContent=nlKind(o);bdPic(o);if(came){nlTalkTo=null;nlTalkAt=time+40}$('talkJob').hidden=$('talkJoin').hidden=$('talkMore').hidden=true;
   if(o.tl){tlTalk(o);open('talkSheet');return}
+  if(o.nb){nbTalk(o);open('talkSheet');return}
   const m=bdMem(o),st=bdStage(bdOf(o)),hi=o.age!=='child'&&/new|known/.test(st)&&random()<.35?pickFrom(BDTIME[tod()]):random()<.75&&bdFill(voHi(o,st),o)||pickFrom((o.age==='child'?BDKID:BDHI)[st]);m.n++;m.t=Date.now();
   if(st==='cold')bdHub(o,hi);else if(o.wf&&wfTalk(o)){}else if(bdOnce(o)){}else if(came&&lnOffer(o)&&G.jobs.length<3)bdAsk(o,pickFrom(['There you are, I was hoping to catch you. ','Wait! Do you have a moment? ','Sorry to stop you in the street. ']));
   else{const s=m.d!==PERIOD()&&bdScene(o);if(s)bdPlay(o,s);else bdHub(o,hi)}
