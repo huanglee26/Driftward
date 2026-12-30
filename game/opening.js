@@ -89,14 +89,16 @@ const OPS={
 /* what everybody hears at the end: two words one meets everywhere, and what to do now */
 const OPEND=['You’ll hear people talk about “the Line”. That’s the Rime Line, where the war ended after five years. And people with the Mark, who travel from town to town, we call Drifters. So that’s you, now.',
  'Take a look around {town}. Eat something, and talk to people. Everybody here has a story from the war.'];
+/* the Wayfarer in a land without a sea */
+const OPINLAND='You’re awake! Easy, don’t stand up too fast. I found you on the sand, far from here, and I brought you home on my cart. What’s your name?';
 const opSea=()=>!G.from||G.from==='WF',opHear=()=>OPS[G.from||'WF'].hear;
-const opTeller=k=>{const[name,job,age]=OPS[k].who,L=CTOWN.find(c=>c.id===job)||CTOWN[0];let x=hero.x+16,y=hero.y+2;for(let i=0;i<30;i++){const a=2.9+i*2.4,u=round(hero.x+cos(a)*(16+i*.5)),v=round(hero.y+sin(a)*(12+i*.4));if(nlFree(u,v)){x=u;y=v;break}}
+const opTeller=k=>{const[was,job,age]=OPS[k].who,rg=here?loreRegion(here.t):'SE',name=rg==='SE'?was:NLNAME[rg][hashStr('op'+k+here.t.name)%NLNAME[rg].length],L=CTOWN.find(c=>c.id===job)||CTOWN[0];let x=hero.x+16,y=hero.y+2;for(let i=0;i<30;i++){const a=2.9+i*2.4,u=round(hero.x+cos(a)*(16+i*.5)),v=round(hero.y+sin(a)*(12+i*.4));if(nlFree(u,v)){x=u;y=v;break}}
   const s={race:'human',boots:LKC.boots[0],...L.look.s,...OPS[k].look,...(age==='elder'?{haircol:'#d8d8e0'}:{})};if(k==='AP')s.skin='#8fc070';   // the cough medicine
   return actor({vil:1,key:'op:'+k,age,id:job,job,race:'human',trait:'kind',name,look:ctLook(s,'op-'+k),f:{id:''},x,y,hx:x,hy:y,t:0,mode:0,walk:0})};
 /* plays the story of class k. The hero stands where it happens: on the beach, or in the town */
 const opTell=k=>{if(!OPS[k]){G.op=0;return}const o=opTeller(k);folk.push(o);nlWith=o;$('talkName').textContent=o.name;$('talkKind').textContent=nlKind(o);bdPic(o);$('talkJob').hidden=$('talkJoin').hidden=$('talkMore').hidden=true;closeSheets();
-  tlPlay(o,[...OPS[k].p,OPEND[0]],()=>bdSay(OPEND[1],[['Thank you. I will.',closeSheets,1]]));open('talkSheet');
+  const at=fstHome(),far=OPS[k].beach&&at&&!fstSea(at);tlPlay(o,[...(far?[[OPINLAND,OPS[k].p[0][1]],...OPS[k].p.slice(1)]:OPS[k].p),OPEND[0]],()=>bdSay(OPEND[1],[['Thank you. I will.',closeSheets,1]]));open('talkSheet');
   /* told, or closed on purpose: it never comes again */
   const w=setInterval(()=>{if($('talkSheet').hidden||nlWith!==o){clearInterval(w);G.op=0;save()}},300)};
 /* the first class of a hero, and only the first */
-const opFirst=k=>{if(G.from||!OPS[k])return;G.from=k;G.op=1;if(!G.wins&&cfg.mode==='earth'&&!OPS[k].beach)arrive(...HOMEXY());save();opTell(k)};
+const opFirst=k=>{if(G.from||!OPS[k])return;G.from=k;G.op=1;if(!G.wins&&cfg.mode==='earth'){fstAsk();return}save();opTell(k)};

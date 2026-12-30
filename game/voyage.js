@@ -75,7 +75,7 @@ const tvWay=(by,x0,y0,x1,y1)=>{const want=by==='coach',U=CELL;x1+=round((x0-x1)/
   for(let k=0;k<3;k++)for(let i=1;i<L.length-1;i++)L[i]=[(L[i-1][0]+L[i][0]*2+L[i+1][0])/4,(L[i-1][1]+L[i][1]*2+L[i+1][1])/4];return L};
 const tvKm=L=>{let n=0;for(let i=1;i<L.length;i++)n+=kmTo(L[i-1][1],L[i-1][0],latOf(L[i][1]),lonOf(L[i][0]))||0;return n};
 /* a harbour: a town of some size with open water beside it */
-const tvPort=t=>{if(!t||t.size<2)return false;const i=floor(t.x/CELL),j=floor(t.y/CELL),r=t.size>5?4:2;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++)if(!tvLand(i+u,j+v))return true;return false};
+const tvPort=t=>{if(!t||t.size<2&&!fstCap(t))return false;const i=floor(t.x/CELL),j=floor(t.y/CELL),r=t.size>5?4:2;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++)if(!tvLand(i+u,j+v))return true;return false};
 /* every way to a place from the town the hero stands in: [by, km, price, way] or [by, why not] */
 const tvWays=p=>{const from=here&&here.e<20?here.t:null,out=[];if(!from||dn||hero.fly||cfg.mode!=='earth')return null;const km=kmTo(hero.y,hero.x,latOf(p.y),lonOf(p.x)),t=p.t;if(t&&t.i===from.i)return[];
   const add=(by,L)=>{const k=max(1,round(tvKm(L)));if(k<=TVBY[by].max*1.6)out.push({by,km:k,cost:tvPrice(by,k),L})};
