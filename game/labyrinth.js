@@ -101,10 +101,12 @@ const lbFloorSay=()=>{if(dn.fl>1&&(dn.fl-1)%30===0)say(DNK[dn.th].name,3000)};
 
 /* ---------- rumours ---------- */
 /* first the tale. Then somebody else, who knows where it is */
+/* what has been said since the game was opened: nobody repeats himself */
+const lbSaid=new Set();
 const lbRumour=o=>{const r=here?loreRegion(here.t):'';let k=Object.keys(LB).find(k=>LB[k].reg===r);if(!k)return false;if(random()<.12)k=pickFrom(Object.keys(LB));const L=LB[k],q=lbOf(k),own=L.reg===r;if(random()>(LV<20?.08:q.h===2?.05:.3))return false;const me=o.key||o.name;
  if(q.w){if(q.by===me)return false;q.by=me;bdSay(pickFrom(LBAGAIN).replace('{n}',L.name),[['Is that so?',()=>bdHub(o,'I wish I’d seen their face, down there.')]]);return true}
  if(!q.h){q.h=1;q.by=me;save();bdSay(L.tale,[['What’s down there?',()=>bdHub(o,pickFrom(LBKNOW)),1],['Where is it?',()=>bdHub(o,'I couldn’t tell you. But ask around. Somebody’s always got an uncle who’s been there.')]]);return true}
- if(q.h===1){if(q.by===me)return false;bdSay(L.place,[['Show me on the map.',()=>{q.h=2;save();bdMark(lbSite(k),L.name)},1],['What’s down there?',()=>{q.h=2;save();bdHub(o,pickFrom(LBKNOW))}]]);return true}
- bdSay(pickFrom(LBKNOW),[['I’ll remember that.',()=>bdHub(o,'You should. And come back up, will you?')]]);return true};
+ if(q.h===1){if(q.by===me||lbSaid.has(k+me))return false;lbSaid.add(k+me);bdSay(L.place,[['Show me on the map.',()=>{q.h=2;save();bdMark(lbSite(k),L.name)},1],['What’s down there?',()=>{q.h=2;save();bdHub(o,pickFrom(LBKNOW))}]]);return true}
+ const know=LBKNOW.filter(t=>!lbSaid.has(t));if(!know.length)return false;const line=pickFrom(know);lbSaid.add(line);bdSay(line,[['I’ll remember that.',()=>bdHub(o,'You should. And come back up, will you?')]]);return true};
 /* on the Hero page, under the stories */
 const lbPanel=b=>{const l=Object.keys(LB).filter(k=>G.lab[k]?.h);if(!l.length)return;const[w,x]=bgFold('hero lab','Labyrinths',true,l.filter(k=>G.lab[k].w).length+' of 10 to the bottom');b.append(w);for(const k of l){const q=G.lab[k],r=E('div','up'),d=E('div');d.append(E('b','',LB[k].name),E('small','',REGIONS[LB[k].reg]),E('small','',q.w?'Bottom reached'+(q.w>1?' '+q.w+' times':''):q.f?'Lamp lit on floor '+q.f+' of 100':q.h>1?'Not entered yet':'Somebody must know where it is'));r.append(d);if(q.h>1&&!dn){const u=E('button','go','Show the way');u.setAttribute('aria-label','Show the way to '+LB[k].name);u.onclick=()=>bdMark(lbSite(k),LB[k].name);r.append(u)}x.append(r)}};
