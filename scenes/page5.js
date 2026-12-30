@@ -16,7 +16,8 @@ const pfRoom=()=>pfWall??=(()=>{const[v,g]=cv(150,122),f=(x,y,w,h,q)=>{g.fillSty
 const pfInside=S=>{const x=S.x-75,y=S.y-58,[a,b,w,h]=PFWIN;ctx.fillStyle='#191420';ctx.fillRect(0,0,view.width,view.height);const r=(u,v,p,q,c)=>{ctx.fillStyle=c;ctx.fillRect(X(x+a+u),Y(y+b+v),p*K,q*K)};
   r(0,0,w,h,'#a8d8ec');r(0,2,9,2,'#e8f6fa');r(15,5,8,2,'#e8f6fa');r(0,10,w,4,'#8ab86a');r(0,12,w,8,'#6fa452');r(4,13,2,1,'#c8dc8a');r(18,14,2,1,'#c8dc8a');
   ctx.save();ctx.beginPath();ctx.rect(X(x+a),Y(y+b),w*K,h*K);ctx.clip();for(const o of Object.values(S.cast))if(o.out)drBody(o);ctx.restore();
-  spr(pfRoom(),x,y);r(12.5,0,1,h,'#96643a');r(0,9.5,w,1,'#96643a')};
+  spr(pfRoom(),x,y);if(!S.open){r(12.5,0,1,h,'#96643a');r(0,9.5,w,1,'#96643a')}
+  else for(const s of[-1,1]){/* the two halves stand open, into the room */const u=s<0?-9:w+1;r(u,-2,8,h+5,'#5a3a22');r(u+1,-1,6,h+3,'#96643a');r(u+2,1,4,8,'#bfe4f0');r(u+2,11,4,8,'#bfe4f0')}};
 const PFWALL=[[27,-37],[36,-36],[26,-25],[35,-24]];
 DRSCENES.page5={at:[52.15,-4.37],hour:10,colour:1,clear:260,inside:pfInside,zoom:[6,5],box:[-66,-6,66,52],hero:[6,48],look0:[5,14],look:[4,-6],
   cast:{

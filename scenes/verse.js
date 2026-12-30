@@ -13,7 +13,7 @@ DRSCENES.verse={at:[52.15,-4.37],hour:8,colour:1,clear:260,inside:pfInside,zoom:
     ['pose','corrin','seatlay'],['put','book',{...VSBOOK,art:'bookturn'}],['wait',.25],['put','book',VSBOOK],['wait',.3],['put','book',{...VSBOOK,art:'bookturn'}],['wait',.25],['put','book',VSBOOK],['wait',.3],['put','book',{...VSBOOK,art:'bookturn'}],['wait',.25],['put','book',VSBOOK],['pose','corrin','lap'],   // 2: she turns to the last page
     ['say','corrin','I got out my very first copy, from the morning after the war, to see what I’ve lost.'],
     ['say','corrin','And on the last page, there’s a verse that I don’t know.'],['wait',.4],
-    ['pose','corrin','lapdown'],['verse','in'],['wait',.4],['all',['read',4.4],['say','corrin','‘And one came late, by the morning door, and asked us what the song was for.’']],['wait',2],   // 3
+    ['pose','corrin','lapdown'],['verse','in'],['wait',.4],['read',4.4],['wait',2],   // 3: the player reads it. No bubble: twice would make it smaller
     ['finger'],['pose','corrin','lap'],['wait',.4],                              // 4
     ['say','corrin','That’s my writing. It slopes to the left. The ink is as old as the rest.'],['wait',.4],
     ['ask',[                                                                     // 5
