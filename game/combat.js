@@ -73,7 +73,7 @@ const swapWeapon=()=>{if(!G.side){bgOpen();return}[G.main,G.side]=[G.side,G.main
 const showWeapon=()=>{hero.draw=null;wpShown='';wsCheck();wpBadge()};
 const weaponPanel=(b,again)=>{
   const t=here&&here.d<here.t.rad+40&&!hero.fly?here.t:null;bgList(b,bgSorted(bgBag(),G.weapons),w=>ltCard(w,!!t,again),'In your hands',again);
-  hdPanel(b,t,'weapon',again);const[sw,sb]=bgFold('smithy',t?t.name+' smithy':'Smithy');b.append(sw);if(!t){sb.append(E('p','','Each town sells different weapons, new ones every day. A smith can also fit and change attachments.'));return}
+  hdPanel(b,t,'weapon',again);const[sw,sb]=bgFold('smithy',t?t.name+' smithy':'Smithy');b.append(sw);if(!t){sb.append(E('p','','Each town sells different weapons, new ones every day.'));return}
   if(bdPriceText())sb.append(E('p','',bdPriceText()));
   for(const w of stockOf(t)){const r=E('div','up'),l=E('div');l.append(wpIcon(w.id,32),E('b','',w.name),E('small','',wText(w)),E('small','',wpText(w)+'.'));if(w.maker)l.append(E('small','',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));for(const p of w.parts)l.append(E('small','',ltName(p)+': '+ltDoes(p)+'.'));l.append(bgDiff(w),...wsCard(w));const have=owns(w.id),pr=round(w.price*bdPrice()),u=E('button',!have&&G.lum>=pr?'go':'',have?'Owned':pr+' Lumens');u.disabled=have||G.lum<pr;u.onclick=()=>{G.lum-=pr;bdBought();takeWeapon(w.id);say('Bought '+w.name+'.');save();again()};r.append(l,u);sb.append(r)}};
 

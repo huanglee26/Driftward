@@ -384,3 +384,36 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 .uxfoe .hd b.long{font-size:14px;letter-spacing:-.2px}
 .uxplace.boss b{padding:10px 48px 12px;color:#ffe2b8;background:linear-gradient(90deg,transparent,#120e1ad9 22% 78%,transparent)}.uxplace.boss{width:100%}.uxfoe .hd b.vlong{font-size:12.5px}
 .uxplace.boss b{font-size:clamp(30px,9vw,40px);padding:5px 40px 7px;white-space:nowrap}.uxplace.boss{animation-duration:1.7s}
+
+/* ---------- seal cards (uxcard.js) ---------- */
+#cardGrid .cardgrid .card.card{border:0!important;border-image:none!important;background:none!important;background-color:transparent!important;box-shadow:none!important;padding:0 0 4px;position:relative;width:104px;min-height:0;gap:2px}#cardGrid .card.card:active .uccard{transform:translateY(3px)}
+#cardGrid .cardgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 6px;justify-items:center}
+.uccard{position:relative;flex:none;transition:transform .08s}.sheet .uccard>canvas{display:block;image-rendering:pixelated;margin:0!important;max-width:none;border:0;background:none}.sheet .uccard .ucmon{position:absolute;left:50%;bottom:37%;transform:translateX(-50%)}
+#cardGrid .card.card>b,.ucname{position:absolute;left:13px;right:13px;top:103px;height:35px;display:grid;place-items:center;font:700 12.5px/14px 'Nunito Sans',sans-serif;color:#33243f;text-align:center;text-wrap:balance}.ucname{left:20px;right:20px;top:153px;height:54px;font-size:17px;line-height:19px}
+.uccard.foil::after{content:'';position:absolute;inset:4px;background:linear-gradient(115deg,#0000 30%,#ff9ad855 40%,#ffe27a66 48%,#8affef66 56%,#0000 68%) no-repeat;background-size:280% 100%;animation:uxglint 3.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}.uccard.foil.gold::after{background-image:linear-gradient(115deg,#0000 40%,#fff6cc80 50%,#0000 60%)}
+
+/* ---------- the binder (uxsummon.js) ---------- */
+#menu #summon canvas{width:22px!important;height:30px!important}#menu #summon .tx{font-size:11.5px;letter-spacing:-.2px}#summon[aria-expanded=true]{border-image-source:var(--f-rowon)!important}
+.smbook{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(6px + var(--sat));width:200px;padding:2px 6px 8px;border:8px solid transparent;border-image:var(--f-panel) 8 fill/8px;color:var(--tx);animation:smin .16s ease-out;touch-action:manipulation}@keyframes smin{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.94)}}
+.smhd{display:flex;align-items:center;gap:8px;height:34px}.smhd b{font:700 19px/1 'Jersey 15',monospace;color:var(--gold)}.smhd small{flex:1;font-size:13px;color:var(--qt)}.smx{width:44px;height:40px;margin:-4px -6px -2px 0;border:0;background:none;color:var(--tx);display:grid;place-items:center}.smx::before{content:'';width:16px;height:16px;background:linear-gradient(45deg,transparent 42%,var(--tx) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--tx) 42% 58%,transparent 58%)}
+.smgrid{display:grid;grid-template-columns:repeat(3,52px);gap:7px;justify-content:space-between}
+.smc{position:relative;width:52px;height:72px;padding:0;border:0;background:none;color:var(--tx)}.smc.none{border:2px dashed var(--line);background:var(--deep);font:400 26px/1 'Jersey 15',monospace;color:var(--dis)}.smc:active:not(:disabled) .uccard{transform:translateY(2px)}
+.smc .uccard>canvas{display:block;image-rendering:pixelated}.smc .uccard .ucmon{position:absolute;left:50%;bottom:22px;transform:translateX(-50%)}
+.smc i{font-style:normal}.smlv{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 11.5px/13px 'Nunito Sans',sans-serif;color:#33243f}.smhp{position:absolute;left:6px;right:6px;bottom:20px;height:3px;background:#1b1430}.smhp i{display:block;height:3px;background:#4fae5c}
+.smc.on::before{content:'';position:absolute;inset:-4px;box-shadow:0 0 0 2px var(--gf),0 0 12px 2px #f2c14e99}.smc:disabled .uccard{filter:brightness(.62)}.smc.tired .uccard{filter:grayscale(1) brightness(.5)}.smwait{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:18px;font:700 22px/1 'Nunito Sans',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 1px 0 #000}
+@media(orientation:portrait){.smbook{top:calc(68px + var(--sat));left:auto;right:calc(8px + var(--sar));transform:none;animation:none}}
+@media(orientation:landscape){.smbook{top:50%;transform:translateY(-50%);left:calc(50% - 236px);animation:none}}
+#mapFly{margin-left:auto}
+@media(orientation:portrait) and (max-height:700px){.smbook{top:calc(6px + var(--sat))}}
+.smbook{background-color:var(--bg);background-clip:padding-box}#cardGrid .card.card>b,.ucname{background:#f4e6c4}.smlv{left:6px;right:6px;background:#f4e6c4}
+#cardGrid .card.card>b{top:110px;height:28px}.ucname{top:165px;height:42px}
+/* the wait between two summons: a shade that turns away like a clock hand, and the seconds */
+#summon{position:relative}#summon.smcool::after{content:attr(data-wait);position:absolute;inset:0;translate:none;border-radius:0;display:grid;place-items:center;padding-bottom:14px;font:700 24px/1 'Nunito Sans',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 0 #000;background:conic-gradient(#120c1cc4 var(--smq,360deg),#120c1c59 0);animation:none;pointer-events:none}
+.smhd small.hot{color:var(--gold);font-weight:700}
+#ctx.slcool{filter:grayscale(.75) brightness(.72)}#ctx.slcool::after{display:none}
+#ctx{white-space:pre-line}
+#ctx.arc.arc{box-sizing:border-box;padding:0 9px}
+/* Wakestones (wake.js) */
+.wki{image-rendering:pixelated;flex:none}.wks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.wks span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;background:var(--ol);box-shadow:inset 0 0 0 2px var(--ln2)}.wks b{font-size:14px;line-height:1;color:#fff6e0}.wks .none .wki{filter:grayscale(1);opacity:.45}
+.wkr>div{min-width:0;flex:1}.sheet .wkr button{display:flex;align-items:center;gap:6px;min-width:104px;justify-content:flex-start;padding:6px 10px;flex:none}.wkr button:disabled .wki{filter:grayscale(1);opacity:.5}.sheet .wkr button.ask{color:var(--tx)}
+.wkr.shut b{color:var(--dim,inherit)}.wknew{animation:wknew 1.4s ease-out}@keyframes wknew{0%{background:#fff6d8;filter:brightness(1.8)}35%{background:#f2c14e66}100%{background:transparent;filter:none}}
