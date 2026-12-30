@@ -88,7 +88,7 @@ const nlBond=(o,n)=>{if(!o.key)return;G.bonds={...G.bonds,[o.key]:clamp((G.bonds
 
 /* ---------- enemies and people ---------- streets and yards are free of wild monsters: danger comes in as a raid, or behind the hero */
 const nlSafe=(x,y)=>{if(cfg.mode!=='earth')return false;const n=nearTown(x,y,20);return!!n&&townQ(n.t,x,y)<.82};
-const nlPrey=s=>{if(s.fake||s.trap||dn)return null;const p=s.nlP;if(p&&nlLive(p)&&time<s.nlT&&hypot(p.x-s.x,p.y-s.y)<130)return p;if(p&&time<s.nlT)return null;s.nlT=time+1.2+random();s.nlP=null;if(!s.raid&&!s.mad)return null;let b=null,bd=s.raid?170:80;const hd=hypot(hero.x-s.x,hero.y-s.y);for(const o of folk)if(nlLive(o)&&!(o.hid>0)){const d=hypot(o.x-s.x,o.y-s.y);if(d<bd){bd=d;b=o}}if(b&&(bd<hd*.8||!s.mine&&random()<.7)){s.mad=true;return s.nlP=b}return null};
+const nlPrey=s=>{if(s.fake||s.trap||s.arn||dn)return null;const p=s.nlP;if(p&&nlLive(p)&&time<s.nlT&&hypot(p.x-s.x,p.y-s.y)<130)return p;if(p&&time<s.nlT)return null;s.nlT=time+1.2+random();s.nlP=null;if(!s.raid&&!s.mad)return null;let b=null,bd=s.raid?170:80;const hd=hypot(hero.x-s.x,hero.y-s.y);for(const o of folk)if(nlLive(o)&&!(o.hid>0)){const d=hypot(o.x-s.x,o.y-s.y);if(d<bd){bd=d;b=o}}if(b&&(bd<hd*.8||!s.mine&&random()<.7)){s.mad=true;return s.nlP=b}return null};
 const nlZone=(z,k=1)=>{if(z.fn)return;for(const o of folk)if(nlLive(o)&&hypot(z.x-o.x,(z.y-o.y)*1.45)<z.r+3)nlHurt(o,z.s,z.mul*k)};
 const nlShot=q=>{for(const o of folk)if(nlLive(o)&&hypot(q.x-o.x,(q.y-o.y)*1.2)<8){nlHurt(o,{foe:q.sh},q.mul);puff(q.x,q.y-q.z,6,q.c[1],36,10);return true}return false};
 /* what an enemy beaten by the town is worth to the hero, when he never touched it */
