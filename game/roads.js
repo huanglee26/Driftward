@@ -86,12 +86,12 @@ const _rc=[0,0,0],rxBlend=(G,x,y,land,r,wet)=>{const{K,O,N}=G,o=(y+RXP)*N+x+RXP,
 
 /* ---------- soft borders between kinds of land ---------- */
 /* biomes are read every 8 pixels with a margin and blended over about 24. Returns f(x, y, shade, r) giving a colour, and f.at for the kind. */
-const rxLand=(ox,oy,C)=>{const n=(C>>3)+5,B=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)B[j*n+i]=biomeAt(ox+(i-2)*8,oy+(j-2)*8);const one=B.every(b=>b===B[0]),W=new Float32Array(8),out=[0,0,0];
+const rxLand=(ox,oy,C)=>{const n=(C>>3)+5,B=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)B[j*n+i]=biomeAt(ox+(i-2)*8,oy+(j-2)*8);const one=B.every(b=>b===B[0]),W=new Float32Array(8),out=[0,0,0],T=pvTint(ox,oy),tp=[0,0,0];
   // a tent 3 cells wide, so the mix is smooth everywhere
   const mix=(x,y)=>{W.fill(0);const fx=x/8+2,fy=y/8+2,ix=floor(fx),iy=floor(fy);for(let j=-1;j<=2;j++)for(let i=-1;i<=2;i++){const a=ix+i,b=iy+j,w=max(0,1.5-abs(fx-a))*max(0,1.5-abs(fy-b));if(w)W[B[min(n-1,max(0,b))*n+min(n-1,max(0,a))]]+=w}let s=0,t=0;for(let i=0;i<8;i++){W[i]=W[i]**1.6;s+=W[i]}for(let i=0;i<8;i++)W[i]/=s};
-  return{one,b0:B[0],kind:(x,y,r)=>{if(one)return B[0];mix(x,y);let q=r;for(let i=0;i<8;i++){q-=W[i];if(q<0)return i}return B[0]},
+  return{one,b0:B[0],T,kind:(x,y,r)=>{if(one)return B[0];mix(x,y);let q=r;for(let i=0;i<8;i++){q-=W[i];if(q<0)return i}return B[0]},
     // smooth mix, with some pixels taking one side fully: a painted fade with grain
-    grass:(x,y,s,r,r2)=>{if(one)return BIOMES[B[0]].g[s];mix(x,y);let q=r2,pick=B[0];for(let i=0;i<8;i++){q-=W[i];if(q<0){pick=i;break}}const c=BIOMES[pick].g[s];out[0]=c[0]*.3;out[1]=c[1]*.3;out[2]=c[2]*.3;for(let i=0;i<8;i++)if(W[i]>0){const g=BIOMES[i].g[s];out[0]+=g[0]*W[i]*.7;out[1]+=g[1]*W[i]*.7;out[2]+=g[2]*W[i]*.7}return out}}};
+    grass:(x,y,s,r,r2)=>{if(one){const c=BIOMES[B[0]].g[s];if(!T)return c;out[0]=c[0];out[1]=c[1];out[2]=c[2];T.g(B[0],x,y,out);return T.p?T.p(B[0],x,y,r,out):out}mix(x,y);let q=r2,pick=B[0];for(let i=0;i<8;i++){q-=W[i];if(q<0){pick=i;break}}const c=BIOMES[pick].g[s];out[0]=c[0]*.3;out[1]=c[1]*.3;out[2]=c[2]*.3;for(let i=0;i<8;i++)if(W[i]>0){const g=BIOMES[i].g[s];out[0]+=g[0]*W[i]*.7;out[1]+=g[1]*W[i]*.7;out[2]+=g[2]*W[i]*.7;if(T){tp[0]=tp[1]=tp[2]=0;T.g(i,x,y,tp);const w=W[i]*.7+(i===pick?.3:0);out[0]+=tp[0]*w;out[1]+=tp[1]*w;out[2]+=tp[2]*w}}if(T&&T.p)T.p(pick,x,y,r,out);return out}}};
 /* two colours, stepped with grain: w 0 gives a, 1 gives b */
 const _rm=[0,0,0],rxMix=(a,b,w,r)=>{w=clamp(floor((w+(r-.5)*.3)*5+.5)/5,0,1);for(let v=0;v<3;v++)_rm[v]=a[v]+(b[v]-a[v])*w;return _rm};
 
