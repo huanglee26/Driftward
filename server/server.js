@@ -56,7 +56,9 @@ module.exports=({key='',max=50,name='A private world',data='',log=()=>{}}={})=>{
     if(m.do==='motto'&&r>0){g.motto=text(m.t,80);dirty=true;tellGuild(g)}};
   /* what a member has done since the last time he told: worth deeds, and part of the week's goal */
   const WORTH={wins:1,big:6,seals:4,chests:2,tales:15},CAP={wins:400,big:40,seals:60,chests:60,tales:9};
-  const deeds=(p,m)=>{const g=guildOf(p);if(!g||Date.now()-(p.told||0)<4000)return;p.told=Date.now();const q=goal(g),l=level(g);let n=0;for(const k in WORTH){const v=num(m[k],0,CAP[k])|0;n+=v*WORTH[k];if(k===q.what)g.did+=v}if(!n)return;g.deeds+=n;const me=g.members[p.key];me.deeds+=n;me.lv=p.lv;me.name=p.name;
+  const deeds=(p,m)=>{const g=guildOf(p);if(!g)return;const left=4000-(Date.now()-(p.told||0)),o=p.owed||(p.owed={});for(const k in WORTH)o[k]=Math.min(CAP[k],(o[k]||0)+(num(m[k],0,CAP[k])|0));
+    /* told again too soon: kept, and counted when the time is up */
+    if(left>0){if(!p.oweT){p.oweT=setTimeout(()=>{p.oweT=0;deeds(p,{})},left);p.oweT.unref&&p.oweT.unref()}return}m=o;p.owed=null;p.told=Date.now();const q=goal(g),l=level(g);let n=0;for(const k in WORTH){const v=num(m[k],0,CAP[k])|0;n+=v*WORTH[k];if(k===q.what)g.did+=v}if(!n)return;g.deeds+=n;const me=g.members[p.key];me.deeds+=n;me.lv=p.lv;me.name=p.name;
     if(!g.done&&g.did>=q.of){g.done=1;g.deeds+=100;for(const o of players.values())if(o.guild===g.key)o.ws.send({k:'goal',t:q.text})}if(level(g)>l)for(const o of players.values())if(o.guild===g.key)say(o,g.name+' is now a guild of level '+level(g)+'.');dirty=true;tellGuild(g)};
 
   const EVENTS=new Set(['hit','fell','zone','shot','beam','blow','take','ail','seal','skill','aid','dn','dq','da','raise','emote']);
