@@ -30,9 +30,14 @@ let S0=1;
 const hashStr=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0||1};
 const H=(x,y,k)=>{let h=S0^Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(k,1274126177);h=Math.imul(h^h>>>13,1274126177);h=Math.imul(h^h>>>16,2246822519);return((h^h>>>13)>>>0)/4294967296};
 const fade=t=>t*t*t*(t*(t*6-15)+10);
-const grad=(ix,iy,k,dx,dy)=>{const a=H(ix,iy,k)*TAU;return cos(a)*dx+sin(a)*dy};
-const noise=(x,y,k)=>{const ix=floor(x),iy=floor(y),fx=x-ix,fy=y-iy,u=fade(fx),v=fade(fy);
-  const a=grad(ix,iy,k,fx,fy),b=grad(ix+1,iy,k,fx-1,fy),c=grad(ix,iy+1,k,fx,fy-1),d=grad(ix+1,iy+1,k,fx-1,fy-1);
+/* noise is asked for millions of times, mostly by neighbours in the same square of the lattice: the eight slopes of a square (cos and sin of its four corners)
+   are kept in a table, one square in each place, the newest wins. NQK: which square lies there, NQS: the seed it was made with. The result is the same to the last bit */
+const NQN=4096,NQK=new Int32Array(NQN*3),NQG=new Float64Array(NQN*8);let NQS=null;
+const noiseFill=(o,ix,iy,k)=>{NQK[o*3]=ix;NQK[o*3+1]=iy;NQK[o*3+2]=k;for(let i=0;i<4;i++){const a=H(ix+(i&1),iy+(i>>1),k)*TAU;NQG[o*8+i*2]=cos(a);NQG[o*8+i*2+1]=sin(a)}};
+const noise=(x,y,k)=>{const ix=floor(x),iy=floor(y),fx=x-ix,fy=y-iy,u=fx*fx*fx*(fx*(fx*6-15)+10),v=fy*fy*fy*(fy*(fy*6-15)+10),m=ix|0,n=iy|0,l=k|0;
+  if(NQS!==S0){NQK.fill(-2147483648);NQS=S0}
+  const h=Math.imul(m,73856093)^Math.imul(n,19349663)^Math.imul(l,83492791),o=(h^h>>>15)&NQN-1,q=o*3,g=o*8;if(NQK[q]!==m||NQK[q+1]!==n||NQK[q+2]!==l)noiseFill(o,m,n,l);
+  const a=NQG[g]*fx+NQG[g+1]*fy,b=NQG[g+2]*(fx-1)+NQG[g+3]*fy,c=NQG[g+4]*fx+NQG[g+5]*(fy-1),d=NQG[g+6]*(fx-1)+NQG[g+7]*(fy-1);
   return(a+(b-a)*u+(c+(d-c)*u-a-(b-a)*u)*v)*1.5};
 const WADE=.07,PAVE=[[201,184,160],[190,171,148],[163,143,126]],DIRT=[[190,150,104],[204,165,117]],ROADC=[[198,164,118],[178,142,100],[160,128,92]],COBB=[[186,172,154],[168,153,136]],PLANK=[[150,102,66],[112,74,50]];const bilM=(x,y)=>bil(RM,x,y)/255;
 const heightR=(x,y)=>{
@@ -265,10 +270,10 @@ const drawStrider=s=>{shade(SH.l,s.x,s.y,.25);const by=s.y-21-s.bob;const legs=b
   spr(SHELL,s.x-17,by-13);const w=round(sin(time*1.7)*cfg.wind);line(s.x,by-11,s.x+w,by-17,1,'#3d6b3d');dot(s.x+w-3,by-19,3,'#8ed06a');dot(s.x+w+1,by-20,3,'#b6e67e');legs(false)};
 const clouds=(()=>{const N=256,[c,g]=cv(N,N),im=g.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(const[f,a]of[[1,1],[2,.6],[3,.4]])v+=a*sin((x*f/N)*TAU+f*2+sin(y*f/N*TAU+f)*1.1)*cos((y*f/N)*TAU+f*3+sin(x/N*TAU)*.9);const o=(y*N+x)*4;im.data[o]=35;im.data[o+1]=28;im.data[o+2]=70;im.data[o+3]=v+((x^y)&1)*.03>.75?44:v+((x^y)&1)*.03>.55?24:0}g.putImageData(im,0,0);return c})();
 const drawProp=p=>{const wt=cfg.wind*(cfg.calm?.4:1);
-  if(p.k==='tuft'){const gust=sin(time*2.2-p.x*.03+p.y*.012+p.ph*.05)*1.4*wt+wt*.5;let push=0;const dx=p.x-hero.x,dy=p.y-hero.y,d=hypot(dx,dy*1.4);if(d<13)push=(dx>=0?1:-1)*(13-d)/13*4;p.bend+=(gust+push-p.bend)*ease(push?18:5,lastDt);dpAt(p.x,p.y,.72,()=>spr(TUFT[p.b][clamp(round(p.bend),-3,3)+3],p.x-6,p.y-7));return}
+  if(p.k==='tuft'){const gust=sin(time*2.2-p.x*.03+p.y*.012+p.ph*.05)*1.4*wt+wt*.5;let push=0;const dx=p.x-hero.x,dy=p.y-hero.y,d=hypot(dx,dy*1.4);if(d<13)push=(dx>=0?1:-1)*(13-d)/13*4;p.bend+=(gust+push-p.bend)*ease(push?18:5,lastDt);dpSpr(TUFT[p.b][clamp(round(p.bend),-3,3)+3],p.x-6,p.y-7,p.x,p.y,.72);return}
   if(p.k==='glow')return;if(p.k==='pad'){spr(p.s,p.x-10,p.y-6+(sin(time*1.4+p.ph)*wt>.6?1:0));return}
-  if(p.k==='flower'){if(p.s.z&&!p.zz){p.zz=1;dpAt(p.x,p.y,p.s.z,()=>drawProp(p));p.zz=0;return}spr(p.s,p.x-1+(sin(time*2-p.x*.03)*wt>.5?1:0),p.y-5);return}
-  const s=p.s;if(s?.z&&p.k!=='town'&&!p.zz){p.zz=1;dpAt(p.x,p.y,s.z,()=>drawProp(p));p.zz=0;return}if(p.k==='rock'){if(p.wash)oval(p.x,p.y-1,s.width*.52+sin(time*2+p.x)*.7,3.4,'#dff6f2',1,22,time*.6,4);spr(s,p.x-s.width/2,p.y-s.height+1);return}
+  if(p.k==='flower'){dpSpr(p.s,p.x-1+(sin(time*2-p.x*.03)*wt>.5?1:0),p.y-5,p.x,p.y,p.s.z||1);return}
+  const s=p.s;if(s?.z&&!p.zz&&(p.k==='bush'||p.k==='rock'&&!p.wash)){const o=p.k==='bush'&&abs(hero.x-p.x)<9&&abs(hero.y-p.y)<6&&hero.moving?round(sin(time*30)):0;dpSpr(s,p.x-s.width/2+o,p.y-s.height+1,p.x,p.y,s.z);return}if(s?.z&&p.k!=='town'&&!p.zz){p.zz=1;dpAt(p.x,p.y,s.z,()=>drawProp(p));p.zz=0;return}if(p.k==='rock'){if(p.wash)oval(p.x,p.y-1,s.width*.52+sin(time*2+p.x)*.7,3.4,'#dff6f2',1,22,time*.6,4);spr(s,p.x-s.width/2,p.y-s.height+1);return}
   const sw=sin(time*1.3-p.x*.02+p.ph*.3)*wt;
   if(p.k==='bush'){const o=abs(hero.x-p.x)<9&&abs(hero.y-p.y)<6&&hero.moving?round(sin(time*30)):0;spr(s,p.x-s.width/2+o,p.y-s.height+1);return}
   if(p.k==='town'){drawTownProp(p);return}const tr=s.tr||TRUNK;if(p.t===1)spr(tr,p.x-tr.width/2,p.y-tr.height+1);const w=s.width,h=s.height,x=p.x-w/2,y=p.y-(p.t===1?s.lift??3:0)-h+(p.t===1?0:1),hide=hero.y<p.y&&hero.y>p.y-h-6&&abs(hero.x-p.x)<w/2+2;p.al=(p.al??1)+((hide?.45:1)-(p.al??1))*ease(10,lastDt);ctx.globalAlpha=p.al;
