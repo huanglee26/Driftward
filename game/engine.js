@@ -256,7 +256,7 @@ const drawHero=()=>{const h=hero,a=h.act;if(h.fly)return drawFly();if(h.ride)ret
   const back=h.dir===1;if(!back&&a?.n!=='roll')drawScarf();blade(false);compose();let s=hc,z=h.z||0;
   if(a&&a.n==='roll'){const q=clamp(a.t/DUR.roll,0,1),n=q<.12?0:q>.88?0:floor((q-.12)/.76*4),dir=(h.dx+h.dy*.5)>=0?1:-1;
     rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,48,48);rg.translate(24,31);rg.rotate(n*Math.PI/2*dir);rg.drawImage(hc,11,18,26,26,-13,-13,26,26);s=rc;z=round(sin(q*Math.PI)*4)-1}
-  if(!(h.flash>0&&!cfg.calm&&floor(h.flash*14)%2))spr(s,round(h.x*K)/K-24,h.y-40-z);
+  if(!(h.flash>0&&!cfg.calm&&paWon()<0&&floor(h.flash*14)%2))spr(s,round(h.x*K)/K-24,h.y-40-z);
   blade(true);if(back&&a?.n!=='roll')drawScarf();if(h.boat)tvBoatLay(h,1);h.wade=land};
 const drawStrider=s=>{shade(SH.l,s.x,s.y,.25);const by=s.y-21-s.bob;const legs=back=>s.f.forEach((f,i)=>{if((i<2)!==back)return;const hx=s.x+LEG[i][0]*.65,hy=by+4,fx2=f.x,fy=f.y-f.z,dx=fx2-hx,dy=fy-hy,L=13,d=min(hypot(dx,dy)||1,L*2-.1),m=sqrt(max(0,L*L-d*d/4)),sg=LEG[i][0]<0?1:-1,kx=(hx+fx2)/2-dy/d*m*-sg*-1,ky=(hy+fy)/2+dx/d*m*-sg;
     line(hx,hy,kx,ky,4,'#2d2f3d');line(kx,ky,fx2,fy,3,'#2d2f3d');line(hx,hy,kx,ky,2,back?'#5c5552':'#87796a');line(kx,ky,fx2,fy,1,back?'#5c5552':'#a3927c');dot(fx2-2,fy-1,4,'#2d2f3d')});
@@ -288,7 +288,7 @@ const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.
   lifeList(list);ntList(list);for(const f of fx)if(f.k==='thrust')list.push({y:(f.by||hero).y+(sin(f.a)>0?.1:-.1),d:()=>drawThrust(f)});else if(f.k==='slash'){const o=f.by||hero;list.push({y:o.y-.1,d:()=>drawSlash(f,false)},{y:o.y+.1,d:()=>drawSlash(f,true)})};for(const o of striders)list.push({y:o.y+2,d:()=>drawStrider(o)});list.push({y:hero.y,d:()=>{if(hero.fly)drawHero();else{drawBowAim();peAt(hero,drawHero)}}});
   flShade(list);list.sort((a,b)=>a.y-b.y);for(const p of list)p.d?p.d():drawProp(p);dpGhost(list);
   bvAir();for(const p of parts){ctx.globalAlpha=min(1,(1-p.t/p.l)*2);dot(p.x,p.y-p.z,p.s,p.c)}ctx.globalAlpha=1;
-  for(const b of bolts){if(b.str){drawBolt(b);continue}const y=b.y-b.z;ctx.globalAlpha=.35;dot(b.x-4,y-4,8,b.c[2]);ctx.globalAlpha=1;dot(b.x-2,y-2,5,b.c[1]);dot(b.x-1,y-1,3,b.c[0])}
+  for(const b of bolts){if(b.str){drawBolt(b);continue}if(b.rf)paGlow(b);const y=b.y-b.z;ctx.globalAlpha=.35;dot(b.x-4,y-4,8,b.c[2]);ctx.globalAlpha=1;dot(b.x-2,y-2,5,b.c[1]);dot(b.x-1,y-1,3,b.c[0])}
   for(const f of fx){const q=f.t/f.l;if(f.k==='mote'){const e=q*q;dot(f.x+(hero.x-f.x)*e,f.y+(hero.y-10-f.y)*e,2,f.c[1])}
     if(f.k==='column'){const w=round(7*(1-q)),h=36;ctx.globalAlpha=.75*(1-q);ctx.fillStyle=f.c[1];ctx.fillRect(X(f.x-w),Y(f.y-h),w*2*K,h*K);ctx.fillStyle=f.c[0];ctx.fillRect(X(f.x-w/2),Y(f.y-h-6),w*K,(h+6)*K);ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*9,3.2+q*3.6,f.c[0],1,50);ctx.globalAlpha=1}
     drawFx(f,q)}

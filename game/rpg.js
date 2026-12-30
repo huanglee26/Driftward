@@ -208,7 +208,7 @@ const overlay=()=>{const d=darkness();if(d>0)dkLight(d);
   for(const f of folk)if(!f.vil&&!f.tl&&hypot(f.x-hero.x,f.y-hero.y)<90)label(f.name,f.x,f.y-16,9,'#c9f2ff');
   ulNames();wfOver();tlOver();ntNames();cbDraw();
   const g=goal();if(g&&g.d>70){const a=atan2(g.dy,g.dx),rx=VW/2-22,ry=VH/2-(VH>VW?92:46),q=min(rx/max(.001,abs(cos(a))),ry/max(.001,abs(sin(a))),g.d),x=OX+VW/2+cos(a)*q,y=OY+VH/2+sin(a)*q;for(const[s,c]of[[5,'#231c3a'],[3,'#ff7a59']])for(let i=0;i<9;i++)for(const u of[-1,1])dot(x-cos(a)*i-sin(a)*i*u*.8-s/2,y-sin(a)*i+cos(a)*i*u*.8-s/2,s,c)}};
-const drawFx=(f,q)=>{drawSkillFx(f,q);if(f.k==='num')label(f.n,f.x,f.y-sin(min(1,q*1.6)*Math.PI/2)*10,14,f.c||'#fff6e0');
+const drawFx=(f,q)=>{drawSkillFx(f,q);paFx(f,q);if(f.k==='num')label(f.n,f.x,f.y-sin(min(1,q*1.6)*Math.PI/2)*10,14,f.c||'#fff6e0');
   if(f.k==='star'){const L=(f.big?22:14)*(1-q*q),W=max(1,(f.big?3:2)*(1-q));for(const[a,l]of[[f.a,1],[f.a+Math.PI/2,.62],[f.a+.7,.45]]){const c=cos(a),s=sin(a);for(const[w,col,m]of[[W+1.4,f.c,1],[W,'#ffffff',.8]])for(let i=-L*l*m;i<=L*l*m;i++){const t=w*(1-abs(i)/(L*l*m+.1));if(t>.25)dot(f.x+c*i-t/2,f.y+s*i-t/2,max(1,round(t)),col)}}}
   if(f.k==='ringfx'){ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*22,3.4+q*9.5,'#fff6e0',q<.5?2:1,round(60+q*70));oval(f.x,f.y,6+q*17,2.6+q*7.3,f.c,1,60);ctx.globalAlpha=1}
   if(f.k==='crack'){ctx.globalAlpha=(1-q)*.75;for(let i=0;i<7;i++){let x=f.x,y=f.y,a=i/7*TAU+H(i,f.s,711);for(let j=0;j<7*min(1,q*5+.3);j++){a+=(H(i*9+j,f.s,712)-.5)*1.1;x+=cos(a)*1.8;y+=sin(a)*.85;dot(x,y,j<3?2:1,'#4a2f2b')}}ctx.globalAlpha=1}
@@ -311,7 +311,7 @@ const slow=()=>{boSlow();populate();dySlow();ntSlow();dkSlow();tlSlow();nlSlow()
   if(here&&here.d<here.t.rad&&!hero.fly&&!G.seen[here.t.i]){G.seen[here.t.i]=1;gain(xpPart(.35),20+LV*2);say('Welcome to '+here.t.name+', '+here.t.country+'. First visit: '+(20+LV*2)+' Lumens.',3400)}
   if(g&&!hero.fly&&g.d<110){const s=G.stop;G.stop=null;G.trips++;say('You arrive at '+s.name+'.');save()}
   if(rl&&!wasRealm&&!hero.fly)say('You cross the Rime Line into Terra Incognita, the Monster Realm. Monsters are Lv 60 and higher; rewards are tripled.',5000);wasRealm=rl&&!hero.fly;siteSlow();mtSlow();tmFit();context();showTarget();showCd();paintPower()};
-const loop=now=>{raf=requestAnimationFrame(loop);if(cfg.fps30&&now-last<31)return;const dt=min(.05,max(0,(now-last)/1000));last=now;lastDt=dt;if(dt)step(dt);paButton();if((tick+=dt)>.2){tick=0;slow()}draw()};
+const loop=now=>{raf=requestAnimationFrame(loop);if(cfg.fps30&&now-last<31)return;const dt=paTime(min(.05,max(0,(now-last)/1000)));last=now;lastDt=dt;if(dt)step(dt);paButton();if((tick+=dt)>.2){tick=0;slow()}draw()};
 const run=()=>{cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)};
 const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image'));i.src=u});
 const pixels=i=>{const[c,g]=cv(i.width,i.height);g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height).data};
