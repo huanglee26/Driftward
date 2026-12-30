@@ -38,17 +38,17 @@ const dkRad=(c,k)=>DKRAD[c+k]??=(()=>{const[q,g]=cv(64,64),r=g.createRadialGradi
 const DKWARM='255,214,150',DKFIRE='255,170,96',DKSELF='150,156,186',DKCOLD='150,190,255',DKRED='255,96,70';
 /* what is left where no lamp reaches: day, dusk, deep night; dungeons; from high up the land stays a little clearer */
 const DKAMB={dusk:[226,176,164],night:[26,31,64],dream:[50,46,74],sky:[84,96,160]};
-const dkAmb=d=>{const m=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),W=[255,255,255];if(dn)return m(W,DKAMB.dream,min(1,d*1.04));if(hero.fly)return m(W,DKAMB.sky,d);const n=m(DKAMB.dusk,DKAMB.night,max(0,d*2-1));return d<.5?m(W,DKAMB.dusk,d*2):inRealm(hero.y)?m(n,DKAMB.sky,.4):n};
+const dkAmb=d=>{const m=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),W=[255,255,255];if(dn)return m(W,DKAMB.dream,min(1,d*1.04));if(hero.fly)return m(W,DKAMB.sky,d);const n=m(DKAMB.dusk,DKAMB.night,max(0,d*2-1));return d<.5?m(W,DKAMB.dusk,d*2):inRealm(hero.y)?m(n,DKAMB.sky,.4):dlAmb(n)};
 const dkLight=d=>{const w=ceil2(VW)+2,h=ceil2(VH)+2;if(dkMap.width!==w||dkMap.height!==h){dkMap.width=w;dkMap.height=h}const a=dkAmb(d).map(round),g=dkG;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=`rgb(${a})`;g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
   const put=(x,y,r,b,c=DKWARM,k=.36)=>{const u=x-OX,v=y-OY;if(u<-r||v<-r||u>w+r||v>h+r||b<=0)return;g.globalAlpha=min(1,b*min(1,d*1.5));g.drawImage(dkRad(c,k),u-r,v-r*.86,r*2,r*1.72)},fl=(p,s)=>cfg.calm?1:1+.035*sin(time*s+p.x)+.02*sin(time*s*2.3+p.y);
   if(!hero.fly)put(hero.x,hero.y-4,dn?lrGlow()*(hero.oil>time?1.35:1):hero.oil>time?112:54,dn?.95:hero.oil>time?1:.8,dn?DKWARM:DKSELF,.3);
-  for(const p of lamps)if(p.lamp){const c=p.s===SPR.cry?DKCOLD:p.fire?DKFIRE:DKWARM;put(p.x,p.y-2,(p.fire?74:62)*fl(p,p.fire?9:4),1,c)}else if(p.win)put(p.x,p.y+3,34,.75,DKFIRE);else put(p.x,p.y-3,p.dim?42:32,min(1,(p.dim||.8)*1.6),DKFIRE);
+  for(const p of lamps)if(p.lamp){const c=p.s===SPR.cry?DKCOLD:p.fire?DKFIRE:DKWARM;put(p.x,p.y-2,(p.fire?74:62)*fl(p,p.fire?9:4),1,c)}else if(p.win)put(p.x,p.y+3,34,.75,DKFIRE);else if(p.glow)put(p.x,p.y-p.gh*.6,p.gr,.8,p.glow,.2);else put(p.x,p.y-3,p.dim?42:32,min(1,(p.dim||.8)*1.6),DKFIRE);
   for(const[x,y,r]of arLights())put(x,y,r,.62,DKWARM,.5);for(const b of bolts)put(b.x,b.y-b.z*.5,30,.9,DKCOLD);for(const f of folk)if(!f.dead&&!f.home)put(f.x,f.y-3,f.wf?38:22,f.wf?.75:.4);for(const q of shots)put(q.x,q.y-q.z*.5,26,.9,DKRED);
   /* what is about to strike can be seen */
   for(const z of zones)put(z.x,z.y,max(18,(z.r||12)*1.7),.75,DKRED,.5);for(const s of foes)if(s.wind>0)put(s.x,s.y-4,34,.7,DKRED);
   ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(dkMap,0,0,w,h,X(OX),Y(OY),w*K,h*K);
   /* a small shine on the flames themselves */
-  ctx.globalCompositeOperation='lighter';for(const p of lamps){const y=p.lamp?p.y-(p.gy||p.s.gy||(p.s===LAMP?17:10)):p.y-8,r=p.lamp?15:p.win?9:11;ctx.globalAlpha=(p.lamp?.5:.25)*d;ctx.drawImage(GLOW,X(p.x-r),Y(y-r),r*2*K,r*2*K)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false};
+  ctx.globalCompositeOperation='lighter';for(const p of lamps){if(p.glow)continue;const y=p.lamp?p.y-(p.gy||p.s.gy||(p.s===LAMP?17:10)):p.y-8,r=p.lamp?15:p.win?9:11;ctx.globalAlpha=(p.lamp?.5:.25)*d;ctx.drawImage(GLOW,X(p.x-r),Y(y-r),r*2*K,r*2*K)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false};
 /* can the hero make it out? In the dark only what is near, lit, or already upon him */
 const dkSeen=s=>{if(dn||hero.fly||darkness()<.55)return true;const d=hypot(s.x-hero.x,s.y-hero.y);return d<(hero.oil>time?128:78)||s.mad&&d<135||dkNear(s.x,s.y,50)};
 /* of the others he sees only the eyes */

@@ -26,11 +26,12 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, herbal, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, culture, culart, culand, fable, realm, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux. Styles: its own, then `ux.css` (last, so it wins) |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, herbal, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, culture, culart, culand, fable, dreamland, realm, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux. Styles: its own, then `ux.css` (last, so it wins) |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
 | `game/herbal.js` | Plants, stones, flowers and the colour of the earth for 24 parts of the world |
+| `game/dreamland.js` | Fantasy lands in empty country: Glowcap Forest, Crystal Fields, Starfall Plain |
 | `game/hero.js` | How people move and are drawn: poses, body, hair, hats, clothes, hand positions |
 | `game/cast.js` | Who people are: the hero, his 20 class outfits, 27 recruits, 36 townsfolk |
 | `game/look.js` | The Look screen: the player's own skin, hair, eyes, clothes, hat and extras |
@@ -181,6 +182,11 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
   - Only the pictures depend on the land. Positions, sizes for collision and numbers did not change.
   - Ground colours: never read `BIOMES[b].g` for something drawn on the ground of the world; `rxLand(...).grass` and `LD.T.rock` have the land's colour in them, the maps use `pvGround`. One degree is 19,200 pixels: think of that when choosing the scale of a noise or a table.
   - Cacti and agaves grow in the Americas alone (a test checks it).
+- **Fantasy lands (`dreamland.js`, names start with `dl`; the owner, 30 Dec 2026: "fantasy biomes", "the goal is to cover empty areas so land exploration is worth it").** At most one in each square of 5,760 pixels (`dlAt`), about six squares of land in ten, a tenth of all land; never near towns, famous places, volcanoes or in the realm. On no large map; the minimap shows the ground.
+  - `dlW(x, y)` is 0 to 1. `DLK` holds a land's colours, night light, drifting sparks, how much grows and what can be gathered; `DLART` and `DLSET` its plants; `DLHART` and `CULX.dl_...` its landmark. A new land needs a row in each and a name in `DLHEART`.
+  - The landmark is a famous place (`s.dl`) with the usual weekly chest. Gathering: half of the spots are the land's own (`dlGather`), moonwort stands open there by day.
+  - Light: a prop with `glow` ('r,g,b'), `gh` (height) and `gr` (reach) shines at night. It is not a `lamp`: it does not keep monsters off.
+  - Nobody explains these lands. The words in `DLHEART` are drafts for the words chat.
 - `flShade` draws one shadow layer before anything that stands: each sprite's own outline, flattened and slanted to the right (`flShadow`). New standing props get a shadow by themselves; put flat ones (ponds) in `flNone`.
 - `cityProps` turns a tree into a shrub where its crown would hide a house or a street.
 
@@ -575,3 +581,4 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 - 26 Dec 2026, Claude: renamed the game to Driftward on screen (the save key stays `windmere-2`, so progress is kept). Added weapons, monster attacks, shields, perfect dodge, four more elements and smithies. Fly moved to the menu; its old button now swaps weapons.
 - 26 Dec 2026, Claude: first commit from the Windmere prototype. Removed the wake-up bell and screen; flying is now plain travel. Fixed: the Talk button replaced Seal when an adventurer stood near a weakened monster.
 - 30 Dec 2026, Claude (art chat), asked by the owner: plants, stones and earth of 24 parts of the world (`herbal.js`), with small hooks in `flora.js`, `engine.js`, `roads.js`, `minimap.js`, `rpg.js`.
+- 30 Dec 2026, Claude (art chat), asked by the owner: three fantasy lands in empty country (`dreamland.js`), with small hooks in `engine.js`, `roads.js`, `herbal.js`, `flora.js`, `wilds.js`, `wayside.js`, `culand.js`, `craft.js`, `dusk.js`, `minimap.js`, `rpg.js`.

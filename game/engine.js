@@ -117,13 +117,13 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
       else{c=mtTop(rb,tr,(e-lim)/MTS+1,l,wx,wy,r2,rb.g[r<.5?1:0],sn,as).slice();const lo=pk+(tr-1)*MTS;if(F[p+hW]<=lo||F[p+hW*2]<=lo){const w=sn>.4?[250,253,255]:tr<3&&as<.4?rb.g[2]:rb.top[1].map(v=>min(255,v*1.12));c=[0,1,2].map(i=>c[i]*.35+w[i]*.65)}
         if(d>FACE)c=c.map(v=>v*.82)}if(RM)c=RM(x,y,c,r,wx,wy,1)}
     else{
-      if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];if(RM)c=rmSea(wx,wy,c);
+      if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];if(RM)c=rmSea(wx,wy,c);else if(LD.T&&LD.T.d)c=LD.T.d.sea(x,y,c);
         const m=(sea-e)/WADE,steep=abs(F[p+4*hW>=F.length?p:p+4*hW]-F[p-4*hW])+abs(F[p+(x<C-4?4:0)]-F[p-(x>3?4:0)])>.007;for(let k=0;k<FR;k++){const ph=1.7*(1-k/FR),w=.05+.12*k/FR;if((steep&&abs(m-ph)<w&&H(floor(wx/2),floor(wy/2),40)>.2+.4*(1-k/FR))||m<.06){const Q=fi[k][1].data;Q[o]=240;Q[o+1]=252;Q[o+2]=246;Q[o+3]=m<.06?210:60+150*k/FR}}}
       else if(RM)c=RM(x,y,LD.grass(x,y,1,r,r2),r,wx,wy);else if(e<sea+.009)c=WET;else if(e<sea+.015)c=rxMix(WET,SAND[0],(e-sea-.009)/.006,r);
       else{const sh=sea+.05+noise(wx/40,wy/40,34)*.02,sw=(e-sh)/.03+.5;
         if(sw<1.15){c=SAND[noise(wx/18,wy/9,35)+r*.3>.2?1:0]}
-        if(sw>-.15){const n=gAt(LAWN,x,y)+(r-.5)*.12,g=LD.grass(x,y,n<-.14?0:n<.2?1:2,r,r2);c=sw<1.15?rxMix(c,g,sw,r2):r>.985?b.f:g;
-          if(e>pk-.15){const w=mtScree(e,wx,wy,pk);if(w>0)c=rxMix(c,noise(wx/7,wy/5,1349)+r*.3>.2?b.top[0]:b.face[1],w*.8,r2).slice()}
+        if(sw>-.15){const n=gAt(LAWN,x,y)+(r-.5)*.12,g=LD.grass(x,y,n<-.14?0:n<.2?1:2,r,r2);c=sw<1.15?rxMix(c,g,sw,r2):r>.985&&!(LD.T&&LD.T.d&&LD.T.d.w(x,y)>.3)?b.f:g;
+          if(e>pk-.15){const w=mtScree(e,wx,wy,pk);if(w>0)c=rxMix(c,noise(wx/7,wy/5,1349)+r*.3>.2?(LD.T?LD.T.rock(b,x,y):b).top[0]:(LD.T?LD.T.rock(b,x,y):b).face[1],w*.8,r2).slice()}
           if(ASH){const w=gAt(ASH,x,y);if(w>0)c=rxMix(c,MTA[n<-.14?0:n<.2?1:2],w*.92,r2).slice()}}}
       // the bank: its width wavers, and it fades into the land
       let bd=99,bw=0;if(BK&&!RM&&e>=sea&&!(d&&d<=FACE)){bd=BK.d(x,y);if(bd<13.5){bw=7.5+noise(wx/26,wy/26,1903)*4.5;const k=(bw-bd)/3+.5;if(k>0){const q=rxBankC(LD.one?LD.b0:LD.kind(x,y,r2),BK.sea(x,y),bd,wx,wy,r);c=k>=1.15?q.slice():rxMix(c,q,k,r2).slice()}}}
@@ -140,13 +140,14 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
     if(e>pk-.1&&(e>pk||!solidGround(x,y)&&!solidGround(x,y-6))&&mtProp(x,y,e,b,H(tx,ty,1354),v,props))continue;if(solidGround(x,y)||solidGround(x,y-6))continue;
     if(as>.25){const q=H(tx,ty,1355);if(q<.05)props.push({k:'rock',x,y,s:MTB[4][q<.015?0:2],r:5});else if(q<.05+.05*(1-as)+.012)props.push({k:'tree',x,y,s:SPR.dead[q<.08?0:1],ph:0,r:4,t:0});if(as>.6||r<as)continue}
     if(RM){rmProp(x,y,tx,ty,r,v,props);continue}
+    const DL=LD.T&&LD.T.d;if(DL&&DL.w(clamp(x-ox,0,127),clamp(y-oy,0,127))>H(tx,ty,4143)*.9+.05){dlProp(DL.q,x,y,tx,ty,r,v,props,!roadside(x,y-14,2)&&!roadside(x,y-24,2));continue}
     const dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(GR?1+noise(x/1700,y/1700,55)*1.3:1);
     if(r<dens&&!((tx+ty)&1&&dens>.3)){const s=flTree(b,x,y);if(roadside(x,y-14,2)||roadside(x,y-24,2))props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});else props.push({k:'tree',x,y,s:s.c,ph:v*9,r:5,t:s.t})}
     else if(r<dens+.025)props.push({k:'rock',x,y,s:pvRock(b,x,y,v),r:v<.5?6:5});
     else if(r<dens+.06)props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});
     else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy)||roadside(gx,gy,2))continue;
       props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:pvFlower(gx,gy,v),ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
-  if(VC)mtLamps(VC,ox,oy,C,props);dkLamps(ox,oy,C,props);
+  if(LD.T&&LD.T.d)dlStones(LD.T.d.q,props);if(VC)mtLamps(VC,ox,oy,C,props);dkLamps(ox,oy,C,props);
   arClean(props,sites);return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}}
 let budget=0,frame=0,lamps=[];
 /* budget: milliseconds left this frame for building ground. work: chunks begun but not finished. */
@@ -278,7 +279,7 @@ const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.
   if(sky>=1){const g=auto&&goal();if(g&&g.d<9000)for(let j=-2;j<=2&&budget>0;j++)for(let i=-1;i<=1&&budget>0;i++)chunk(floor(g.x/C)+i,floor(g.y/C)+j);drawSky();return}
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const c=chunk(i,j,frame<3),x=X(i*C),y=Y(j*C);if(!c){ctx.fillStyle='#43a9b3';ctx.fillRect(x,y,C*K,C*K);continue}
     ctx.drawImage(c.base,x,y,C*K,C*K);if(c.foam)ctx.drawImage(c.foam[fr],x,y,C*K,C*K);
-    for(const p of c.props)if(p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40){list.push(p);if(p.lamp||p.win)lamps.push(p)}}
+    for(const p of c.props)if(p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40){list.push(p);if(p.lamp||p.win||p.glow)lamps.push(p)}}
   // the edge ahead of the walk is built early, so it never pops in
   if(budget>0&&hypot(hero.vx,hero.vy)>12){const ax=abs(hero.vx)>12?(hero.vx>0?floor((OX+VW+20+hero.vx*1.5)/C):floor((OX-20+hero.vx*1.5)/C)):null,ay=abs(hero.vy)>12?(hero.vy>0?floor((OY+VH+36+hero.vy*1.5)/C):floor((OY-8+hero.vy*1.5)/C)):null;if(ax!==null)for(let j=y0;j<=y1&&budget>0;j++)chunk(ax,j);if(ay!==null)for(let i=x0;i<=x1&&budget>0;i++)chunk(i,ay)}
   if(chunks.size>70)for(const[k,c]of chunks)if(c.used<frame-120)chunks.delete(k);

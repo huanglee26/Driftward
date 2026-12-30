@@ -49,9 +49,9 @@ const crList=list=>{for(const q of crLoose)list.push({y:q.y,d:()=>{const c=crPic
 
 /* ---------- growing ---------- one plant or stone may stand in each square of CRG art pixels, always the same one. It is back after four hours */
 const CRG=208,crMemo=new Map();let crNear=[];
-const crNight=()=>darkness()>.45,crGone=q=>G.picked[q.key]===PERIOD()||q.k==='moonwort'&&!crNight();
+const crNight=()=>darkness()>.45,crGone=q=>G.picked[q.key]===PERIOD()||q.k==='moonwort'&&!crNight()&&dlW(q.x,q.y)<.5;
 const crLandOf=(x,y)=>{if(cfg.mode!=='earth')return'';const t=nearTown(x,y,4200)?.t;return t?loreRegion(t):''};
-const crKind=(m,j,x,y)=>{const h=k=>H(m,j,k),e=height(x,y),b=biomeAt(x,y);if(inRealm(y))return h(3011)<.7?'lichen':'moonwort';
+const crKind=(m,j,x,y)=>{const h=k=>H(m,j,k),e=height(x,y),b=biomeAt(x,y);if(inRealm(y))return h(3011)<.7?'lichen':'moonwort';const own=dlGather(m,j,x,y);if(own)return own;
   const v=mtVolc(x,y);if(v&&mtAsh(v,x,y)>.25)return h(3012)<.75?'sulphur':'iron';
   let wet=0,rock=0;for(let i=0;i<8;i++){const c=cos(i*.785),s=sin(i*.785);if(height(x+c*34,y+s*34)<cfg.sea)wet++;if(solidGround(x+c*30,y+s*30))rock++}
   const land=CRLAND[crLandOf(x,y)],r=h(3013);
