@@ -18,6 +18,7 @@ HELP="""()=>{cancelAnimationFrame(raf);window.zAdv=(t,f=30)=>{for(let i=0;i<roun
 with sync_playwright() as p:
     b=p.chromium.launch()
     def page(w,h,scene='carrots',**k):
+        for o in b.contexts:o.close()   # one page at a time: each holds the whole world
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,**k);g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:200]))
         g.goto('file://'+out+'/index.html#'+scene);g.wait_for_function('drOn',timeout=60000);g.evaluate(HELP);return g
     g=page(360,740)
