@@ -18,7 +18,7 @@ const arAt=t=>{let s=arMemo.get(t.i);if(s!==undefined)return s;s=null;const R=AR
   /* outside the true outline of the town (townQ), which reaches farther than its radius here and there */
   for(let k=0;k<64&&!s;k++){const a=H(t.i,k,3301)*TAU,c=cos(a),n=sin(a)/1.12;let d=t.rad*.8;while(d<t.rad*1.9+400&&townQ(t,t.x+c*d,t.y+n*d)<1.1)d+=20;d+=ARR+24+(k>>3)*22;const x=round(t.x+c*d),y=round(t.y+n*d);if(y<CELL*6||y>WH-CELL*8||roadAt(x,y)<ARR*.95)continue;
     let out=townQ(t,x,y)>1.05;for(let i=0;i<16&&out;i++)out=townQ(t,x+cos(i*.393)*(ARR+34),y+sin(i*.393)*(ARR+34))>1.05;if(!out)continue;
-    let ok=true;for(let i=0;i<14&&ok;i++)for(const q of[.45,1]){const h=height(x+cos(i*.449)*R*q,y+sin(i*.449)*R*q/ARFLAT);if(h<cfg.sea+.035||h>peakAt()-.07){ok=false;break}}if(!ok)continue;
+    let ok=true;for(let i=0;i<14&&ok;i++)for(const q of[.45,1]){const h=height(x+cos(i*.449)*R*q,y+sin(i*.449)*R*q/ARFLAT);if(h<cfg.sea+.035||h>peakAt()-.07){ok=false;break}}if(!ok)continue;for(let v=-90;v<=90&&ok;v+=15)for(let u=-120;u<=120;u+=15)if(hypot(u,v*ARFLAT)<ARR+10&&(height(x+u,y+v)<cfg.sea+.02||riverAt(x+u,y+v)<9)){ok=false;break}if(!ok)continue;
     if(townsNear(x,y,ARR+30).some(o=>o.i!==t.i)||wlFamNear(x,y,340).length)continue;for(let j=-1;j<=1&&ok;j++)for(let i=-1;i<=1&&ok;i++){const q=siteAt(floor(x/SG)+i,floor(y/SG)+j);if(q&&hypot(q.x-x,q.y-y)<270)ok=false;const w=wlAt(floor(x/WG)+i,floor(y/WG)+j);if(w&&hypot(w.x-x,w.y-y)<270)ok=false}if(!ok)continue;
     s={x,y,kind:'ring',key:'r'+t.i,m:t.i,j:7,wl:1,b:biomeAt(x,y),v:t.i%64,R:ARR+14,city:t.i,of:t.name}}
   if(arMemo.size>600)arMemo.clear();arMemo.set(t.i,s);return s};
@@ -30,9 +30,31 @@ const arGround=(s,x,y,r)=>{const dx=x-s.x,dy=(y-s.y)*ARFLAT,d=hypot(dx,dy),n=noi
 const arPics={},arPic=(k,b)=>arPics[k+b]??=(()=>{const p=WLS[b],w=wlWood,flag=k==='flagA'?[[122,28,40],[176,46,52],[214,82,70]]:[[34,58,112],[52,92,160],[96,146,206]];
   if(k==='post')return wlMk(9,15,(x,y)=>y<3?wlP(p,.92-(x>5?.2:0)):y<4?wlP(p,.2):wlBrick(p,x,y,.62-(x>5?.24:0),3,5,4));
   if(k==='seat')return wlMk(58,24,(x,y)=>{const q=floor(y/8),u=y%8;if(x<(2-q)*4||x>57-(2-q)*4)return null;return u<3?wlP(w,.86-(x%15===0?.4:0)-(u===2?.2:0)):wlBrick(p,x,y,.4,5,9,4)});
+  /* cover: a broken wall, a pillar cut short, a boulder. Low enough to see over, high enough to hide behind */
+  if(k==='wall')return wlMk(34,21,(x,y)=>{const top=[4,2,2,3,5,3,1,1,2,4][floor(x/3.5)]||2;if(y<top)return null;return y<top+3?wlP(p,.94-(x%9===0?.3:0)):wlBrick(p,x,y,.58-(x>29?.22:0)-(y>17?.18:0),7,8,5)});
+  if(k==='pillar')return wlMk(16,27,(x,y)=>{const u=abs(x-7.5);if(y<5)return u<(y<1?6:7.6)?wlP(p,y<2?.95:.72-(x>11?.24:0)):null;if(y>22)return wlP(p,.55-(x>11?.24:0)-(y>25?.2:0));if(u>6)return null;return wlP(p,.72-u*.03-(x>9?.26:0)-(x%4===1?.2:0)+(H(x,y>>2,3320)-.5)*.12)});
+  if(k==='rock')return wlMk(22,18,(x,y)=>{const u=(x-10.5)/10.8,v=(17-y)/17,h=sqrt(max(0,1-u*u))*(.86+noise(x/4,3,3321)*.16);if(v>h)return null;const l=v/max(.1,h);return wlP(p,.28+l*.55-(u>.25?.24:0)+noise(x/3,y/3,3322)*.16-(y>15?.12:0))});
   return wlMk(17,44,(x,y)=>{if(x<3)return y<3?[255,214,96]:wlP(w,x===0?.25:x===1?.75:.5);if(y<4||y>25)return null;const wv=round(sin(x*.55)*1.2),v=y-wv;if(v<5||v>(x>13?20:24)-abs(x-9)*.3)return null;return v>12&&v<16&&x>6&&x<12?[250,226,150]:flag[clamp(1+round(sin(x*.55)),0,2)]})})();
-const arLay=s=>{const out=[],put=(q,x,y,r,o)=>out.push({k:'town',x:round(s.x+x),y:round(s.y+y),s:q,r,dep:5,wlp:1,...o}),b=s.b,n=26;
+/* cover in the ring (the owner: "terrain in the arena to block projectiles"): five layouts, each the same for both sides. x and y of the foot, half its width */
+const ARCOV={wall:[17,8],pillar:[8,8],rock:[11,8]},ARLAY=[
+ [['pillar',-30,-30],['pillar',30,-30],['pillar',-30,36],['pillar',30,36]],
+ [['wall',0,-34],['wall',0,42],['rock',-64,-30],['rock',64,38]],
+ [['rock',-28,-20],['rock',28,28],['pillar',24,-46],['pillar',-24,54]],
+ [['wall',0,6],['rock',-42,-38],['rock',42,-38],['rock',-42,44],['rock',42,44]],
+ [['wall',-32,-28],['wall',32,36],['pillar',34,-34],['pillar',-34,42]]];
+const arCover=s=>s.cov??=ARLAY[s.v%ARLAY.length].map(([k,x,y])=>({k,x:s.x+x,y:s.y+y,w:ARCOV[k][0],d:ARCOV[k][1]}));
+/* no farmhouse, tree or tuft of the land around stands on the sand */
+const arClean=(props,sites)=>{for(const s of sites)if(s.kind==='ring')for(let i=props.length-1;i>=0;i--){const p=props[i];if(!p.ring&&hypot(p.x-s.x,(p.y-(p.s?.width>30?6:0)-s.y)*ARFLAT)<ARR+(p.s?.width>30?p.s.width/2:4))props.splice(i,1)}};
+/* the ring the hero is in or beside, fighting or not */
+const arHere=()=>arD?arD.s:siteHere?.kind==='ring'?siteHere:null;
+const arIn=(c,x,y,m=2)=>abs(x-c.x)<c.w+m&&y>c.y-c.d-m-1&&y<c.y+m;
+/* does what flies meet stone on this step? Looked at every 4 pixels, so that nothing is too fast. b: x, y, dx, dy, v */
+const arStop=(b,dt)=>{const s=arHere();if(!s)return false;const L=(b.v||230)*dt,l=arCover(s);for(let q=L;q>=0;q-=4){const x=b.x-b.dx*q,y=b.y-b.dy*q;for(const c of l)if(arIn(c,x,y)){b.x=x;b.y=y;puff(x,y-(b.z||8),9,'#d8cdbb',46,26);puff(x,y-(b.z||8),4,b.c?.[1]||'#ffffff',30,14);return true}}return false};
+/* can somebody at a hit somebody at b? */
+const arFree=(ax,ay,bx,by)=>{const s=arHere();if(!s)return true;const l=arCover(s),d=hypot(bx-ax,by-ay),n=ceil2(d/5);for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;for(const c of l)if(arIn(c,x,y,3))return false}return true};
+const arLay=s=>{const out=[],put=(q,x,y,r,o)=>out.push({k:'town',x:round(s.x+x),y:round(s.y+y),s:q,r,dep:5,wlp:1,ring:1,...o}),b=s.b,n=26;
   for(let i=0;i<n;i++){const a=(i+.5)/n*TAU,x=cos(a)*ARR,y=sin(a)*ARR/ARFLAT;if(abs(x)<24&&y>0)continue;put(arPic('post',b),x,y,4,{dep:4})}
+  for(const c of arCover(s))put(arPic(c.k,b),c.x-s.x,c.y-s.y,c.w,{dep:c.d});
   for(const q of[-1,0,1])put(arPic('seat',b),q*68,-ARR/ARFLAT-20-(q?0:7),26,{dep:14});for(const q of[-1,1]){put(arPic(q<0?'flagA':'flagB',b),q*30,ARR/ARFLAT+5,3,{dep:3});put(arPic(q<0?'flagB':'flagA',b),q*(ARR+13),-6,3,{dep:3});for(const[u,v]of[[.8,-.6],[.8,.6],[.36,-.92]])put(LAMP,round(q*u*(ARR+8)),round(v*(ARR+8)/(v>0?1.15:ARFLAT)),3,{dep:3,lamp:1})}return out};
 /* at night the lamps are lit all round, so that both see whom they fight */
 const arLights=()=>{const s=arD?arD.s:siteHere?.kind==='ring'?siteHere:null;return s?[[0,0,96],[-62,-14,78],[62,-14,78],[-40,36,66],[40,36,66]].map(([x,y,r])=>[s.x+x,s.y+y,r]):[]};
@@ -65,7 +87,7 @@ const arStart=(s,e)=>{closeSheets();if(arD||dn||hero.fly||tvTrip)return;arNext=n
   arD={s,e,k:e.k,t:-3.3,say:4,end:0,win:false,pets:[],n:0};foes=foes.filter(f=>f.mir);bolts=[];shots=[];zones=[];pz=[];hero.x=s.x-46;hero.y=s.y+3;hero.vx=hero.vy=hero.kx=hero.ky=0;trail=[];buildMates();arRest();hero.dx=1;hero.dy=0;face(1,0);
   const m={...MONS.rogueblade,name:e.name,weak:[],area:'land',tier:3,def:6},f=addFoe(m,s.x+46,s.y+3,LV,{shiny:false}),b=6.5*(1+.22*(LV-1));arMad(f,{ar:e,r:8});f.hp=f.mhp=round(b*ARB.hp*(.92+.2*e.k));f.sh=f.shm=maxShield(m)*ARB.guard;
   f.p=actor({x:f.x,y:f.y,cls:e.cls,skin:e.skin,wep:e.wep,dx:-1,dy:0,dir:2,flip:-1,net:1,name:e.name});f.sk=e.skills.map((q,i)=>({q,cd:1.5+i*1.6+random()}));f.gcd=1.6;f.heals=0;f.up={};arD.f=f;
-  e.pets.forEach((id,i)=>{const g=addFoe(MONS[id],s.x+66,s.y-26+i*28,max(1,LV-1),{shiny:false});arMad(g,{arp:f,cd:1.2+i*.5});g.hp=g.mhp=max(1,round(min(g.mhp*ARB.petHp,f.mhp*.3)));arD.pets.push(g)});lockT=f;save()};
+  e.pets.forEach((id,i)=>{let px=s.x+70,py=s.y-22+i*26;for(const u of[0,-12,12,-24]){if(!blocked(px+u,py,8)){px+=u;break}}const g=addFoe(MONS[id],px,py,max(1,LV-1),{shiny:false});arMad(g,{arp:f,cd:1.2+i*.5});g.hp=g.mhp=max(1,round(min(g.mhp*ARB.petHp,f.mhp*.3)));arD.pets.push(g)});lockT=f;save()};
 /* the bonuses of gear, skills and might count in full up to a point, and no single blow ends a fight. Nor does a class with light blows stand no chance: low is
    the least a blow of the hero counts (half of it while the guard holds) */
 const arCut=(s,mul,n,o={})=>{if(!s.ar)return n;const b=6.5*(1+.22*(LV-1))*max(.05,mul),r=n/b;const lo=o.ally?0:ARB.low*(s.broke>0?1.5:s.sh>0?.55:1);return max(1,round(min(s.mhp*ARB.hit,b*min(ARB.top,r<lo?lo:r<=ARB.full?r:ARB.full+(r-ARB.full)*ARB.past))))};
@@ -122,7 +144,7 @@ const arSeen=f=>abs(f.x-cam.x)<VW/2-3&&abs(f.y-8-cam.y)<VH/2-4;
 /* does this skill make sense now? */
 const arSuits=(f,q,d)=>q.shape==='heal'?f.hp<f.mhp*.55&&f.heals<2:q.shape==='buff'?!(f.up.atk>0)&&d>30:/arc|flurry/.test(q.shape)?d<(q.range||38)+2:q.shape==='nova'?d<44:/dash|leap|blink/.test(q.shape)?d>34&&d<130:d<150&&d>(/spot|field/.test(q.shape)?0:24);
 const arMind=(f,dt)=>{const D=arD,p=f.p,e=f.ar;if(!D||D.f!==f){f.gone=true;return}const k=e.k,ox=f.x,oy=f.y;f.flinch=max(0,f.flinch-dt);f.hold=max(0,f.hold-dt);f.ph+=dt;for(const n of['cd','gcd','rollC','parC'])f[n]=(f[n]||0)-dt;for(const q of f.sk)q.cd-=dt;f.sq*=exp(-9*dt);p.flash=f.flinch>.1?.2:0;
-  const settle=()=>{const vx=(f.x-ox)/(dt||1),vy=(f.y-oy)/(dt||1),v=hypot(vx,vy);p.x=f.x;p.y=f.y;p.vx=vx;p.vy=vy;p.moving=v>8&&!p.act;p.wade=false;if(p.moving){p.ph+=v*dt/30*TAU;p.still=0}else{p.ph+=(round(p.ph/Math.PI)*Math.PI-p.ph)*ease(18,dt);p.still+=dt}},walk=(x,y)=>tryMove(f,x*dt+f.kx*dt,y*dt+f.ky*dt,4);f.kx*=exp(-8*dt);f.ky*=exp(-8*dt);
+  const settle=()=>{const vx=(f.x-ox)/(dt||1),vy=(f.y-oy)/(dt||1),v=hypot(vx,vy);p.x=f.x;p.y=f.y;p.vx=vx;p.vy=vy;p.moving=v>8&&!p.act;p.wade=false;if(p.moving){p.ph+=v*dt/30*TAU;p.still=0}else{p.ph+=(round(p.ph/Math.PI)*Math.PI-p.ph)*ease(18,dt);p.still+=dt}},walk=(x,y)=>{/* round the stones, not into them */const v=hypot(x,y);if(v>20&&blocked(f.x+x/v*10,f.y+y/v*8,5)){const a=atan2(y,x);for(const o of f.side>0?[.8,-.8,1.5,-1.5]:[-.8,.8,-1.5,1.5])if(!blocked(f.x+cos(a+o)*10,f.y+sin(a+o)*8,5)){x=cos(a+o)*v;y=sin(a+o)*v;break}}tryMove(f,x*dt+f.kx*dt,y*dt+f.ky*dt,4)};f.kx*=exp(-8*dt);f.ky*=exp(-8*dt);
   if(D.t<0||D.end){p.act=null;arFace(f,hero.x-f.x,hero.y-f.y);settle();return}
   /* a broken guard: he reels for a moment only, however hard he is hit meanwhile, and guards himself better afterwards */
   if(f.broke>0){f.brT=(f.brT||0)+dt;if(f.brT>=ARB.reel){f.broke=0;f.brT=0;f.breaks=(f.breaks||0)+1;f.sh=f.shm=maxShield(f.m)*ARB.guard*(1+.35*f.breaks);f.cd=.2;f.rollC=0}}
@@ -135,7 +157,7 @@ const arMind=(f,dt)=>{const D=arD,p=f.p,e=f.ar;if(!D||D.f!==f){f.gone=true;retur
   const a=p.act;if(a){a.t+=dt;a.show=a.t;f.wind=a.n==='strike'&&!a.done&&a.mv.m>1.3||a.n==='cast'&&!a.done?max(.01,a.h-a.t):0;f.basic=a.n==='strike';
     if(a.n==='roll'){const v=(1-clamp(a.t/DUR.roll,0,1)*.55)*T_ROLL;tryMove(f,p.dx*v*dt,p.dy*v*dt,4)}
     else{if(!a.done&&a.t<a.h*.7)arFace(f,dx,dy);const s=a.n==='strike'&&!a.far&&a.t<a.h&&d>reach*.7?46:0;walk(p.dx*s,p.dy*s);if(!a.done&&a.t>=a.h&&a.n!=='parry'){a.done=true;if(a.n==='strike')arSwing(f,a,T);else{arCast(f,a,T);if(!p.act){settle();return}}}}
-    if(a.t>=a.d){p.act=null;if(a.n==='strike'){const n=(f.combo||0)+1;if(n<1+round(k*2+random()*1.2)&&(far||d<reach+14)){f.combo=n;arStrike(f,a.i+1)}else{f.combo=0;f.cd=(far?.75:.55)+(1-k)*.75+random()*.35}}else if(a.n==='cast')f.cd=max(f.cd,.25)}settle();return}
+    if(a.t>=a.d){p.act=null;if(a.n==='strike'){const n=(f.combo||0)+1;if(n<1+round(k*2+random()*1.2)&&(T!==hero||arSeen(f))&&(far?arFree(f.x,f.y,T.x,T.y):d<reach+14)){f.combo=n;arStrike(f,a.i+1)}else{f.combo=0;if(a.far&&T===hero&&random()<.12+.45*k){let b=null,bd=62;for(const c of arCover(D.s)){const x=c.x-hero.x,y=c.y-4-hero.y,l=hypot(x,y)||1,X=c.x+x/l*(c.w*.5+13),Y=c.y-4+y/l*15,q=hypot(X-f.x,Y-f.y);if(q<bd&&!blocked(X,Y,5)){bd=q;b={x:X,y:Y}}}if(b){f.hideAt=b;f.hide=time+1.5}}f.cd=(far?.75:.55)+(1-k)*.75+random()*.35}}else if(a.n==='cast')f.cd=max(f.cd,.25)}settle();return}
   f.wind=0;
   /* what comes at him: the hero's swing, a shot, marked ground. He needs a moment to see it, less the better he is */
   const A=hero.act,hd=hypot(hero.x-f.x,hero.y-f.y);if(A&&A!==f.saw&&(A.n==='strike'||A.n==='cast')){f.saw=A;if(random()<.16+.5*k)f.react={at:time+.17-.12*k+random()*.1,x:hero.x-f.x,y:hero.y-f.y,near:hd<62&&A.n==='strike'}}
@@ -144,12 +166,15 @@ const arMind=(f,dt)=>{const D=arD,p=f.p,e=f.ar;if(!D||D.f!==f){f.gone=true;retur
   if(f.react&&time>=f.react.at){const r=f.react,l=hypot(r.x,r.y)||1;f.react=null;if(r.near&&!far&&f.parC<=0&&random()<.45*k){f.parC=3.4-1.2*k;arFace(f,r.x,r.y);arAct(f,'parry',{h:.24,d:.42,done:true});settle();return}
     if(f.rollC<=0){f.rollC=2.7-1.35*k;const s=random()<.5?-1:1;let x=-r.y/l*s-r.x/l*.45,y=r.x/l*s-r.y/l*.45;const cx=D.s.x-f.x,cy=(D.s.y-f.y)*ARFLAT,cd=hypot(cx,cy);if(cd>ARIN*.7){x+=cx/cd;y+=cy/cd}arFace(f,x,y);puff(f.x,f.y,7,'#fff1cf');arAct(f,'roll',{d:DUR.roll});settle();return}}
   /* skills first, then the weapon */
-  const seen=T!==hero||arSeen(f);if(f.gcd<=0&&seen){const l=f.sk.filter(s=>s.cd<=0&&arSuits(f,s.q,d));if(l.length){const s=l.find(s=>s.q.shape==='heal')||pickFrom(l),q=s.q;s.cd=q.ult?26:clamp(q.cd,4,14)*(1.55-.5*k);f.gcd=2.9-1.5*k+random()*.6;arFace(f,dx,dy);arAct(f,'cast',{s:q,c:skCols(q),W,h:(q.ult?.5:.34)-.1*k,d:(q.ult?.85:.6)-.1*k});fx.push({k:'num',x:f.x,y:f.y-34,t:0,l:1,n:q.name,c:skCols(q)[1]},{k:'circle',x:f.x,y:f.y,t:0,l:.35,c:skCols(q)});settle();return}f.gcd=.25}
-  if(f.cd<=0&&seen&&(far?d<128:d<reach+3)){arFace(f,dx,dy);arStrike(f,f.combo||0);settle();return}
+  const free=arFree(f.x,f.y,T.x,T.y),seen=T!==hero||arSeen(f);if(f.gcd<=0&&seen){const l=f.sk.filter(s=>s.cd<=0&&(free||!/bolt|fan|barrage|dash/.test(s.q.shape))&&arSuits(f,s.q,d));if(l.length){const s=l.find(s=>s.q.shape==='heal')||pickFrom(l),q=s.q;s.cd=q.ult?26:clamp(q.cd,4,14)*(1.55-.5*k);f.gcd=2.9-1.5*k+random()*.6;arFace(f,dx,dy);arAct(f,'cast',{s:q,c:skCols(q),W,h:(q.ult?.5:.34)-.1*k,d:(q.ult?.85:.6)-.1*k});fx.push({k:'num',x:f.x,y:f.y-34,t:0,l:1,n:q.name,c:skCols(q)[1]},{k:'circle',x:f.x,y:f.y,t:0,l:.35,c:skCols(q)});settle();return}f.gcd=.25}
+  if(f.cd<=0&&seen&&(far?free&&d<128:d<reach+3)){arFace(f,dx,dy);arStrike(f,f.combo||0);settle();return}
   /* somebody who keeps his distance and shoots is run down */
-  if(!far&&d>62&&f.rollC<=0&&random()<dt*(.5+1.6*k)){f.rollC=2.9-1.3*k;arFace(f,dx+(random()-.5)*d*.5,dy+(random()-.5)*d*.5);puff(f.x,f.y,7,'#fff1cf');arAct(f,'roll',{d:DUR.roll});settle();return}
+  if(!far&&free&&d>62&&f.rollC<=0&&random()<dt*(.5+1.6*k)){f.rollC=2.9-1.3*k;arFace(f,dx+(random()-.5)*d*.5,dy+(random()-.5)*d*.5);puff(f.x,f.y,7,'#fff1cf');arAct(f,'roll',{d:DUR.roll});settle();return}
   /* feet: in to strike, out to breathe, never standing still */
   if(!(time<f.sideT)){f.sideT=time+.6+random()*1.1;f.side=random()<.5?-1:1}const want=far?(seen?clamp(VW*.55,56,84):40):f.cd>.25?reach+22-8*k:reach*.75,sp=78+14*k+(!far&&d>55||!seen?16:0);let mx=0,my=0;if(d>want+5){mx=dx/d;my=dy/d}else if(d<want-(far?22:8)){mx=-dx/d*.85;my=-dy/d*.85}mx+=-dy/d*f.side*.55;my+=dx/d*f.side*.55;
+  /* one who shoots looks for a clear line, and after a shot he likes a stone between himself and the hero */
+  if(far){if(f.hide>time&&f.cd>.12){const h=f.hideAt,x=h.x-f.x,y=h.y-f.y,l=hypot(x,y);if(l>4){mx=x/l;my=y/l}else mx=my=0}
+    else if(!free){if(!(time<f.lookT)){f.lookT=time+.7;f.look=1;for(const s of[1,-1]){const u=f.x-dy/d*s*30,v=f.y+dx/d*s*30;if(arFree(u,v,T.x,T.y)&&!blocked(u,v,5)){f.look=s;break}}}mx=-dy/d*f.look+(d>want?dx/d*.4:0);my=dx/d*f.look+(d>want?dy/d*.4:0)}}
   if(out){const l=hypot(out[0],out[1])||1;mx=out[0]/l;my=out[1]/l}const cx=D.s.x-f.x,cy=(D.s.y-f.y)*ARFLAT,cd=hypot(cx,cy);if(cd>ARIN*.82){mx+=cx/cd*.9;my+=cy/cd*.9}const l=hypot(mx,my)||1;f.vx+=(mx/l*sp-f.vx)*ease(9,dt);f.vy+=(my/l*sp-f.vy)*ease(9,dt);walk(f.vx,f.vy);arFace(f,d<150?dx:f.vx,d<150?dy:f.vy);settle()};
 const T_ROLL=T*13;
 /* drawn like any hero; ntAs lends him the hero's skeleton for a moment */
