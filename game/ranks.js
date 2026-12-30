@@ -34,7 +34,7 @@ const gfWalk=(o,dt)=>{if(o===mates[0])gfTurn(dt);const n=mates.reduce((a,q)=>a+!
 const gfFoe=o=>{const f=o.foeWas;return f&&f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<185?f:null};
 
 /* ---------- sharing the enemies out ---------- how much less an enemy tempts because friends are at it already. A ruler is worth everybody */
-const gfCrowd=(o,f)=>{let n=0;for(const q of mates)if(q!==o&&q.foeWas===f&&!(gfOut(q))&&(!q.m||tpLive(q)))n++;if(!n)return 0;const one=isBoss(f.m)?4:f.lv>LV+6||f.big>1?22:50;return n*one+(f.hp<f.mhp*.25&&!isBoss(f.m)?30:0)};
+const gfCrowd=(o,f)=>{let n=0;for(const q of mates)if(q!==o&&q.foeWas===f&&!(gfOut(q))&&(!q.m||tpLive(q)))n++;if(!n)return 0;const one=isBoss(f.m)?4:f.lv>LV+6||f.big>1?22:50;return(f===lockT?/* a second one is welcome, more are not needed */n===1?0:n*60:n*one)+(f.hp<f.mhp*.25&&!isBoss(f.m)?30:0)};
 /* those who share one enemy stand round it: which way round takes this one farther from its neighbour */
 const gfRound=(o,f)=>{const a=atan2(o.y-f.y,o.x-f.x);let b=9,s=0;for(const q of mates){if(q===o||q.foeWas!==f||gfOut(q))continue;let d=atan2(q.y-f.y,q.x-f.x)-a;d=atan2(sin(d),cos(d));if(abs(d)<abs(b)){b=d;s=1}}return!s||abs(b)>.9?0:b>0?-1:1};
 /* whom its element hurts most, or least */
