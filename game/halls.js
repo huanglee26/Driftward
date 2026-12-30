@@ -1,0 +1,92 @@
+'use strict';
+/* The great halls at the head of every large city's square (the owner, 30 Dec 2026), built with the culture kit so they match the homes and the strongholds.
+   vhOf(key) gives the hall of a house style (vnOf) or of a lore region; greatHall(key, snow) draws it once and keeps it.
+   A hall is 78 wide, 34 deep and at most about 96 high, with its door in the middle of the front and steps before it. These are halls of the town
+   (councils, markets, clocks), never a copy of one real or sacred building. Loaded after homelands.js, names start with vh. */
+const VHW=78,VHD=34,VHM=VHW/2;
+/* styles with another hall than their region's */
+const VHOF={af_sahel:'sahel',se_phil:'cabildo',ea_ger:'ger',ea_tibet:'dzong',ne_norse:'norse',ne_stuga:'norse',ne_turf:'norse',ne_dane:'norse',ne_polar:'norse',
+ md_italy:'comune',md_trulli:'comune',md_spain:'comune',md_castile:'comune',md_porto:'comune',
+ am_colony:'court',am_quebec:'court',am_frontier:'court',am_creole:'cabildo',am_brazil:'cabildo',am_carta:'cabildo',am_pampa:'cabildo',am_chiloe:'cabildo',oc_aus:'clock',oc_nz:'clock'};
+const vhOf=k=>VHOF[k]||(VHALL[k]?k:VHALL[k.slice(0,2).toUpperCase()]?k.slice(0,2).toUpperCase():'WE');
+/* ---------- parts: b is the kit, m the middle ---------- */
+const vhSteps=(b,w=22,h=4,p=CUC.grey)=>{for(let i=0;i<3;i++)b.box(VHM-w/2+i,VHD-4+i*1.34,w-i*2,1.4,0,max(1,h-1-i*h/3),CUM.plain(p))};
+const vhDoor=(z,p=CUC.brown,w=11,h=13)=>CUD.door(VHM,z,w,h,p);
+const vhGate=(z,p,r)=>({x:VHM,z,w:15,h:17,f:(a,q)=>{const e=q<10?abs(a)/5.5:hypot(a/5.5,(q-10)/5.5);return e<=1?abs(a)<.6?p[0]:abs(a)<1.8&&q>5&&q<7?cuGlow:wlP(p,.55-(mod(floor(q),4)===0?.18:0)):e<1.32?r:null}});
+/* the same thing on both sides of the door */
+const vhBoth=(xs,f)=>xs.flatMap(x=>[f(VHM-x),f(VHM+x)]);
+const vhClock=(x,z)=>({x,z,w:9,h:9,f:(a,q)=>{const e=hypot(a,q-4.5);return e>4.4?null:e>3.4?CUC.dark[1]:abs(a)<.6&&q>4||abs(q-4.5)<.6&&a>0?CUC.dark[0]:CUC.white[4]}});
+const vhPost=(b,xs,y,z,h,p,w=2)=>{for(const x of xs)b.box(x-w/2,y,w,w,z,h,CUM.plain(p))};
+
+/* ---------- the halls: (kit, roof) ; roof(material, ramp) turns white under snow ---------- */
+const VHALL={
+ /* Southeast Asia: a raised hall of teak with three roofs, one on another, and gilded ends */
+ SE:(b,R)=>{const t=CUM.rib;b.box(3,3,72,28,0,5,CUM.stone(CUC.red,7,3,31));vhSteps(b,24,5,CUC.red);b.box(9,7,60,21,5,15,CUM.wood(CUC.brown),{dec:[vhDoor(5,CUC.vermil),...vhBoth([14,22],x=>CUD.win(x,10,4,6,CUC.gold[2]))]});
+  vhPost(b,[8,16,27,51,62,70],27,5,14,CUC.gold);b.gable(3,3,72,28,20,13,R(t,CUC.vermil),{sag:5});b.gable(13,6,52,20,29,14,R(t,CUC.green),{sag:5});b.box(29,10,20,12,38,6,CUM.wood(CUC.brown));b.gable(24,7,30,17,43,14,R(t,CUC.vermil),{sag:4});
+  for(const[x,z]of[[3.4,37],[73.6,37],[13.4,47],[63.6,47]])b.pole(x,16.5,z,5);b.cone(39,15,2.4,57,13,cuM.gd,{p:1.5})},
+ /* East Asia: red columns on a white terrace, two hollow roofs with turned-up corners */
+ EA:(b,R)=>{const rib=CUM.rib,red=CUC.vermil,lat=(x,z)=>({x,z,w:7,h:8,f:(a,q)=>abs(a)>2.9||q<.8||q>7?red[0]:mod(a+9,2)<.7||mod(q,2.4)<.7?red[1]:cuGlow});b.box(2,2,74,30,0,5,CUM.stone(CUC.white,8,3,32));vhSteps(b,26,5,CUC.white);
+  b.box(10,7,58,20,5,14,CUM.plain(CUC.red),{dec:[vhDoor(5,CUC.vermil),...vhBoth([12,20,27],x=>lat(x,8))]});vhPost(b,[9,17,25,53,61,69],27.4,5,13,red);b.hip(2,2,74,30,19,11,R(rib,CUC.slate),{p:1.6,lift:6,flat:.35});
+  b.box(20,9,38,14,25,12,CUM.plain(CUC.red),{dec:[CUD.rect(39,31,13,5,(a,q)=>abs(a)>5.4||q<1||q>3.9?CUC.gold[3]:CUC.blue[1]),...vhBoth([11,16],x=>CUD.win(x,31,3,4,CUC.green[1]))]});b.hip(12,3.5,54,25,37,16,R(rib,CUC.slate),{p:1.6,lift:6});for(const x of[29,49])b.box(x-1,15,2,2,52,4,cuM.gd)},
+ /* the steppe: a felt hall for a whole council, with banners and two smaller tents */
+ ger:(b,R)=>{const T=(x,y,r,h,g)=>{b.drum(x,y,r,0,h,(top,X,Y,Z,hi,t)=>Z>h-3?wlP(CUC.blue,t+(mod(X+Y,4)<1.4?.3:0)):wlP(CUC.white,t),{dec:g?[vhDoor(0,CUC.vermil,10,12)]:[CUD.door(x,0,6,9,CUC.blue)]});b.cone(x,y,r+1,h,r*.62,R(p=>(top,X,Y,Z,hi,t)=>wlP(p,t-(mod((X-x)/(1+abs(Y-y)*.12),7)<1?.2:0)),CUC.white),{p:.8});b.drum(x,y,r*.2,h+r*.52,3,CUM.plain(CUC.vermil))};
+  T(13,14,11,10);T(65,14,11,10);T(39,16.5,20,16,1);b.free(30,30,18,4,CUM.plain(CUC.red),()=>[0,1]);for(const[x,p]of[[22,CUC.blue],[56,CUC.vermil]])b.flag(x,31,0,34,p,{l:8,h:6})},
+ /* the high plateau: a white keep that leans in, a red band, one gilded roof */
+ dzong:(b,R)=>{const w=(x,z)=>({x,z,w:7,h:9,f:(a,q)=>q>7?CUC.gold[3]:abs(a)<1.7&&q>.8&&q<6?cuGlow:abs(a)<2.4+(7-q)*.14?CUC.dark[0]:null}),K=(x,y,W,D,h,dec,s=2)=>b.box(x,y,W,D,0,h,(top,X,Y,z,hi,t,e,q)=>top?wlP(CUC.tuff,t-.1):z>h-6?wlP(CUC.red,t-.05):CUM.plaster(CUC.white)(top,X,Y,z,hi,t,e,q),{bat:s,dec});
+  K(4,5,70,25,24,[vhDoor(3,CUC.vermil,11,13),...vhBoth([14,22,30],x=>w(x,8))]);vhSteps(b,22,4,CUC.grey);K(20,3,38,19,46,vhBoth([5,13],x=>w(x,31)));b.hip(22,3,34,19,47,6,R(CUM.rib,CUC.gold),{p:1.4,lift:3,flat:.4});b.box(31,8,16,9,51,5,CUM.plain(CUC.red));b.hip(26,5,26,15,56,8,R(CUM.rib,CUC.gold),{p:1.4,lift:3});b.pole(39,12,63,5);
+  for(let i=0;i<34;i+=2)b.free(5+i*.5,28,1.2,1,CUM.plain([CUC.blue,CUC.white,CUC.vermil,CUC.green,CUC.gold][(i>>1)%5]),()=>[26+i*.35,28+i*.35])},
+ /* South Asia: a pillared hall of rose stone, a broad white dome, pavilions on the corners */
+ SA:(b,R)=>{const S=CUM.stone(CUC.pink,7,4,33);b.box(3,3,72,28,0,4,CUM.stone(CUC.red,7,3,34));vhSteps(b,22,4,CUC.red);b.box(7,6,64,23,4,22,S,{dec:[vhGate(4,CUC.green,CUC.white[4]),...vhBoth([14,22,29],x=>CUD.point(x,6,4,10,cuGlow,CUC.white[4])),{x:39,z:22,w:64,h:2,f:a=>mod(a+99,4)<2?CUC.white[4]:CUC.red[2]}]});
+  b.box(27,25,24,5,4,27,S,{dec:[vhGate(4,CUC.green,CUC.white[4]),{x:39,z:23,w:22,h:3,f:(a,q)=>mod(a+99,4)<2?CUC.turq[3]:CUC.white[4]}]});b.drum(39,16,13,26,6,CUM.plain(CUC.pink));b.onion(39,16,14,32,22,R(CUM.plain,CUC.white),{sq:.6});b.pole(39,16,53,7);
+  for(const x of[13,65])for(const y of[11,24]){for(const[a,c]of[[-3,-2],[3,-2],[-3,2],[3,2]])b.drum(x+a,y+c,.9,26,7,CUM.plain(CUC.red));b.drum(x,y,5.4,33,1.4,CUM.plain(CUC.red));b.dome(x,y,4.6,34.4,6,R(CUM.plain,CUC.white));b.pole(x,y,39,4)}},
+ /* Middle East and Central Asia: a tall gate of blue tiles with a pointed arch, a turquoise dome, two slim towers */
+ ME:(b,R)=>{const S=CUM.stone(CUC.sand,6,3,35),blue=(a,q)=>mod(a+q,6)<1||mod(a-q+60,6)<1?CUC.white[4]:mod(floor(a+30),6)===3?CUC.turq[3]:CUC.blue[2];b.box(4,4,70,26,0,20,S,{dec:vhBoth([18,25,32],x=>CUD.point(x,3,4,10,cuGlow,CUC.turq[2]))});b.box(5,5,68,24,20,1.6,CUM.plain(CUC.turq),{cr:3,ch:2});
+  b.drum(39,13,12,20,14,(top,X,Y,Z,hi,t)=>Z>28?wlP(mod(X,4)<2?CUC.blue:CUC.white,t):wlP(CUC.sand,t));b.onion(39,13,13,34,20,R(p=>(top,X,Y,Z,hi,t)=>wlP(p,t-(mod(X,4)<1?.14:0)),CUC.turq),{sq:.62});b.pole(39,13,53,6);
+  b.box(25,26,28,6,0,34,S,{dec:[{x:39,z:0,w:28,h:34,f:(a,q)=>{const k=q<16?9:9*(1-Math.pow((q-16)/11,1.7)),u=abs(a);if(q<27&&u<=k){return u<4.4&&q<11?u<.6?CUC.brown[0]:wlP(CUC.brown,.5):q<12.6&&u<5.6?CUC.gold[3]:wlP(CUC.blue,.18+(mod(a+q,5)<1.2?.25:0))}return q<28&&u<=k+1.2?CUC.white[4]:u>12.6||q>32.4?null:blue(a,q)}}]});
+  for(const x of[6,72]){b.drum(x,27,4.4,0,44,(top,X,Y,Z,hi,t)=>mod(Z,12)<2?wlP(CUC.turq,t):wlP(CUC.sand,t),{tp:0});b.drum(x,27,5.6,44,3,CUM.plain(CUC.blue));b.drum(x,27,3.2,47,6,CUM.plain(CUC.sand));b.dome(x,27,3.8,53,6,R(CUM.plain,CUC.turq));b.pole(x,27,58,4)}},
+ /* Africa: a king's round hall under a mountain of thatch, two lesser halls, a painted wall */
+ AF:(b,R)=>{const T=(x,y,r,h,H,g)=>{b.drum(x,y,r,0,h,(top,X,Y,Z,hi,t)=>Z<3?wlP(CUC.red,t):wlP(CUC.mud,t+.1+noise(X/7,(Y+Z)/6,2113)*.2),{dec:[{x,z:h-6,w:r*2,h:3,f:(a,q)=>{const u=mod(a+60,6);return abs(u-3)<=2.6-q?CUC.white[4]:CUC.red[1]}},...(g?[vhDoor(0,CUC.brown,10,11)]:[CUD.arch(x,0,6,9)])]});b.cone(x,y,r+3.5,h,H,R(CUM.thatch,CUC.thatch),{p:.85});b.drum(x,y,2.2,h+H-3,4,CUM.plain(CUC.brown));b.pole(x,y,h+H,5,CUC.white)};
+  T(13,13,9.5,12,17);T(65,13,9.5,12,17);T(39,17,18.5,17,34,1);vhPost(b,[24,29,48,53],31,0,14,CUC.brown,2);for(const x of[7,71])b.dome(x,30,3,0,6,CUM.plain(CUC.mud))},
+ /* the Sahel: towers of earth with the beams left in, for the men who plaster it each year */
+ sahel:(b,R)=>{const M=R(CUM.mud,CUC.tuff),mud=CUM.mud(CUC.tuff),pegs=(x,w,h)=>({x,z:8,w,h:h-12,f:(a,q)=>mod(q,8)<1.6&&mod(a+48,6)<2?CUC.brown[0]:null}),T=(x,y,w,d,h,dec=[])=>{b.box(x-w/2,y,w,d,0,h,mud,{bat:2,dec:[...dec,pegs(x,w-6,h)]});b.cone(x,y+d/2,w*.36,h-1,9,M,{p:.8});b.dome(x,y+d/2,1.6,h+7,3.4,CUM.plain(CUC.white))};
+  b.box(3,6,72,23,0,22,mud,{bat:2,dec:[...vhBoth([14,30],x=>CUD.win(x,9,3,6,CUC.brown[1])),pegs(39,64,24)]});for(let x=6;x<74;x+=6)b.cone(x,27,2,20,7,M,{p:.8});T(39,18,20,13,46,[CUD.door(39,0,10,12,CUC.brown)]);T(16,19,15,11,37,[CUD.slit(16,12,7)]);T(62,19,15,11,37,[CUD.slit(62,12,7)])},
+ /* Eastern Europe: white walls, a tent roof between onion domes of three colours */
+ NE:(b,R)=>{const W=CUM.plaster(CUC.white),O=(x,y,r,z,h,p,q)=>{b.drum(x,y,r,z,h,W,{dec:[CUD.slit(x,z+h-7,5),{x,z:z+h-2,w:r*2,h:1,f:()=>CUC.red[2]}]});b.onion(x,y,r+1.2,z+h,r*2.7,(top,X,Y,Z,hi,t)=>wlP(mod(X+Z,5)<2.4&&q?q:p,t));b.pole(x,y,z+h+r*2.5,5)};
+  b.box(3,3,72,28,0,4,cuM.gs);vhSteps(b,22,4);b.box(7,6,64,23,4,18,W,{dec:[vhGate(4,CUC.red,CUC.red[2]),...vhBoth([15,23,29],x=>CUD.arch(x,8,4,9,cuGlow,CUC.red[2])),{x:39,z:16,w:64,h:2,f:a=>mod(a+99,5)<2.5?CUC.green[2]:CUC.gold[3]}]});b.hip(5,4,68,26,22,9,R(p=>CUM.tile(p,3),CUC.green),{flat:.3});
+  O(17,10,5,24,12,CUC.turq);O(61,10,5,24,12,CUC.gold,CUC.vermil);O(17,22,4.6,22,12,CUC.vermil,CUC.gold);O(61,22,4.6,22,12,CUC.blue,CUC.white);b.box(30,10,18,14,26,13,W,{dec:vhBoth([4],x=>CUD.arch(x,30,3,7,cuGlow,CUC.red[2]))});b.cone(39,17,11,39,18,R(p=>CUM.tile(p,3),CUC.green),{p:.95});b.onion(39,17,3.6,54,8,cuM.gd);b.pole(39,17,61,4)},
+ /* the north: a mead hall of tarred logs, roof upon roof, with carved prows on the ridges */
+ norse:(b,R)=>{const L=CUM.log(CUC.brown),t=p=>CUM.tile(p,3);b.box(4,4,70,26,0,4,cuM.gs);vhSteps(b,20,4);b.box(8,7,62,21,4,12,L,{dec:vhBoth([16,25],x=>CUD.win(x,8,4,5,CUC.brown[4]))});b.gable(4,4,70,26,16,14,R(t,CUC.dark),{sag:2});b.box(17,10,44,13,23,10,L,{dec:vhBoth([15,20],x=>CUD.win(x,28,3,3))});b.gable(13,7,52,19,32,13,R(t,CUC.dark),{sag:2});
+  b.box(29,22,20,9,4,14,L,{dec:[vhDoor(4,CUC.vermil,11,13)]});b.gable(26,16,26,17,18,16,R(t,CUC.dark),{ax:'y',wall:(top,X,Y,Z,hi,q)=>hypot(X-39,Z-23)<2.4?wlP(CUC.gold,.8):wlP(CUC.brown,q+(mod(X,3)<1?-.16:0))});
+  b.box(33,12,12,9,40,9,L);b.gable(30,10,18,13,48,12,R(t,CUC.dark),{ax:'y',wall:CUM.wood(CUC.brown)});for(const[x,z,s]of[[5,31,-1],[73,31,1],[14,46,-1],[64,46,1]])b.free(x-3,16,6,1.6,cuM.gd,X=>{const u=(X-x)*s+3;return u<0||u>6?null:[z+u*1.1-1,z+u*1.1+2]});b.pole(39,16,60,5)},
+ /* Western Europe: a town hall of oak frames over an open ground floor, with a clock tower */
+ WE:(b,R)=>{const F=(p,s=0)=>(top,x,y,z,hi,t)=>top?wlP(p,t):mod(z-13,12)<1.4||mod(x-3+s,9)<1.4||mod(x+z+s,18)<1.2&&mod(z-13,12)>5?wlP(CUC.brown,.3):CUM.plaster(p)(top,x,y,z,hi,t),t=p=>CUM.tile(p,3);
+  b.box(5,5,68,25,0,13,CUM.stone(CUC.grey,7,4,36),{dec:[vhGate(1,CUC.brown,CUC.white[3]),...vhBoth([15,24,31],x=>CUD.arch(x,0,6,9,cuDk,CUC.white[2]))]});vhSteps(b,18,3);b.box(4,4,70,27,13,12,F(CUC.white),{dec:vhBoth([16.5,25.5],x=>CUD.win(x,16,4,6,CUC.brown[1]))});b.gable(2,3,74,29.4,25,16,R(t,CUC.vermil));
+  for(const x of[16,62])b.box(x-5,20,10,9,25,8,F(CUC.white),{dec:[CUD.win(x,28,4,4,CUC.brown[1])]}),b.gable(x-7,15,14,15,33,8,R(t,CUC.vermil),{ax:'y',wall:F(CUC.white)});
+  b.box(30,20,18,11.6,13,38,CUM.stone(CUC.tuff,6,4,37),{dec:[vhClock(39,38),CUD.win(35,28,3,6,CUC.white[2]),CUD.win(43,28,3,6,CUC.white[2])]});b.hip(28,18,22,15.4,51,7,R(t,CUC.slate),{flat:.5});b.box(34,22,10,7,56,5,cuM.wd);b.cone(39,25.4,7.4,61,14,R(t,CUC.slate),{p:1.3});b.pole(39,25.4,74,5)},
+ /* the Mediterranean: a portico of eight columns under a low roof, on steps all round */
+ MD:(b,R)=>{const M=CUM.plain(CUC.white),P=x=>{b.drum(x,28.6,2.3,7,20,(top,X,Y,Z,hi,t)=>wlP(CUC.white,t+(mod(X-x,1.5)<.5?-.12:0)));b.box(x-2.8,26,5.6,5,27,1.6,M)};for(let i=0;i<3;i++)b.box(i*2,1+i,78-i*4,33-i*2,i*2,2.2,CUM.stone(CUC.white,9,2,38+i));b.box(11,7,56,17,6,22,CUM.stone(CUC.white,8,4,41),{dec:[vhDoor(7,CUC.green,11,15),...vhBoth([14,23],x=>CUD.rect(x,8,3,12,CUC.blue[1]))]});
+  for(const x of[9,18,27.5,50.5,60,69])P(x);b.box(6,5,66,27,28.6,5,M,{dec:[{x:39,z:29,w:64,h:3,f:a=>mod(a+99,6)<2.6?CUC.blue[2]:mod(a+99,6)<3.2?CUC.white[1]:null}]});b.gable(4,3,70,29.6,33.6,17,R(p=>CUM.rib(p),CUC.red),{ax:'y',wall:(top,x,y,z,hi,t)=>hi-z<3.4?wlP(CUC.white,.86):hypot(x-39,(z-39)*1.2)<4.4?wlP(CUC.gold,.8):hypot((abs(x-39)-13)/1.7,z-37)<2.6?wlP(CUC.white,.8):wlP(CUC.blue,.5)});
+  for(const x of[5,73])b.cone(x,30,2,33,7,cuM.gd);b.cone(39,30,2.2,49,7,cuM.gd)},
+ /* Italy, Spain, Portugal: the council's palace, arches below, and a slim tower to be proud of */
+ comune:(b,R)=>{const B=CUM.stone(CUC.red,5,3,42);b.box(4,5,70,24,0,30,B,{cr:3,ch:3,dec:[vhGate(2,CUC.brown,CUC.white[4]),...vhBoth([14,22,30],x=>CUD.arch(x,0,6,10,cuDk,CUC.white[3])),{x:39,z:15,w:68,h:1,f:()=>CUC.white[3]},...[-28,-20,-12,-4,4,12,20,28].map(x=>CUD.arch(39+x,18,4,7,cuGlow,CUC.white[4]))]});vhSteps(b,18,3,CUC.white);b.hip(9,8,60,16,29,7,R(CUM.rib,CUC.vermil));
+  b.box(54,11,12,11,29,30,B,{dec:[vhClock(60,46)]});b.box(52,9.4,16,14.4,58,6,CUM.stone(CUC.white,5,3,43),{cr:3,ch:3});b.box(56,13,8,7,63,6,CUM.stone(CUC.white,4,3,44),{dec:[CUD.arch(60,63,4,5)]});b.hip(54.6,11.6,10.8,9.8,69,5,R(CUM.rib,CUC.vermil));b.flag(24,14,34,14,CUC.vermil,{l:9,h:6})},
+ /* the Philippines and the towns Spain and Portugal laid out: a deep arcade, shell windows upstairs, a bell over the door */
+ cabildo:(b,R)=>{const W=CUM.plaster(VNY),sh=x=>({x,z:19,w:8,h:9,f:(a,q)=>abs(a)>3.4||q<.8||q>8?CUC.brown[1]:q<3?mod(a+9,1.6)<.6?CUC.brown[1]:CUC.dark[1]:mod(a+9,2)<.6||mod(q,2)<.6?CUC.white[1]:[255,240,200]});b.box(5,6,68,22,0,30,W);
+  b.box(4,24,70,7,0,15,CUM.stone(CUC.white,8,4,45),{dec:[vhGate(1,CUC.green,CUC.tuff[3]),...vhBoth([14,23,31],x=>CUD.arch(x,0,6,10,cuDk,CUC.tuff[3]))]});vhSteps(b,18,3,CUC.white);b.box(5,23,68,7,15,15,W,{dec:[...vhBoth([15,24,31],sh),{x:39,z:16,w:68,h:2,f:(a,q)=>q>1?CUC.white[4]:mod(a+99,2)<1?CUC.white[3]:CUC.brown[1]}]});b.hip(2,4,74,29,30,12,R(CUM.rib,CUC.vermil),{flat:.2});
+  b.box(29,22,20,10,15,27,CUM.plaster(CUC.white),{dec:[CUD.arch(39,18,6,10,cuGlow,CUC.tuff[2]),vhClock(39,31)]});b.box(32,22.4,14,9,42,10,CUM.plaster(CUC.white),{dec:[CUD.arch(39,43,6,8,cuDk,CUC.tuff[3]),CUD.rect(39,45,3,4,CUC.gold[2])]});b.hip(30,20.6,18,12,52,8,R(CUM.rib,CUC.vermil),{p:1.2});b.pole(39,26.6,59,6);for(const x of[31,47])b.cone(x,30,1.8,41,6,CUM.plain(CUC.white))},
+ /* the old Americas: a stepped platform of painted stone, a broad stair, and the council house above */
+ AM:(b,R)=>{const T=(i,h)=>b.box(3+i*7,1+i*2.4,72-i*14,30-i*5,i*h,h,R(p=>{const S=CUM.stone(CUC.tuff,8,4,46+i);return(top,x,y,z,hi,t,e,q)=>top?wlP(p,t):S(top,x,y,z,hi,t,e,q)},CUC.tuff),{bat:1.4,dec:[{x:39,z:i*h+h-5,w:70-i*14,h:3,f:(a,q)=>mod(a+99,8)<4?(mod(a+99,8)<2)===(q<1.5)?CUC.vermil[2]:CUC.white[3]:null}]});for(let i=0;i<3;i++)T(i,12);
+  b.free(29,24,20,10,(top,x,y,z,hi,t)=>x<31||x>47?wlP(CUC.red,t+.1):wlP(CUC.sand,top?.95:.42),(x,y)=>[0,min(36,floor(34.5-y)*4+(x<31||x>47?2:0))]);b.box(22,8.6,34,12,36,13,CUM.stone(CUC.white,8,4,49),{dec:[CUD.door(39,36,9,11,CUC.brown),...vhBoth([11],x=>CUD.rect(x,38,4,8,CUC.vermil[1]))]});b.box(20.6,7.4,36.8,14,49,4,R(p=>{const S=CUM.band([CUC.vermil,CUC.gold],2);return(top,x,y,z,hi,t)=>top?wlP(p,t):S(top,x,y,z,hi,t)},CUC.vermil));b.free(24,13,30,2,CUM.stone(CUC.tuff,4,3,50),x=>mod(x,5)<1.6?null:[53,63-abs(x-39)*.22]);for(const x of[9,69])b.flag(x,27,11,20,CUC.turq,{l:7,h:5})},
+ /* the United States and Canada: a white courthouse with a porch of columns and a round dome */
+ court:(b,R)=>{const W=CUM.plain(CUC.white),t=p=>CUM.tile(p,3);b.box(4,6,70,23,0,25,CUM.stone(CUC.vermil,5,2,51),{dec:[...vhBoth([20,28],x=>vnShut(x,4,CUC.green)),...vhBoth([20,28],x=>vnShut(x,15,CUC.green)),{x:39,z:22,w:70,h:3,f:()=>CUC.white[4]}]});b.hip(2,4,74,27,25,9,R(t,CUC.slate),{flat:.4});
+  b.drum(39,14,11,30,12,W,{dec:[-7,-3.5,0,3.5,7].map(x=>CUD.win(39+x,33,1.6,6))});b.drum(39,14,12.2,42,1.6,W);b.dome(39,14,11,43.6,13,R(CUM.plain,CUC.gold),{sq:.62});b.drum(39,14,2.6,55,5,W);b.cone(39,14,3.2,60,5,cuM.gd);b.pole(39,14,64,6);
+  b.box(25,24,28,8.6,0,3,CUM.stone(CUC.grey,6,3,52));vhSteps(b,24,3,CUC.white);b.box(27,26,24,4,3,20,W,{dec:[vhDoor(3,CUC.green,10,14)]});vhPost(b,[26.5,32,46,51.5],30.2,3,20,CUC.white,2.4);b.gable(23,19,32,13.8,23,11,R(t,CUC.slate),{ax:'y',wall:(top,x,y,z,hi,q)=>hypot(x-39,z-28)<2.6?wlP(CUC.blue,.6):wlP(CUC.white,.85)})},
+ /* the islands: one great roof of leaf that sweeps up at both ends, open all round, on a floor of coral stone */
+ OC:(b,R)=>{b.box(2,3,74,29,0,5,CUM.stone(CUC.basalt,7,3,53));vhSteps(b,22,5,CUC.basalt);b.box(12,8,54,21,5,16,vnMat(CUC.tuff),{dec:[vhDoor(5,CUC.brown,11,12),...vhBoth([14,22],x=>CUD.rect(x,8,6,6,cuGlow))]});vhPost(b,[6,14,28,50,64,72],29.4,5,18,CUC.brown,2.4);for(const x of[6,14,28,50,64,72])b.box(x-1.4,30.8,2.8,1.2,13,2,CUM.plain(CUC.white));
+  b.gable(1,2,76,30.4,22,20,R(CUM.thatch,CUC.thatch),{sag:15,sp:2.6,p:.9});for(const x of[3,75])b.box(x-1,16,2,2,54,6,CUM.plain(CUC.white))},
+ /* Australia and New Zealand: a town hall of pale stone and iron, verandah below, clock above */
+ clock:(b,R)=>{const S=CUM.stone(CUC.tuff,7,4,54),iron=p=>(top,x,y,z,hi,t,e,q)=>wlP(p,t+(mod(q.side?y:x,2)?-.09:0));b.box(5,6,68,22,0,28,S,{dec:[...vhBoth([15,23,31],x=>CUD.arch(x,17,4,7,cuGlow,CUC.white[4])),{x:39,z:26,w:68,h:2,f:()=>CUC.white[3]}]});b.hip(3,4,72,26,28,9,R(iron,CUC.vermil),{flat:.3});
+  b.free(3,27,72,6,R(iron,CUC.grey),(x,y)=>[14-(y-27)*.45,15.6-(y-27)*.45]);vhPost(b,[5,14,23,55,64,73],31,0,12,CUC.white,1.6);b.box(29,20,20,12,0,48,S,{dec:[vhGate(1,CUC.green,CUC.white[4]),CUD.arch(39,21,6,9,cuGlow,CUC.white[4]),vhClock(39,36),{x:39,z:46,w:20,h:2,f:()=>CUC.white[4]}]});b.box(27.6,18.6,22.8,14.4,47,2.4,CUM.plain(CUC.white));b.hip(29,20,20,12,49,8,R(iron,CUC.green),{flat:.4});b.box(35,22.6,8,6,56,6,CUM.plain(CUC.white),{dec:[CUD.arch(39,57,4,4)]});b.dome(39,25.6,5,62,6,R(CUM.plain,CUC.green));b.pole(39,25.6,67,6)}};
+/* small steps, so a hall can be drawn over many frames before he comes near (vnAhead) */
+const vhWork=(k,snow)=>cuWork(VHW,VHD,82,b=>VHALL[k](b,(M,p)=>M(snow?CUC.salt:p)));
+const greatHall=(key,snow)=>{const h=vhOf(key),k='hall:'+h+(snow?1:0);let s=HMEMO.get(k);if(s)return s;if(vnWant){vnWant.push([k,null,h,snow]);return vnBlank}const g=vhWork(h,snow);let r;do r=g.next();while(!r.done);HMEMO.set(k,s=r.value);return s};
