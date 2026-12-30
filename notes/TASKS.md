@@ -29,6 +29,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. **Done:** parry, difficulty, the game without a screen, co-op on a private server with party loot and guilds. **Next:** a first evening with real phones and a real line; the arena against computer players, then online with the rules on the server; public servers with accounts
 
 ## Done
+- The ten neighbours say where they would go, each in their own voice (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - People who teach and point the way: lessons, rumours of labyrinths and other deep places, famous places, far cities (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Monsters with tempers, feuds between species, livelier companions, blood and bodies (Claude, Vibecoding chat, 30 Dec 2026)
 - End-game: ten labyrinths, one for each lore region, with mythic weapons; new dungeon stairs (Claude, art chat, 30 Dec 2026)

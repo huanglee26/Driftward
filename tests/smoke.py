@@ -550,6 +550,13 @@ function fine(x,y){return !blocked(x,y,4,1)}}""")
         if(!f().bz||btn().some(b=>b.textContent===N.last[0]))bad.push(id+' too soon');closeSheets();f().bz=1;G.mem['nb:'+N.know[0]]={d:0,b:0,n:1,t:1,f:{bh:1}};talk(P);const kn=btn().find(b=>b.textContent.startsWith('I met '+NB[N.know[0]].name));if(!kn)bad.push(id+' know');else{kn.click();if(tx()!==N.know[1])bad.push(id+' know text')}closeSheets();
         talk(P);go(N.last[0]);if(f().be!==w+1||tx()!==N.last[1].at(-1)[1][w][1]||bdOf(P)<30)bad.push(id+' end '+w+' '+JSON.stringify(f())+bdOf(P));closeSheets();const seen=new Set();for(let i=0;i<60;i++){talk(P);seen.add(tx());closeSheets()}if(!seen.has(N.after[w?'b':'a'])||seen.has(N.after[w?'a':'b']))bad.push(id+' after');
         bdTidy();if(f().be!==w+1)bad.push(id+' save');G.bonds[key]=-20;talk(P);if(!/sorry/.test($('talkRep').textContent))bad.push(id+' cold');closeSheets()}
+      // where each of them would go: a real place, no secret one, marked on the map, and told of once the hero has been there
+      const s0=JSON.stringify(G.sites);if(Object.keys(NBGO).sort().join()!==ids.slice().sort().join()||new Set(ids.map(k=>NBGO[k][0])).size!==10)bad.push('go ten');
+      for(const id of ids){const s=nbGoAt(id),q=NBGO[id];if(!s||s.lab){bad.push(id+' go nowhere');continue}for(const w of q.slice(1))if(w.length>250||/['"]|undefined|Hollow|beta|[{}]/.test(w))bad.push(id+' go '+w.length+' '+w.slice(0,40));
+        G.mem={};G.bonds={};G.stop=null;delete G.sites['f'+s.key];const P=actor({vil:1,...nbPerson(id),f:{id:''},x:0,y:0}),pr=t=>{const b=btn().find(b=>b.textContent===t);if(b)b.click();else bad.push(id+' go: no '+t)},has=t=>btn().some(b=>b.textContent===t),A='Where would you go, in my place?',B='I went where you told me to go.';
+        nlWith=P;open('talkSheet');nbHub(P,'x');if(has(A))bad.push(id+' go too soon');Object.assign(bdMem(P).f,{bh:1,b0:1});nbHub(P,'x');if(btn().length>3)bad.push(id+' go crowded');pr(A);if(tx()!==q[1])bad.push(id+' go first');pr('Tell me more.');if(!tx().startsWith(q[2])||!tx().includes(s.name))bad.push(id+' go more');pr('Show me the way.');if(!G.stop||hypot(G.stop.x-s.x,G.stop.y-s.y)>1)bad.push(id+' go mark');
+        G.sites['f'+s.key]=1;open('talkSheet');nbHub(P,'x');if(has(A))bad.push(id+' go again');pr(B);if(tx()!==q[3])bad.push(id+' go been');bdTidy();nbHub(P,'x');if(has(A)||has(B))bad.push(id+' go twice');closeSheets()}
+      G.sites=JSON.parse(s0);
       JSON.parse(keep).forEach((v,i)=>G[K[i]]=v);closeSheets();save();o.bad=bad.slice(0,8);return o}""")
     ok('ten neighbours are at home, drawn from every side, and every talk with them ends both ways',r['ten'] and r['pictures'] and not r['bad'],r)
     # ten named people, each story played to both of its ends (game/tales.js)
