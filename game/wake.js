@@ -36,6 +36,11 @@ const wkPics={},wkPic=n=>wkPics[n]??=(()=>{const[c,g]=cv(24,24),[A,B]=ULC[n-1],O
   WKDIG[n-1].forEach((q,y)=>[...q].forEach((v,x)=>{if(v==='x')p(9+x,8+y,y<5?'#ffffff':A)}));
   /* cracks of light */
   for(const[x,y]of[[12,3],[12,4],[11,5],[6,18],[7,19],[7,20],[17,18],[16,19]])p(x,y,A);p(11,3,'#ffffff');return c})();
+/* the same stone on the ground: half as tall as a person, with small digits of its own (the owner, 30 Dec 2026) */
+const WKDOT=['.x.,xx.,.x.,.x.,xxx','xx.,..x,.x.,x..,xxx','xx.,..x,.x.,..x,xx.','x.x,x.x,xxx,..x,..x','xxx,x..,xx.,..x,xx.'].map(s=>s.split(','));
+const wkSmalls={},wkSmall=n=>wkSmalls[n]??=(()=>{const[c,g]=cv(7,9),S=hrRamp(hdMix(ULC[n-1][1],'#4a4460',.4)),p=(x,y,h,w=1,t=1)=>{g.fillStyle=h;g.fillRect(x,y,w,t)};
+  [[2,4],[1,5],[0,6],[0,6],[0,6],[0,6],[0,6],[1,5],[2,4]].forEach(([a,b],y)=>{for(let x=a;x<=b;x++)p(x,y,y<1||x===a?S.H:x===b||y>7?S.S:S.B)});
+  p(1,2,'#150e20',5,5);p(2,1,'#150e20',3,7);WKDOT[n-1].forEach((q,y)=>[...q].forEach((v,x)=>{if(v==='x')p(2+x,2+y,'#ffffff')}));return c})();
 const wkIcon=(n,px=24)=>{const c=E('canvas','wki');c.width=c.height=24;c.getContext('2d').drawImage(wkPic(n),0,0);c.style.width=c.style.height=px+'px';return c};
 
 /* ---------- on the Gear page ---------- */
