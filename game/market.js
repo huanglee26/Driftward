@@ -11,7 +11,7 @@ const mkTrade=o=>{if(o.wf)return'road';const n=o.key?+String(o.key).split(':')[1
 
 /* ---------- goods ---------- [name, price in remedies, what it does] */
 const MKI={antidote:['Antidote',1,'Ends every ailment, even venom.'],bread:['Bread',.35,'Restores 30% HP. Not in a fight.'],red:['Red vial',1.1,'Restores 40% HP at once. Then no vial for 25 seconds.'],blue:['Blue vial',.9,'Restores 60% mana and stamina at once. Then no vial for 25 seconds.'],
- ember:['Ember tonic',1.6,'Damage +15% for 90 seconds.'],oil:['Lamp oil',.8,'Your light reaches much farther in the dark, for 5 minutes.'],ink:['Seal ink',1.4,'Your next seal holds a quarter better.'],map:['Scrap of a map',1.8,'Shows the way to a place nobody has told you of.'],tele:['Teleport scroll',2.5,'Takes you to any town you have visited, from anywhere. Not in a fight.'],
+ ember:['Ember tonic',1.6,'Damage +15% for 90 seconds.'],oil:['Lamp oil',.8,'Your light reaches much farther in the dark, for 5 minutes.'],ink:['Seal ink',1.4,'Your next seal holds a quarter better.'],map:['Scrap of a map',1.8,'Shows the way to a place nobody has told you of.'],tele:['Teleport scroll',2.5,'Takes you to any town you have visited, even from a dungeon. Not in a fight.'],
  charm:['Bell charm',4,'If you would faint, it rings, and you stand with 30% HP. Once. It is silent behind closed doors.']};
 const mkHas=k=>max(0,floor(G.items?.[k])||0),mkPut=(k,n=1)=>{G.items={...G.items,[k]:clamp(mkHas(k)+n,0,99)};save()},mkCost=(k,o)=>round((40+LV*6)*MKI[k][1]*bdPrice(o)/5)*5;
 let mkRest=-99;
