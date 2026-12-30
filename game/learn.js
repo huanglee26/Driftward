@@ -20,7 +20,7 @@ const lnLearn=(s,quiet)=>{if(!s||G.learnt[s.id])return'';G.learnt[s.id]=1;delete
 const LNDROP=[0,.01,.012,.02,.08,.3];
 const lnFell=s=>{if(s.kin||s.small||s.fake||s.trap&&!s.champ||s.pal)return;const b=isBoss(s.m)||s.champ;if(random()<(b?.45:LNDROP[s.m.tier]||0)*(1+M('drops')))setTimeout(()=>lnLearn(lnPick(lnRoll(b?1:s.m.tier>3?.6:0),evEl(s.m))),b?2600:500)};
 /* chests of the wilds and of dungeons sometimes hold one */
-const lnChest=(p,luck)=>random()<p?lnLearn(lnPick(lnRoll(luck)),true):'';
+const lnChest=(p,luck)=>[random()<p?lnLearn(lnPick(lnRoll(luck)),true):'',crPage(min(.6,.14+p*.8),luck)].filter(Boolean).join(' '); // and pages of recipes (craft.js)
 
 /* ---------- stones that teach: one may stand in each square, away from roads and towns. Each teaches once ---------- */
 const LNG=1728,lnMemo=new Map(),lnAt=(i,j)=>{const m=cfg.mode==='earth'?mod(i,round(WW/LNG)):i,k=m+','+j;let q=lnMemo.get(k);if(q!==undefined)return q&&{...q,x:q.x+(i-m)*LNG};q=null;if(H(m,j,2401)<.6)for(let n=0;n<4&&!q;n++){const x=m*LNG+120+floor(H(m,j,2402+n)*(LNG-240)),y=j*LNG+120+floor(H(m,j,2412+n)*(LNG-240));if(y>40&&y<WH-40&&height(x,y)>cfg.sea+.03&&!blocked(x,y,12,0)&&!(cfg.mode==='earth'&&nearTown(x,y,130))&&!sitesNear(x,y,90).length)q={x,y,key:'t'+(cfg.mode==='earth'?'e':cfg.seed)+m+':'+j}}trim(lnMemo,200);lnMemo.set(k,q);return q&&{...q,x:q.x+(i-m)*LNG}};

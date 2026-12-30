@@ -21,7 +21,7 @@ const tmSkills=o=>o.pal?[]:tpSkills(o.id);
 /* seconds between skills, and how hard they hit */
 const tmWait=o=>tmTop(o)?4.4:o.st>1?6:7.5,tmMul=o=>tmTop(o)?2.2:o.st>1?1.8:1.4;
 const TMREACH={line:110,fan:80,rush:96,bite:40,bolt:140,barrage:140,spot:130,nova:30,field:120,slam:84,self:999,power:130};
-const tmFoe=o=>{if(lockT&&lockT.hp>0&&!lockT.gone&&hypot(lockT.x-hero.x,lockT.y-hero.y)<190)return lockT;const w=o.foeWas;if(w&&w.hp>0&&!w.gone&&w.mad&&time<(o.foeT||0)&&hypot(w.x-hero.x,w.y-hero.y)<175)return w;o.foeT=time+.5;const hot=wwOwn(o)==='fierce';return wwPick(o,foes.filter(f=>f.hp>0&&!f.gone&&!f.fake&&(f.mad&&hypot(f.x-hero.x,f.y-hero.y)<165||hot&&!f.rival&&wwMood(f)==='fierce'&&f.lv<=LV+3&&f.mode!==2&&hypot(f.x-hero.x,f.y-hero.y)<85)),f=>hypot(f.x-o.x,f.y-o.y))};
+const tmFoe=o=>{const w=o.foeWas;if(w&&w.hp>0&&!w.gone&&w.mad&&time<(o.foeT||0)&&hypot(w.x-hero.x,w.y-hero.y)<175)return w;o.foeT=time+.5;const hot=wwOwn(o)==='fierce';return wwPick(o,foes.filter(f=>f.hp>0&&!f.gone&&!f.fake&&(f===lockT&&hypot(f.x-hero.x,f.y-hero.y)<190||f.mad&&hypot(f.x-hero.x,f.y-hero.y)<165||hot&&!f.rival&&wwMood(f)==='fierce'&&f.lv<=LV+3&&f.mode!==2&&hypot(f.x-hero.x,f.y-hero.y)<85)),f=>hypot(f.x-o.x,f.y-o.y))};
 const tmHit=(o,f,p,el,q,big)=>{const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1;if(p>0)strikeFoe(f,p,el,dx/d,dy/d,tmCols(el),big,{ally:true});tpAfter(o,f);if(!q)return;let st=q.st,ch=q.ch;if(!st&&EL_AIL[q.el])[st,ch]=EL_AIL[q.el];if(st&&f.hp>0&&random()<ch)ail(f,st,p)};
 const tmArea=(o,x,y,r,p,el,q,big)=>{for(const f of[...foes])if(f.hp>0&&!f.gone&&hypot(f.x-x,(f.y-y)*1.35)<r+f.r*.7)tmHit(o,f,p,el,q,big)};
 let tmZ=[]; // places where a party monster's skill will land or burns on
@@ -58,10 +58,10 @@ const tmMate=(o,i,dt)=>{o.mode??=o.m.fly?3:1;o.cd-=dt;o.up=max(0,(o.up||0)-dt);o
   /* the body follows a blow: in, and out again */
   if(o.nip>0){o.nip-=dt;const k=o.nip>.1?150:-95;tmGo(o,o.nipX*k,o.nipY*k,dt);return true}if(wwMateDodge(o,dt))return true;
   const f=tmFoe(o),home=hypot(o.x-hero.x,o.y-hero.y);if(home>260){o.x=hero.x;o.y=hero.y;return false}
-  if(!f){if(home<58)return false;tmGo(o,(hero.x-o.x)/home*135,(hero.y-o.y)/home*135,dt);return true}
+  if(!f)return false; // its place beside the hero: ranks.js
   if(wwMateBack(o,dt))return true;const dx=f.x-o.x,dy=f.y-o.y,d=hypot(dx,dy)||1,far=RANGED.test(o.m.shape),near=tmClose(o,f),own=wwOwn(o),rest=!far&&o.cd>.3&&o.skcd>.3,want=far?72:near+(rest?own==='shy'?30:own==='fierce'?3:12:0);
   /* walk up, or keep a distance; those side by side spread around the enemy */
-  const side=(i%2?1:-1)*(d<want+30?rest?40:26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,(((o.ev?.bw*o.m.z)||dpW(o.m))+((q.ev?.bw*q.m.z)||dpW(q.m)))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
+  const side=(rest?gfRound(o,f):i%2?1:-1)*(d<want+30?rest?40:26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,(((o.ev?.bw*o.m.z)||dpW(o.m))+((q.ev?.bw*q.m.z)||dpW(q.m)))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
   if(hypot(mx,my)>14)tmGo(o,mx,my,dt);else tmGo(o,0,0,dt);if(abs(dx)>4&&!o.moving)o.flip=dx<0?-1:1;
   if(o.skcd<=0||o.calls>0){const l=tmSkills(o).filter(q=>q.form==='self'?q.self==='heal'?G.hp<maxHp()*.7||mates.some(m=>m.m&&tpLive(m)&&m.hp<m.mhp*.5):!(o.up>0):(q.form!=='power'||tpCan(o,q))&&d<TMREACH[q.form]+f.r);if(l.length){if(o.calls>0)o.calls--;o.sn=(o.sn||0)+1;o.skcd=tmWait(o)*(.9+random()*.2);tmCast(o,l[o.sn%l.length],f);return true}o.skcd=max(o.skcd,.3)}
   if(o.cd<=0&&(far?d<130:d<near+10)){const c=o.cbo=time-(o.cboT||-9)<1.6?((o.cbo||0)+1)%3:0;o.cboT=time;o.cd=(far?1.5:WWCOMBO[c][1])*(own==='fierce'?.92:1);if(far)tmBasic(o,f);else{o.nip=.2;o.nipX=dx/d;o.nipY=dy/d;o.nipF=f;tmBasic(o,f,undefined,WWCOMBO[c][0])}}return true};

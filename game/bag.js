@@ -58,8 +58,8 @@ const bgDoll=again=>{const d=E('div','bgdoll'),c=E('canvas'),m=E('div','bgme'),S
 const bgSets=()=>{const l=[];for(const r in RSET){const n=rsHave[r]||0;if(n>1)l.push([rsTier(n),RSET[r].name+', '+n+' of 5','rs '+r,()=>[rsCard(r)]])}for(const s in WSET){const n=wsAll(s);if(n>1)l.push([wsTier(n),WSET[s].name+', '+n+' pieces','ws '+s,()=>[wsBox(s,n)]])}return l.sort((a,b)=>b[0]-a[0])};
 const bgSetPart=()=>{const l=bgSets(),[w,b]=bgFold('gear sets','Set bonuses',true,l.length?l.length+' active':'none yet');if(!l.length)b.append(E('p','','Wear two or more things from the same legend or region: weapon, helmet, armor and trinkets.'));for(const[,n,k,f]of l){const[x,y]=bgFold(k,n,false);x.classList.add('in');y.append(...f());b.append(x)}return w};
 
-const bgPanel=()=>{const s=$('gearSheet'),b=$('gearBox'),y=s.scrollTop;b.textContent='';$('gearLum').textContent=G.lum.toLocaleString('en')+' Lumens';b.append(bgDoll(bgPanel),bgSetPart());mkBag(b,bgPanel);wkBag(b);grPanel(b,bgPanel);
+const bgPanel=()=>{const s=$('gearSheet'),b=$('gearBox'),y=s.scrollTop;b.textContent='';$('gearLum').textContent=G.lum.toLocaleString('en')+' Lumens';if(crTab){crPanel(b,bgPanel);s.scrollTop=y;return}const L=E('div');crSeg(L,bgPanel);L.append(bgDoll(bgPanel));b.append(L,bgSetPart());mkBag(b,bgPanel);wkBag(b);grPanel(b,bgPanel);
   if(bgPick){const l=bgBag().filter(w=>bgPick.has(w.id)),n=l.reduce((q,w)=>q+ltWorth(w),0),r=E('div','bgsell'),q=E('button','go',l.length?'Sell '+l.length+' for '+n+' Lumens':'Choose what to sell');q.disabled=!l.length;q.onclick=()=>{bgSell();bgPanel()};r.append(q);b.append(r)}s.scrollTop=y};
 SHEETS.push('gearSheet');
-const bgOpen=()=>{const was=!$('gearSheet').hidden;open('gearSheet');if(was)return;bgPick=null;bgPanel();$('gearSheet').scrollTop=0;$('bGear').classList.remove('dot')};
+const bgOpen=()=>{const was=!$('gearSheet').hidden;open('gearSheet');if(was)return;bgPick=null;if(!crKeep)crTab='';crKeep=false;crSaid='';bgPanel();$('gearSheet').scrollTop=0;$('bGear').classList.remove('dot')};
 $('bGear').onclick=bgOpen;$('gearSheet').querySelector('[data-close]').onclick=()=>{bgNew.clear();closeSheets()};

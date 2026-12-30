@@ -17,7 +17,7 @@ const mkHas=k=>max(0,floor(G.items?.[k])||0),mkPut=(k,n=1)=>{G.items={...G.items
 let mkRest=-99;
 const mkFx=(t,c)=>{puff(hero.x,hero.y,18,c,34,60);fx.push({k:'num',x:hero.x,y:hero.y-32,t:0,l:1.1,n:t,c})};
 /* uses one. Returns '' when it worked, or why it did not */
-const mkUse=k=>{if(!mkHas(k)||!MKI[k])return'You have none left.';if(hero.fly)return'Not in the air.';const fight=time-foughtAt<5;
+const mkUse=k=>{if(!mkHas(k)||!MKI[k])return'You have none left.';if(hero.fly)return'Not in the air.';const fight=time-foughtAt<5,cr=crUse(k);if(cr!==undefined){if(!cr)mkPut(k,-1);return cr}
   if(k==='antidote'){if(!Object.keys(hail).some(q=>hail[q]>0))return'You have no ailment.';mkPut(k,-1);for(const q in hail)hail[q]=0;mkFx('Cured','#b8f07a');return''}
   if(k==='bread'){if(fight)return'Not in a fight.';if(G.hp>=maxHp())return'You are not hungry.';G.hp=min(maxHp(),G.hp+maxHp()*.3);mkFx('+'+round(maxHp()*.3),'#f0d8a0')}
   if(k==='red'||k==='blue'){if(time<mkRest)return'Your stomach is still turning. Wait '+ceil2(mkRest-time)+' seconds.';if(k==='red'){if(G.hp>=maxHp())return'You are not hurt.';G.hp=min(maxHp(),G.hp+maxHp()*.4);mkFx('+'+round(maxHp()*.4),'#ff9a8a')}else{G.mp=min(maxMp(),G.mp+maxMp()*.6);G.st=min(maxSt(),G.st+maxSt()*.6);mkFx('Clear-headed','#8fd0ff')}mkRest=time+25}
@@ -40,7 +40,7 @@ const mkStock=o=>{const day=floor(Date.now()/864e5),key=(o.key||o.name||'')+':'+
   for(let i=0;i<(W.b||0);i++){const s=lnPick(min(4,lnRoll(road?1.3:T==='books'?.6:i*.3,r)),'',r,skip);if(s&&s.rar<5){skip.push(s.id);l.push({t:'b',id:s.id})}}
   const one=(A,roll,t,n)=>{const a=Object.values(A).filter(w=>w.price&&!w.set&&w.price<=top),b=a.length?a:Object.values(A).filter(w=>w.price&&!w.set).slice(0,8),had=new Set();for(let i=0;i<n;i++){const w=b[floor(r()*b.length)];if(had.has(w.id)&&i<b.length){continue}had.add(w.id);l.push({t,id:roll(w.id,cap||min(1.5,LV/60),r)})}};
   if(road){l.push({t:'w',id:findWeapon(random()<.25)},{t:'w',id:findWeapon(false)},{t:'g',id:grFind(random()<.25)},{t:'g',id:grFind(false)})}else{one(WEAP,ltRoll,'w',W.w||0);one(GEAR,grRoll,'g',W.g||0)}
-  const G0=Array.isArray(W.i)?W.i:Object.keys(MKI).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,W.i).map(q=>q[1]);for(const k of G0)l.push({t:'i',id:k});
+  const G0=Array.isArray(W.i)?W.i:Object.keys(MKI).filter(k=>!MKI[k][3]).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,W.i).map(q=>q[1]);for(const k of G0)l.push({t:'i',id:k});
   const gone=mkGone.get(key);o.mk={key,l:l.filter(q=>q.t==='i'||!gone||!gone.has(q.t+q.id))};return o.mk.l};
 const mkPrice=(q,o)=>q.t==='b'?lnCost(SKILLS[q.id],o):q.t==='i'?mkCost(q.id,o):(w=>max(60,round((w.price||w.worth||(w.atk||10)*30)*(mkTrade(o)==='road'?1.5:1.1)*bdPrice(o)/5)*5))(q.t==='w'?ltGet(q.id):grGet(q.id));
 const mkBuy=(q,o)=>{const p=mkPrice(q,o);if(G.lum<p)return false;if(q.t==='b'&&(G.books.includes(q.id)||known(SKILLS[q.id])))return false;G.lum-=p;bdBought(o);

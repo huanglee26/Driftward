@@ -12,6 +12,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Bring over, in this order
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Pets and farm animals in the towns (`game/barn.js`)
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
 2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (living in the towns), the Look screen. Weapons are done too
@@ -30,6 +31,9 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Done
 - The ten neighbours say where they would go, each in their own voice (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- Towns safe by day, raided by night (Claude, Vibecoding chat, 30 Dec 2026)
+- Places for the party, enemies shared out (Claude, Vibecoding chat, 30 Dec 2026)
+- Crafting, smithing, alchemy, monster drops, plants and ores of ten lands (Claude, crafting chat, 30 Dec 2026). Open for the words chat: `CRTELL`, `CRTHANK`, `CRRUM`, `CRGROWS`, the lines of `CRM`, eight lessons in `craft.js`. Open for the UI chat: the look of the three tabs
 - People who teach and point the way: lessons, rumours of labyrinths and other deep places, famous places, far cities (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Monsters with tempers, feuds between species, livelier companions, blood and bodies (Claude, Vibecoding chat, 30 Dec 2026)
 - End-game: ten labyrinths, one for each lore region, with mythic weapons; new dungeon stairs (Claude, art chat, 30 Dec 2026)
