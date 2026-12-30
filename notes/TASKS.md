@@ -29,6 +29,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Done
 - People who teach and point the way: lessons, rumours of labyrinths and other deep places, famous places, far cities (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- Monsters with tempers, feuds between species, livelier companions, blood and bodies (Claude, Vibecoding chat, 30 Dec 2026)
 - End-game: ten labyrinths, one for each lore region, with mythic weapons; new dungeon stairs (Claude, art chat, 30 Dec 2026)
 - Player-facing text, part 5: old-fashioned phrases in the 37 longer stories in plainer English (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Swapping the main class (Claude, Vibecoding chat, 30 Dec 2026)
