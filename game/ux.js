@@ -29,7 +29,9 @@ document.documentElement.style.setProperty('--i-x',`url("data:image/svg+xml,${en
 const uxIcon=(k,px=32)=>{const c=uxPix(UXI[k],UXP);c.style.cssText=`width:${px}px;height:${px}px;image-rendering:pixelated;display:block`;c.setAttribute('aria-hidden','true');return c};
 /* ---------- settings of its own ---------- */
 for(const[k,v]of Object.entries({uxText:1,uxHud:1,uxPlace:true,uxCalm:true}))if(typeof cfg[k]!==typeof v)cfg[k]=typeof saved[k]===typeof v?saved[k]:v;
-const uxApply=()=>{const s=document.documentElement.style;s.setProperty('--ts',cfg.uxText);s.setProperty('--hud',cfg.uxHud);document.body.classList.toggle('uxstill',!!cfg.calm)};
+/* large text on a narrow screen: the pages lay themselves out for it (uxbig in ux.css) */
+const uxBig=()=>document.body.classList.toggle('uxbig',cfg.uxText>1&&(innerWidth>innerHeight?(innerWidth-70)/2:innerWidth)/cfg.uxText<332);addEventListener('resize',()=>uxBig());
+const uxApply=()=>{const s=document.documentElement.style;s.setProperty('--ts',cfg.uxText);s.setProperty('--hud',cfg.uxHud);uxBig();document.body.classList.toggle('uxstill',!!cfg.calm)};
 /* ---------- the panel at the top left ---------- */
 const uxBar=(id,n)=>{const i=$(id),b=i.parentElement;b.classList.add('ux-'+n);b.prepend(E('i','ghost'));return b};
 const uxHpN=E('span','uxn'),uxLv=E('div','uxlv'),uxLvN=E('b');
@@ -134,3 +136,9 @@ if(/^http/.test(location.protocol)){const l=E('link');l.rel='manifest';l.href='d
 
 /* the Summon button: a card with the Mark, where Fly was */
 {const b=$('summon');b.textContent='';const c=ucBack(17,23),k=E('canvas');k.width=17;k.height=23;k.getContext('2d').drawImage(c,0,0);k.style.cssText='width:26px!important;height:35px!important;image-rendering:pixelated';k.setAttribute('aria-hidden','true');b.append(k,E('span','tx','Summon'));b.setAttribute('aria-expanded',false)}
+
+/* two lines on the changing button: the upper one sits where the arc is slanted, so it moves in a little (checked letter by letter in tests/smoke.py) */
+const uxCtx=()=>{const w=$('ctx').textContent.trim().split(/\s+/);$('ctx').classList.toggle('uxtwo',w.length>1&&w[0].length>3)};new MutationObserver(uxCtx).observe($('ctx'),{childList:true,characterData:true,subtree:true});
+/* a long word in a monster's name gets smaller letters, so that it does not break; one that would become too small to read is divided */
+const uxFitC=document.createElement('canvas').getContext('2d'),uxFit=e=>{if(e.dataset.fit)return;e.dataset.fit=1;uxFitC.font="700 12.5px 'Nunito Sans',sans-serif";const w=e.clientWidth||66,m=max(...e.textContent.split(/[\s-]+/).map(t=>uxFitC.measureText(t).width))+1,z=12.5*min(1,w/m);if(z<10.5){e.textContent=e.textContent.replace(/\S{12,}/,t=>t.slice(0,ceil2(t.length/2-.6))+'\u00ad'+t.slice(ceil2(t.length/2-.6)));e.style.fontSize='11px'}else e.style.fontSize=e.textContent.length>17?'11px':z<12.5?z.toFixed(1)+'px':'';if(e.textContent.length>17)e.style.lineHeight='11.5px'};
+new MutationObserver(()=>{for(const e of $('cardGrid').querySelectorAll('.card.card>b'))uxFit(e)}).observe($('cardGrid'),{childList:true,subtree:true});

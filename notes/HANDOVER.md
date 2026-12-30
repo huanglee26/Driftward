@@ -487,6 +487,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 - *Measured (`tools/dropbench.js`, Lv 10):* 100 fights leave about 150 to 200 things; a level takes about 15 fights, so about 25 things and 6 to 8 brews, or one common weapon. In each of the ten lands at least 13 of the 14 brews of that level can be made from what is there.
 
 ## 9. Log (newest first)
+- 30 Dec 2026, Claude (UI chat), asked by the owner: every screen checked before the Android test version, on 320 x 568 up to landscape, dark and light, with a camera notch and the largest text. Fixed: "Climb out" lost a letter on the changing button (`uxCtx`), long monster names broke on cards (`uxFit`), the largest text ran off the side (`uxbig`, set by `uxBig`), pages could slide sideways, Ride showed in the arena, a thin "All" filter, the monster book page uses its full width. A new row with a button: put it in `.up`, then large text works by itself.
 
 **30 Dec 2026, building chat: a third story scene, `scenes/verse.js`** (names begin with `vs`), still outside the game. A choice that is remembered is saved at once in `G.drs`; before it stands a step `['stop', what is true by then]`, and skipping goes there and asks. New steps: `verse`, `hands`, `read`, `finger`, `gone`. In scenes people walk straight (`drWalk`), because `nlWalk` swerves by chance when somebody sets off.
 

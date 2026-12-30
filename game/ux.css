@@ -447,3 +447,17 @@ body.tvtrip #stick{visibility:hidden}#menu #ride[aria-pressed=true]{border-image
 .sheet .fgt,.sheet .fgt.on{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;padding:8px 4px;border:0;border-image:none;border-radius:4px;background:var(--row);box-shadow:inset 0 0 0 2px var(--ln2);color:var(--tx);font:600 13px/16px 'Nunito Sans',sans-serif;text-align:center}.fgt canvas{image-rendering:pixelated}.fgt span{min-height:32px;display:grid;place-items:center;text-wrap:balance}
 .sheet .fgt.on{box-shadow:inset 0 0 0 3px var(--gf),0 0 0 2px var(--ol)}.sheet .fgt.un{background:var(--deep)}.fgt.un canvas,.fgpic .un{filter:brightness(1.7)}.fgt.un span{color:var(--qt)}.fgt i{position:absolute;right:4px;top:4px;padding:0 5px;font:600 12px/16px 'Nunito Sans',sans-serif;color:#fff6e0;background:#191420;border-radius:3px}
 .fgpic{flex:none;width:104px}#cardInfo .fgr{margin:3px 0}#cardInfo .ct>button{margin:8px 8px 0 0}
+/* ---------- the check before the Android test version, 30 Dec 2026 ---------- */
+.sheet{overflow-x:hidden;overflow-x:clip}#skillBox .seg{flex-wrap:wrap}#skillBox .row.top .seg{flex-wrap:nowrap}#skillBox .seg button{min-width:44px}.stat span{min-width:max-content}
+#cardInfo:has(>.fgpic){display:block}#cardInfo:has(>.fgpic)::after{content:'';display:block;clear:both}#cardInfo>.fgpic{float:left;margin:0 12px 6px 0}
+/* large text on a narrow screen */
+.uxbig .sheet .seg button,.uxbig .sheet .grtabs button,.uxbig .sheet .two button{font-size:11px;padding:4px 1px;min-width:0}.uxbig #skillBox .seg{flex-wrap:wrap}.uxbig #skillBox .seg button{font-size:11.5px;flex:1 0 30%}.uxbig .skt .seg,.uxbig #skillBox .row.top .seg{flex-wrap:nowrap}
+.uxbig .uxht .n{margin-left:2px}.uxbig .uxht .pt::after{right:2px;top:5px;width:5px;height:5px}
+.uxbig .bgdoll{zoom:.76}.uxbig .lkcard canvas{width:72px;height:76px}.uxbig .uxwho .vl{grid-template-columns:20px 1fr max-content;gap:4px}
+.uxbig .stat span{min-width:0}.uxbig .stats{column-gap:12px}.uxbig .sheet .lts{flex-wrap:wrap}.uxbig .sheet .lts>div{flex:1 1 130px}.uxbig .sheet .lts>button{margin-left:auto}.uxbig .stat{flex-wrap:wrap;gap:0 6px}.uxbig .stat b{margin-left:auto}
+.uxbig .sheet .tvrow{grid-template-columns:50px minmax(0,1fr) auto}.uxbig .tvrow .tvpic{width:50px;height:40px}.uxbig .sheet .flrow{grid-template-columns:minmax(0,1fr)}.uxbig #startList{grid-template-columns:minmax(0,1fr)}
+.uxbig .up:not(.tvrow){flex-wrap:wrap}.uxbig .up:not(.tvrow)>div:first-child,.uxbig .up:not(.tvrow)>canvas+div{flex:1 1 150px;min-width:0}.uxbig .up:not(.tvrow)>button{margin-left:auto}
+.uxbig #cardInfo .ct{flex:1 1 150px}.uxbig .fgpic{zoom:.7}
+.uxbig #talkSheet #talkPic{width:52px;height:52px}.uxbig #talkName{font-size:19px;min-width:0}.uxbig #talkText{font-size:16px!important;line-height:1.4}
+#ctx.arc.uxtwo.uxtwo{font-size:13px;line-height:14px;padding:0 4px 0 12px}
+.uxbig .sheet .flrow>span{grid-column:1;grid-row:auto;justify-self:start}.uxbig #slotGrid{zoom:.84}
