@@ -150,12 +150,14 @@ const nbPlay=(o,pages,end,i=0)=>{const w=pages[i],last=i===pages.length-1,on=()=
   bdSay(w[0],w[1].map(([t,a,e])=>[t,()=>{if(last)end(a,e);else bdSay(a,[['Go on.',on]])}]))};
 const nbHub=(o,t)=>{const id=o.nb,N=NB[id],f=bdMem(o).f,l=[],first=k=>{if(!f[k]){f[k]=1;nlBond(o,4)}},all=()=>f.b0&&f.b1&&f.b2;
   if(f.bz&&!f.be&&f.bz!==PERIOD())l.push([N.last[0],()=>nbPlay(o,N.last[1],(a,e)=>{f.be=e==='b'?2:1;nlBond(o,max(6,30-bdOf(o)));save();bdSay(a,[['I’ll come and see you again.',closeSheets],['Can I ask you something else?',()=>nbHub(o,'Of course you can.')]])}),1]);
+  const er=nmAsk(o);if(er)l.push(er);
   const[k,line]=N.know;if(nbF(k).bh&&!f.bk)l.push(['I met '+NB[k].name+', the '+NB[k].role.toLowerCase()+'.',()=>{first('bk');save();bdSay(line,[['Can I ask you something else?',()=>nbHub(o,'Go ahead.')]])}]);
   N.ask.forEach(([q,p],i)=>{if(!f['b'+i])l.push([q,()=>nbPlay(o,p,a=>{first('b'+i);if(all()&&!f.bz)f.bz=PERIOD();save();bdSay(a,[['Can I ask you something else?',()=>nbHub(o,'Go ahead.')],['I should go.',closeSheets]])})])});
-  if(l.length<3)l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);bdSay(t,l)};
+  if(l.length<3)l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);if(l.length<3&&o.age!=='child'&&gdLeft(o))l.push(['Where would you go, in my place?',()=>gdAsk(o)]);bdSay(t,l)};
 const nbTalk=o=>{const id=o.nb,N=NB[id],m=bdMem(o),f=m.f;m.n++;m.t=Date.now();if(bdOf(o)<-9){bdHub(o,pickFrom((o.age==='child'?BDKID:BDHI).cold));return}
   if(!f.bh){nbPlay(o,[N.hi],a=>{f.bh=1;nlBond(o,3);save();nbHub(o,a)});return}
-  nbHub(o,f.be&&random()<.5?N.after[f.be===2?'b':'a']:pickFrom(N.again))};
+  if(nmEnd(o))return;
+  nbHub(o,f.be&&random()<.5?N.after[f.be===2?'b':'a']:pickFrom(nmDone(o)?[...N.again,tlFill(NM[id].did,nmId(o))]:N.again))};
 /* others in the same part of the world speak of them */
 const nbRumour=o=>{const r=here?loreRegion(here.t):'',l=Object.keys(NB).filter(id=>id!==o.nb&&!nbF(id).bh&&!(o.said||[]).includes(id)&&NB[id].reg===r);if(!l.length)return false;const id=pickFrom(l),N=NB[id],t=nbTown(id);(o.said||=[]).push(id);
   bdSay(nbFill(N.hook,id),[['Where do I find them?',()=>{G.stop={name:N.name+', '+t.name,x:t.x,y:t.y+18};save();closeSheets();say('Destination set: '+G.stop.name+'. Follow the arrow.',3600)},1],['I’ll remember that.',()=>bdHub(o,'You should. If you’re ever that way.')]]);return true};

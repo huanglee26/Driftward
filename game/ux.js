@@ -82,7 +82,7 @@ const uxMate=(row,i)=>{const t=G.team[i],d=row.firstElementChild;if(!t||!d||d.cl
   l.append(k[0]);for(const e of k.slice(1))P[UXHK[e.dataset.key]||'about'].append(e);
   if(!P.journal.children.length)P.journal.append(E('p','uxnone','Nothing written down yet. People in the towns have plenty to tell.'));
   P.party.querySelectorAll('.fb>.up').forEach(uxMate);
-  const n=G.jobs.length+Object.keys(G.tales).filter(id=>TL[id]&&G.tales[id].c<3).length;if(n)bar.children[2].append(E('span','n',n));if(G.team.length)bar.children[1].append(E('span','n',G.team.length));if(G.cls&&freeStat()>0)bar.children[0].classList.add('pt');
+  const n=G.jobs.length+Object.keys(G.tales).filter(id=>TL[id]&&G.tales[id].c<tlN(id)).length;if(n)bar.children[2].append(E('span','n',n));if(G.team.length)bar.children[1].append(E('span','n',G.team.length));if(G.cls&&freeStat()>0)bar.children[0].classList.add('pt');
   o.disconnect();box.append(l,r);o.observe(box,{childList:true});uxHeroTab(uxHt)};o.observe(box,{childList:true})}
 /* a card at the top of the Hero page says who he is, with bars */
 const uxWho=()=>{const l=$('heroBox').querySelector('.lkcard');if(!l||l.querySelector('.uxwho'))return;const d=E('div','uxwho'),c=G.cls?CLASSES[G.cls].name:'Drifter',a=LV>1?need(LV-1):0,row=(k,v,m)=>{const r=E('div','vl '+k),b=E('div','bar'),i=E('i');i.style.width=clamp(v/m*100,0,100)+'%';b.append(i);r.append(E('small','',k.toUpperCase()),b,E('span','',ceil2(v)+' / '+m));return r};
