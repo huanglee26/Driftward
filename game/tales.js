@@ -100,7 +100,7 @@ const tlStep=()=>{if(hero.fly)return;for(const id in tlObj){const l=tlObj[id],q=
 const tlShift=o=>{for(const id in tlObj)for(const q of tlObj[id])q.x+=o};
 const TLART={},tlThing=c=>TLART[c]??=strs(['...oo...','..oCCo..','.oCWWCo.','oCWCCCCo','oCCCCCDo','.oCCCDo.','..oDDo..','...oo...'],{o:'#2b2440',C:c,W:'#ffffff',D:'#7a5a4a'});
 const tlList=list=>{for(const id in tlObj)for(const o of tlObj[id])if(!o.done)list.push({y:o.y,d:()=>{const b=cfg.calm?1:abs(sin(time*2+o.x))*2.5;ctx.globalAlpha=.25;ctx.fillStyle='#1a1430';ctx.fillRect(X(o.x-3),Y(o.y-1),6*K,2*K);ctx.globalAlpha=1;ctx.drawImage(tlThing(o.c),X(o.x-4),Y(o.y-8-b),8*K,8*K);lamps.push({x:o.x,y:o.y,s:null,dim:.6});if(random()<.05)parts.push({x:o.x+(random()-.5)*10,y:o.y,z:5,vx:0,vy:0,vz:16,g:0,t:0,l:.8,c:'#fff3b0',s:1})}})};
-const tlOver=()=>{for(const o of folk)if(o.tl&&!(o.f?.name&&o.wf)&&hypot(o.x-hero.x,o.y-hero.y)<100&&cbNow?.who!==o){label(o.name,o.x,o.y-(o.foe||o.hp<nlFull(o)*.995?27:20),8.5,'#ffe08a')}};
+const tlOver=()=>{for(const o of folk)if((o.tl||o.nb)&&!(o.f?.name&&o.wf)&&hypot(o.x-hero.x,o.y-hero.y)<100&&cbNow?.who!==o){label(o.name,o.x,o.y-(o.foe||o.hp<nlFull(o)*.995?27:20),8.5,'#ffe08a')}};
 
 /* ---------- scenes ---------- */
 const tlFill=(t,id)=>t.replace(/\{t\}/g,()=>tlTown(id).name).replace(/\{to\}/g,()=>tlFar(id).name);

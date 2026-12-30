@@ -11,6 +11,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 
 ## Bring over, in this order
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
 1. **[Claude, release chat, 30 Dec 2026, by the owner]** Android app that wraps `game/`, built by GitHub Actions, with an updater. Written, not built yet: it waits for the owner. Releases are run by the release chat only (`RELEASE.md`)
 2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (living in the towns), the Look screen. Weapons are done too
