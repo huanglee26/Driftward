@@ -81,13 +81,13 @@ const tvWays=p=>{const from=here&&here.e<20?here.t:null,out=[];if(!from||dn||her
   const add=(by,L)=>{const k=max(1,round(tvKm(L)));if(k<=TVBY[by].max*1.6)out.push({by,km:k,cost:tvPrice(by,k),L})};
   if(km<=TVBY.coach.max){const L=tvWay('coach',hero.x,hero.y,p.x,p.y);if(L)add('coach',L)}
   if(t&&tvPort(t)&&tvPort(from)&&km<=TVBY.ship.max&&km>15){const L=tvWay('ship',hero.x,hero.y,p.x,p.y);if(L)add('ship',L)}
-  if(t&&G.seen[t.i]){const x=p.x+round((hero.x-p.x)/WW)*WW;add('bell',[[hero.x,hero.y],[x,p.y]])}return out};
+  if(t&&G.seen[t.i]&&!cmParcel()){const x=p.x+round((hero.x-p.x)/WW)*WW;add('bell',[[hero.x,hero.y],[x,p.y]])}return out};
 const tvPick=()=>{const b=$('tvWays');b.textContent='';b.hidden=true;$('pickFly').hidden=cfg.mode!=='earth'||!tvWings();if(!pick||cfg.mode!=='earth'||hero.fly)return;const p={...pick},n=mkHas('tele');if(n&&p.t&&G.seen[p.t.i]&&!(here&&!dn&&here.e<20&&here.t.i===p.t.i)){b.hidden=false;const e=E('button','tvway');e.append(E('b','','Scroll'),E('small','','You have '+n));e.setAttribute('aria-label','Teleport scroll to '+p.name+', you have '+n);e.onclick=()=>tvRead(p.t);b.append(e)}if(dn)return;b.hidden=false;const W=tvWays(p);if(!W){b.append(E('small','','Stand in a town to take a carriage, a ship or the bell.'));return}
   for(const w of W){const e=E('button','tvway'),n=E('b','',TVBY[w.by].n),s=E('small','',w.cost.toLocaleString('en')+' Lumens');e.append(n,s);e.disabled=G.lum<w.cost;e.setAttribute('aria-label',TVBY[w.by].n+' to '+p.name+', '+w.cost+' Lumens');e.onclick=()=>tvGo(w,p);b.append(e)}
   if(!W.length&&!(p.t&&here&&p.t.i===here.t.i))b.append(E('small','','No carriage or ship goes there from here. The bell only reaches towns you have visited.'));else if(W.length&&W.every(w=>G.lum<w.cost))b.append(E('small','','You have '+G.lum.toLocaleString('en')+' Lumens.'))};
 /* the teleport scroll (the owner, 30 Dec 2026): from anywhere, dungeons too, to any town already visited. It is read for a moment, and a blow stops that; only a scroll that worked is gone */
 let tvTele=null;
-const tvTeleWhy=()=>!mkHas('tele')?'You have none left.':hero.fly||tvTrip?'Not in the air.':cfg.mode!=='earth'||dn&&dn.seal?'The scroll stays dark here.':tvWar()||time-foughtAt<3?'Not in a fight.':'';
+const tvTeleWhy=()=>!mkHas('tele')?'You have none left.':cmParcel()?'Not with a parcel of the guild. The seal would break.':hero.fly||tvTrip?'Not in the air.':cfg.mode!=='earth'||dn&&dn.seal?'The scroll stays dark here.':tvWar()||time-foughtAt<3?'Not in a fight.':'';
 const tvTowns=()=>PLACES.filter(p=>G.seen[p.i]&&!(here&&!dn&&here.e<20&&here.t.i===p.i)).map(p=>[kmTo(...(dn?[dn.back[1],dn.back[0]]:[hero.y,hero.x]),p.lat,p.lon)||0,p]).sort((a,b)=>a[0]-b[0]);
 const tvRead=t=>{const w=tvTeleWhy();if(w){say(w,2400);return false}if(!G.seen[t.i]||tvTele)return false;pick=null;closeSheets();tvOff();tvTele={t:0,p:settle(t)};fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1.2,c:['#ffffff','#8fe4ff']});say('You read the name of '+t.name+' aloud.',1600);return true};
 /* used from the satchel: the towns to choose from, the nearest first */
@@ -172,7 +172,7 @@ const tvPanel=x=>{const g=tvG();if(!g.q||g.q>3)return;const r=E('div','up'),d=E(
 
 /* ---------- joined to the game ---------- */
 let tvT=0;
-const tvStep=dt=>{tvTeleStep(dt);for(const f of foes)if(f.m.id==='pegadog'&&!f.gone&&f.spd>14&&!cfg.calm){f.bow=(f.bow||0)+dt*40;while(f.bow>1){f.bow--;const c=floor(random()*6);parts.push({x:f.x+random()*16-8,y:f.y+c*.8-2,z:0,vx:0,vy:0,vz:3,g:0,t:0,l:.7,c:TVBOW[c],s:2})}}tvRideStep(dt);if(hero.boat&&hero.moving)hero.rowP=(hero.rowP||0)+dt*min(7,hypot(hero.vx,hero.vy)*.055);if(hero.ride)tvWarm();for(const f of tvFeathers)if(hypot(f.x-hero.x,f.y-hero.y)<13){tvFind(f);break}};
+const tvStep=dt=>{tvTeleStep(dt);cmStep(dt);for(const f of foes)if(f.m.id==='pegadog'&&!f.gone&&f.spd>14&&!cfg.calm){f.bow=(f.bow||0)+dt*40;while(f.bow>1){f.bow--;const c=floor(random()*6);parts.push({x:f.x+random()*16-8,y:f.y+c*.8-2,z:0,vx:0,vy:0,vz:3,g:0,t:0,l:.7,c:TVBOW[c],s:2})}}tvRideStep(dt);if(hero.boat&&hero.moving)hero.rowP=(hero.rowP||0)+dt*min(7,hypot(hero.vx,hero.vy)*.055);if(hero.ride)tvWarm();for(const f of tvFeathers)if(hypot(f.x-hero.x,f.y-hero.y)<13){tvFind(f);break}};
 const tvSlow=()=>{tvFindStand();tvWild();tvBtn()};
 const tvHere=()=>{if(dn||hero.fly||hero.boat||hero.ride)return null;if(tvFay&&hypot(tvFay.x-hero.x,tvFay.y-hero.y)<30&&!foes.some(s=>s.m.id==='pegadog'&&!s.gone))return tvFay;if(tvStand&&hypot(tvStand.x-6-hero.x,tvStand.y+11-hero.y)<30)return tvStand;return null};
 const tvShift=o=>{if(tvStand)tvStand.x+=o;if(tvFay)tvFay.x+=o;for(const f of tvFeathers)f.x+=o;if(tvTrip)for(const p of tvTrip.L)p[0]+=o};

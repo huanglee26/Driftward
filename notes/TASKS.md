@@ -13,6 +13,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 ## Bring over, in this order
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** A small mission for each of them (`game/errands.js`)
+0. **[Claude, NPC chat, 30 Dec 2026, done, on branch `guild`, not in main]** Guild commissions, ranks D to S+ (`game/commission.js`)
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Pets and farm animals in the towns (`game/barn.js`)
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Travel: riding, carriages, ships, bells, the Pegadog quest, the teleport scroll, choosing the first country (`game/travel.js`, `game/voyage.js`, `game/firstland.js`). Later: adopting pets.
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
