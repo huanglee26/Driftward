@@ -46,7 +46,7 @@ Markup and styles are in `game/index.html`; what fills them is in the scripts. `
 | Map with search | `#mapSheet` | `drawMap`, `showPick` in `rpg.js` |
 | Look | `#lookSheet` | `look.js` |
 | Setup | `#setSheet` | `rpg.js` |
-| Friends: join a server, party, guild, chat | `#netSheet`, `#netBox`; `#bNet` in the menu while connected; Setup, "Friends on a private server" | `ntPanel` in `net.js` |
+| Friends: join a server, party, guild, chat | `#netSheet`, `#netBox`; `#bNet` in the menu while connected; Settings, "Play with friends" | `ntPanel` in `net.js` |
 | Gear page, row of four tabs: Worn, Alchemy, Smithy, Materials | `.crseg`, `crTab`, `.crm` (a material tile), `.crw` (the four places to try things) | `craftui.js`, styles at the end of `ux.css` |
 | Two switches: Blood in fights, Fallen monsters stay on the ground | `#blood`, `#bodies` in Settings, World | `blood.js` |
 | Classes held, with Swap | `.cwr` rows in "Class" on the Hero page (Stats) and on the class page of the tree | `cwRows` in `swap.js` |

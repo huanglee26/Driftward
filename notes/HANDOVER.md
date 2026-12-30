@@ -133,6 +133,9 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/carry.js` | Taking a hero to another address, as a code or a file (names start with `cy`) |
 | `game/net.js` | Playing together: other heroes, shared monsters, party, guild, the Friends sheet (names start with `nt`) |
 | `server/server.js`, `server/README.md` | The private server, Node alone, nothing to install. How to run it is in the README |
+| `game/world.js` | The rules of a shared world (names start with `dw`), the same for the computer and for a phone that hosts |
+| `game/host.js` | One phone hosts: letting friends in, its pages, the QR code (names start with `nh`) |
+| `nearby/` | The door on the network and the Android part for hosting. Its README says how it goes into the app |
 | `server/headless.js` | The whole game without a screen, in Node: for measuring, and for the arena's server later |
 | `game/data.js` | Generated. Monsters, home lands, recruits, dialogue, cities |
 | `game/art.js` | Generated. World map and rivers, as text |
@@ -489,6 +492,8 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 ## 9. Log (newest first)
 - 30 Dec 2026, Claude (UI chat), asked by the owner: the developer sliders (sea level, mountains, walking feel, camera, wind, and their Reset) are hidden from players. Seven quick taps on the title of the Settings page show or hide them (`uxDevSet` in `ux.js`, `cfg.uxDev`). A save whose sliders were moved before keeps them in view. "Movement feel" is now "Performance". A new slider in `FEEL` or `WORLD` is hidden with the rest.
 - 30 Dec 2026, Claude (UI chat), asked by the owner: every screen checked before the Android test version, on 320 x 568 up to landscape, dark and light, with a camera notch and the largest text. Fixed: "Climb out" lost a letter on the changing button (`uxCtx`), long monster names broke on cards (`uxFit`), the largest text ran off the side (`uxbig`, set by `uxBig`), pages could slide sideways, Ride showed in the arena, a thin "All" filter, the monster book page uses its full width. A new row with a button: put it in `.up`, then large text works by itself.
+
+**31 Dec 2026, building chat, asked by the owner: one phone hosts, friends nearby join** (`world.js`, `host.js`, `nearby/`, `tests/nearby.py`). The rules moved out of `server/server.js` into `game/world.js`; the server only carries them now. `net.js`: a hero and his monsters travel in one message, ten a second while something happens in sight of a friend, two otherwise; `NTV` and the server's `VERSION` are 2. `hello` also says what the game holds (`nhStamp`): games with different monsters do not meet. In a browser without the app (`window.DriftNear`) nothing of the hosting shows. *Lesson: the first word of a friend must get through even while the host is away, or he waits for ever.* Not tried on a real phone yet.
 
 **31 Dec 2026, building chat: two checks in `tests/smoke.py` that failed by chance.** "A perfect parry sends shots home" (red on GitHub for `8f60600`, which holds no game file) and "the party keeps places round the hero" (red for `ca63aaa`) both use the random test field `FIELD`, which was only clear for 90 px. *Proven:* a returned shot ends at a mountain, as it should (4 of 4 missed with a peak 141 to 195 px away, 6 of 6 hit on clear ground), and on the UI chat's failing field the hero runs into a mountain and the party bunches up (4 of 5 failed there, none of 11 elsewhere). `FIELD` now wants no mountain and no water within 280 px. The game is unchanged.
 

@@ -15,7 +15,7 @@ node server/server.js --key OURWORD --name "Our world"
 | `--data` | Where guilds are kept | `server/guilds.json` |
 
 ## Joining
-- **Same Wi-Fi:** find the computer's address (for example `192.168.1.20`). Friends open `http://192.168.1.20:8080` in the phone's browser, then Setup, Friends on a private server.
+- **Same Wi-Fi:** find the computer's address (for example `192.168.1.20`). Friends open `http://192.168.1.20:8080` in the phone's browser, then Settings, Play with friends.
 - **Friends elsewhere:** the computer must be reachable from outside, by a tunnel program, by opening the port on the router, or on a rented server. Always set `--key` then. A tunnel that gives an `https://` address is best, because the password and the talk are encrypted on the way.
 - Open the game **from the server's own address**. A page opened from `https://` may not call a server without encryption, so a copy of the game hosted elsewhere cannot join.
 
