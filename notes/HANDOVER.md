@@ -390,7 +390,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 - A kit house takes about 4 ms to draw. `vnAhead` draws them a little per frame, five squares ahead. While `vnWant` is set, `cityHouse` hands out a blank picture and only notes what is needed: **never keep a picture made in that time.**
 - Painted walls are our own simple shapes. Do not copy a family's or a people's design.
 - Houses with the gable to the street hide the door behind them soonest: at two floors their roof is lower and starts further forward (`vnFront`). A smoke test counts hidden doors in nine cities.
-- *Great halls* (`halls.js`): `greatHall(vnOf(t), snow)`. 78 wide, 34 deep, up to about 96 high, door in the middle. They wait in `HMEMO` under `hall:` and are drawn ahead like the houses. Halls of the town, never a copy of one real or sacred building. The old hall and `roofOn` are gone.
+- *Great halls* (`halls.js`): `greatHall(vnOf(t), snow)`. 78 wide, 34 deep, up to about 96 high, door in the middle. *World map:* a large city is a diamond (`mapCity`), a town a square, an unnamed place a faint dot; the owner found building pictures there too cluttered. The halls wait in `HMEMO` under `hall:` and are drawn ahead like the houses. Halls of the town, never a copy of one real or sacred building. The old hall and `roofOn` are gone.
 - Next: market halls and shrines still use the old drawing.
 
 **The ten labyrinths (the owner, 30 Dec: end-game; one for each lore region, 100 floors, a save every 5, a boss every 10, much loot, a mythic weapon at the bottom, found by rumours).** `labyrinth.js`.
