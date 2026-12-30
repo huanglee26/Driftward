@@ -56,6 +56,9 @@ const drSkip=()=>{if(!drS||drS.over)return;const v=$('drFade');v.classList.add('
 /* a scene is seen from closer by than the game: 4 screen pixels for each art pixel on a phone, not 3 */
 const drZoom=()=>{const d=window.devicePixelRatio||1,k=max(1,round((innerWidth<700||innerHeight<500?drS?.d.zoom?.[innerWidth<700?0:1]||4:5)*d));if(k!==K){K=k;VW=view.width/K;VH=view.height/K;ctx.imageSmoothingEnabled=false}};
 
+/* straight to the spot. The walk of the streets (nlWalk) swerves by chance when somebody sets off, and a scene must look the same each time */
+const drWalk=(o,x,y,v,dt)=>{const a=x-o.x,b=y-o.y,d=hypot(a,b);o.pace=min(v,(o.moving?o.pace||0:0)+v*7*dt);if(d<=o.pace*dt+.01){o.x=x;o.y=y;o.pace=0;return true}const q=o.pace*dt/d;o.x+=a*q;o.y+=b*q;o.vx=a/d*o.pace;o.vy=b/d*o.pace;o.moving=true;o.ph+=o.pace*dt/30*TAU;o.still=0;nlFace(o,x,y);return false};
+
 /* ---------- the steps. Each gives a function that is called with dt until it says true ---------- */
 const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=0;
   switch(k){
@@ -63,7 +66,7 @@ const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=
   case'wait':return dt=>(t+=dt)>=a;
   case'place':return()=>{o.x=S.x+b;o.y=S.y+c;o.vx=o.vy=0;o.moving=false;return true};
   /* nobody can get stuck: after four seconds they are simply there */
-  case'walk':{const X=S.x+b[0],Y=S.y+b[1],v=c||34;return dt=>{if(!t&&DRSIT.test(o.nlp?.k))o.nlp=null;/* whoever sits gets up first */t+=dt;if(t>4||dt>1){o.x=X;o.y=Y;o.vx=o.vy=0;o.moving=false;return true}if(nlWalk(o,X,Y,v,min(dt,.05),1.5)){o.vx=o.vy=0;o.moving=false;return true}return false}}
+  case'walk':{const X=S.x+b[0],Y=S.y+b[1],v=c||34;return dt=>{if(!t&&DRSIT.test(o.nlp?.k))o.nlp=null;/* whoever sits gets up first */t+=dt;if(t>4||dt>1){o.x=X;o.y=Y;o.vx=o.vy=0;o.moving=false;return true}if(drWalk(o,X,Y,v,min(dt,.05))){o.vx=o.vy=0;o.moving=false;return true}return false}}
   case'face':return()=>{if(b==='down'||b==='up'){o.dir=b==='up'?1:0}else if(b==='left'||b==='right'){o.dir=2;o.flip=b==='left'?-1:1}else{const q=drWho(b);nlFace(o,q.x,q.y)}return true};
   case'pose':return()=>{o.nlp=b?{k:b,t:0,tool:'none'}:null;o.still=0;return true};
   case'hold':return()=>{o.has=b||'';return true};
