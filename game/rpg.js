@@ -154,7 +154,7 @@ const openChest=c=>{if(c.loose){hdOpen(c);return}if(c.dn){dnOpen(c);return}if(!c
 /* ---------- spawning ---------- */
 const addSpot=(o,far)=>hypot(o.x-cam.x,o.y-cam.y)<far;
 const populate=()=>{const far=hypot(VW,VH)*.95;ntLeave(far);foes=foes.filter(s=>addSpot(s,far)&&!(s.hp<=0&&s.dead<=0)&&(!s.gone||slHeld(s)));fish=fish.filter(f=>addSpot(f.p[0],far));striders=striders.filter(s=>addSpot(s,far));folk=folk.filter(f=>addSpot(f,far*1.3));
-  if(dn){dnPopulate();return}if(hero.fly)return;wlPopulate(far);nlPopulate(far);tlPopulate();nbPopulate();wfPopulate(far);fnPopulate(far);
+  if(dn){dnPopulate();return}if(hero.fly)return;wlPopulate(far);nlPopulate(far);tlPopulate();nbPopulate();wfPopulate(far);fnPopulate(far);bnPopulate();
   if(foes.length<dkMany()+2*dyPeers&&random()<dkOften()){const[x,y]=nearView(.95);trySpawn(x,y)}
   if(fish.length<7){const x=cam.x+(random()-.5)*VW*1.5,y=cam.y+(random()-.5)*VH*1.5;if(height(x,y)<cfg.sea-.05)addFish(x,y)}
   if(!striders.length&&random()<.02){const[x,y]=nearView(1.1);if(!blocked(x,y,12)&&height(x,y)>cfg.sea+.04&&zoneOf(x,y)==='wild')addStrider(x,y)}
@@ -162,7 +162,7 @@ const populate=()=>{const far=hypot(VW,VH)*.95;ntLeave(far);foes=foes.filter(s=>
   chests=[];const ci=floor(hero.x/CG),cj=floor(hero.y/CG);for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const k=i+','+j;let c=chestMemo.get(k);if(c===undefined){c=chestAt(i,j);chestMemo.set(k,c);if(chestMemo.size>200)chestMemo.delete(chestMemo.keys().next().value)}if(c&&(c.open||chestFull(c.key)))chests.push(c)}siteChest();hdLoose=hdLoose.filter(c=>hypot(c.x-hero.x,c.y-hero.y)<900);chests.push(...hdLoose)};
 const chestMemo=new Map();
 const trySpawn=(x,y)=>{if(dn)return;const zone=zoneOf(x,y);if(zone==='town'||nlSafe(x,y)||isNight()&&dkNear(x,y,64)&&random()<.8||sitesNear(x,y,150).some(s=>/inn|shrine|camp|famous|elder|spring/.test(s.kind)))return;const m=choose(x,y,zone);if(!m)return;const mode=m.area==='water'?2:0;if(m.fly&&height(x,y)<cfg.sea-WADE?false:blocked(x,y,8,mode))return;return addFoe(m,x,y,levelFor(m,zone,y))};
-const clearLife=()=>{ntLeave(-1);foes=[];fish=[];striders=[];parts=[];rings=[];bolts=[];shots=[];zones=[];pz=[];lockT=null;hero.dash=hero.leap=hero.next=null;hero.z=0;fx=[];folk=[];tlObj={};tlLair={};wfAll=[];fnAll=[];chests=[];trail=[];chestMemo.clear()};
+const clearLife=()=>{ntLeave(-1);foes=[];fish=[];striders=[];parts=[];rings=[];bolts=[];shots=[];zones=[];pz=[];lockT=null;hero.dash=hero.leap=hero.next=null;hero.z=0;fx=[];folk=[];tlObj={};tlLair={};wfAll=[];fnAll=[];bnAll=[];bnPal=null;chests=[];trail=[];chestMemo.clear()};
 const stock=()=>{clearLife();if(!AT)return;stock.on=1;for(let i=0;i<80;i++)populate();stock.on=0;for(let i=0,n=0;i<60&&n<2;i++){const a=random()*TAU,r=70+random()*50,x=hero.x+cos(a)*r,y=hero.y+sin(a)*r;if(trySpawn(x,y))n++}buildMates()};
 const arrive=(x,y)=>{if(dn&&y<WH){dn=null;chunks.clear();work.clear()}hero.fly=false;frame=0;place(x,y);hero.boat=false;stock();ui();save()};
 
@@ -190,7 +190,7 @@ const drawFly=()=>{const h=hero,m=MONS.pegasus,b=m.box,z=26+(cfg.calm?0:sin(h.ph
 /* The far south shines: the Wellspring's light over the ice (notes/LORE.md 2.1). */
 const auroraOn=()=>cfg.mode==='earth'&&!dn&&latOf(hero.y)<-48;
 const drawAurora=()=>{const f=clamp((-48-latOf(hero.y))/10,0,1)*(inRealm(hero.y)?.8:.35+.45*darkness()),t=cfg.calm?0:time;ctx.globalCompositeOperation='lighter';const n=ceil2(VW/3);for(const[y0,c,k,p]of[[.24,'#2fd6a0',1,0],[.32,'#4a8cff',.7,2],[.17,'#b05cff',.6,4]])for(let i=0;i<n;i++){const q=i/n,y=VH*(y0+sin(q*5+t*.35+p)*.05+sin(q*11-t*.22+p)*.02),l=VH*(.1+.07*sin(q*7+t*.6+p));for(let s=0;s<4;s++){ctx.globalAlpha=f*k*.2*(1-s*.22);ctx.fillStyle=c;ctx.fillRect(round(i*3*K),round(y-s*l*.22)*K,ceil2(3*K),ceil2(l*.3)*K)}}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'};
-const wrapWorld=()=>{if(cfg.mode!=='earth')return;const o=hero.x<0?WW:hero.x>=WW?-WW:0;if(!o)return;for(const a of[[hero],[cam],scarf,foes,striders,parts,rings,bolts,shots,zones,pz,tmZ,fx,mates,trail,folk])for(const p of a)p.x+=o;for(const f of fish)for(const p of f.p)p.x+=o;for(const s of striders)for(const f of s.f){f.x+=o;f.sx+=o}for(const f of folk)f.hx+=o;nlShift(o);wfShift(o);tlShift(o);fnShift(o);chestMemo.clear();chests=[]};
+const wrapWorld=()=>{if(cfg.mode!=='earth')return;const o=hero.x<0?WW:hero.x>=WW?-WW:0;if(!o)return;for(const a of[[hero],[cam],scarf,foes,striders,parts,rings,bolts,shots,zones,pz,tmZ,fx,mates,trail,folk])for(const p of a)p.x+=o;for(const f of fish)for(const p of f.p)p.x+=o;for(const s of striders)for(const f of s.f){f.x+=o;f.sx+=o}for(const f of folk)f.hx+=o;nlShift(o);wfShift(o);tlShift(o);fnShift(o);bnShift(o);chestMemo.clear();chests=[]};
 
 /* ---------- weather and light ---------- */
 let wxs=0,wxk='';
@@ -214,7 +214,7 @@ const drawFx=(f,q)=>{drawSkillFx(f,q);if(f.k==='num')label(f.n,f.x,f.y-sin(min(1
   if(f.k==='ringfx'){ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*22,3.4+q*9.5,'#fff6e0',q<.5?2:1,round(60+q*70));oval(f.x,f.y,6+q*17,2.6+q*7.3,f.c,1,60);ctx.globalAlpha=1}
   if(f.k==='crack'){ctx.globalAlpha=(1-q)*.75;for(let i=0;i<7;i++){let x=f.x,y=f.y,a=i/7*TAU+H(i,f.s,711);for(let j=0;j<7*min(1,q*5+.3);j++){a+=(H(i*9+j,f.s,712)-.5)*1.1;x+=cos(a)*1.8;y+=sin(a)*.85;dot(x,y,j<3?2:1,'#4a2f2b')}}ctx.globalAlpha=1}
   if(f.k==='seal')slDraw(f);if(f.k==='ucwin'||f.k==='uctear')ucFx(f,q);if(f.k==='smcall'||f.k==='smback')smFx(f);if(f.k==='dnfade')dnFade(f,q)};
-const lifeList=list=>{if(mwBlade)list.push({y:mwBlade.y+18,d:mwDraw});hdList(list);ulItems(list);lnList(list);for(const q of shots)list.push({y:q.y,d:()=>drawShot(q)});if(dn&&dn.gifts)for(const q of dn.gifts)list.push({y:q.y,d:()=>lrGiftDraw(q)});for(const s of foes)if(!s.gone)list.push({y:s.y,d:()=>drawFoe(s)});if(!hero.fly&&!hero.boat)for(const o of[...mates,...tpPals])list.push({y:o.y-.2,d:()=>drawMate(o)});nlList(list);wfList(list);tlList(list);fnList(list);for(const f of folk)list.push({y:f.y-(f.dead?4:0),d:()=>f.vil?nlDraw(f):peAt(f,()=>{shade(SH.s,f.x,f.y,.3);compose(f);spr(hc,f.x-24,f.y-40)})});for(const c of chests)list.push({y:c.y,d:()=>hdChest(c)})};
+const lifeList=list=>{if(mwBlade)list.push({y:mwBlade.y+18,d:mwDraw});hdList(list);ulItems(list);lnList(list);for(const q of shots)list.push({y:q.y,d:()=>drawShot(q)});if(dn&&dn.gifts)for(const q of dn.gifts)list.push({y:q.y,d:()=>lrGiftDraw(q)});for(const s of foes)if(!s.gone)list.push({y:s.y,d:()=>drawFoe(s)});if(!hero.fly&&!hero.boat)for(const o of[...mates,...tpPals])list.push({y:o.y-.2,d:()=>drawMate(o)});nlList(list);wfList(list);tlList(list);fnList(list);bnList(list);for(const f of folk)list.push({y:f.y-(f.dead?4:0),d:()=>f.vil?nlDraw(f):peAt(f,()=>{shade(SH.s,f.x,f.y,.3);compose(f);spr(hc,f.x-24,f.y-40)})});for(const c of chests)list.push({y:c.y,d:()=>hdChest(c)})};
 const lifeStep=dt=>{const h=hero;if(!h.fly&&!h.boat){const l=trail[trail.length-1];if(!l||hypot(l.x-h.x,l.y-h.y)>3){if(l)G.walk+=min(4,hypot(l.x-h.x,l.y-h.y))/T;trail.push({x:h.x,y:h.y});if(trail.length>60)trail.shift()}mates.forEach((o,i)=>mateStep(o,i,dt))}
   for(const f of folk)folkStep(f,dt);nlTick(dt);if(time-hurtAt>4&&G.hp<maxHp())G.hp=min(maxHp(),G.hp+maxHp()*dt*(here&&here.d<here.t.rad?.25:.04));for(const c of chests)if(!c.open&&!h.fly&&hypot(c.x-h.x,c.y-h.y)<13)openChest(c);lnTouch();ulStep(dt);
   for(const f of[...fx])if(f.k==='seal')slStep(f,dt)};
@@ -225,13 +225,13 @@ const doSeal=s=>{if(slWait()>0)return;slAt=time;slThrow(s)};
 const context=()=>{let k='',o=null;if(!hero.fly){let bd=95;for(const s of foes)if(s.mad&&!s.gone&&s.hp>0&&s.hp/s.mhp<.45&&!pwNoSeal(s)){const d=min(hypot(s.x-hero.x,s.y-hero.y),hypot(s.x-tmEye().x,s.y-tmEye().y));if(d<bd){bd=d;k='Seal';o=s}}
     if(!o&&hail.venom>0&&hdLeft()>0){k='Cure '+hdLeft();o={kind:'cure'}}
     if(!o&&G.hp<maxHp()*.38&&G.hp>0&&mkHas('red')&&time>=mkRest){k='Drink '+mkHas('red');o={kind:'drink'}}
-    if(!o){const f=folk.find(f=>!f.dead&&!f.home&&!f.foe&&hypot(f.x-hero.x,f.y-hero.y)<(f.vil?nlTalkTo===f?28:19:30));if(f){k='Talk';o=f}else if(siteHere&&SITE[siteHere.kind][1]&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<46){k=siteHere.lab?'Enter':SITE[siteHere.kind][1];o=siteHere}else if(ntDoorHere()){k='Follow';o={kind:'ntFollow'}}else if(o=adWaits())k='Talk'}} // a fight comes before a chat
+    if(!o){const f=folk.find(f=>!f.dead&&!f.home&&!f.foe&&hypot(f.x-hero.x,f.y-hero.y)<(f.vil?nlTalkTo===f?28:19:30));if(f){k='Talk';o=f}else if(siteHere&&SITE[siteHere.kind][1]&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<46){k=siteHere.lab?'Enter':SITE[siteHere.kind][1];o=siteHere}else if(ntDoorHere()){k='Follow';o={kind:'ntFollow'}}else if(o=adWaits())k='Talk';else if(o=bnNear())k='Pet'}} // a fight comes before a chat
   ctxObj=o;const t=k==='Seal'?slText(o):k;if(t!==ctxKind){ctxKind=t;$('ctx').hidden=!k;$('ctx').textContent=t}$('ctx').classList.toggle('slcool',k==='Seal'&&slWait()>0)};
 const ui=()=>{$('fly').hidden=!hero.fly;$('summon').hidden=hero.fly;$('mapFly').hidden=!!dn||hero.fly;$('fly').textContent=hero.fly?'Land':'Fly';for(const i of['strike','roll','s0','s1','s2','s3'])$(i).hidden=hero.fly;$('fly').setAttribute('aria-pressed',hero.fly);if(hero.fly)$('ctx').hidden=true,ctxKind=''};
 grSet();showWeapon();
-press('ctx',()=>{const o=ctxObj;if(!o)return;if(o.kind==='cure')hdCure();else if(o.kind==='drink')mkUse('red');else if(o.kind==='ntFollow')ntFollow();else if(ctxKind==='Talk')talk(o);else if(o.kind)siteUse(o);else doSeal(o)});
+press('ctx',()=>{const o=ctxObj;if(!o)return;if(o.bn)bnPet(o);else if(o.kind==='cure')hdCure();else if(o.kind==='drink')mkUse('red');else if(o.kind==='ntFollow')ntFollow();else if(ctxKind==='Talk')talk(o);else if(o.kind)siteUse(o);else doSeal(o)});
 press('fly',()=>{if(!hero.fly&&!MONS.pegasus)return;takeOff(!hero.fly);if(!hero.fly){hero.boat=height(hero.x,hero.y)<cfg.sea-WADE}});
-addEventListener('keydown',e=>{if(typing(e)||e.repeat)return;if(e.key==='f')takeOff(!hero.fly);if(e.key==='q'&&ctxObj){ctxKind==='Talk'?talk(ctxObj):ctxObj.kind?siteUse(ctxObj):doSeal(ctxObj)}});
+addEventListener('keydown',e=>{if(typing(e)||e.repeat)return;if(e.key==='f')takeOff(!hero.fly);if(e.key==='q'&&ctxObj){ctxObj.bn?bnPet(ctxObj):ctxKind==='Talk'?talk(ctxObj):ctxObj.kind?siteUse(ctxObj):doSeal(ctxObj)}});
 const talk=o=>{$('talkMoreBox').textContent='';if(o.vil&&!o.f?.name){peTalk(o);return}adTalk(o)};
 
 /* ---------- panels ---------- */
