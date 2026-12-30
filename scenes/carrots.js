@@ -28,7 +28,7 @@ DRSCENES.carrots={at:[52.15,-4.37],hour:18.5,colour:.5,clear:104,room:46,hero:[4
     ['walk','ilan',[10,5],22],['face','ilan','mara'],['wait',.3],               // 9: one step
     ['say','ilan','Mara doesn’t like carrots.'],['wait',.4],
     ['walk','ilan',[-5,12],40],['face','ilan','left'],                          // 10
-    ['hold','mara',''],['put','bowl',{art:'bowl',z:.85,at:[-27,7],lift:6,by:-5}],['all',['colour',1,1.5,'mara'],['walk','mara',[-12,12],22]],
+    ['hold','mara',''],['put','bowl',{art:'bowl',z:.7,at:[-27,7],lift:6,by:-5}],['pose','mara',''],['place','mara',-20,12],['all',['colour',1,1.5,'mara'],['walk','mara',[-12,12],22]],
     ['face','mara','right'],['face','ilan','left'],['pose','ilan','hold2'],['pose','mara','hold2'],['wait',.4],   // 11
     ['say','ilan','Mara.',1.2],['wait',1.2],
     ['ask',[                                                                     // 12

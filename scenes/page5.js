@@ -34,11 +34,11 @@ DRSCENES.page5={at:[52.15,-4.37],hour:10,colour:1,clear:260,inside:pfInside,zoom
     ['ask',[                                                                     // 3
       ['“Maybe it was never written on.”',[['face','corrin','hero'],['say','corrin','Feel it. Go on. You can feel where the pen pressed. There were words here.']]],
       ['“Did the rain wash it off?”',[['say','corrin','The rain washed all of them. The other four are only wet.']]]]],
-    ['pose','corrin','seatshow'],['do','corrin','Touch',46],['face','hero','corrin'],['pose','hero','give'],['wait',.3],['page','press',1.5],['wait',.5],['pose','hero',''],   // 4: for a moment, lines
+    ['pose','corrin','seatshow'],['do','corrin','Touch',46],['face','hero','corrin'],['pose','hero','give'],['wait',.3],['page','press',1.5],['wait',1],['pose','hero',''],   // 4: for a moment, lines. Then nothing
     ['page','out',.3],['hold','corrin',''],['put','p5',{art:'blanksheet',at:[-4,8],lift:7,by:1.4}],
-    ['face','corrin','down'],['pose','corrin','seatpalms'],['inky','corrin'],['wait',1.2],                       // 5: her hands, both sides
+    ['face','corrin','down'],['pose','corrin','lapdown'],['hands','in'],['wait',.6],['hands','flip',1.2],['wait',.4],   // 5: her hands, both sides
     ['say','corrin','I wrote on this last night. I had ink on my hands.'],
-    ['say','corrin','Look, I’ve still got ink on my hands.'],['wait',.4],
+    ['say','corrin','Look, I’ve still got ink on my hands.'],['hands','out',.3],['wait',.3],
     ['all',['walk','dilys',[-20,-29],15],['seq',['wait',.9],['face','corrin','up'],['pose','corrin','seat'],['wait',.7],['face','corrin','right'],['pose','corrin','seatlay'],['take','p5'],['wait',.6],['pose','corrin','seat']]],   // 6: Dilys walks past outside. The page goes under the others
     ['wait',.4],['say','corrin','Let’s not tell anyone yet. People have only just started to sleep again.'],['wait',.4],['fade']],
   /* four pages hang on the wall, and a nail for the fifth */

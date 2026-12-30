@@ -24,7 +24,7 @@ const drPose=(k,h,P,side,back,t)=>{const o=sin(t*5)>0?1:0;
 };
 
 /* ---------- things that stand there, drawn in code ---------- */
-const DRART={},drArt=k=>DRART[k]??=(()=>{const S={table:[26,14],stool:[8,7],sheet:[6,4],blanksheet:[6,4],pages:[7,8],blank:[6,7],wallpage:[7,9],nail:[2,2],bench:[26,10],bowl:[9,6],paper:[6,7],ladle:[12,9]}[k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030';
+const DRART={},drArt=k=>DRART[k]??=(()=>{const S={table:[26,14],stool:[8,7],sheet:[6,4],blanksheet:[6,4],pages:[7,8],blank:[6,7],wallpage:[7,9],nail:[2,2],bench:[26,10],bowl:[8,5],paper:[6,7],ladle:[12,9]}[k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030';
   if(k==='bench'){f(0,0,26,6,O);f(1,1,24,4,'#b07a44');f(1,1,24,1,'#d8a468');f(9,2,1,3,'#8a5a30');f(17,2,1,3,'#8a5a30');f(2,6,4,4,O);f(20,6,4,4,O);f(3,5,2,4,'#7a5028');f(21,5,2,4,'#7a5028')}
   if(k==='table'){f(0,0,26,8,O);f(1,1,24,5,'#a8733e');f(1,1,24,1,'#cf9a5c');f(1,6,24,1,'#7a5028');f(7,2,1,3,'#96643a');f(17,2,1,3,'#96643a');f(2,8,4,6,O);f(20,8,4,6,O);f(3,8,2,5,'#7a5028');f(21,8,2,5,'#7a5028')}
   if(k==='stool'){f(0,0,8,3,O);f(1,1,6,1,'#b07a44');f(1,3,2,4,O);f(5,3,2,4,O)}
@@ -33,7 +33,7 @@ const DRART={},drArt=k=>DRART[k]??=(()=>{const S={table:[26,14],stool:[8,7],shee
   if(k==='blank'){f(0,0,6,7,O);f(1,1,4,5,'#fffdf4')}
   if(k==='wallpage'){f(0,0,7,9,'#5a4632');f(1,0,5,8,'#fff8e8');f(3,0,1,1,'#3a3440');f(2,2,3,1,'#6a6488');f(2,4,2,1,'#6a6488');f(2,6,3,1,'#6a6488')}
   if(k==='nail'){f(0,0,2,2,'#2b2030');f(0,0,1,1,'#c8d0da')}
-  if(k==='bowl'){f(0,1,9,3,O);f(1,4,7,1,O);f(2,5,5,1,O);f(1,2,7,2,'#c8854a');f(2,4,5,1,'#96643a');f(1,1,7,1,'#e8b04a');f(3,1,1,1,'#e0702a');f(6,1,1,1,'#f0d890')}
+  if(k==='bowl'){f(0,0,8,3,O);f(1,3,6,1,O);f(2,4,4,1,O);f(1,1,6,2,'#8fa3c4');f(5,1,2,2,'#64789c');f(2,3,4,1,'#64789c');f(1,0,6,1,'#e8b04a');f(3,0,1,1,'#e0702a')}
   if(k==='paper'){f(0,0,6,7,O);f(1,1,4,5,'#fff8e8');f(2,2,2,1,'#6a6488');f(2,4,3,1,'#6a6488')}
   if(k==='ladle'){for(let i=0;i<8;i++){f(3+i,7-i,2,2,O)}for(let i=0;i<7;i++)f(4+i,7-i,1,1,'#c8d0da')}return v})();
 const drThing=q=>q.art==='pot'?nlArt('pot'):q.art==='lantern'?CITYART.lantern:q.art==='house'?cityHouse(vnOf({country:'United Kingdom',x:drS.x,y:drS.y}),30,2,0,0,false,{smoke:1}):drArt(q.art);
@@ -78,7 +78,7 @@ const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=
   case'take':return()=>{delete S.extra[a];return true};
   case'fade':return dt=>{if(!t)$('drFade').classList.add('on');return(t+=dt)>(drCalm()?.05:.4)};
   /* a page seen from close by: in, flip, press (what was written shows for a moment), out */
-  case'page':{const l=b||.35;return dt=>{t+=dt;const q=min(1,t/l),p=S.page??={on:0,face:0,w:1,ink:0};if(a==='in')p.on=q;if(a==='out')p.on=1-q;if(a==='flip'){p.w=drCalm()?1:abs(cos(q*Math.PI));if(q>=.5&&!p.did){p.did=1;p.face^=1}}if(a==='press')p.ink=min(1,sin(q*Math.PI)*1.8);if(q>=1){p.did=0;p.w=1;p.ink=0;if(a==='out')S.page=null}return q>=1}}
+  case'page':case'hands':{const l=b||.35;return dt=>{t+=dt;const q=min(1,t/l),p=S.page??={kind:k,on:0,face:0,w:1,ink:0};if(a==='in')p.on=q;if(a==='out')p.on=1-q;if(a==='flip'){p.w=drCalm()?1:abs(cos(q*Math.PI));if(q>=.5&&!p.did){p.did=1;p.face^=1}}if(a==='press')p.ink=min(1,sin(q*Math.PI)*1.8);if(q>=1){p.did=0;p.w=1;p.ink=0;if(a==='out')S.page=null}return q>=1}}
   case'still':return()=>{S.still=a;return true};
   case'look':{const x0=cam.x,y0=cam.y,l=b||1;return dt=>{t+=dt;const q=min(1,t/l),e=q*q*(3-2*q);cam.x=x0+(S.x+a[0]-x0)*e;cam.y=y0+(S.y+a[1]-y0)*e;return q>=1}}
   case'colour':{const l=b||0,at=c&&drWho(c);S.from=S.colour;return dt=>{t+=dt;const q=l?min(1,t/l):1;if(q>=1||drCalm()||!at){S.ring=null;S.colour=S.from+(a-S.from)*q}else S.ring={x:at.x,y:at.y-10,r:q*q*(3-2*q)*hypot(VW,VH)*.8,to:a};return q>=1}}
@@ -116,10 +116,20 @@ const drList=list=>{if(!drOn)return;const S=drS;if(S.d.inside)list.push({y:-1e12
   for(const o of Object.values(S.cast))if(!o.out)list.push({y:o.y,d:()=>drBody(o)})};
 /* the grey: colour is taken out of the finished picture, outside a growing ring when it comes back */
 const drGrey=(a,r)=>{if(a<=.01)return;const w=view.width,h=view.height;ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.globalAlpha=a;ctx.beginPath();ctx.rect(0,0,w,h);if(r&&r.r>0)ctx.arc(X(r.x),Y(r.y),r.r*K,0,TAU,true);ctx.fill();ctx.restore()};
-/* the page from close by, 26 by 32 art pixels: above the people when upright, beside them when sideways */
-const drPageBig=p=>{const tall=VH>VW,e=p.on*p.on*(3-2*p.on),k=K,w=26*k*p.w,h=32*k,u=view.width/innerWidth,cx=round(tall?view.width/2:view.width*.735),y=round(64*u-(1-e)*h*.3),f=(a,b,c,d,q)=>{ctx.fillStyle=q;ctx.fillRect(round(cx+(a-13)*k*p.w),y+b*k,round(c*k*p.w)+1,d*k)};ctx.save();ctx.globalAlpha=e*.35;ctx.fillStyle='#1a1430';ctx.fillRect(round(cx-w/2+2*k),y+2*k,w,h);ctx.globalAlpha=e;f(0,0,26,32,'#2b2030');f(1,1,24,30,p.face?'#efe4cc':'#fffdf4');f(1,1,24,1,p.face?'#e0d2b4':'#fff');f(24,1,1,30,p.face?'#d8c8a6':'#e8dfc8');f(1,30,24,1,p.face?'#d8c8a6':'#e8dfc8');f(20,1,5,1,'#d8ccb0');f(22,2,3,1,'#d8ccb0');f(24,3,1,1,'#d8ccb0');
-  /* pressed lines: her writing slopes to the left. Nobody can read it */
-  if(p.ink>0){ctx.globalAlpha=e*p.ink;for(let r=0;r<5;r++){let x=3;while(x<21-(r===4?8:0)){const l=2+floor(H(x,r,3301)*3);for(let i=0;i<l&&x+i*2<22;i++){const X=x+i*2,Y=5+r*5,t=H(X,r,3302)>.6?1:0;for(let n=-t;n<3;n++){f(X+(n>1?1:0),Y+n,1,1,'#9c9078');f(X+(n>1?2:1),Y+n,1,1,'#ffffff')}f(X+1,Y+2,1,1,'#b0a58e')}x+=l*2+2}}}ctx.restore()};
+/* one thing, shown large: above the people when upright, beside them when sideways. Once in a scene, for what the scene is about */
+const drPageBig=p=>{const tall=VH>VW,e=p.on*p.on*(3-2*p.on),k=K,hands=p.kind==='hands',W=26,H2=29,u=view.width/innerWidth,cx=round(tall?view.width/2:view.width*.735),y=round((tall?80:70)*u-(1-e)*H2*k*.25);ctx.save();ctx.globalAlpha=e;
+  if(hands){for(const s of[-1,1]){/* palms up the thumbs point out, backs up they point in */const v=drHand(p.face),w=v.width*k*max(.08,p.w),x=cx+s*11.5*k,m=(s<0)===!p.face;ctx.save();ctx.translate(round(x),y);if(!m)ctx.scale(-1,1);ctx.drawImage(v,round(-w/2),0,round(w),v.height*k);ctx.restore()}ctx.restore();return}
+  const f=(a,b,c,d,q)=>{ctx.fillStyle=q;const x0=round(cx+(a-W/2)*k*p.w),x1=round(cx+(a+c-W/2)*k*p.w),y0=round(y+b*k),y1=round(y+(b+d)*k);ctx.fillRect(x0,y0,max(1,x1-x0),max(1,y1-y0))};
+  ctx.globalAlpha=e*.35;f(2,2,W,H2,'#1a1430');ctx.globalAlpha=e;f(0,0,W,H2,'#2b2030');f(1,1,W-2,H2-2,p.face?'#efe4cc':'#fffdf4');f(W-2,1,1,H2-2,p.face?'#d8c8a6':'#e8dfc8');f(1,H2-2,W-2,1,p.face?'#d8c8a6':'#e8dfc8');f(20,1,5,1,'#d8ccb0');f(22,2,3,1,'#d8ccb0');f(24,3,1,1,'#d8ccb0');
+  /* pressed lines: thin strokes that slope to the left, a verse of two lines, a gap, two lines. Nobody can read it */
+  if(p.ink>0){ctx.globalAlpha=e*p.ink;const L=[4,8.5,15.5,20];L.forEach((Y,r)=>{let x=3;const end=[21.5,18,22,14][r];while(x<end-1.5){const n=1+floor(H(x*2,r,3301)*5);for(let i=0;i<n&&x<end;i++){const up=H(x*2,r,3302)>.68?1.5:0;for(let t=-up;t<2;t+=.5)f(x+t*.5,Y+t,.5,.5,'#c3b89f'),f(x+t*.5+.5,Y+t,.5,.5,'#ffffff');f(x+1,Y+2,.5,.5,'#cfc5ae');x+=1.5}x+=1.5}})}ctx.restore()};
+/* a hand, 22 by 27, thumb on the left: palm (0) or back (1). Ink on the fingertips */
+const DRHAND=[],drHand=b=>DRHAND[b]??=(()=>{const[v,g]=cv(22,27),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030',s='#f2c79a',S='#d49a68',l='#fde2c2',I='#3d4f9e',D='#2c3a78',F=[[5,4],[9,2],[13,3],[17,7]];
+  for(const[x,y]of F)f(x-1,y,5,14,O),f(x,y-1,3,1,O);f(4,12,17,10,O);f(5,22,14,1,O);f(0,11,4,5,O);f(1,10,2,1,O);f(1,15,4,3,O);f(2,17,4,3,O);f(4,22,16,5,O);f(5,23,14,4,'#5a7a4a');f(5,23,14,1,'#d8a840');f(17,24,2,3,'#46603a');
+  f(5,12,15,9,s);f(6,21,12,1,S);f(1,11,2,4,s);f(1,14,3,3,s);f(3,16,3,3,s);for(const[n,[x,y]]of F.entries()){f(x,y,3,12,s);f(x+2,y,1,12,S);if(!b)f(x,y+6,2,1,S);else{f(x,y,2,2,l);f(x,y+7,2,1,S);f(x,12,2,1,l)}/* the ink: most on the fingers that hold the pen */for(const[u,w]of[[[0,4],[1,3],[2,2]],[[0,3],[1,5],[2,2]],[[0,2],[1,1]],[[1,1]]][n])f(x+u,y,1,w,u===2?D:I)}
+  for(const x of[8,12,16])f(x,y0(x),1,12-y0(x),O);f(1,11,2,2,I);f(2,13,1,1,I);f(18,13,2,8,S);
+  if(!b){f(6,14,9,1,S);f(8,17,8,1,S);f(6,15,1,4,S);f(7,13,3,2,I);f(9,15,1,1,D);f(14,20,2,1,I);f(6,12,3,1,l)}else{f(9,15,1,4,S);f(13,15,1,4,S);f(6,13,2,1,I);f(8,14,1,1,D)}
+  function y0(x){return x===8?3:x===12?3:7}return v})();
 const drOver=()=>{const S=drS;if(S.ring){const a=1-S.colour,k=S.ring;drGrey(a*.5,{...k,r:k.r});drGrey(a*.5,{...k,r:max(0,k.r-9)})}else drGrey(1-S.colour);if(S.page)drPageBig(S.page);
   /* the bubble follows the head of the one who speaks */
   const b=$('drSay');if(S.who&&!b.hidden){const o=S.who,u=innerWidth/view.width,x=X(o.x)*u,y=Y(o.y-25*peSize(o)[1])*u,w=b.offsetWidth,h=b.offsetHeight,l=clamp(x-w/2,10,innerWidth-w-10),t=max(56,y-h-10);b.style.transform=`translate(${round(l)}px,${round(t)}px)`;b.style.setProperty('--tail',round(clamp(x-l,16,w-16))+'px')}};
