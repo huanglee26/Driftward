@@ -67,7 +67,7 @@ const wwMul=(s,T)=>s.basic?T===hero||T.net?WWB.hero:wwIs(T)?WWB.wild:WWB.other:1
 const wwLand=s=>{if(!isBoss(s.m)&&anNimble(s.m)&&random()<(s.rival||s.prey?.5:.25))s.backT=.32};
 
 /* ---------- companions ---------- whom they go for, and how they keep out of harm */
-const wwPick=(o,l,base)=>{let b=null,bs=1e9;for(const f of l){const q=base(f)-(f.prey===o?16:0)-(f.mad&&(f.prey===hero||!f.prey)&&hypot(f.x-hero.x,f.y-hero.y)<70?20:0)-(wwTemper(f.m)==='fierce'?30:0)-(1-f.hp/f.mhp)*26+(f.runT>0&&f.fled?46:0)-(f===o.foeWas?14:0);if(q<bs){bs=q;b=f}}return o.foeWas=b};
+const wwPick=(o,l,base)=>{let b=null,bs=1e9;for(const f of l){const q=base(f)-(f.prey===o?16:0)-(f.mad&&(f.prey===hero||!f.prey)&&hypot(f.x-hero.x,f.y-hero.y)<70?20:0)-(wwTemper(f.m)==='fierce'?30:0)-(1-f.hp/f.mhp)*26+(f.runT>0&&f.fled?46:0)-(f===o.foeWas?20:0)-(f===lockT?85:0)-gfSuits(o,f)+gfCrowd(o,f);if(q<bs){bs=q;b=f}}return o.foeWas=b};
 const wwOwn=o=>o.pal?'bold':wwTemper(o.m);
 /* true while it slips aside. A blow or a shot meant for it, or marked ground under its feet */
 const wwMateDodge=(o,dt)=>{o.dgC=max(0,(o.dgC||0)-dt);if(o.dgT>0){o.dgT-=dt;tmGo(o,o.dgx,o.dgy,dt);return true}if(o.fake)return false;
@@ -82,6 +82,6 @@ const WWCOMBO=[[.42,.42],[.42,.42],[.74,1.02]];
 
 /* ---------- townsfolk and adventurers ---------- the dangerous first: those who hunt, who storm the town, who have somebody in their teeth */
 const wwFolkPick=(o,reach)=>{let b=null,bs=1e9;const guard=o.vil&&/fight|bow|spy/.test(NLJOB[o.job]?.[1]||'');for(const f of foes){if(f.hp<=0||f.gone||f.fake||f.prop||f.mode===2||nlLeave(f))continue;const d=hypot(f.x-o.x,f.y-o.y),k=wwMood(f);if(d>reach||!(f.mad||f.raid||o.hunt||guard&&k==='fierce'&&d<115))continue;if(k==='shy'&&(f.runT>0||!f.mad))continue;
-  const q=d-(k==='fierce'?55:0)-(f.raid?45:0)-(f.nlP&&f.nlP!==o?35:0)-(f.nlP===o?28:0)-(1-f.hp/f.mhp)*20+(k==='shy'?50:k==='calm'?25:0);if(q<bs){bs=q;b=f}}return b};
+  const q=d-(k==='fierce'?55:0)-(f.raid?45:0)-(f.nlP&&f.nlP!==o?35:0)-(f.nlP===o?28:0)-(1-f.hp/f.mhp)*20+(k==='shy'?50:k==='calm'?25:0)+(o.vil?folk.reduce((a,p)=>a+(p!==o&&p.foe===f),0)*(isBoss(f.m)?3:16):gfCrowd(o,f)-(f===lockT?85:0)-(f===o.foeWas?20:0));if(q<bs){bs=q;b=f}}return b};
 /* fighters among the people sidestep a blow now and then */
 const wwFolkDodge=(o,f,dt)=>{o.dgC=max(0,(o.dgC||0)-dt);if(o.dgT>0){o.dgT-=dt;const x=o.x,y=o.y;tryMove(o,o.dgx*dt,o.dgy*dt,4);o.moving=true;o.ph+=hypot(o.x-x,o.y-y)/30*TAU;return true}if(o.dgC>0||f.nlP!==o||!(f.wind>0&&f.wind<.16||f.air>0&&f.lunge)||hypot(f.x-o.x,f.y-o.y)>f.r+40)return false;o.dgC=2.2;if(random()>.42)return false;const x=f.x-o.x,y=f.y-o.y,d=hypot(x,y)||1,e=random()<.5?-1:1;o.dgT=.26;o.dgx=(-x/d*.5-y/d*e)*105;o.dgy=(-y/d*.5+x/d*e)*105;o.safe=max(o.safe||0,time+.34);return true};
