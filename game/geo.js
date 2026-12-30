@@ -96,6 +96,7 @@ const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 const cityPart=(t,q,x,y)=>mdPlanned(t)?mdPart(t,q,x,y):bigPart(t,q,x,y);
 /* the houses, lamps and so on that touch a square of ground */
 const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);fdProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--){const p=out[i];if(p.win&&!p.wet&&!footOk(t,p)||!p.win&&p.r&&!p.wet&&hypot(p.x-t.x,p.y-t.y)>(mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20)&&roadAt(p.x,p.y)<4)out.splice(i,1)}
+  svPut(t,out,n,x0,y0,x1,y1);
   // a tree in front of a house or on the near side of a street would hide it: a shrub grows there instead
   for(let i=n;i<out.length;i++){const p=out[i];if(p.k!=='tree'||p.x===round(t.x)&&p.y===round(t.y))continue;const w=p.s.width*.42,hides=out.some(o=>o.win&&p.y>o.y&&p.y<o.y+p.s.height+4&&abs(o.x-p.x)<w+(o.r||8))||[14,24].some(d=>{const z=cityPart(t,min(.99,townQ(t,p.x,p.y-d)),p.x,p.y-d);return z>0&&z<4});if(hides)out[i]={k:'bush',x:p.x,y:p.y,s:flBush(biomeAt(p.x,p.y),p.x,p.y),ph:p.ph}}
   return out};
