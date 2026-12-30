@@ -79,7 +79,7 @@ const bnKinds=t=>{const r=loreRegion(t),b=biomeAt(t.x,t.y);let l=BNOWN[t.country
 /* the animals of a town, always the same: [kind, coat, home x, home y, how far it strays]. Pets and hens between the houses, herds at the edge of small towns */
 /* a town is worked out a little in each frame (bnWork), from the land alone: walls and trees are only looked at once the piece of the map is there (bnSettle) */
 const bnMemo=new Map(),bnFind=function*(t,L){const rnd=lnRnd(hashStr('barn'+t.i)),any=l=>l[floor(rnd()*l.length)],coat=k=>floor(rnd()*BNK[k].coats.length),reg=loreRegion(t),small=t.size<3;
-  const dry=(x,y)=>height(x,y)>cfg.sea+.02&&!mtHot(x,y),free=(x,y,q0,q1)=>{if(!dry(x,y)||roadAt(x,y)<4)return false;const q=townQ(t,x,y);return q>=q0&&q<q1},spot=function*(q0,q1){for(let i=0;i<14;i++){yield;const a=rnd()*TAU,r=t.rad*(q0+(q1-q0)*rnd()),x=t.x+cos(a)*r,y=t.y+sin(a)*r*.9;if(free(x,y,q0,q1))return[x,y]}return null};
+  const dry=(x,y)=>height(x,y)>cfg.sea+.02&&!mtHot(x,y)&&!bnCrop(t,x,y),free=(x,y,q0,q1)=>{if(!dry(x,y)||roadAt(x,y)<4)return false;const q=townQ(t,x,y);return q>=q0&&q<q1},spot=function*(q0,q1){for(let i=0;i<14;i++){yield;const a=rnd()*TAU,r=t.rad*(q0+(q1-q0)*rnd()),x=t.x+cos(a)*r,y=t.y+sin(a)*r*.9;if(free(x,y,q0,q1))return[x,y]}return null};
   const herd=function*(k,n,q0,q1,w){const s=yield*spot(q0,q1);if(!s)return;for(let i=0;i<n;i++){let x=s[0],y=s[1];for(let j=0;j<5&&i;j++){yield;x=s[0]+(rnd()-.5)*w*2;y=s[1]+(rnd()-.5)*w*1.4;if(dry(x,y))break}if(dry(x,y))L.push([k==='hen'&&!i?'rooster':k,coat(k==='hen'&&!i?'rooster':k),round(x),round(y),k==='hen'||k==='duck'||k==='goose'?22:34])}};
   if(small&&mdPlan(t).hm)for(const o of mdPlan(t).spots){if(!bnStatue(o.s))continue;const l=bnKinds(t),big=l.filter(k=>!/duck|goose/.test(k)),k=any(big.length?big:l),x=t.x+o.u,y=t.y+o.v;L.push([k,coat(k),x,y,o.force?5:26])} // the ones that used to be painted
   const pets=clamp(round(t.rad/38),2,24);for(let i=0;i<pets;i++){const k=rnd()<(/MD|ME|EA/.test(reg)?.4:.56)?'dog':'cat',s=yield*spot(.08,.95);if(s)L.push([k,coat(k),round(s[0]),round(s[1]),k==='cat'?20:46])}
@@ -94,18 +94,20 @@ const bnStatue=s=>s===HMART.cow||s===HMART.goat||s===HMART.horse||s===HMART.shee
 
 /* ---------- alive ---------- */
 let bnAll=[],bnPal=null;
+/* standing crops and rice water: nobody lives there, and only ducks and carabaos walk through */
+const bnCrop=(t,x,y)=>t.size<3?!!mdPlan(t).fields?.some(f=>abs(x-t.x-f.u)<f.w/2+4&&abs(y-t.y-f.v)<f.h/2+4):!!fdAt(t,x,y);
 const bnThere=(x,y)=>chunks.has(floor(x/C)+','+floor(y/C));
 /* the nearest free ground to where it wants to live, or null when that place is full */
 const bnSettle=(x,y,w)=>{for(let i=0;i<(w<9?1:26);i++){const a=i*2.4,r=i?5+i*1.6:0,u=round(x+cos(a)*r),v=round(y+sin(a)*r*.8);if(bnThere(u,v)&&nlFree(u,v))return[u,v]}return w<9?[x,y]:null};
 /* those near the hero wake up at home; the others are put away */
-const bnPopulate=()=>{bnAll=bnAll.filter(q=>q===bnPal||hypot(q.x-hero.x,q.y-hero.y)<470);if(dn||hero.fly||cfg.mode!=='earth'){if(dn||hero.fly)bnPal=null,bnAll=[];return}for(const t of townsNear(hero.x,hero.y,460)){let ox=t.x-hero.x;ox=-round(ox/WW)*WW;const m=bnJob(t),L=m.L;if(m.ok)for(let i=0;i<L.length;i++){const[k,c,x,y,w]=L[i],id=t.i+':'+i;if(hypot(x+ox-hero.x,y-hero.y)>380||bnAll.some(q=>q.id===id)||!bnThere(x+ox,y))continue;const h=bnSettle(x+ox,y,w);if(h)bnAll.push({bn:1,id,k,c,x:h[0],y:h[1],hx:h[0],hy:h[1],w,f:H(t.i,i,3101)<.5?-1:1,m:0,t:H(t.i,i,3102)*5,vx:0,vy:0,ph:0,pet:-99})}}};
+const bnPopulate=()=>{bnAll=bnAll.filter(q=>q===bnPal||hypot(q.x-hero.x,q.y-hero.y)<470);if(dn||hero.fly||cfg.mode!=='earth'){if(dn||hero.fly)bnPal=null,bnAll=[];return}for(const t of townsNear(hero.x,hero.y,460)){let ox=t.x-hero.x;ox=-round(ox/WW)*WW;const m=bnJob(t),L=m.L;if(m.ok)for(let i=0;i<L.length;i++){const[k,c,x,y,w]=L[i],id=t.i+':'+i;if(hypot(x+ox-hero.x,y-hero.y)>380||bnAll.some(q=>q.id===id)||!bnThere(x+ox,y))continue;const h=bnSettle(x+ox,y,w);if(h)bnAll.push({bn:1,id,town:t,k,c,x:h[0],y:h[1],hx:h[0],hy:h[1],w,f:H(t.i,i,3101)<.5?-1:1,m:0,t:H(t.i,i,3102)*5,vx:0,vy:0,ph:0,pet:-99})}}};
 const bnGo=(q,x,y,v)=>{const d=hypot(x-q.x,y-q.y)||1;q.vx=(x-q.x)/d*v;q.vy=(y-q.y)/d*v*.85;q.m=1;q.t=min(4,d/v)};
 const bnStep=dt=>{bnWork();const night=isNight();for(const q of bnAll){if(!bnThere(q.x,q.y))continue;const K=BNK[q.k],bird=!!K.bird,run=bird?46:62;q.t-=dt;q.ph+=dt;const dx=q.x-hero.x,dy=q.y-hero.y,d=hypot(dx,dy);
     let bad=null,bd=70;for(const s of foes)if(s.mad&&!s.gone&&s.hp>0){const e=hypot(s.x-q.x,s.y-q.y);if(e<bd){bd=e;bad=s}}
     if(bad&&q.m!==2){const a=atan2(q.y-bad.y,q.x-bad.x)+(random()-.5)*.7;q.vx=cos(a)*run;q.vy=sin(a)*run*.8;q.m=2;q.t=.8+random()*.5}
     else if(d<(bird?15:K.pet?6:11)&&q.m<2&&time-q.pet>3&&hypot(hero.vx||0,hero.vy||0)>12){const a=atan2(dy,dx)+(random()-.5)*.6,v=bird?40:22;q.vx=cos(a)*v;q.vy=sin(a)*v*.8;q.m=2;q.t=.45} // makes room
     if(q===bnPal&&q.m!==2){if(time>q.till||d>260){bnPal=null;q.t=0}else if(d>30)bnGo(q,hero.x+(dx>0?16:-16),hero.y+6,d>80?92:d>46?66:34);else if(q.m===1){q.m=0;q.t=2+random()*3}}
-    if(q.m===1||q.m===2){const x=q.x+q.vx*dt,y=q.y+q.vy*dt;if(abs(q.vx)>2)q.f=q.vx<0?-1:1;if(nlFree(x,y)||!nlFree(q.x,q.y)){q.x=x;q.y=y}else{q.vx*=-1;q.vy*=-1;q.t=min(q.t,.2)}if(q.t<=0){q.m=0;q.t=1+random()*2}}
+    if(q.m===1||q.m===2){const x=q.x+q.vx*dt,y=q.y+q.vy*dt;if(abs(q.vx)>2)q.f=q.vx<0?-1:1;if(nlFree(x,y)&&!(q.town&&q!==bnPal&&!/duck|carabao/.test(q.k)&&bnCrop(q.town,x-round((x-q.town.x)/WW)*WW,y))||!nlFree(q.x,q.y)){q.x=x;q.y=y}else{q.vx*=-1;q.vy*=-1;q.t=min(q.t,.2)}if(q.t<=0){q.m=0;q.t=1+random()*2}}
     else if(q.t<=0&&q!==bnPal){const far=hypot(q.x-q.hx,q.y-q.hy),r=random();if(far>q.w*1.6)bnGo(q,q.hx,q.hy,20);
       else if(night&&q.k!=='cat'?r<.93:r<(K.pet?.42:.16)){q.m=night&&q.k!=='cat'?5:4;q.t=5+random()*9}
       else if(!K.pet&&r<.62){q.m=3;q.t=2+random()*4}else if(r<.72){q.m=0;q.t=1+random()*3}
