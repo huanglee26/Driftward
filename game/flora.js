@@ -68,12 +68,17 @@ const flTree=(b,x,y)=>{const r=H(round(x),round(y),1701),g=H(floor(x/230),floor(
 
 /* ---------- shadows ---------- */
 /* every sprite's shadow lies on the ground to its right: its own outline, flattened and slanted. Made once for each sprite. */
+/* where a building meets the ground: for each column its lowest point, and F, the row on which most of its front stands. A picture may end lower
+   than the wall (a sign, an anvil, steps, a free row), so never take its lower edge for the foot */
+const flFtMemo=new WeakMap(),flFoot=s=>{let m=flFtMemo.get(s);if(m)return m;const w=s.width,h=s.height,d=s.getContext('2d').getImageData(0,0,w,h).data,b=[],n={};for(let x=0;x<w;x++){let y=h-1;while(y>=0&&d[(y*w+x)*4+3]<=120)y--;b.push(y);if(y>=0)n[y]=(n[y]||0)+1}const F=+Object.keys(n).sort((a,c)=>n[c]-n[a]||c-a)[0]||0;m={F,b};flFtMemo.set(s,m);return m};
+/* the shadow of a house or a hall: a narrow band along its foot, a little to the right, and the slope that its side throws */
+const flHsMemo=new WeakMap(),flHouse=s=>{let m=flHsMemo.get(s);if(m)return m;const w=s.width,h=s.height,{F,b}=flFoot(s),N=w>54?15:9,[c,g]=cv(w+N+3,h+4);g.fillStyle='#231c3a';let R=0;b.forEach((y,x)=>{if(y<F-7)return;/* an eave touches no ground */g.fillRect(x+2,y,1,4);if(y>F+1)g.fillRect(x+2,F,1,4);else R=x});const f=b[R];for(let i=0;i<N;i++)g.fillRect(R+1+i,f-N-4+i,1,N+8-i);flHsMemo.set(s,c);return c};
 const flShMemo=new WeakMap(),flShadow=s=>{let m=flShMemo.get(s);if(m)return m;const w=s.width,h=s.height,lift=(s.tr?s.lift:s.flT?3:0)||0,H0=h+lift,sx=.5,sy=.34,[c,g]=cv(w+Math.ceil(H0*sx)+2,Math.ceil(H0*sy)+3),d=s.getContext('2d').getImageData(0,0,w,h).data,base=c.height-2;g.fillStyle='#231c3a';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>120){const q=h-1-y+lift;g.fillRect(x+round(q*sx),base-round(q*sy),1,1)}
   if(lift){const t=s.tr?s.tr.width-4:4;for(let q=0;q<lift+4;q++)g.fillRect(round(w/2-t/2+q*sx),base-round(q*sy),t,1)}m={c,x:-w/2,y:-c.height+2};flShMemo.set(s,m);return m};
 /* one layer for all of them, drawn before anything that stands, so that shadows never pile up or fall on the wrong side */
 const[flC,flG]=cv(8,8),flNone=new Set(),flShade=list=>{const w=Math.ceil(VW)+3,h=Math.ceil(VH)+3;if(flC.width!==w||flC.height!==h){flC.width=w;flC.height=h}else flG.clearRect(0,0,w,h);const ox=floor(OX),oy=floor(OY);flG.fillStyle='#231c3a';
-  for(const p of list){if(!p.s||p.d||p.k==='tuft'||p.k==='pad'||p.k==='flower'||flNone.has(p.s))continue;const x=round(p.x)-ox,y=round(p.y)-oy;if(p.win&&p.dep===11){const q=x+p.r-1;flG.fillRect(x-p.r+1,y,p.r*2+7,3);for(let i=0;i<9;i++)flG.fillRect(q+i,y-14+i,1,15-i);continue}const m=flShadow(p.s),z=p.s.z||1;if(z===1)flG.drawImage(m.c,round(x+m.x),y+m.y);else flG.drawImage(m.c,round(x+m.x*z),round(y+m.y*z),round(m.c.width*z),round(m.c.height*z))}
+  for(const p of list){if(!p.s||p.d||p.k==='tuft'||p.k==='pad'||p.k==='flower'||flNone.has(p.s))continue;const x=round(p.x)-ox,y=round(p.y)-oy;if(p.win&&p.dep>10){flG.drawImage(flHouse(p.s),round(x-p.s.width/2),y-p.s.height+1);continue}const m=flShadow(p.s),z=p.s.z||1;if(z===1)flG.drawImage(m.c,round(x+m.x),y+m.y);else flG.drawImage(m.c,round(x+m.x*z),round(y+m.y*z),round(m.c.width*z),round(m.c.height*z))}
   ctx.globalAlpha=.27;ctx.drawImage(flC,X(ox),Y(oy),w*K,h*K);ctx.globalAlpha=1};
 
 for(const l of BUSH)for(const s of l)s.z=.74;

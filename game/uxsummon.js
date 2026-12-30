@@ -16,7 +16,7 @@ const smTired=id=>{const o=smMate(id);if(o&&o.out>0)return o.out;if(tpKeep[id]!=
 const smBuild=()=>{const was=new Map(mates.map(o=>[o.k+o.id,o]));buildMates();mates=mates.map(o=>{const w=was.get(o.k+o.id);return w||o})};
 const smSpot=()=>{const f=target(150),a=f?atan2(f.y-hero.y,f.x-hero.x):atan2(hero.dy||0,hero.dx||1);for(const r of[34,26,18])for(const d of[0,.6,-.6,1.2,-1.2,2.2,-2.2,3.1]){const x=hero.x+cos(a+d)*r,y=hero.y+sin(a+d)*r*.85;if(!blocked(x,y,5,1))return[x,y]}return[hero.x,hero.y]};
 const smBack=id=>{const o=smMate(id),i=G.team.findIndex(t=>t.k==='c'&&t.id===id);if(i<0)return;if(tmL?.o===o)tmEnd('The Soul Link ends.');if(o&&tpLive(o)){tpKeep[id]=clamp(o.hp/o.mhp,.01,1);fx.push({k:'smback',x:o.x,y:o.y,o,t:0,l:.55})}G.team.splice(i,1);if(o)tpPals.filter(q=>q.own===o).forEach(tpBye);smBuild()};
-const smCan=()=>!hero.fly&&!hero.boat&&G.hp>0;
+const smCan=()=>!hero.fly&&!hero.boat&&!hero.ride&&G.hp>0;
 const smCall=id=>{if(!smCan()||!G.cards[id]||time-smTap<.6)return false;if(smTired(id)>0)return false;if(smOut(id)){smTap=time;smBack(id);save();return true}if(smLeft()>0)return false;smTap=time;smUse();
   const n=tmMax().c;while(tmHas('c')>=n){const t=G.team.find(t=>t.k==='c');if(!t)break;smBack(t.id)}
   G.team.push({k:'c',id});smBuild();const o=smMate(id);if(o){const[x,y]=smSpot();o.x=x;o.y=y;o.smT=time+SMT.end;o.safe=time+SMT.out+.4;o.cd=SMT.out+.2;o.skcd=SMT.out+.6;const f=target(150);o.flip=(f?f.x:x)<(f?x:hero.x)?-1:1;fx.push({k:'smcall',x:hero.x,y:hero.y-8,o,gx:x,gy:y,t:0,l:SMT.end})}save();return true};
@@ -49,6 +49,6 @@ const smOpen=()=>{if(!smBox.hidden){smShut();return}if(!smCan())return;closeBubb
 setInterval(smTick,200);
 press('summon',smOpen);addEventListener('pointerdown',e=>{if(!smBox.hidden&&!smBox.contains(e.target)&&!e.target.closest?.('#summon,#stick'))smShut()},true);
 addEventListener('keydown',e=>{if(typing(e)||e.repeat)return;if(e.key==='b')smOpen();if(!smBox.hidden){if(e.key==='Escape')smShut();const id=smBinder()[+e.key-1];if(id){e.stopImmediatePropagation();if(smCall(id))smShut()}}},true);
-$('mapFly').onclick=()=>{if(dn||hero.fly)return;closeSheets();takeOff(true);ui()};
+$('mapFly').onclick=()=>{if(dn||hero.fly||!tvWings())return;closeSheets();takeOff(true);ui()};
 /* things still on the ground when the game was closed (uxloot.js) */
 ulStart();

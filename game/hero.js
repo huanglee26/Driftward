@@ -41,6 +41,10 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
   /* legs and shoes stay on the ground; the body bobs above them */
   const legs=()=>{if(P.wade)return;(side?[1,0]:[0,1]).forEach(i=>{const[dx,up]=P.leg[i],x=(side?6:i?9:4)+dx,far=side&&i===1;
       for(let j=0;j<3;j++){for(let y=min(17,17+P.y);y<=17-up;y++)put(x+j+(side?round(P.x*.5):0),y,far||j===2?pt.S:pt.B);put(x+j,18-up,far?bt.S:j===(side?2:0)?bt.L:bt.B)}})};
+  /* seated (travel.js): from the side the near leg hangs over the saddle; from the front and behind one leg at each side */
+  const sitLegs=()=>{ox=P.x;oy=P.y;const th=long||kind==='coat'?cl:pt;
+    if(side){rect(4,9,16,17,(x,y)=>y===16?th.B:th.S);rect(7,10,15,17,(x,y)=>y===15?th.L:x===10?th.S:th.B);rect(8,10,18,19,(x)=>x===10?pt.S:pt.B);rect(8,10,20,20,bt.B);rect(8,11,21,21,(x)=>x===8?bt.S:x===11?bt.L:bt.B)}
+    else for(const i of[0,1]){const a=i?12:2,o=i?13:2;rect(i?11:3,i?12:4,15,16,i?th.S:th.B);rect(a,a+1,16,18,x=>x===o?i?th.S:th.L:th.B);rect(a,a+1,19,19,i?pt.S:pt.B);rect(a,a+1,20,21,(x,y)=>y===21?bt.S:i?bt.B:bt.L)}ox=oy=0};
   const skirt=()=>{if(P.wade)return;if(kind==='coat'){for(const[x,c]of side?[[4,cl.B],[5,cl.B],[6,cl.S]]:d===1?[4,5,6,7,8,9,10,11].map(x=>[x,x===7||x>9?cl.S:cl.B]):[[3,cl.B],[4,cl.B],[5,cl.S],[10,cl.S],[11,cl.B],[12,cl.S]])for(let y=min(17,17+P.y);y<=17;y++)put(x+P.x,y,c)}if(!long)return;const sw=side?round(-P.run*.4):0,a=side?4:3,b=side?10:12;for(let y=min(17,17+P.y);y<=17;y++)for(let x=a+(sw<0?sw:0);x<=b;x++)put(x+P.x,y,x===b||x%3===0?cl.S:kind==='dress'&&x%3===1?cl.L:cl.B)};
   const torso=()=>{ox=P.x;oy=P.y;
     if(!side){rect(3,12,13,13,x=>d===0&&S.collar&&x>4&&x<11?hrRamp(S.collar).L:d===0&&x>5&&x<10?tr.B:x===3||x===12?cl.S:cl.B);
@@ -117,10 +121,13 @@ const hrPaint=(P,L)=>{const S=L.s,d=P.dir,side=d===2,N=48,col=new Array(N*N),sof
     else if(k==='crown'){const g=hrRamp(S.hatc||'#f4c24a');for(const x of[4,7,8,11])put(x,0,g.H);row(1,4,11,g);row(2,4,11,g);row(3,3,12,{L:g.B,B:g.S,S:g.S});if(d!==1){put(7,2,b.B);put(8,2,b.S)}}
     else if(k==='coral')for(const[x,y]of side?[[6,1],[6,0],[6,-1],[5,-2],[4,-2],[7,-2],[8,-3],[9,1],[10,0],[10,-1],[3,1],[2,0]]:[[4,1],[4,0],[3,-1],[2,-2],[5,-1],[5,-2],[11,1],[11,0],[12,-1],[13,-2],[10,-1],[10,-2],[7,1],[8,1],[8,0],[8,-1],[1,2],[14,2]])put(x,y,y<0?b.L:b.B,true)};
   /* back to front */
-  if(d===1){legs();skirt();torso();tail();arm(0);arm(1);pads();if(P.armTop){cape();head()}else{head();cape()}if(L.hair==='long'||L.hair==='pony'){if(S.cape&&!P.armTop)head()}}
+  if(P.sit){if(P.sit==='legs')sitLegs();else if(side){tail();cape();arm(1,true);torso();if(P.sit==='all')sitLegs();pads();arm(0);head()}
+    else if(d===1){torso();arm(0);arm(1);pads();if(P.sit==='all')sitLegs();head();cape();if(L.hair==='long'||L.hair==='pony')head()}
+    else{cape();torso();pads();arm(0);arm(1);if(P.sit==='all')sitLegs();head()}}
+  else if(d===1){legs();skirt();torso();tail();arm(0);arm(1);pads();if(P.armTop){cape();head()}else{head();cape()}if(L.hair==='long'||L.hair==='pony'){if(S.cape&&!P.armTop)head()}}
   else if(side){tail();cape();arm(1,true);legs();skirt();torso();pads();if(P.armTop){head();arm(0)}else{arm(0);head()}}
   else{cape();legs();skirt();torso();pads();if(P.armTop){head();arm(0);arm(1)}else{arm(0);arm(1);head()}}
-  if(S.kit)nbKit(S.kit,{d,skin:sk.B,B:(x,y,c,h)=>put(x+P.x,y+P.y,c,h),T:(x,y,c,h)=>put(x+P.x+P.hx,y+P.y+P.hy,c,h)}); // a detail of a named person (neighbors.js)
+  if(S.kit&&P.sit!=='legs')nbKit(S.kit,{d,skin:sk.B,B:(x,y,c,h)=>put(x+P.x,y+P.y,c,h),T:(x,y,c,h)=>put(x+P.x+P.hx,y+P.y+P.hy,c,h)}); // a detail of a named person (neighbors.js)
   const[c,g]=cv(N,N);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;let q=col[i];if(!q)for(const j of[i-1,i+1,i-N,i+N])if(col[j]&&!soft[j]){q=HRBLACK;break}if(q){g.fillStyle=q;g.fillRect(x,y,1,1)}}
   return{c,hand}};
 /* the pose. arm: a number is an arm at the side (front and back: how far the hand is up; side: how far it swings), [x,y] reaches there. leg: [along, up] */
@@ -138,6 +145,6 @@ const hrPose=h=>{const d=h.dir,calm=cfg.calm,sp=hypot(h.vx,h.vy),mv=h.moving||ab
     else if(a.n==='roll'){P.y+=2;P.hy=1;P.eyes=1;P.armTop=true;P.arm=side?[[9,14],[9,14]]:d?[1,1]:[[4,14],[10,14]];P.leg=[[side?1:1,0],[side?0:-1,0]]}}
   else if(h.draw&&h===hero){P.armTop=true;P.arm=side?[[14,12],[7,12]]:d?[0,[9,9]]:[1,[6,15]]}
   else if(h.flash>.12&&h===hero){P.hx=side?-1:0;P.hy=1;P.x-=side?1:0;P.eyes=2;P.arm=side?[[11,11],-2]:[[-1,11],[15,11]];P.armTop=true}
-  if(h.nlp)nlPose(h,P);return P};
+  if(h.nlp)nlPose(h,P);if(h.sit)tvPose(h,P);return P};
 const hrCompose=(h,L=h.look||ctMe())=>{const P=hrPose(h),key=L.id+JSON.stringify(P);let m=hrMemo.get(key);if(!m){if(hrMemo.size>1500)hrMemo.clear();hrMemo.set(key,m=hrPaint(P,L))}
   const g=hg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,48,48);const fl=h.dir===2&&h.flip<0;if(fl){g.translate(48,0);g.scale(-1,1)}g.drawImage(m.c,0,0);g.setTransform(1,0,0,1,0,0);for(const i of[0,1]){hrHand[i][0]=(m.hand[i][0]-24)*(fl?-1:1);hrHand[i][1]=m.hand[i][1]-40}return hc};

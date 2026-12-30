@@ -153,7 +153,8 @@ const nbHub=(o,t)=>{const id=o.nb,N=NB[id],f=bdMem(o).f,l=[],first=k=>{if(!f[k])
   const er=nmAsk(o);if(er)l.push(er);
   const[k,line]=N.know;if(nbF(k).bh&&!f.bk)l.push(['I met '+NB[k].name+', the '+NB[k].role.toLowerCase()+'.',()=>{first('bk');save();bdSay(line,[['Can I ask you something else?',()=>nbHub(o,'Go ahead.')]])}]);
   N.ask.forEach(([q,p],i)=>{if(!f['b'+i])l.push([q,()=>nbPlay(o,p,a=>{first('b'+i);if(all()&&!f.bz)f.bz=PERIOD();save();bdSay(a,[['Can I ask you something else?',()=>nbHub(o,'Go ahead.')],['I should go.',closeSheets]])})])});
-  if(l.length<3)l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);if(l.length<3&&o.age!=='child'&&gdLeft(o))l.push(['Where would you go, in my place?',()=>gdAsk(o)]);bdSay(t,l)};
+  const go=l.length<3&&nbGoAsk(o);if(go)l.push(go);
+  if(l.length<3)l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);bdSay(t,l)};
 const nbTalk=o=>{const id=o.nb,N=NB[id],m=bdMem(o),f=m.f;m.n++;m.t=Date.now();if(bdOf(o)<-9){bdHub(o,pickFrom((o.age==='child'?BDKID:BDHI).cold));return}
   if(!f.bh){nbPlay(o,[N.hi],a=>{f.bh=1;nlBond(o,3);save();nbHub(o,a)});return}
   if(nmEnd(o))return;

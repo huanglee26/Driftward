@@ -5,8 +5,9 @@
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 const elemOf=k=>ELEM.find(e=>e.k===k);
 
-const drawSlash=(f,front)=>{const p=f.t/f.l,sw=min(1,p/.38),thin=1-max(0,(p-.32)/.68),R=f.r||26,span=f.full?6:4.3,N=round(R*span*1.05),c=f.c;for(let i=0;i<=N;i++){const k=i/N;if(k>sw)break;const a=f.a+(-span/2-.1+span*k)*f.sd,s=sin(a);if((s>0)!==front)continue;const th=max(1,sin(min(1,k*1.02)*Math.PI)**.75*f.w*1.25*thin);if(p>.62&&H(i,9,701)<(p-.62)*2.2)continue;for(let r=-1;r<th;r++)dot(hero.x+cos(a)*(R-r),hero.y-4+s*(R-r)*.66,1,r<0?c[2]:r<th*.36?c[1]:c[0])}};
-const drawThrust=f=>{const p=f.t/f.l,c=cos(f.a),s=sin(f.a)*.85,a=f.r*max(.1,(p-.25)*.9),b=f.r*min(1,p*3+.35),w=5*(1-p)*min(1.2,f.w||1);for(const[u,col]of[[w+2,f.c[2]],[w,f.c[1]],[w*.45,f.c[0]]])for(let r=a;r<b;r++){const t=max(1,round(u*min(1,(b-r)/9)));dot(hero.x+c*r-t/2,hero.y-5+s*r-t/2,t,col)}};
+/* a blade belongs to whoever swings it: f.by, or the hero */
+const drawSlash=(f,front)=>{const o=f.by||hero,p=f.t/f.l,sw=min(1,p/.38),thin=1-max(0,(p-.32)/.68),R=f.r||26,span=f.full?6:4.3,N=round(R*span*1.05),c=f.c;for(let i=0;i<=N;i++){const k=i/N;if(k>sw)break;const a=f.a+(-span/2-.1+span*k)*f.sd,s=sin(a);if((s>0)!==front)continue;const th=max(1,sin(min(1,k*1.02)*Math.PI)**.75*f.w*1.25*thin);if(p>.62&&H(i,9,701)<(p-.62)*2.2)continue;for(let r=-1;r<th;r++)dot(o.x+cos(a)*(R-r),o.y-4+s*(R-r)*.66,1,r<0?c[2]:r<th*.36?c[1]:c[0])}};
+const drawThrust=f=>{const o=f.by||hero,p=f.t/f.l,c=cos(f.a),s=sin(f.a)*.85,a=f.r*max(.1,(p-.25)*.9),b=f.r*min(1,p*3+.35),w=5*(1-p)*min(1.2,f.w||1);for(const[u,col]of[[w+2,f.c[2]],[w,f.c[1]],[w*.45,f.c[0]]])for(let r=a;r<b;r++){const t=max(1,round(u*min(1,(b-r)/9)));dot(o.x+c*r-t/2,o.y-5+s*r-t/2,t,col)}};
 
 /* ---------- the stagger meter (the owner's rules, 27 Dec) ----------
    While the blue bar lasts, the monster is shielded and takes half damage. Every hit wears it down: physical hits twice as much as

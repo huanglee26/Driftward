@@ -57,7 +57,7 @@ const LTMAKER={
 
 const ltMemo=new Map();
 /* any weapon by its id: a plain one, or a copy with attachments. A damaged id gives the plain weapon, never nothing. */
-const ltGet=id=>{if(!id)return;if(WEAP[id])return WEAP[id];let w=ltMemo.get(id);if(w)return w;const[base,code='']=String(id).split('~'),B=WEAP[base];if(!B)return;
+const ltGet=id=>{if(!id)return;if(WEAP[id])return WEAP[id];let w=ltMemo.get(id);if(w)return w;const up=rfSplit(id);if(up){const b=ltGet(up[0]);if(!b)return;w=rfUp(b,up[1],id);ltMemo.set(id,w);return w}const[base,code='']=String(id).split('~'),B=WEAP[base];if(!B)return;
   const g=ltGroup(B),parts=[];for(let i=1;i+2<code.length;i+=3){const k=code.slice(i,i+2),n=+code[i+2],P=LTPART[k];if(P&&n>0&&n<4&&P[2].split(' ').includes(g)&&!parts.some(p=>p.at===P[0]))parts.push({k,n,at:P[0]})}
   parts.sort((a,b)=>a.at-b.at);const m=LTMAKER[code[0]]?code[0]:'',sum=parts.reduce((s,p)=>s+p.n,0);w={...B,mod:undefined,gun:undefined,id,base,maker:m,parts,name:(m?LTMAKER[m][0]+' ':'')+B.name,price:B.price?round(B.price*(1+(m?.1:0)+sum*.14)/5)*5:0,worth:(B.price||B.atk*30)*(1+sum*.14)};
   if(ltMemo.size>600)ltMemo.clear();ltMemo.set(id,w);return w};
@@ -78,7 +78,7 @@ const ltList=w=>(w.parts||[]).map(ltName).join(', ');
 
 /* ---------- a Wakestone (wake.js) unseals an empty place, or rerolls what is in it ---------- */
 const ltFit=(id,at)=>{const w=ltGet(id),i=G.weapons.indexOf(id);if(!w||i<0)return;if(!wkHas(at+1)){say('You need a Wakestone '+(at+1)+'.');return}
-  const old=(w.parts||[]).find(p=>p.at===at),rest=(w.parts||[]).filter(p=>p.at!==at);let key='',p;for(let t=0;t<30&&(!key||G.weapons.includes(key));t++){p=ltPart(w,at,1,random,old?.k);key=ltId(w.base,w.maker,rest.concat(p))}
+  const old=(w.parts||[]).find(p=>p.at===at),rest=(w.parts||[]).filter(p=>p.at!==at);let key='',p;for(let t=0;t<30&&(!key||G.weapons.includes(key));t++){p=ltPart(w,at,1,random,old?.k);key=ltId(w.base,w.maker,rest.concat(p))+(w.up?'+'+w.up:'')}
   if(G.weapons.includes(key))return;wkAdd(at+1,-1);G.weapons[i]=key;if(G.main===id)G.main=key;if(G.side===id)G.side=key;showWeapon();save();say((old?'Rerolled: ':'Unsealed: ')+ltName(p)+'. '+ltDoes(p)+'.',4200);return key};
 const ltWorth=w=>max(30,round((w.worth||w.price||w.atk*30)*.3));
 const ltSell=id=>{if(G.weapons.length<2||id===G.main)return;const w=ltGet(id);G.weapons=G.weapons.filter(k=>k!==id);if(G.side===id)G.side='';G.lum+=ltWorth(w);showWeapon();save();say('Sold '+w.name+' for '+ltWorth(w)+' Lumens.')};

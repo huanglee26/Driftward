@@ -1,6 +1,7 @@
 'use strict';
-/* Ordinary houses by culture (the owner, 30 Dec 2026): the ten lore regions are too broad for homes, so three of them are split here:
-   Africa, Middle East and Central Asia, Southeast Asia. Each style is how people really built there. STYLES (city.js) still gives paving, halls and shrines.
+/* Ordinary houses by culture (the owner, 30 Dec 2026): the ten lore regions are too broad for homes, so they are split into styles:
+   Africa, Middle East and Central Asia, Southeast Asia here, the other seven in homelands.js. Each style is how people really built there.
+   The great halls follow the same styles (halls.js). STYLES (city.js) still gives paving, market halls and shrines.
    vnOf(town) gives the key of a style, or the plain region where there is none yet. cityHouse(key, ...) draws it.
    To add a style: a rule in VNLAND and a row in VN. A house is w wide, 20 deep and about 40 high at one floor; the door is in the middle of its front.
    Painted walls are our own simple shapes, never a copy of a family's or a people's own design. Loaded after culture.js, names start with vn. */
@@ -12,10 +13,12 @@ const VNLAND={
  se_mekong:'Thailand,Laos,Cambodia,Myanmar',se_viet:'Vietnam',se_malay:'Malaysia,Brunei,Singapore,Indonesia,Christmas Island,Cocos Islands',se_phil:'Philippines',se_prow:'East Timor'};
 const VNC={};for(const k in VNLAND)for(const c of VNLAND[k].split(','))VNC[c]=k;
 /* places where a border does not tell enough */
+const VNFINE={};/* country: (latitude, longitude) => style or '' (homelands.js) */
 const vnOf=t=>{if(t.vn)return t.vn;const c=t.country,la=latOf(t.y),lo=lonOf(t.x);let k=VNC[c]||loreRegion(t);
  if(c==='Nigeria'&&la>9.8||/^(Ghana|Benin|Togo|Ivory Coast)$/.test(c)&&la>9.3||c==='Cameroon'&&la>9)k='af_sahel';
  if(c==='Kenya'&&lo>39||c==='Tanzania'&&lo>38.4||c==='Mozambique'&&lo>39)k='af_swahili';if(c==='Egypt'&&la<25)k='af_nubia';if(c==='Algeria'&&la<33)k='me_kasbah';
  if(c==='Indonesia'){if(lo>98.3&&lo<101.7&&la<1&&la>-2.6)k='se_minang';else if(la<-5.7&&la>-9&&lo>105&&lo<116)k='se_java';else if(lo>118.6&&lo<130.9)k='se_prow'}
+ const q=VNFINE[c]?.(la,lo);if(q)k=q;
  return t.vn=k};
 
 /* ---------- parts ---------- */
@@ -25,12 +28,12 @@ const vnMat=p=>(top,x,y,z,hi,t)=>wlP(p,t+((mod(floor(x/2)+floor(z/2),2)?.09:-.09
 /* houses for the squares around the hero are drawn a little in each frame, before he comes near: vnWant collects what a square will ask for */
 let vnWant=null,vnJob=null,vnAt=0,vnSeen=new Set();const vnTodo=[],vnBlank=cv(26,40)[0];
 const vnAhead=()=>{if(dn||cfg.mode!=='earth')return;if(vnJob){const t=performance.now();do{const r=vnJob[1].next();if(r.done){if(!HMEMO.has(vnJob[0]))HMEMO.set(vnJob[0],r.value);vnJob=null;break}}while(performance.now()-t<2);return}
- while(vnTodo.length){const[k,a]=vnTodo.shift();if(!HMEMO.has(k)){vnJob=[k,vnWork(...a)];return}}
+ while(vnTodo.length){const[k,a,h,sn]=vnTodo.shift();if(!HMEMO.has(k)){vnJob=[k,typeof a==='function'?a():h?vhWork(h,sn):vnWork(...a)];return}}
  if(++vnAt%3)return;const cx=floor(hero.x/C),cy=floor(hero.y/C);for(let R=0;R<=5;R++)for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){if(max(abs(i),abs(j))!==R)continue;const k=(cx+i)+','+(cy+j);if(vnSeen.has(k))continue;if(vnSeen.size>600)vnSeen=new Set();vnSeen.add(k);const x=(cx+i)*C,y=(cy+j)*C;for(const t of townsNear(x+C/2,y+C/2,C))if(VN[vnOf(t)]){vnWant=vnTodo;try{cityProps(t,x,y,x+C,y+C,[])}finally{vnWant=null}}return}};
 /* one house: h height of the wall, C wall ramp, R roof ramp (white under snow), rf(material) gives the roof's material */
 const vnHouse=(...a)=>{const g=vnWork(...a);let r;do r=g.next();while(!r.done);return r.value};
 const vnWork=(key,w,fl,wi,ri,snow,o={})=>{const S=VN[key],f1=S.fl?S.fl(fl):fl,D=(S.D||20)+(w>40?6:0),h=13+(f1-1)*6,m=w/2,C=S.w[wi%S.w.length],R=S.r[ri%S.r.length],v=(wi*2+ri+(w>>1))%3,rf=q=>snow?CUM.plain(CUC.salt):q(R);
- return cuWork(w,D+3,h+24,b=>{const K={b,w,D,h,m,C,R,v,fl:f1,rf,snow,wide:w>27,
+ return cuWork(w,D+(o.plus?8:3),h+24,b=>{const K={b,w,D,h,m,C,R,v,fl:f1,rf,snow,wide:w>27,
    /* a flat roof with a low rim, lived on */
    terr:(x,y,W,d,z,H,M,q={})=>{const r=q.rim??2;b.free(x,y,W,d,(top,X,Y,Z,hi,t,e,s)=>{const i=min(X-x,x+W-1-X,Y-y,y+d-1-Y);return top&&snow?wlP(CUC.salt,t):top&&i>=1.5?wlP(q.floor||C,.5+(mod(X+Y*2,5)===0?-.08:0)-(X-x<4||Y-y<4?.2:0)):M(top,X,Y,Z,hi,t,e,s)},(X,Y)=>{const i=min(X-x,x+W-X,Y-y,y+d-Y);return[z,z+H+(i<1.6?r:0)]},{fl:1,dec:q.dec})},
    /* windows for every floor that clear the door */
@@ -38,8 +41,8 @@ const vnWork=(key,w,fl,wi,ri,snow,o={})=>{const S=VN[key],f1=S.fl?S.fl(fl):fl,D=
    posts:(xs,y,z,H,p=CUC.brown)=>{for(const x of xs)b.box(x,y,1.6,1.6,z,H,CUM.plain(p))},
    legs:(z,y1=D-3)=>{for(const x of[3,m-1,w-5])for(const y of[4,y1])b.box(x,y,2,2,0,z,CUM.plain(CUC.brown))},
    stair:(z,p=CUC.brown)=>{for(let i=0;i<3;i++)b.box(m-3.5,D-2+i*1.6,7,1.7,0,max(1,z*(1-i/3)-.6),CUM.wood(p))}};
-  S.d(K);
-  if(o.smoke)b.box(w-11,4,4,4,h-2,S.sm||(key[0]==='s'?9:4),CUM.plain(CUC.grey));
+  S.d(K);if(o.plus)o.plus(K);
+  if(o.smoke&&S.sm!==0)b.box(w-11,4,4,4,h-2,S.sm||(key[0]==='s'?9:4),CUM.plain(CUC.grey));
   if(o.shop){const p=[tint(o.shop,.55),tint(o.shop,.78),o.shop,o.shop,tint(o.shop,1.15)].map(rgb),z=S.sz||13;b.free(3,D-3,w-6,4.5,(top,X)=>wlP(mod(X,6)<3?p:CUC.white,.72),(X,y)=>[z-(y-D+3)*.4,z+1.2-(y-D+3)*.4]);b.box(3,D-1,5,3,0,4,CUM.wood(CUC.tuff));b.box(4,D-1,1,1,4,1.4,CUM.plain(CUC.vermil));b.box(6,D-1,1,1,4,1.4,CUM.plain(CUC.gold))}})};
 const vnTile=CUM.tile,vnDoor=(x,z=0,p=CUC.brown,h=11)=>CUD.door(x,z,7,h,p),vnArch=(x,z,p=CUC.brown,r=CUC.white[4],h=11)=>({x,z,w:10,h:h+2,f:(a,q)=>{const e=q<h-3.5?abs(a)/3.5:hypot(a/3.5,(q-h+3.5)/3.5);return e<=1?abs(a)<.6?p[0]:abs(a)<1.7&&q>4&&q<6?cuGlow:wlP(p,.55-(mod(floor(q),4)===0?.2:0)):e<1.42?r:null}});
 const vnAw=(x,z,r)=>({x,z,w:5,h:6,f:(a,q)=>{const e=q<3?abs(a)/1.6:hypot(a/1.6,(q-3)/1.7);return e<=1?q>2.5?[255,240,190]:cuGlow:e<1.8?r:null}});
