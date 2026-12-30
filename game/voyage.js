@@ -14,7 +14,7 @@ const tvBeast=m=>{const d=anSpec(m);return d.f==='Q'&&d.H>=36&&!TVNO.test(m.id)}
 const tvMade={},tvMount=k=>{if(TVM[k])return tvMade[k]??={k,...TVM[k],d:{...TVQ,...TVM[k].d}};if(typeof k!=='string'||!k.startsWith('c:'))return null;const m=MONS[k.slice(2)];if(!m||!tvBeast(m))return null;
   return tvMade[k]??=(()=>{const d=anSpec(m),wing=!!d.wg;return{k,card:m.id,n:m.name,v:min(2.05,1.4+.09*m.tier+(wing?.1:0)),road:.05,wing,d:{...d,H:clamp(round(d.H*.8),36,62),st:wing?.14:0}}})()};
 const tvAll=()=>[...tvG().own,...Object.keys(G.cards).filter(i=>MONS[i]&&tvBeast(MONS[i])).sort((a,b)=>MONS[b].tier-MONS[a].tier||(MONS[a].name<MONS[b].name?-1:1)).map(i=>'c:'+i)];
-const tvWar=()=>foes.some(s=>s.mad&&!s.gone&&s.hp>0&&hypot(s.x-hero.x,s.y-hero.y)<150);
+const tvWar=()=>!!arD||foes.some(s=>s.mad&&!s.gone&&s.hp>0&&hypot(s.x-hero.x,s.y-hero.y)<150);
 const tvCan=()=>!dn&&!hero.fly&&!hero.boat&&!hero.act&&!hero.dash&&!hero.leap&&G.hp>0&&!tmL&&!tvWar();
 const tvUp=k=>{const m=tvMount(k);if(!m||hero.ride)return false;if(!tvCan()){say(dn?'No animal will come down here.':hero.boat?'Not out on the water.':tvWar()?'Not in the middle of a fight.':'Not right now.');return false}
   hero.ride=m;hero.ridePh=0;tvG().fav=k;mates=[];hero.wade&&puff(hero.x,hero.y,8,'#e9fbf7',30,20);puff(hero.x,hero.y,12,'#fff1cf',50,20);tvBtn();save();return true};

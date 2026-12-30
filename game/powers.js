@@ -133,7 +133,7 @@ const PWBOSS={dmg:.55,wait:1.5};
 const pwOf=(s,k)=>s.kin?null:(PW[s.m.id]||[]).find(p=>p[0]===k)||null;
 const pwFloat=(s,n,c='#ffe0a8',l=1.2)=>{if(n)fx.push({k:'num',x:s.x,y:s.y-(s.z||0)-(s.prop?16:dpH(s.m))-10,t:0,l,n,c})};
 /* those that cannot be sealed: the called, false shapes, things, and anything not really there */
-const pwNoSeal=s=>!!(s.kin||s.prop||s.downT>0||s.under);
+const pwNoSeal=s=>!!(s.arn||s.kin||s.prop||s.downT>0||s.under);
 const pwLive=s=>s.hp>0&&!s.gone&&foes.includes(s);
 const pwKin=s=>foes.filter(f=>f.kin===s&&f.hp>0&&!f.prop&&!f.fake);
 /* free ground near a place */
@@ -202,7 +202,7 @@ const pwBack=s=>{const o=s.backO;s.downT=0;s.stunned=false;s.hp=max(1,round(s.mh
 
 /* ---------- blows ---------- */
 /* before a blow lands on a monster: true if it does nothing */
-const pwGuard=(s,o)=>{if(s.downT>0||s.under)return true;if(s.fake){pwGone(s);return true}
+const pwGuard=(s,o)=>{if(s.arn&&arBlock(s,o))return true;if(s.downT>0||s.under)return true;if(s.fake){pwGone(s);return true}
   if(s.mirrorT>0){fx.push({k:'ringfx',x:s.x,y:s.y-8,t:0,l:.3,c:'#e4f4ff'});if(!o.ally&&time-(s.mrAt??-9)>.25){s.mrAt=time;const a=atan2(hero.y-s.y,hero.x-s.x);shots.push({x:s.x+cos(a)*s.r,y:s.y+sin(a)*s.r*.7,z:9,dx:cos(a),dy:sin(a),v:150,mul:.8,t:0,l:1.2,c:foeCols({el:'light'}),m:s.m,lv:s.lv,sh:s})}return true}return false};
 /* after a blow has landed */
 const pwHurt=(s,kind,o)=>{const fire=kind==='fire'||o.el==='fire'||o.el3==='fire';if(fire)s.fireAt=time;
@@ -214,7 +214,7 @@ const pwHurt=(s,kind,o)=>{const fire=kind==='fire'||o.el==='fire'||o.el3==='fire
   if(pwOf(s,'fuse')&&!s.fuse&&s.hp>0&&s.hp<s.mhp*.45){s.fuse=2.2;pwZone(s,s.x,s.y,40,2.15,{raw:1,on:1,mul:2,el:'fire',st:'burn',ch:.6})}
   if(fire&&pwOf(s,'fear')&&s.hp>0&&time-(s.feAt??-99)>8){s.feAt=time;ail(s,'stun',1,1.8);pwFloat(s,'Frightened','#ff9f8a')}};
 /* a monster with no health left: true if this was not its end, or if it was never a real monster */
-const pwFell=s=>{if(lrBack(s))return true;lrFell(s);if(s.prop){const k=s.kin;s.hp=0;s.gone=true;puff(s.x,s.y-6,26,'#cdaeff',70,70);fx.push({k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#cdaeff'});if(pwLive(k)&&!(k.downT>0)){k.hp=max(1,k.hp-round(k.mhp*.2));k.flinch=.3;chipShield(k,maxShield(k.m)*3)}return true}
+const pwFell=s=>{if(s.arn)return arFell(s);if(lrBack(s))return true;lrFell(s);if(s.prop){const k=s.kin;s.hp=0;s.gone=true;puff(s.x,s.y-6,26,'#cdaeff',70,70);fx.push({k:'ringfx',x:s.x,y:s.y,t:0,l:.5,c:'#cdaeff'});if(pwLive(k)&&!(k.downT>0)){k.hp=max(1,k.hp-round(k.mhp*.2));k.flinch=.3;chipShield(k,maxShield(k.m)*3)}return true}
   if(s.kin&&s.kin!==0){s.hp=0;s.dead=.3;puff(s.x,s.y-6,12,'#fff1cf',60,50);return true}
   if(s.lv<3)return false;const v=pwOf(s,'vessel'),r=pwOf(s,'rise');
   if(v&&s.pwThing&&s.pwThing!==1&&pwLive(s.pwThing))return pwDown(s,{hp:v[2].back},v[1],'#cdaeff');
@@ -246,7 +246,7 @@ egg:[{k:'#1a1030',a:'#f4ecd8',b:'#ffffff',c:'#cdb99a',n:'#8ad0e8',m:'#5a8aa8',w:
 half:[{k:'#1a1030',a:'#b83a4a',b:'#d85a62',c:'#82263a',s:'#e8b890',d:'#c08a68',r:'#8a1a2a',q:'#e05a5a'},['...kkkkkkkk...','..kqrqrrqrqk..','..kkrqrrqrkk..','..kbaaaaaack..','..kbaaaaaack..','.kbbaaaaaacck.','.kbaaaaaaaack.','.kbaacaacaack.','.kbaacaacaack.','.kkkkkkkkkkkk.','...ksdk.ksdk..','...ksdk.ksdk..','...ksdk.ksdk..','..ksssk.kssk..','..kkkkk.kkkk..']]};
 const pwPic=k=>pwPics[k]??=(()=>{const[P,R]=PWPIC[k],[c,g]=cv(14,R.length);R.forEach((r,y)=>[...r].forEach((q,x)=>{if(P[q]){g.fillStyle=P[q];g.fillRect(x,y,1,1)}}));return c})();
 /* things, and monsters that are not to be seen. True: drawn */
-const pwDrawFoe=s=>{if(s.under){if(s.under.k==='dig'){const a=s.under.up?1:.8;ctx.globalAlpha=a;for(let i=0;i<9;i++){const q=i/9*TAU+time*2;dot(s.x+cos(q)*s.r*.9-1,s.y+sin(q)*s.r*.4-1-(i%2),3,s.mode===2?i%2?'#eafcf8':'#7fc4e8':i%2?'#e8cc90':'#a07848')}ctx.globalAlpha=1}return true}
+const pwDrawFoe=s=>{if(s.ar){if(!s.gone)arDraw(s);return true}if(s.under){if(s.under.k==='dig'){const a=s.under.up?1:.8;ctx.globalAlpha=a;for(let i=0;i<9;i++){const q=i/9*TAU+time*2;dot(s.x+cos(q)*s.r*.9-1,s.y+sin(q)*s.r*.4-1-(i%2),3,s.mode===2?i%2?'#eafcf8':'#7fc4e8':i%2?'#e8cc90':'#a07848')}ctx.globalAlpha=1}return true}
   if(!s.prop)return false;const c=pwPic(s.prop),z=dpZ(.8),w=round(c.width*z*K),h=round(c.height*z*K),up=s.prop==='jar'&&!cfg.calm?1.5+sin(time*2.4)*1.5:0;shade(SH.s,s.x,s.y,.3);const j=s.flinch>0?round(sin(time*60)):0;if(s.dead>0)ctx.globalAlpha=max(0,s.dead/.3);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X(s.x+j)-(w>>1),Y(s.y-up)-h,w,h);ctx.globalAlpha=1;if(random()<.12)parts.push({x:s.x+(random()-.5)*10,y:s.y,z:random()*14,vx:0,vy:0,vz:9,g:0,t:0,l:.5,c:'#cdaeff',s:1});return true};
 /* sun, moon and star of the riddle */
 const pwSign=(k,x,y,c)=>{const R=[['..#.#..','#.###.#','.#####.','###.###','.#####.','#.###.#','..#.#..'],['..###..','.###...','###....','###....','###....','.###...','..###..'],['...#...','...#...','..###..','#######','..###..','..#.#..','.#...#.']][k];ctx.fillStyle='#231c3a';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])R.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')ctx.fillRect(X(x-3+i+a),Y(y-3+j+b),K,K)}));ctx.fillStyle=c;R.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')ctx.fillRect(X(x-3+i),Y(y-3+j),K,K)}))};

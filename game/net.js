@@ -25,7 +25,7 @@ const ntAct=(p,n,t,i)=>{const a={n,t,show:t,hold:0,done:false,i,d:.4,h:.14,at:ti
 
 /* ---------- monsters ---------- */
 const ntId=s=>s.nid||=NT.me+':'+(++ntN).toString(36);
-const ntMine=()=>foes.filter(s=>!s.mir&&!s.prop&&!s.gone&&s.hp>0&&!(s.dead>0));
+const ntMine=()=>foes.filter(s=>!s.mir&&!s.arn&&!s.prop&&!s.gone&&s.hp>0&&!(s.dead>0));
 const ntRow=s=>{const f=(s.mad?1:0)|(s.shiny?2:0)|(s.fake?4:0)|(s.downT>0?8:0)|(s.under?16:0)|(s.shellT>0?32:0)|(s.mirrorT>0?64:0)|(s.lead?128:0)|(stopped(s)||s.reel>time?256:0)|(s.kin?512:0)|(s.small?1024:0)|(s.trap?2048:0);return[ntId(s),s.m.id,ntR(s.x),ntR(s.y),s.lv,max(1,round(s.hp)),s.mhp,ntR(s.sh||0),ntR(s.shm||maxShield(s.m)),ntR(max(0,s.broke||0)),f,round(max(0,s.wind)*100)/100,round((s.wmax||1)*100)/100,round(max(0,s.air)*100)/100,round((s.airT||.3)*100)/100,s.jump|0,s.lunge?round(s.lunge*100)/100:0,s.face<0?-1:1,s.mode|0,round((s.big||1)*100)/100,round((s.nt||0)*100)/100,s.dn&&dn?dn.posts.indexOf(s.dn):s.post||-1]};
 /* two heroes who arrive together each wake the same guard of a post: the wounded one stays, or the one of who came first. False when mine stays */
 const ntTwin=(o,r)=>{const q=r[21];if(q===-1||q===undefined)return true;const w=dn&&Number.isInteger(q)?dn.posts[q]:null,t=foes.find(f=>!f.mir&&f.hp>0&&!f.gone&&(w?f.dn===w:typeof q==='string'&&f.post===q&&f.m.id===r[1]));if(!t)return true;
