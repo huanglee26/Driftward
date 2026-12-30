@@ -12,7 +12,7 @@ const WWFIERCE=new Set(('wolf icewolf fenrirwhelp bigbadwolf gevaudan lougarou b
 const wwMemo={},wwTemper=m=>wwMemo[m.id]??=isBoss(m)?'fierce':WWFIERCE.has(m.id)?'fierce':WWSHY.has(m.id)?'shy':/c/.test(m.fl||'')?'calm':'bold';
 /* who guards a place, storms a town or was called does not run and does not look for its own prey */
 const wwDuty=s=>!!(s.raid||s.trap||s.dn||s.post||s.kin||s.tl||s.lead),wwMood=s=>{const k=wwTemper(s.m);return wwDuty(s)&&k!=='fierce'?'bold':k};
-const wwBold=(s,d)=>{if(s.lv>=LV+30||time<(s.fullT||0))return false;const k=wwMood(s);return k==='fierce'?d<dkSee(s)*(1+.3*min(1,LV/15)):k==='bold'&&d<dkSee(s)};
+const wwBold=(s,d)=>{if(s.lv>=LV+30||time<(s.fullT||0)||boShy(s))return false;const k=wwMood(s);return k==='fierce'?d<dkSee(s)*(1+.3*min(1,LV/15)):k==='bold'&&d<dkSee(s)};
 /* who stands together: kin and old allies never turn on each other. Everybody else who is fierce and meets a fierce stranger fights for the ground */
 const WWPACK=['wolf icewolf fenrirwhelp bigbadwolf gevaudan lougarou frostfang','blackshuck bonehound gutterhound bulgae cadejo','goblin redcap orc orco ogre oni troll cragtroll kobold hobgoblin streetbrute','bandit bandking rogueblade cultist hexbinder','ghoul draugr boneknight skeleton gashadokuro wight wraithlord wraith mummy lich','aswang manananggal tiyanak pontianak krasue sigbin vampbat strigoi adze sasabonsam','spider jorogumo webqueen anansi','dragon wyvern obsidiandrake lavapup','hammershark barracuda isonade reefserpent deepeel abyssangler kraken leviathan','sandreaper deathworm sandworm dunescorpion mirageserpent','boar thornhog'].map(l=>new Set(l.split(' ')));
 const wwKin=(a,b)=>a.id===b.id||WWPACK.some(p=>p.has(a.id)&&p.has(b.id));
