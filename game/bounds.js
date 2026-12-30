@@ -8,7 +8,7 @@ let boTowns=[],boNight=false,boStrayAt=0;
 /* pixels to the edge of the nearest town, negative inside, and the way out */
 const boEdge=(x,y)=>{let b=null;for(const t of boTowns){const dx=x-t.x-round((x-t.x)/WW)*WW,dy=(y-t.y)*1.12,d=hypot(dx,dy)||1,e=d-t.rad;if(!b||e<b.e)b={e,x:dx/d,y:dy/d/1.12,t}}return b};
 /* those with a task, and the raiders, do as they must */
-const boFree=s=>!(dn||s.raid||s.mir||s.fake||s.prop||s.mode===2||s.post||s.dn||s.trap||s.kin||s.tl||s.lead||s.hunted);
+const boFree=s=>!(dn||s.arn||s.raid||s.mir||s.fake||s.prop||s.mode===2||s.post||s.dn||s.trap||s.kin||s.tl||s.lead||s.hunted);
 /* may a wild one appear here? */
 const boSpawn=(x,y)=>{const q=boTowns.length&&boEdge(x,y);return!q||q.e>(boNight?-20:BOEDGE)};
 const boShy=s=>time<(s.boNo||0);

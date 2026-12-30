@@ -11,13 +11,13 @@ const mkTrade=o=>{if(o.wf)return'road';const n=o.key?+String(o.key).split(':')[1
 
 /* ---------- goods ---------- [name, price in remedies, what it does] */
 const MKI={antidote:['Antidote',1,'Ends every ailment, even venom.'],bread:['Bread',.35,'Restores 30% HP. Not in a fight.'],red:['Red vial',1.1,'Restores 40% HP at once. Then no vial for 25 seconds.'],blue:['Blue vial',.9,'Restores 60% mana and stamina at once. Then no vial for 25 seconds.'],
- ember:['Ember tonic',1.6,'Damage +15% for 90 seconds.'],oil:['Lamp oil',.8,'Your light reaches much farther in the dark, for 5 minutes.'],ink:['Seal ink',1.4,'Your next seal holds a quarter better.'],map:['Scrap of a map',1.8,'Shows the way to a place nobody has told you of.'],tele:['Teleport scroll',2.5,'Takes you to any town you have visited, from anywhere. Not in a fight.'],
+ ember:['Ember tonic',1.6,'Damage +15% for 90 seconds.'],oil:['Lamp oil',.8,'Your light reaches much farther in the dark, for 5 minutes.'],ink:['Seal ink',1.4,'Your next seal holds a quarter better.'],map:['Scrap of a map',1.8,'Shows the way to a place nobody has told you of.'],tele:['Teleport scroll',2.5,'Takes you to any town you have visited, even from a dungeon. Not in a fight.'],
  charm:['Bell charm',4,'If you would faint, it rings, and you stand with 30% HP. Once. It is silent behind closed doors.']};
 const mkHas=k=>max(0,floor(G.items?.[k])||0),mkPut=(k,n=1)=>{G.items={...G.items,[k]:clamp(mkHas(k)+n,0,99)};save()},mkCost=(k,o)=>round((40+LV*6)*MKI[k][1]*bdPrice(o)/5)*5;
 let mkRest=-99;
 const mkFx=(t,c)=>{puff(hero.x,hero.y,18,c,34,60);fx.push({k:'num',x:hero.x,y:hero.y-32,t:0,l:1.1,n:t,c})};
 /* uses one. Returns '' when it worked, or why it did not */
-const mkUse=k=>{if(!mkHas(k)||!MKI[k])return'You have none left.';if(hero.fly)return'Not in the air.';const fight=time-foughtAt<5,cr=crUse(k);if(cr!==undefined){if(!cr)mkPut(k,-1);return cr}
+const mkUse=k=>{if(!mkHas(k)||!MKI[k])return'You have none left.';if(arD)return'Not in the ring.';if(hero.fly)return'Not in the air.';const fight=time-foughtAt<5,cr=crUse(k);if(cr!==undefined){if(!cr)mkPut(k,-1);return cr}
   if(k==='antidote'){if(!Object.keys(hail).some(q=>hail[q]>0))return'You have no ailment.';mkPut(k,-1);for(const q in hail)hail[q]=0;mkFx('Cured','#b8f07a');return''}
   if(k==='bread'){if(fight)return'Not in a fight.';if(G.hp>=maxHp())return'You are not hungry.';G.hp=min(maxHp(),G.hp+maxHp()*.3);mkFx('+'+round(maxHp()*.3),'#f0d8a0')}
   if(k==='red'||k==='blue'){if(time<mkRest)return'Your stomach is still turning. Wait '+ceil2(mkRest-time)+' seconds.';if(k==='red'){if(G.hp>=maxHp())return'You are not hurt.';G.hp=min(maxHp(),G.hp+maxHp()*.4);mkFx('+'+round(maxHp()*.4),'#ff9a8a')}else{G.mp=min(maxMp(),G.mp+maxMp()*.6);G.st=min(maxSt(),G.st+maxSt()*.6);mkFx('Clear-headed','#8fd0ff')}mkRest=time+25}

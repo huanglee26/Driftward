@@ -19,7 +19,7 @@ const fstSea=p=>{settle(p);const i=floor(p.x/CELL),j=floor(p.y/CELL);for(let v=-
 const fstTells=p=>{settle(p);const l=tvStock(p).map(k=>TVM[k].n);return(fstSea(p)||tvPort(p)?'By the sea':'Inland')+'. '+['Village','Small town','Town','Town','City','City','Large city','Great city'][min(7,p.size)]+'. Rides: '+l.join(', ').toLowerCase()+'.'};
 let fstPick=null,fstReg='SE';
 const fstDraw=()=>{const box=$('startList'),q=plain($('startFind').value.trim()),l=fstList().filter(([c,p])=>q?plain(c).includes(q)||plain(fstName(p)).includes(q):loreRegion(p)===fstReg);box.textContent='';$('startRegs').hidden=!!q;
-  for(const b of $('startRegs').children)b.setAttribute('aria-pressed',b.dataset.r===fstReg);if(!l.length)box.append(E('p','','No country by that name.'));
+  for(const b of $('startRegs').children)b.setAttribute('aria-pressed',b.dataset.r===fstReg);if(!l.length)box.append(E('p','','No country or capital by that name.'));
   for(const[c,p]of l.slice(0,80)){const b=E('button','flrow');b.append(E('b','',c),E('span','',fstName(p)),E('small','',fstTells(p)));b.setAttribute('aria-pressed',fstPick===p);b.onclick=()=>{fstPick=p;for(const e of box.querySelectorAll('.flrow'))e.setAttribute('aria-pressed',e===b);fstBtn()};box.append(b)}fstBtn()};
 const fstBtn=()=>{const b=$('startGo');b.disabled=!fstPick;b.textContent=fstPick?'Begin in '+fstName(fstPick):'Choose a country'};
 const fstAsk=()=>{G.op=2;closeSheets();fstPick=null;$('startFind').value='';const r=$('startRegs');if(!r.children.length)for(const k in REGIONS){const b=E('button','',REGIONS[k]);b.dataset.r=k;b.onclick=()=>{fstReg=k;fstDraw();$('startList').scrollTop=0};r.append(b)}fstDraw();open('startSheet');$('startList').scrollTop=0;save()};

@@ -58,10 +58,10 @@ function*rxGround(ox,oy,towns,sites,C){const N=RXN(C),n=(N>>2)+2,K=new Uint8Arra
   const RM_=new Float32Array(n*n),RH_=new Float32Array(n*n),RS_=new Float32Array(n*n),R=yield*grid((x,y)=>{const q=rxRoad(x,y,rxNear),k=((y-y0)/4)*n+(x-x0)/4;RM_[k]=q[0];RH_[k]=q[1];RS_[k]=rxSide(x,y,q);return abs(q[0])-q[1]});yield;
   const road=R.some(v=>v<8),side=RS_.some(v=>v<4),br=rxBranches(ox+C/2,oy+C/2),P=yield*grid((x,y)=>rxPath(x,y,br)),path=P.some(v=>v<4),TQ=[];for(const t of towns)TQ.push(yield*grid((x,y)=>townQ(t,x,y)));
   const TX=towns.map((t,k)=>TQ[k].some(q=>q<1.36)||hypot(t.x-ox-64,t.y-oy-64)<t.core+100),any=TX.some(q=>q),memo=new Map(),memoT=new Map(),plank=new Uint8Array(N*N);
-  const lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
+  const RG=sites.filter(q=>q.kind==='ring'),lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
   if(road||side||path||any||sites.length)for(let y=0;y<N;y++){if(y%10===9)yield;for(let x=0;x<N;x++){const wx=x0+x,wy=y0+y,o=y*N+x;let c=null,k=0,z=0,sz=null,r=-1;
     if(any)for(let q=0;q<towns.length;q++)if(TX[q]){const p=cityPart(towns[q],at(TQ[q],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[q]}}
-    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re||road&&T0&&!mdPlanned(T0)&&(z===4||z===8||z===9)&&at(R,x,y)<0&&hypot(wx-T0.x,(wy-T0.y)*1.12)>cityPlan(T0).R2+20)z=0;
+    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re||road&&T0&&!mdPlanned(T0)&&(z===4||z===8||z===9)&&at(R,x,y)<0&&hypot(wx-T0.x,(wy-T0.y)*1.12)>cityPlan(T0).R2+20)z=0;if(z&&RG.length&&RG.some(q=>hypot(wx-q.x,(wy-q.y)*ARFLAT)<ARR+5))z=0; // sand of an arena lies over a field
     if(z===10){const T=sz,s=rxStone(wx,wy,(a,b,h)=>h<.93&&cityPart(T,min(.99,townQ(T,a,b)),a,b)===10,memoT);if(s===1)k=7;else if(s){c=s;k=6}}
     else if(z){r=H(wx,wy,20);c=cityGround(sz,z,wx,wy,r);if(c)k=z===8?4:z===3||z===6||z===9||z===12?3:2}
     else{if(sites.length){r=H(wx,wy,20);for(const s of sites)if(c=siteGround(s,wx,wy,r)){k=5;break}}
