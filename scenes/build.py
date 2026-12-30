@@ -16,9 +16,9 @@ ed('engine.js',[('const step=dt=>{time+=dt;','const step=dt=>{if(drOn&&drStep(dt
 ed('rpg.js',[('tick=0;slow()}draw()','tick=0;if(!drOn)slow()}draw()'),('const hourNow=()=>ntHour()??','const hourNow=()=>drHour()??ntHour()??')])
 ed('lives.js',[('P.eyes=P.eyes||0;','P.eyes=P.eyes||0;drPose(k,h,P,side,back,t);')])
 s=open(os.path.join(out,'engine.js'),encoding='utf-8').read();assert "'windmere-2'" in s;open(os.path.join(out,'engine.js'),'w',encoding='utf-8').write(s.replace("'windmere-2'","'driftward-scene'"))
-for f in('stage.js','carrots.js','page5.js','verse.js','morning.js','test_page.js'):shutil.copy(os.path.join(here,f),out)
+for f in('stage.js','carrots.js','page5.js','verse.js','morning.js','night.js','test_page.js'):shutil.copy(os.path.join(here,f),out)
 i=os.path.join(out,'index.html');s=open(i,encoding='utf-8').read();k=s.rindex('<script src="');e=s.index('</script>',k)+9
-s=s[:k]+s[k:e]+'<script src="stage.js"></script><script src="carrots.js"></script><script src="page5.js"></script><script src="verse.js"></script><script src="morning.js"></script><script src="test_page.js"></script>'+s[e:];open(i,'w',encoding='utf-8').write(s)
+s=s[:k]+s[k:e]+'<script src="stage.js"></script><script src="carrots.js"></script><script src="page5.js"></script><script src="verse.js"></script><script src="morning.js"></script><script src="night.js"></script><script src="test_page.js"></script>'+s[e:];open(i,'w',encoding='utf-8').write(s)
 if 'one' in sys.argv[2:]:
     import re
     L=re.findall(r'<script src="([^"]+)"></script>',s);t='\n;\n'.join(open(os.path.join(out,f),encoding='utf-8').read() for f in L)

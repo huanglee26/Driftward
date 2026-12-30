@@ -4,7 +4,7 @@
    Places are art pixels from the middle of the scene. Steps are done one after another; ['all',a,b,...] runs some together. */
 const DRSCENES={};let drOn=false,drS=null;                     // drS: the scene that is playing
 const drCalm=()=>cfg.calm||matchMedia('(prefers-reduced-motion:reduce)').matches;
-const drHour=()=>drOn?drS.d.hour:null;
+const drHour=()=>drOn?drS.hour??drS.d.hour:null;
 const drWho=id=>id==='hero'?hero:drS.cast[id];
 const drE=(t,id,p,txt)=>{const e=document.createElement(t);if(id)e.id=id;if(txt)e.textContent=txt;if(t==='button')e.type='button';p?.append(e);return e};
 
@@ -16,12 +16,16 @@ const drPose=(k,h,P,side,back,t)=>{const o=sin(t*5)>0?1:0;
     if(k==='seatlay'){P.armTop=!back;P.arm=side?[[13,12+o],[11,14]]:[[5,15],[9,15]]}
     if(k==='seatlute'||k==='seatflat'){const u=k==='seatlute'?o:0;P.armTop=!back;P.arm=side?[[9+u,15],[12,13]]:[[5+u,15],[11,13]];if(k==='seatflat')P.hy=1}
     if(k==='seatshake'){P.hy=1;P.eyes=1;P.hx=t<1.1?o?1:-1:0;P.armTop=!back;P.arm=side?[[9,15],[12,13]]:[[5,15],[11,13]]}
+    if(k==='seatbeat'){const q=sin(t*7.5+h%7)>0?0:4;P.armTop=!back;P.arm=side?[[13,9+q],[11,14]]:[[4,10+q],[9,15]]}
     if(k==='seatwrite'){P.hy=1;P.armTop=!back;P.arm=side?[[12+o,14],[11,14]]:[[5,15],[8+o*2,15]]}
     if(k==='seatshow'){P.armTop=!back;P.arm=side?[[14,11],[12,13]]:[[5,13],[9,13]]}
     if(k==='seatpalms'){const p=t%1.2<.6;P.hy=1;P.armTop=!back;P.arm=side?[[12,12],[11,14]]:p?[[3,13],[11,13]]:[[4,14],[10,14]]}}
   else if(k==='down'){P.hy=1;P.eyes=1}
   else if(k==='give'){P.armTop=!back;P.arm=side?[[13,12],[12,13]]:back?[1,1]:[[5,14],[9,14]]}
   else if(k==='reach'){P.armTop=!back;P.hy=-1;P.arm=side?[[13,6],[11,8]]:back?[[4,7],[10,7]]:[[2,7],[13,7]]}
+  else if(k==='no'){P.hx=t<1.3?o?1:-1:0}                                       // shakes their head
+  else if(k==='point'){P.armTop=!back;P.arm=side?[[11,14],0]:[0,[14,11]]}      // to the right, without looking there
+  else if(k==='wipe'){P.armTop=!back;P.hy=1;P.eyes=1;P.arm=side?[[12,8+o],0]:back?[1,0]:[[6+o,8],0]}
   else if(k==='lute'){P.armTop=!back;P.arm=side?[[9,15],[12,13]]:[[5,15],[11,13]]}
   else if(k==='rub'){P.armTop=!back;P.arm=side?[[10,14+o],[11,14]]:back?[1,1]:[[6,14+o],[8,15-o]]}
   else if(k==='hold2'){P.armTop=!back;P.hy=1;P.eyes=1;P.arm=side?[[13,12],[12,14]]:back?[1,1]:[[4,13],[10,13]]}
@@ -44,7 +48,7 @@ const DRART={},drArt=k=>DRMAKE[k]?DRART['m '+k]??=DRMAKE[k]():DRART[k]??=(()=>{c
   if(k==='bowl'){f(0,0,8,3,O);f(1,3,6,1,O);f(2,4,4,1,O);f(1,1,6,2,'#8fa3c4');f(5,1,2,2,'#64789c');f(2,3,4,1,'#64789c');f(1,0,6,1,'#e8b04a');f(3,0,1,1,'#e0702a')}
   if(k==='paper'){f(0,0,6,7,O);f(1,1,4,5,'#fff8e8');f(2,2,2,1,'#6a6488');f(2,4,3,1,'#6a6488')}
   if(k==='ladle'){for(let i=0;i<8;i++){f(3+i,7-i,2,2,O)}for(let i=0;i<7;i++)f(4+i,7-i,1,1,'#c8d0da')}return v})();
-const DRMAKE={};
+const DRMAKE={},DRBIG={};   // art and large pictures that a scene's own file draws
 const drThing=q=>DRMAKE[q.art]?(DRART['m '+q.art]??=DRMAKE[q.art]()):q.art==='pot'?nlArt('pot'):q.art==='lantern'?CITYART.lantern:q.art==='house'?cityHouse(vnOf({country:'United Kingdom',x:drS.x,y:drS.y}),30,2,0,0,false,{smoke:1}):drArt(q.art);
 
 /* ---------- the start ---------- */
@@ -95,6 +99,12 @@ const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=
   case'beside':return()=>{const q=drWho(b);if(hypot(o.x-q.x,o.y-q.y)>c+6){o.x=q.x+c;o.y=q.y;o.moving=false}nlFace(o,q.x,q.y);return true};
   case'sing':return()=>{o.sing=b;return true};
   case'air':return()=>{for(const n of S.air)if(!n.st)n.st=S.t;return true};              // the notes stop in the air, and fall
+  case'airout':return()=>{S.air.forEach((n,i)=>n.out??=S.t+.35+i*.9/S.air.length);return true}; // the notes stop in the air, and go out, one after the other
+  case'flood':return()=>{S.flood=a;return true};                                 // notes everywhere in the sky
+  case'bloom':{const l=c||0;return dt=>{t+=dt;const q=l?min(1,t/l):1;S.bloom=a?{x:S.x+a[0],y:S.y+a[1],r:b*q*(2-q)}:null;return q>=1}} // colour in one circle, the rest stays as it is
+  case'dip':return()=>{S.dip=S.t;S.fifth=(S.fifth||0)+1;return true};            // the light moves
+  /* the player may do something as often as they like, and walks away when they've had enough: [at, word, r, what happens, way out, r] */
+  case'again':{let g=null;const go=()=>{S.act={word:b,at:{x:S.x+a[0],y:S.y+a[1]},r:c,hit:false};S.roam={};S.goal=s[5]},no=()=>{S.act=S.roam=null;hero.vx=hero.vy=0;hero.moving=false};go();return dt=>{if(g){if(g(dt)){g=null;go()}return false}if(S.act.hit){no();g=drSub(s[4]);return false}if(hypot(hero.x-S.x-s[5][0],hero.y-S.y-s[5][1])>s[6])return false;no();return true}}
   case'mark':return()=>{o.mark=b;return true};
   case'hop':return()=>{o.hop=S.t;return true};
   case'out':return()=>{o.out=b;return true};
@@ -111,7 +121,7 @@ const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=
   case'finger':return()=>{if(S.page)S.page.read=null;return true};
   case'fade':return dt=>{if(!t)$('drFade').classList.add('on');return(t+=dt)>(drCalm()?.05:.4)};
   /* a page seen from close by: in, flip, press (what was written shows for a moment), out */
-  case'page':case'hands':case'verse':case'card':{const l=b||.35;return dt=>{t+=dt;const q=min(1,t/l),p=S.page??={kind:k,on:0,face:0,w:1,ink:0};if(a==='in')p.on=q;if(a==='out')p.on=1-q;if(a==='flip'){p.w=drCalm()?1:abs(cos(q*Math.PI));if(q>=.5&&!p.did){p.did=1;p.face^=1}}if(a==='press')p.ink=min(1,sin(q*Math.PI)*1.8);if(q>=1){p.did=0;p.w=1;p.ink=0;if(a==='out')S.page=null}return q>=1}}
+  case'page':case'hands':case'verse':case'card':case'wall':case'leaf':{const l=b||.35;return dt=>{t+=dt;const q=min(1,t/l),p=S.page??={kind:k,on:0,face:0,w:1,ink:0};if(a==='in')p.on=q;if(a==='out')p.on=1-q;if(a==='flip'){p.w=drCalm()?1:abs(cos(q*Math.PI));if(q>=.5&&!p.did){p.did=1;p.face^=1}}if(a==='press')p.ink=min(1,sin(q*Math.PI)*1.8);if(q>=1){p.did=0;p.w=1;p.ink=0;if(a==='out')S.page=null}return q>=1}}
   case'still':return()=>{S.still=a;return true};
   case'look':{const a=s[1]==='hero'?[clamp(hero.x-S.x-6,-30,30),hero.y-S.y-18]:s[1];S.focus=a;const x0=cam.x,y0=cam.y,l=b||1;return dt=>{t+=dt;const q=min(1,t/l),e=q*q*(3-2*q);cam.x=x0+(S.x+a[0]-x0)*e;cam.y=y0+(S.y+a[1]+(innerWidth>innerHeight&&c||drWide())-y0)*e;return q>=1}}
   case'colour':{const l=b||0,at=c&&drWho(c);S.from=S.colour;return dt=>{t+=dt;const q=l?min(1,t/l):1;if(q>=1||drCalm()||!at){S.ring=null;S.colour=S.from+(a-S.from)*q}else S.ring={x:at.x,y:at.y-10,r:q*q*(3-2*q)*hypot(VW,VH)*.8,to:a};return q>=1}}
@@ -136,7 +146,8 @@ const drStep=dt=>{const S=drS;drZoom();time+=dt;S.t+=dt;if(!S.still)S.anim=(S.an
   if(S.free){const r=S.d.inside,x=r?S.x+S.d.look[0]+(hero.x-S.x)*.6:hero.x,y=r?S.y+S.d.look[1]+(hero.y-S.y-10)*.35:hero.y-6;cam.x+=(x-cam.x)*ease(cfg.cam*.6,dt);cam.y+=(y-cam.y)*ease(cfg.cam*.6,dt);}
   if(S.over){S.after+=dt;S.d.after?.(S)}
   if(!S.still){for(const o of[hero,...Object.values(S.cast)])if(o.sing&&!drCalm()){o.nt=(o.nt||0)+dt*o.sing;while(o.nt>1){o.nt--;S.air.push({x:o.x+4+random()*8,y:o.y-14,t:0,k:random()*6,y0:o.y+2})}}
-    for(const n of S.air){n.t+=dt;if(n.st){const q=S.t-n.st;if(q>.35){n.v=(n.v||0)+130*dt;n.y=min(n.y0,n.y+n.v*dt)}}else{n.y-=8*dt;n.x+=sin(n.t*3+n.k)*5*dt}}S.air=S.air.filter(n=>n.st?S.t-n.st<1.3:n.t<2.8)}
+    if(S.flood)for(S.fl=(S.fl||0)+dt*S.flood;S.fl>1&&!drCalm();S.fl--)S.air.push({x:cam.x+(random()-.5)*VW,y:cam.y+(random()*.8-.35)*VH,t:0,k:random()*6,y0:1e9});
+    for(const n of S.air){if(n.out)continue;n.t+=dt;if(n.st){const q=S.t-n.st;if(q>.35){n.v=(n.v||0)+130*dt;n.y=min(n.y0,n.y+n.v*dt)}}else{n.y-=8*dt;n.x+=sin(n.t*3+n.k)*5*dt}}S.air=S.air.filter(n=>n.out?S.t-n.out<.3:n.st?S.t-n.st<1.3:n.t<2.8)}
   for(const o of Object.values(S.cast))if(o.follow&&!S.run?.busy){const q=drWho(o.follow),d=hypot(q.x-o.x,q.y-o.y);if(d>15)drWalk(o,q.x+(o.x-q.x)/d*13,q.y+(o.y-q.y)/d*13,38,dt);else if(o.moving){o.moving=false;o.vx=o.vy=0;o.pace=0;nlFace(o,q.x,q.y)}}
   const w=S.act&&!S.act.hit&&hypot(hero.x-S.act.at.x,hero.y-S.act.at.y)<S.act.r?S.act.word:'',b=$('drAct');if(b.hidden!==!w)b.hidden=!w;if(w&&b.textContent!==w)b.textContent=w;
   const go=!!(S.act||S.free||S.roam);if(go!==S.go){S.go=go;$('drTap').hidden=go;document.body.classList.toggle('dramaGo',go);if(!go)letGo()}
@@ -145,11 +156,11 @@ const drStep=dt=>{const S=drS;drZoom();time+=dt;S.t+=dt;if(!S.still)S.anim=(S.an
   return true};
 
 /* ---------- drawing ---------- */
-const drBody=o=>{if(o===hero&&drS.gone)return;const y0=o.y,hq=o.hop?(drS.t-o.hop)/.4:1,hu=hq<1?sin(hq*Math.PI)*5:0,up=DRSIT.test(o.nlp?.k)?4:0;peAt(o,()=>{if(!up)shade(SH.s,o.x,o.y,.3)});o.y-=up+hu;peAt(o,()=>{compose(o);const s=o.has&&drArt(o.has),put=()=>{if(!s)return;const a=o.dir===2?hrHand[0]:[(hrHand[0][0]+hrHand[1][0])/2,(hrHand[0][1]+hrHand[1][1])/2];spr(s,round(o.x+a[0]-s.width/2+(o.dir===2?(o.flip<0?-1:1)*2:0)),round(o.y+a[1]-s.height/2-1))};
+const drBody=o=>{if(o===hero&&drS.gone)return;const y0=o.y,hq=o.hop?(drS.t-o.hop)/.4:1,hu=hq<1?sin(hq*Math.PI)*5:0,up=DRSIT.test(o.nlp?.k)?4:0,x0=o.x;/* whoever sings sways, and nobody in time */if(o.sing&&up&&!drCalm()&&!drS.still)o.x+=round(sin((drS.anim||0)*(1.7+H(round(x0-drS.x),3,3501)*.9)+x0));peAt(o,()=>{if(!up)shade(SH.s,o.x,o.y,.3)});o.y-=up+hu;peAt(o,()=>{compose(o);const s=o.has&&drArt(o.has),put=()=>{if(!s)return;const a=o.dir===2?hrHand[0]:[(hrHand[0][0]+hrHand[1][0])/2,(hrHand[0][1]+hrHand[1][1])/2];spr(s,round(o.x+a[0]-s.width/2+(o.dir===2?(o.flip<0?-1:1)*2:0)),round(o.y+a[1]-s.height/2-1))};
   if(o.dir===1)put();spr(hc,o.x-24,o.y-40);if(o.dir!==1)put();
   if(o.mark){const h=hrHand[0],p=drCalm()?1:.75+.25*sin(drS.t*5),x=o.x+h[0],y=o.y+h[1];ctx.globalAlpha=.3*p;dot(x-4,y-4,9,'#8fe4ff');ctx.globalAlpha=.55*p;dot(x-2,y-2,5,'#8fe4ff');ctx.globalAlpha=1;dot(x-1,y-1,2,'#ffffff')}
   if(o.inky&&o.dir!==1)for(const h of o.dir===2?[hrHand[0]]:hrHand){dot(o.x+h[0]-1,o.y-40+h[1]+40-1,2,'#3246b0')}
-  if(o.ink&&o.dir!==1){const h=o.nlp&&/dab|down|hold|write/.test(o.nlp.k)?1:0,n=HRX+(o.dir===2?10:7),x=o.dir===2&&o.flip<0?22-n:n-24;for(const[a,b]of[[0,0],[1,0],[0,1]])dot(o.x+x+a,o.y-40+HRY+10+h+b,1,'#3246b0')}});o.y=y0};
+  if(o.ink&&o.dir!==1){const h=o.nlp&&/dab|down|hold|write/.test(o.nlp.k)?1:0,n=HRX+(o.dir===2?10:7),x=o.dir===2&&o.flip<0?22-n:n-24;for(const[a,b]of[[0,0],[1,0],[0,1]])dot(o.x+x+a,o.y-40+HRY+10+h+b,1,'#3246b0')}});o.y=y0;o.x=x0};
 const drList=list=>{if(!drOn)return;const S=drS;if(S.d.inside)list.push({y:-1e12,d:()=>S.d.inside(S)});
   for(const q of[...S.d.things,...Object.values(S.extra)]){if(q.draw){list.push({y:S.y+q.at[1]+(q.by||0),d:()=>q.draw(S,S.x+q.at[0],S.y+q.at[1])});continue}const s=drThing(q),z=q.z||1,fl=q.fly,at=(S.anim||0),x=S.x+q.at[0]+(fl?sin(at*fl[1]+fl[2])*fl[0]:0),y=S.y+q.at[1]-(q.lift||0)+(fl?cos(at*fl[1]*1.3+fl[2])*fl[0]*.35:0),put=(s,x,y)=>ctx.drawImage(s,X(x),Y(y),s.width*z*K,s.height*z*K);list.push({y:S.y+q.at[1]+(q.by||0),d:()=>{if(q.shade!==0&&!q.lift)shade(SH.m,x,y-1,.25);if(q.art==='pot'){const o=floor((S.anim||0)*2)%2;put(drArt('ladle'),x+1,y-s.height*z-3+o)}put(s,x-s.width*z/2,y-s.height*z);if(q.lamp)lamps.push({x,y:y-(q.up||0),s:null,dim:q.lamp})}})}
   for(const o of Object.values(S.cast))if(!o.out)list.push({y:o.y,d:()=>drBody(o)})};
@@ -158,6 +169,7 @@ const drGrey=(a,r)=>{if(a<=.01)return;const w=view.width,h=view.height;ctx.save(
 /* one thing, shown large: above the people when upright, beside them when sideways. Once in a scene, for what the scene is about */
 const drPageBig=p=>{const tall=VH>VW,e=p.on*p.on*(3-2*p.on),k=K,hands=p.kind==='hands',W=26,H2=29,u=view.width/innerWidth,cx=round(tall?view.width/2:view.width*(p.kind==='verse'?.79:.735)),y=round((tall?80:70)*u-(1-e)*H2*k*.25);ctx.save();ctx.globalAlpha=e;
   if(p.kind==='card'){const m=MONS[drS.d.card],F=ucFront(m.tier,ucEl(m),false,34,48),s=evSprite(m,1).l,z=k*(tall?.95:.72),w=34*z,x=round(cx-w/2),g=drCalm()?.5:.5+.2*sin(drS.t*3),up=drCalm()?0:round(sin(drS.t*2.2)*.8);for(let i=3;i>0;i--){ctx.globalAlpha=e*g*.22;ctx.fillStyle='#ffe9a0';ctx.fillRect(round(x-i*k),round(y-i*k),round(w+2*i*k),round(48*z+2*i*k))}ctx.globalAlpha=e;ctx.drawImage(F,x,y,round(w),round(48*z));const q=min(1.5,24/s.width)*z;ctx.drawImage(s,round(cx-s.width*q/2),round(y+25*z-s.height*q/2+up*z),round(s.width*q),round(s.height*q));ctx.restore();return}
+  if(p.kind==='wall'||p.kind==='leaf'){ctx.restore();DRBIG[p.kind](p,e,cx,y,k,tall);return}
   if(p.kind==='verse'){ctx.restore();drVerse(p,e,cx,y,k,u);return}
   if(hands){for(const s of[-1,1]){/* palms up the thumbs point out, backs up they point in */const v=drHand(p.face,s>0?1:0),w=v.width*k*max(.08,p.w),x=cx+s*11.5*k,m=(s<0)===!p.face;ctx.save();ctx.translate(round(x),y);if(!m)ctx.scale(-1,1);ctx.drawImage(v,round(-w/2),0,round(w),v.height*k);ctx.restore()}ctx.restore();return}
   const f=(a,b,c,d,q)=>{ctx.fillStyle=q;const x0=round(cx+(a-W/2)*k*p.w),x1=round(cx+(a+c-W/2)*k*p.w),y0=round(y+b*k),y1=round(y+(b+d)*k);ctx.fillRect(x0,y0,max(1,x1-x0),max(1,y1-y0))};
@@ -181,8 +193,8 @@ const DRHAND=[],drHand=(b,r)=>DRHAND[b+2*r]??=(()=>{const[v,g]=cv(22,27),f=(x,y,
 const drGreyIn=(a,x,y,r)=>{ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.globalAlpha=a;ctx.beginPath();ctx.arc(X(x),Y(y),r*K,0,TAU);ctx.fill();ctx.restore()};
 /* a scene may look somewhat higher or lower on a wide screen */
 const drWide=()=>innerWidth>innerHeight?drS.d.wide||0:0;
-const drOver=()=>{const S=drS;if(S.ring){const a=1-S.colour,k=S.ring;drGrey(a*.5,{...k,r:k.r});drGrey(a*.5,{...k,r:max(0,k.r-9)})}else drGrey(1-S.colour);if(S.patch){const o=drWho(S.patch.who),r=S.patch.r,a=S.patch.a;for(const n of[r,r*.85])drGreyIn(a*.5,o.x,o.y-6,n)}
-  for(const n of S.air){const a=min(1,n.t*4)*(n.st?clamp(1.3-(S.t-n.st),0,1):clamp((2.8-n.t)*1.5,0,1));ctx.globalAlpha=a;const x=round(n.x),y=round(n.y);dot(x-1,y-1,4,'#2b2030');dot(x+1,y-6,3,'#2b2030');dot(x+1,y-4,3,'#2b2030');dot(x+3,y-6,3,'#2b2030');dot(x,y,2,'#ffe08a');dot(x+2,y-5,1,'#ffe08a');dot(x+2,y-4,1,'#ffe08a');dot(x+2,y-3,1,'#ffe08a');dot(x+2,y-2,1,'#ffe08a');dot(x+2,y-1,1,'#ffe08a');dot(x+3,y-5,1,'#ffe08a');dot(x+4,y-4,1,'#ffe08a')}ctx.globalAlpha=1;if(S.page)drPageBig(S.page);
+const drOver=()=>{const S=drS;if(S.ring){const a=1-S.colour,k=S.ring;drGrey(a*.5,{...k,r:k.r});drGrey(a*.5,{...k,r:max(0,k.r-9)})}else if(S.bloom){const a=1-S.colour,k=S.bloom;drGrey(a*.5,{...k});drGrey(a*.5,{...k,r:k.r*.86})}else drGrey(1-S.colour);S.d.over?.(S);if(S.patch){const o=drWho(S.patch.who),r=S.patch.r,a=S.patch.a;for(const n of[r,r*.85])drGreyIn(a*.5,o.x,o.y-6,n)}
+  for(const n of S.air){const a=min(1,n.t*4)*(n.out?clamp(1-(S.t-n.out)/.3,0,1):n.st?clamp(1.3-(S.t-n.st),0,1):clamp((2.8-n.t)*1.5,0,1));ctx.globalAlpha=a;const x=round(n.x),y=round(n.y);dot(x-1,y-1,4,'#2b2030');dot(x+1,y-6,3,'#2b2030');dot(x+1,y-4,3,'#2b2030');dot(x+3,y-6,3,'#2b2030');dot(x,y,2,'#ffe08a');dot(x+2,y-5,1,'#ffe08a');dot(x+2,y-4,1,'#ffe08a');dot(x+2,y-3,1,'#ffe08a');dot(x+2,y-2,1,'#ffe08a');dot(x+2,y-1,1,'#ffe08a');dot(x+3,y-5,1,'#ffe08a');dot(x+4,y-4,1,'#ffe08a')}ctx.globalAlpha=1;if(S.page)drPageBig(S.page);
   /* the bubble follows the head of the one who speaks */
   const b=$('drSay');if(S.who&&!b.hidden){const o=S.who,u=innerWidth/view.width,x=X(o.x)*u,y=Y(o.y-25*peSize(o)[1])*u,w=b.offsetWidth,h=b.offsetHeight,l=clamp(x-w/2,10,innerWidth-w-10),t0=l+w>innerWidth-116?62:8,up=y-h-10,dn=Y(o.y+3)*u+10,below=(o.under||t0-up>14)&&dn+h<innerHeight-8,t=below?dn:max(t0,up);b.classList.toggle('below',below);/* only the Skip button is in the way up there */b.style.transform=`translate(${round(l)}px,${round(t)}px)`;b.style.setProperty('--tail',round(clamp(x-l,16,w-16))+'px')}};
 
