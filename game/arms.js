@@ -61,7 +61,7 @@ const WMOD={
  w_claws:{ail:['bleed',.22],t:'May cause bleeding'},w_cestus:{brk:1.5,t:'Heavy stagger'},w_frostfist:{ail:['slow',.25],t:'May slow'},w_stormfist:{chain:.35,t:'Lightning jumps to another enemy'},w_dragonfist:{wave:'last',wm:.6,wp:5,ail:['burn',.2],t:'The last blow sends out a wave of fire'},
  w_marksman:{crit:.1,t:'+10% critical chance'},
  w_blaster:{chain:.3,every:4,t:'Every fourth shot arcs to another enemy'}};
-const wpMod=W=>W.mod??=ltMods(W);
+const wpMod=W=>crCoat(W.mod??=ltMods(W));
 /* what the player reads about a weapon's attack */
 const wpText=w=>{const m=wpMod(w),g=w.type==='gun'&&gunOf(w);return g?g.t+'. '+WPHOLD[wpHoldOf(w)].t+', drag to aim. '+g.mag+(g.mag>1?' rounds':' round')+', '+g.re+' s reload'+(m.t?'. '+m.t:''):WT[w.type].t+(m.t?'. '+m.t:'')};
 
