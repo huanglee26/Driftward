@@ -51,7 +51,7 @@ const wfPatch=(g,n,a,b,hero2=false)=>{g.spots=(g.spots||[]).filter(s=>!s.done);c
 const wfPopulate=far=>{wfAll=wfAll.filter(g=>g.ppl.some(o=>folk.includes(o)));if(dn||hero.fly||hero.boat||cfg.mode!=='earth'||inRealm(hero.y))return;const near=wfAll.length;if(near>=3||random()>(stock.on?.05:near?.02:.07))return;
   const night=isNight(),far2=stock.on?60+random()*130:far*(.8+random()*.15);let a=random()*TAU,road=random()<.62;
   if(road)for(let i=0;i<16;i++,a+=TAU/16){const p=wfSnap(hero.x+cos(a)*far2,hero.y+sin(a)*far2);if(!p||!nlFree(p.x,p.y))continue;const t=nearTown(p.x,p.y,60);if(t&&townQ(t.t,p.x,p.y)<.9)continue;if(wfAll.some(g=>hypot(g.ppl[0].x-p.x,g.ppl[0].y-p.y)<150))continue;const s=(hero.x-p.x)*p.tx+(hero.y-p.y)*p.ty>0?1:-1,w=wfTrace(p,s);if(w.length<12)continue;wfMake(wfKindAt(true,night),p.x,p.y,w);return}
-  const x=hero.x+cos(a)*far2,y=hero.y+sin(a)*far2,t=nearTown(x,y,60);if(!nlFree(x,y)||t&&townQ(t.t,x,y)<1.05||sitesNear(x,y,150).some(s=>/camp/.test(s.kind))||wfAll.some(g=>hypot(g.ppl[0].x-x,g.ppl[0].y-y)<190))return;wfMake(wfKindAt(false,night),x,y)};
+  const x=hero.x+cos(a)*far2,y=hero.y+sin(a)*far2,t=nearTown(x,y,60);if(!nlFree(x,y)||t&&townQ(t.t,x,y)<1.05||sitesNear(x,y,150).some(s=>/camp|tale/.test(s.kind))||wfAll.some(g=>hypot(g.ppl[0].x-x,g.ppl[0].y-y)<190))return;wfMake(wfKindAt(false,night),x,y)};
 
 /* ---------- walking, gathering, hunting ---------- called by nlStep when there is no danger and nobody to talk to */
 const wfStep=(o,dt,v)=>{const g=o.wf,k=g.ppl.indexOf(o),lead=g.ppl.find(q=>nlLive(q))||o,pace=WFK[g.k][2]*(o.trait==='swift'?1.1:1);

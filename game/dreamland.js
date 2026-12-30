@@ -12,7 +12,7 @@ const DLK={
 for(const k in DLK){const q=DLK[k];q.k=k;q.g=q.g.map(rgb);q.rock=q.rock.map(rgb);for(const n of['v','f','sea'])q[n]=rgb(q[n])}
 const dlMemo=new Map(),dlAt=(i,j)=>{const m=mod(i,WW/DLG),k0=m*8192+j;let s=dlMemo.get(k0);if(s===undefined){s=wlPlain(()=>{const h=k=>H(m,j,4100+k);if(j<0||h(0)>.8)return null;
   for(let k=0;k<9;k++){const R=round(900+h(30+k)*720),q=R*1.36+190,x=round(m*DLG+q+h(10+k)*(DLG-q*2)),y=round(j*DLG+q+h(20+k)*(DLG-q*2)),la=latOf(y);if(la<-56||la>80)continue;const e=height(x,y);
-   if(e<cfg.sea+.05||e>peakAt()-.12||shoreAt(x,y)<150||roadAt(x,y)<200||mtVolc(x,y)||townsNear(x,y,R*1.25+420).length||wlFamNear(x,y,R*1.25+260).length||arNear(x,y,R*1.36+120).length)continue;
+   if(e<cfg.sea+.05||e>peakAt()-.12||shoreAt(x,y)<150||roadAt(x,y)<200||mtVolc(x,y)||townsNear(x,y,R*1.25+420).length||wlFamNear(x,y,R*1.25+260).length||arNear(x,y,R*1.36+120).length||styNear(x,y,R*1.36+80).length)continue;
    let land=0,ok=true;for(let a=0;a<16;a++){const r=a%2?.85:.5;if(height(x+cos(a*.393)*R*r,y+sin(a*.393)*R*r)>cfg.sea+.02)land++}if(land<11)continue;
    for(const r of[60,110])for(let a=0;a<12&&ok;a++){const z=height(x+cos(a*.524)*r,y+sin(a*.524)*r*.8);if(z<cfg.sea+.03||z>peakAt()-.08)ok=false}if(!ok)continue;
    for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1&&ok;a++)for(const z of[siteAt(floor(x/SG)+a,floor(y/SG)+b),wlAt(floor(x/WG)+a,floor(y/WG)+b),fbAt(floor(x/FG)+a,floor(y/FG)+b)])if(z&&hypot(z.x-x,z.y-y)<330)ok=false;if(!ok)continue;

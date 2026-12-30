@@ -20,7 +20,7 @@ const rxField=(x,y)=>noise(x/640,y/640,83)+noise(x/170,y/170,84)*.2;
 const rxTrail=(x,y)=>{const w=min(1,(noise(x/2100,y/2100,85)+.16)*7)*8;if(w<4)return 99;const n=rxField(x,y);if(abs(n)>.13)return 99;const a=rxField(x+5,y)-n,b=rxField(x,y+5)-n;return abs(n)/(hypot(a,b)/5+1e-4)-w};
 /* the branch of a wayside place: from its door to the nearest road, in the same bent space as the road, so that it meets it exactly */
 const rxMemo=new Map(),RXFAR=1500;
-const rxBranch=s=>{const k=s.x+','+s.y;let r=rxMemo.get(k);if(r!==undefined)return r;r=null;const y0=s.y+(s.kind==='inn'?14:s.kind==='camp'?40:s.kind==='famous'?70:s.wl?22:6),w=roadBend(s.x,y0),a=mod(w[0],WW),c=w[1],o=geo.road;let D=RXFAR*RXFAR;
+const rxBranch=s=>{const k=s.x+','+s.y;let r=rxMemo.get(k);if(r!==undefined)return r;r=null;const y0=s.y+(s.kind==='inn'?14:s.kind==='camp'?40:s.kind==='famous'?70:s.kind==='tale'?-150:s.wl?22:6),w=roadBend(s.x,y0),a=mod(w[0],WW),c=w[1],o=geo.road;let D=RXFAR*RXFAR;
   if(s.kind!=='blight')around(o,a,c,(q,n,off)=>{if(n<0)return;const ax=o.X[q]+off,ay=o.Y[q],dx=o.X[n]-o.X[q],dy=o.Y[n]-o.Y[q],t=clamp(((a-ax)*dx+(c-ay)*dy)/(dx*dx+dy*dy||1),0,1),px=ax+dx*t,py=ay+dy*t,d=(px-a)**2+(py-c)**2;if(d<D){D=d;r={ax:a,ay:c,bx:px,by:py,l:sqrt(d),x:s.x,y:s.y}}});
   
   // no road near: the path joins the nearest trail

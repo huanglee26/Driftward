@@ -25,7 +25,7 @@ const cuLay=(s,put,ring,h,out)=>{const K=s.l,A=cuArt;if(CULX[K])return CULX[K](s
  if(K==='moeraki')for(const[k,x,y]of[[0,-58,-22],[1,-28,-30],[0,14,-26],[2,40,-14],[1,66,-28],[2,-80,6],[1,-42,12],[0,-6,20],[2,24,12],[1,54,16],[2,-20,44],[2,82,22]])put(A('moeraki'+k),0,x,y,[14,10,7][k],{dep:[13,9,7][k]})};
 const cuRegAt=s=>['SE','EA','SA','ME','AF','NE','WE','MD','AM','OC'][s.i-CULAND[0].i>>1]||'WE';
 /* bare places: nothing grows against the foot of what stands there */
-const cuBare=s=>s.cu&&(s.rm||s.dl||fbBare(s)||CUWET[s.l]||/salt|troll|moeraki/.test(s.l));
+const cuBare=s=>s.cu&&(s.rm||s.dl||s.kind==='tale'||fbBare(s)||CUWET[s.l]||/salt|troll|moeraki/.test(s.l));
 /* the ground: undefined leaves it to wlGround */
 const cuGround=(s,x,y,r)=>{const dx=x-s.x,dy=y-s.y,w=CUWET[s.l],n=noise(x/21,y/17,2301)*.16+noise(x/8,y/7,2302)*.05;if(CUGX[s.l])return CUGX[s.l](dx,dy,n,r,x,y);
  if(w){if(s.l!=='donan'&&abs(dx)<9+noise(y/9,3,2303)*3&&dy>20)return undefined;const e=hypot((dx-(s.l==='donan'?24:0))/w[0],(dy-4)/w[1])+n;if(e<.94)return e>.88?SEA[0]:e>.8?wlMix(SEA[0],SEA[1],.5):r<.012?[190,232,226]:SEA[noise(x/16,y/9,2304)>.12?2:1];if(e<1.1)return e<.98?WET:SAND[r<.4?0:1];return undefined}

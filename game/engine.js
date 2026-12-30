@@ -285,6 +285,8 @@ const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const c=chunk(i,j,frame<3),x=X(i*C),y=Y(j*C);if(!c){ctx.fillStyle='#43a9b3';ctx.fillRect(x,y,C*K,C*K);continue}
     ctx.drawImage(c.base,x,y,C*K,C*K);if(c.foam)ctx.drawImage(c.foam[fr],x,y,C*K,C*K);
     for(const p of c.props)if(p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40){list.push(p);if(p.lamp||p.win||p.glow)lamps.push(p)}}
+  /* a large building stands in the picture as long as any part of it does, though its middle lies outside: on a narrow phone it vanished before */
+  for(let j=y0;j<=y1+1;j++)for(let i=x0-1;i<=x1+1;i++){const c=chunks.get(i+','+j);if(!c)continue;const inside=i>=x0&&i<=x1&&j<=y1;for(const p of c.big??=c.props.filter(p=>p.s&&(p.s.width>40||p.s.height>40))){if(inside&&p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40)continue;const w=p.s.width/2+2;if(p.x+w>OX&&p.x-w<OX+VW&&p.y>OY-4&&p.y-p.s.height-(p.s.lift||0)<OY+VH){list.push(p);if(p.lamp||p.win||p.glow)lamps.push(p)}}}
   // the edge ahead of the walk is built early, so it never pops in
   if(budget>0&&hypot(hero.vx,hero.vy)>12){const ax=abs(hero.vx)>12?(hero.vx>0?floor((OX+VW+20+hero.vx*1.5)/C):floor((OX-20+hero.vx*1.5)/C)):null,ay=abs(hero.vy)>12?(hero.vy>0?floor((OY+VH+36+hero.vy*1.5)/C):floor((OY-8+hero.vy*1.5)/C)):null;if(ax!==null)for(let j=y0;j<=y1&&budget>0;j++)chunk(ax,j);if(ay!==null)for(let i=x0;i<=x1&&budget>0;i++)chunk(i,ay)}
   if(chunks.size>70)for(const[k,c]of chunks)if(c.used<frame-120)chunks.delete(k);
