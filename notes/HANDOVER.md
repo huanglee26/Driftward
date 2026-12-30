@@ -69,6 +69,7 @@ It has only been tested in a simulated phone browser, not on a real phone.
 | `game/wayfar.js` | People on the road: merchants, gatherers, adventurers, pilgrims, patrols (names start with `wf`) |
 | `game/oaths.js` | The stories of the 27 adventurers, how they talk, wait and join (names start with `ad`) |
 | `game/tales.js` | Ten named people and their stories (names start with `tl`) |
+| `game/guides.js` | People who point the way: more lessons (`GDHINT`), rumours of deep places (`GDLAW`), famous places (`GDFAM`) and far cities (`GDLAND`) (names start with `gd`) |
 | `game/opening.js` | How it began: twenty backstories, one for each class; only that of the first class chosen is played (names start with `op`) |
 | `game/wayside.js` | Inns, shrines, ruins, light veins and groves between towns, and the Drifter's start |
 | `game/engine.js` | Settings, noise, terrain, sprites drawn in code, chunks, collision, movement, combat timing, drawing, input |
@@ -384,6 +385,7 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 - 30 Dec 2026, Claude (release chat), asked by the owner: the Android app and its updater (`android/`, `game/app.js`, `tests/app.py`, `.github/workflows/release.yml`, `RELEASE.md`), not built yet. Also: the HP number on the menu in landscape was cut off; the `wall` check in `smoke.py` failed by chance because the test sometimes put the healer inside a house, from where she heals without a step.
+- 30 Dec 2026, Claude (Vibecoding chat, texts), asked by the owner: people teach more and point the way (`guides.js`). 22 new lessons. "Where would you go, in my place?" gives up to three tips from each grown-up every four hours: a deep place near the town, a famous place of the world, a city in another region; "Show me the way." marks it. **What they say of a deep place is true:** `G.dream[site]` holds its ruler until the four hours are over, and `lrStart` asks `gdRules` first. So a player can now look for a labyrinth on purpose. New famous places at the end of `WLF` are told of by themselves, with their own sentence (`t`); a tale of their own goes in `GDFAM`, by name.
 - 30 Dec 2026, Claude (NPC chat), asked by the owner: ten named neighbours with pictures, histories and talks (`game/neighbors.js`), small edits in `hero.js`, `lives.js`, `bonds.js`, `tales.js`, `rpg.js`, `index.html`, and a check in `smoke.py`. The words chat has checked every line.
 - 30 Dec 2026, Claude (Vibecoding chat), asked by the owner: tempers, hunters and prey, rival species, quick blows and dodging between skills for monsters and companions, people who go for the dangerous first (`temper.js`); blood, stains and bodies with switches (`blood.js`).
 - 30 Dec 2026, Claude (art chat), asked by the owner: ten labyrinths of a hundred floors, ten mythic weapons, and new stairs for all dungeons (`labyrinth.js`, `labart.js`, `mythic.js`, `tools/labbench.py`). The carry test now always changes the letter it means to break.

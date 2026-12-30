@@ -10,7 +10,7 @@ const LRMORE={cave:['minotaur'],barrow:['banshee'],crypt:['lich'],sand:['sphinx'
 DNK.maze={f:[[112,96,84],[136,116,98],[160,138,112]],w:[[74,56,58],[122,96,82]],rim:[188,164,132],lamp:'torch',brick:1,dark:.82,ids:['bat','skeleton','goblin','imp','bandit','gargoyle'],boss:['minotaur']};
 const LRNAME={webs:'Webbed dark',maze:'Labyrinth',rocks:'Restless cave',bones:'Uneasy graves',wail:'Wailing halls',vessel:'Living crypt',greed:'Cursed tomb',storm:'Halls of wind',riddle:'Riddle house',slide:'Frozen hollow',vents:'Fire veins',bog:'Drowned roots'};
 const lrPick=(th,lv=LV)=>pickFrom([...DNK[th].boss,...(LRMORE[th]||[]).filter(id=>MONS[id].tier<4||lv>=LRGREAT)]);
-const lrStart=()=>{dn.ruler=lrPick(dn.th);dn.law=LRLAW[dn.ruler]||'';if(dn.law==='maze')dn.th='maze';dn.boon={};dn.got=[];dn.jar=0;lrClear()};
+const lrStart=()=>{dn.ruler=gdRules(dn.key)||lrPick(dn.th);dn.law=LRLAW[dn.ruler]||'';if(dn.law==='maze')dn.th='maze';dn.boon={};dn.got=[];dn.jar=0;lrClear()};
 const lrClear=()=>{for(const k in EFF)delete EFF[k]};
 
 /* ---------- the labyrinth ----------  8 by 8 cells five tiles apart, passages two tiles wide, a few loops; some cells grow into rooms */
