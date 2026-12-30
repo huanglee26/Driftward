@@ -311,7 +311,7 @@ view.addEventListener('pointerdown',e=>{if(sp)return;closeSheets();sp={id:e.poin
 view.addEventListener('pointermove',e=>{if(!sp||e.pointerId!==sp.id)return;const R=50;let x=(e.clientX-sp.x)/R,y=(e.clientY-sp.y)/R;const m=hypot(x,y);if(m>1){x/=m;y/=m}[aim.x,aim.y]=curve(x,y);knob.style.transform=`translate(${x*R*.8}px,${y*R*.8}px)`});
 for(const n of['pointerup','pointercancel','lostpointercapture'])view.addEventListener(n,e=>{if(sp&&e.pointerId===sp.id)letGo()});
 addEventListener('contextmenu',e=>{if(e.target===view||e.target.closest('.act'))e.preventDefault()});
-const typing=e=>/^(text|range|checkbox)$/.test(e.target.type||'');
+const typing=e=>/^(text|password|search|number|textarea|range|checkbox)$/.test(e.target.type||'');
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets();if(typing(e)||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();if(!e.repeat){if(k==='j')wpDown();if(k==='l')paPress();if(k==='k')act('parry');if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();paPress()}if(k==='r')swapWeapon()}keys.add(k);readKeys()});
 addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());readKeys()});addEventListener('blur',()=>{keys.clear();letGo()});
 // fire on touch-down; a keyboard click (detail 0) also works

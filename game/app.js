@@ -30,7 +30,10 @@ if(apN){
     if(!(ntOn()||arOn()||foes.some(f=>f.mad&&f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<300)))return false;const n=performance.now();if(n-back<2500){back=-9e9;return false}back=n;say('Press Back again to leave the game.',2400);return true};
   const[w,b]=bgFold('set app','The app'),e=apEl={v:E('b'),t:E('p'),b:E('button'),a:E('input'),l:E('label','ck'),n:E('div'),h:E('b'),p:E('p')};
   w.id='apBox';e.t.setAttribute('role','status');e.t.id='apText';e.b.id='apGo';e.b.onclick=apPress;e.a.type='checkbox';e.a.id='apAuto';e.a.onchange=()=>{try{apN.auto(e.a.checked)}catch{e.a.checked=!e.a.checked}};
-  e.l.append(e.a,'Update by itself on Wi-Fi');e.p.id='apNotes';e.p.style.whiteSpace='pre-line';e.p.style.overflowWrap='anywhere';e.n.style.marginTop='12px';e.n.append(e.h,e.p);const u=E('div','up'),d=E('div');d.append(e.v,e.t);u.append(d,e.b);b.append(u,e.l,e.n);$('setSheet').querySelector('.row').after(w);
+  e.l.append(e.a,'Update by itself on Wi\u2011Fi');e.p.id='apNotes';e.p.style.whiteSpace='pre-line';e.p.style.overflowWrap='anywhere';e.n.style.marginTop='12px';e.n.append(e.h,e.p);const u=E('div','up'),d=E('div');d.append(e.v,e.t);u.append(d,e.b);b.append(u,e.l,e.n);$('setSheet').querySelector('.row').after(w);
   try{window.apState(apN.state())}catch{}
+  /* the keyboard makes the page lower: the box in which one types stays in sight */
+  let seen=0;const see=()=>{const i=document.activeElement;if(typing({target:i})){const b=i.getBoundingClientRect();if(b.top<60||b.bottom>innerHeight-76)i.scrollIntoView({block:'center'})}};
+  addEventListener('resize',()=>{clearInterval(seen);let n=0;seen=setInterval(()=>{see();if(++n>7)clearInterval(seen)},100)}); /* for a moment, since the page may be drawn anew just then */
   setInterval(()=>{if(!document.hidden)apTell()},3000);
 }
