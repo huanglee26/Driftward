@@ -14,6 +14,6 @@ const evPort=(m,o={})=>{const d=anSpec(m);if(d.f==='P')return mfDraw(m.id,d,'idl
 /* the portrait of a look: {l: turned left, r: turned right, w, h: the picture, bw, bh: the body, st: the look}. Feet on the lowest row, body in the middle.
    The first look comes from the sheet of portraits (bigart.js), the others are drawn by the same engine as the living monster (mob.js), when first needed */
 const evSprite=(m,st,shiny)=>{st=min(st,evStages(m));const key=m.id+st+(shiny?'*':'');let S=evMemo.get(key);if(S)return S;const[bx,by,bw,bh]=m.box;
-  if(st<2){const[c,g]=cv(bw,bh);if(shiny)g.drawImage(hueCopy(m)[0],0,0);else g.drawImage(AT,bx,by,bw,bh,0,0,bw,bh);S={l:c,w:bw,h:bh,bw,bh,st}}
+  if(st<2&&!m.own){const[c,g]=cv(bw,bh);if(shiny)g.drawImage(hueCopy(m)[0],0,0);else g.drawImage(AT,bx,by,bw,bh,0,0,bw,bh);S={l:c,w:bw,h:bh,bw,bh,st}}
   else{const w=anWho(m,{st},shiny),q=evPort(m,{ev:st-1,evc:w.evc,hue:w.hue}),d=q.c.getContext('2d').getImageData(0,0,q.W,q.H).data;let x0=q.W,x1=0,y0=q.H,y1=0;for(let y=0;y<q.H;y++)for(let x=0;x<q.W;x++)if(d[(y*q.W+x)*4+3]){x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y)}const W=x1-x0+1,H1=y1-y0+1,[c,g]=cv(W+4,H1+2);g.drawImage(q.c,2-x0,2-y0);const k=anSpec(m).f==='P'?1+.09*(st-1):1;S={l:c,w:W+4,h:H1+2,bw:ceil2(W*k),bh:ceil2(H1*k),st}}
   const[r,gr]=cv(S.w,S.h);gr.translate(S.w,0);gr.scale(-1,1);gr.drawImage(S.l,0,0);S.r=r;if(evMemo.size>160)evMemo.delete(evMemo.keys().next().value);evMemo.set(key,S);return S};

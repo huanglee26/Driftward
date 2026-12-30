@@ -13,8 +13,9 @@ To claim one, write your name and the date after it and push. When it is done, m
 ## Bring over, in this order
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Pets and farm animals in the towns (`game/barn.js`)
+0. **[Claude, NPC chat, 30 Dec 2026, built, branch `travel`]** Travel: riding, carriages, ships, bells, the Pegadog quest (`game/travel.js`, `game/voyage.js`). Later: adopting pets.
 1. **[Reserved by the owner for the other AI]** Android app that wraps `game/`, built by GitHub Actions
-2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
+2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (living in the towns), the Look screen. Weapons are done too
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
 3. (done: helmets, armor, trinkets)

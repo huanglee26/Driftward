@@ -65,7 +65,7 @@ for(const q of document.querySelectorAll('[data-close]'))if(q.textContent==='Clo
 {const d=E('div','uxname'),n=$('talkName');n.before(d);d.append(n,$('talkKind'))}
 /* a heading for the Skills page, whose own row only holds tabs */
 $('skillSheet').querySelector('.row.top').classList.add('uxseg');
-const uxPages=()=>{let cur='';for(const[b,s]of UXTAB){const on=!$(s).hidden||s==='heroSheet'&&!$('lookSheet').hidden;if(on)cur=b;$(b).setAttribute('aria-current',on?'page':'false')}if(cur==='bNet'&&$('bNet').hidden){cur='bSet';$('bSet').setAttribute('aria-current','page')}const c=document.body.classList,was=c.contains('uxopen');c.toggle('uxopen',!!cur);c.toggle('uxtalk',!$('talkSheet').hidden);if((cur||!$('talkSheet').hidden)&&!$('toast').hidden)document.body.style.setProperty('--say',$('toast').offsetHeight+'px');if(cur){uxLast=cur;if(!was){uxTabs();uxPlace.hidden=true}uxVital()}};
+const uxPages=()=>{let cur='';for(const[b,s]of UXTAB){const on=!$(s).hidden||s==='heroSheet'&&!$('lookSheet').hidden;if(on)cur=b;$(b).setAttribute('aria-current',on?'page':'false')}if(cur==='bNet'&&$('bNet').hidden){cur='bSet';$('bSet').setAttribute('aria-current','page')}const c=document.body.classList,was=c.contains('uxopen');c.toggle('uxopen',!!cur);c.toggle('uxtalk',!$('talkSheet').hidden||!$('rideSheet').hidden);if((cur||c.contains('uxtalk'))&&!$('toast').hidden)document.body.style.setProperty('--say',$('toast').offsetHeight+'px');if(cur){uxLast=cur;if(!was){uxTabs();uxPlace.hidden=true}uxVital()}};
 {const o=new MutationObserver(uxPages);for(const s of SHEETS)o.observe($(s),{attributes:true,attributeFilter:['hidden']})}
 let uxHp0=0;
 const uxVital=()=>{const m=maxHp(),h=ceil2(clamp(G.hp,0,m));uxVitH.style.width=h/m*100+'%';uxVitN.textContent='HP '+h;uxVitL.textContent=G.lum.toLocaleString('en');if(G.hp<uxHp0-1&&document.body.classList.contains('uxopen')){uxNav.classList.remove('hit');void uxNav.offsetWidth;uxNav.classList.add('hit')}uxHp0=G.hp};
@@ -97,7 +97,7 @@ $('calm').addEventListener('change',uxApply);uxApply();
 let uxBox=[],uxBoxT=-1;const uxSpot=(t,x,y,s)=>{if(uxBoxT!==tick+time){uxBoxT=tick+time;uxBox=[]}const w=t.length*s*.2+2,h=s*.42;for(let i=0;i<5;i++){const q=uxBox.find(b=>abs(b[0]-x)<b[2]+w&&abs(b[1]-y)<h+1.2);if(!q)break;y=q[1]-h-1.4}uxBox.push([x,y,w]);if(/Lv \d+$/.test(t))uxBox.push([x,y+3.6,15]);return y};
 /* the reserve skills open outside the outer arc and, in portrait, above the stick */
 FAN.r=194;FAN.gap=.32;const uxFanLow=()=>innerWidth<560?176:32;
-const uxMapR=()=>innerWidth>innerHeight?.62:1.25,uxMapH=()=>{const p=innerWidth>innerHeight;return p?innerHeight-150:innerHeight-(pick?470:330)};
+const uxMapR=()=>innerWidth>innerHeight?.62:1.25,uxMapH=()=>{const p=innerWidth>innerHeight;return p?innerHeight-150:innerHeight-(pick?536:330)};
 /* the map takes the room that is left, so it is drawn again when a place is chosen */
 new MutationObserver(()=>{if(!$('mapSheet').hidden)drawMap()}).observe($('pickBox'),{attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',()=>{if(!$('mapSheet').hidden)drawMap()});

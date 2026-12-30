@@ -392,6 +392,12 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 #cardGrid .card.card>b,.ucname{position:absolute;left:13px;right:13px;top:103px;height:35px;display:grid;place-items:center;font:700 12.5px/14px 'Nunito Sans',sans-serif;color:#33243f;text-align:center;text-wrap:balance}.ucname{left:20px;right:20px;top:153px;height:54px;font-size:17px;line-height:19px}
 .uccard.foil::after{content:'';position:absolute;inset:4px;background:linear-gradient(115deg,#0000 30%,#ff9ad855 40%,#ffe27a66 48%,#8affef66 56%,#0000 68%) no-repeat;background-size:280% 100%;animation:uxglint 3.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}.uccard.foil.gold::after{background-image:linear-gradient(115deg,#0000 40%,#fff6cc80 50%,#0000 60%)}
 
+/* ---------- riding and travel (voyage.js) ---------- */
+body.tvtrip #stick{visibility:hidden}#menu #ride[aria-pressed=true]{border-image-source:var(--f-rowon)!important}
+#rideSheet{left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(8px + var(--sab) + var(--say,0px));max-width:680px;margin:auto;max-height:calc(76% - var(--say,0px));padding:4px 8px 6px;border:8px solid transparent;border-image:var(--f-panel) 8 fill/8px;background:none;color:var(--tx);animation:uxtalk .18s ease-out}#rideSheet p{color:var(--tx);margin:0 0 8px}#rideSheet h3{margin:12px 0 0}
+.sheet .tvrow{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center}.tvrow .tvpic{image-rendering:pixelated;width:76px;height:60px}.tvrow small{display:block}.sheet .tvwide{width:100%;margin:8px 0 4px}.tvlum{display:block;margin-top:8px}
+#tvWays{flex-wrap:wrap;gap:8px;margin:6px 0}#tvWays[hidden]{display:none}#tvWays small{flex:1 0 100%}#tvWays .tvway{flex:1 1 76px;min-width:0;display:grid;justify-items:center;align-content:center;gap:1px;min-height:52px;padding:4px 6px}#tvWays .tvway small{flex:none}
+
 /* ---------- the binder (uxsummon.js) ---------- */
 #menu #summon canvas{width:22px!important;height:30px!important}#menu #summon .tx{font-size:11.5px;letter-spacing:-.2px}#summon[aria-expanded=true]{border-image-source:var(--f-rowon)!important}
 .smbook{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(6px + var(--sat));width:200px;padding:2px 6px 8px;border:8px solid transparent;border-image:var(--f-panel) 8 fill/8px;color:var(--tx);animation:smin .16s ease-out;touch-action:manipulation}@keyframes smin{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.94)}}

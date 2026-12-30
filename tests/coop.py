@@ -78,7 +78,7 @@ try:
         ok('enemies are stronger for two',until(lambda:A.evaluate("dyPeers")==1) and A.evaluate("dyHp()")>1.6)
         A.evaluate("()=>{G.hp=round(maxHp()*.3)}");B.evaluate("()=>ntAid(.5)");ok('healing reaches a friend',until(lambda:A.evaluate("G.hp/maxHp()")>.5))
         # walking away hands the monster over
-        A.evaluate("()=>{clearInterval(K);const f=addFoe(MONS.troll,hero.x+20,hero.y,20,{shiny:false});f.hp=f.mhp=9000;f.mad=true;f.cd=99;window.F=f}");until(lambda:B.evaluate("foes.some(f=>f.mir&&f.mhp===9000)"));A.evaluate("()=>{takeOff(true)}");ok('who leaves hands it over',until(lambda:B.evaluate("foes.some(f=>!f.mir&&f.mhp===9000)")),[A.evaluate("[hero.fly,foes.map(f=>[f.m.id,f.mhp,f.mir,f.nid,f.gone])]"),B.evaluate("foes.map(f=>[f.m.id,f.mhp,f.mir,f.nid,f.gone])")]);B.evaluate("()=>{for(const f of foes)f.gone=true}")
+        A.evaluate("()=>{clearInterval(K);const f=addFoe(MONS.troll,hero.x+20,hero.y,20,{shiny:false});f.hp=f.mhp=9000;f.mad=true;f.cd=99;window.F=f}");until(lambda:B.evaluate("foes.some(f=>f.mir&&f.mhp===9000)"));A.evaluate("()=>{G.cards.pegadog=1;takeOff(true)}");ok('who leaves hands it over',until(lambda:B.evaluate("foes.some(f=>!f.mir&&f.mhp===9000)")),[A.evaluate("[hero.fly,foes.map(f=>[f.m.id,f.mhp,f.mir,f.nid,f.gone])]"),B.evaluate("foes.map(f=>[f.m.id,f.mhp,f.mir,f.nid,f.gone])")]);B.evaluate("()=>{for(const f of foes)f.gone=true}")
         A.evaluate("([x,y])=>{hero.fly=false;arrive(x,y);hero.x=x;hero.y=y}",[x,y])
         # a dungeon together
         for g in(A,B):g.evaluate("()=>{window.H0=setInterval(()=>{G.hp=maxHp();for(const k in hail)hail[k]=0},20)}")
