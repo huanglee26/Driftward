@@ -136,7 +136,7 @@ const arCast=(f,a,T)=>{const q=a.s,p=f.p,c=a.c,x=T.x-f.x,y=T.y-f.y,ang=atan2(y,x
     case'leap':{const tx=T.x-cos(ang)*14,ty=T.y-sin(ang)*10;f.dash={t:.34,vx:(tx-f.x)/.34,vy:(ty-f.y)/.34,hop:1,end:()=>arZone(f,f.x,f.y,36,.16,m*.8,q)};break}
     case'nova':arZone(f,f.x,f.y,clamp(q.size||50,40,62),l,m*.9,q,{on:1});break;
     case'dash':f.dash={t:.2,vx:cos(ang)*330,vy:sin(ang)*330,m,hit:new Set()};break;
-    case'blink':puff(f.x,f.y-8,14,c[1],50,40);{const b=ang+(random()-.5);for(const r of[20,14,-20]){const X=T.x+cos(b)*r,Y=T.y+sin(b)*r*.8;if(!blocked(X,Y,4,0)){f.x=X;f.y=Y;break}}}puff(f.x,f.y-8,14,c[1],50,40);arFace(f,T.x-f.x,T.y-f.y);f.p.act=null;f.cd=0;f.combo=2;break;
+    case'blink':puff(f.x,f.y-8,14,c[1],50,40);{const b=ang+(random()-.5);for(const r of[20,14,-20]){const X=T.x+cos(b)*r,Y=T.y+sin(b)*r*.8;if(!blocked(X,Y,4,0)&&hypot(X-arD.s.x,(Y-arD.s.y)*ARFLAT)<ARIN){f.x=X;f.y=Y;break}}}puff(f.x,f.y-8,14,c[1],50,40);arFace(f,T.x-f.x,T.y-f.y);f.p.act=null;f.cd=0;f.combo=2;break;
     case'arc':case'flurry':{const R=(q.range||38)+6;fx.push({k:'slash',by:f,x:f.x,y:f.y-4,a:ang,sd:p.flip,t:0,l:.3,r:R-4,w:12,full:true,c});for(const o of arAll())if(hypot(o.x-f.x,o.y-f.y)<R+5)arHit(f,o,q.shape==='flurry'?max(1.4,m):m*.85,sq);break}
     default:shot(ang,m,185)}};
 /* nobody strikes from where the player cannot see him */
