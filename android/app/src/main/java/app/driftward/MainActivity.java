@@ -38,7 +38,7 @@ import org.json.JSONObject;
  */
 public class MainActivity extends Activity {
     static final String HOME = "http://localhost/";
-    private static final int PICK = 1, WRITE = 2, OLDEST = 105; // the page needs :has(), from version 105 on
+    private static final int PICK = 1, WRITE = 2, OLDEST = 111; // the page needs :has() (105) and color-mix() (111)
     static volatile boolean visible;
 
     private WebView web;
