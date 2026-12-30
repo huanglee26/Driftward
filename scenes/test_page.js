@@ -1,0 +1,4 @@
+/* only on the test page: starts the scene at once, and asks the three questions afterwards */
+const drTest=()=>{setClass('W');G.op=0;cfg.weather=false;cfg.calm=cfg.calm||false;const go=()=>{$('drCard').hidden=true;$('drSkip')&&($('drSkip').hidden=false);drPlay('carrots',k=>{if(k==='card')$('drCard').hidden=false})};
+  const c=drE('div','drCard',document.body);c.hidden=true;c.setAttribute('role','dialog');c.setAttribute('aria-label','End of the test scene');drE('p','',c,'That was the test scene. Three questions for you:');const l=drE('ol','',c);for(const t of['What happened?','When did you know?','Was any part too slow?'])drE('li','',l,t);drE('p','',c,'Tell me in the chat.');drE('button','',c,'Play it again').onclick=go;go()};
+const drTick=setInterval(()=>{if($('loading').hidden){clearInterval(drTick);drTest()}},50);

@@ -1,0 +1,121 @@
+/* The director: plays a story scene from a list of steps. Rules: the staging guide (words chat). Names begin with dr.
+   Not part of the game yet: scenes/build.py makes a test page from a copy of game/ and puts the hooks in there.
+   A scene: {at:[lat,lon], hour, colour (0 grey to 1), hero:[x,y], look:[x,y], cast:{id:{...}}, things:[...], steps:[...], end:[...]}
+   Places are art pixels from the middle of the scene. Steps are done one after another; ['all',a,b,...] runs some together. */
+const DRSCENES={};let drOn=false,drS=null;                     // drS: the scene that is playing
+const drCalm=()=>cfg.calm||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const drHour=()=>drOn?drS.d.hour:null;
+const drWho=id=>id==='hero'?hero:drS.cast[id];
+const drE=(t,id,p,txt)=>{const e=document.createElement(t);if(id)e.id=id;if(txt)e.textContent=txt;if(t==='button')e.type='button';p?.append(e);return e};
+
+/* ---------- poses: today's body, with its arms and head put in other places ---------- */
+const drPose=(k,h,P,side,back,t)=>{const o=sin(t*5)>0?1:0;
+  if(k==='seat'||k==='seatdown'){P.y=3;P.leg=side?[[4,0],[3,0]]:[[0,0],[0,0]];P.arm=[0,0];P.hy=k==='seatdown'?1:0;if(k==='seatdown')P.eyes=1}
+  else if(k==='down'){P.hy=1;P.eyes=1}
+  else if(k==='give'){P.armTop=!back;P.arm=side?[[13,12],[12,13]]:back?[1,1]:[[5,14],[9,14]]}
+  else if(k==='rub'){P.armTop=!back;P.arm=side?[[10,14+o],[11,14]]:back?[1,1]:[[6,14+o],[8,15-o]]}
+  else if(k==='hold2'){P.armTop=!back;P.hy=1;P.eyes=1;P.arm=side?[[13,12],[12,14]]:back?[1,1]:[[4,13],[10,13]]}
+  else if(k==='dab'){P.armTop=!back;P.hy=1;P.eyes=1;P.arm=side?[[12,9+o],0]:back?[1,0]:[[6,9+o],0]}
+  else if(k==='lap'){P.y=3;P.leg=side?[[4,0],[3,0]]:[[0,0],[0,0]];P.armTop=!back;P.arm=side?[[11,14],[12,14]]:[[5,15],[9,15]];P.hy=0}};
+
+/* ---------- things that stand there, drawn in code ---------- */
+const DRART={},drArt=k=>DRART[k]??=(()=>{const S={bench:[26,10],bowl:[9,6],paper:[6,7],ladle:[12,9]}[k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030';
+  if(k==='bench'){f(0,0,26,6,O);f(1,1,24,4,'#b07a44');f(1,1,24,1,'#d8a468');f(9,2,1,3,'#8a5a30');f(17,2,1,3,'#8a5a30');f(2,6,4,4,O);f(20,6,4,4,O);f(3,5,2,4,'#7a5028');f(21,5,2,4,'#7a5028')}
+  if(k==='bowl'){f(0,1,9,3,O);f(1,4,7,1,O);f(2,5,5,1,O);f(1,2,7,2,'#c8854a');f(2,4,5,1,'#96643a');f(1,1,7,1,'#e8b04a');f(3,1,1,1,'#e0702a');f(6,1,1,1,'#f0d890')}
+  if(k==='paper'){f(0,0,6,7,O);f(1,1,4,5,'#fff8e8');f(2,2,2,1,'#6a6488');f(2,4,3,1,'#6a6488')}
+  if(k==='ladle'){for(let i=0;i<8;i++){f(3+i,7-i,2,2,O)}for(let i=0;i<7;i++)f(4+i,7-i,1,1,'#c8d0da')}return v})();
+const drThing=q=>q.art==='pot'?nlArt('pot'):q.art==='lantern'?CITYART.lantern:q.art==='house'?cityHouse(vnOf({country:'United Kingdom',x:drS.x,y:drS.y}),30,2,0,0,false,{smoke:1}):drArt(q.art);
+
+/* ---------- the start ---------- */
+const drPlay=(id,done)=>{const d=DRSCENES[id];closeSheets();letGo();
+  const x=round(xOf(d.at[1])),y=round(yOf(d.at[0]));arrive(x,y);clearLife();drUi();
+  drS={id,d,x,y,cast:{},t:0,i:0,run:null,still:false,colour:d.colour,from:d.colour,ring:null,free:false,act:null,after:0,done};drOn=true;document.body.classList.add('drama');
+  for(const[k,c]of Object.entries(d.cast))drS.cast[k]=actor({id:k,name:c.name,age:c.age||'adult',look:ctLook(c.look,'dr-'+k),x:x+c.at[0],y:y+c.at[1],nlp:null,vx:0,vy:0,mode:3});   // mode 3: they walk the path of the script, through nothing that would hold them
+  /* the ground around the scene is cleared of what grows there; its own things can be bumped into */
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const c=chunk(floor(x/C)+i,floor(y/C)+j,true);if(!c)continue;const near=p=>hypot(p.x-x,(p.y-y)*.9)<d.clear;c.props=c.props.filter(p=>!near(p));c.solid=c.solid.filter(p=>!near(p));
+    for(const q of d.things)if(q.r){const X=x+q.at[0],Y=y+q.at[1];if(X>=(floor(x/C)+i)*C-20&&X<(floor(x/C)+i+1)*C+20&&Y>=(floor(y/C)+j)*C-20&&Y<(floor(y/C)+j+1)*C+20)c.solid.push({x:X,y:Y,r:q.r,dep:q.dep||6})}}
+  Object.assign(hero,{x:x+d.hero[0],y:y+d.hero[1],vx:0,vy:0,act:null,dir:1,nlp:null,still:0,wade:false});cam.x=x+d.look0[0];cam.y=y+d.look0[1];cam.shake=0;drZoom();
+  for(const s of d.set||[])drDo(s)(9);drNext()};
+const drNext=()=>{const L=drS.d.steps;drS.run=drS.i<L.length?drDo(L[drS.i++]):null;if(!drS.run)drEnd()};
+/* what is true afterwards is written once. Playing to the end and skipping both come here */
+const drEnd=()=>{const s=drS;if(s.over)return;s.over=true;s.run=null;s.still=false;s.act=null;drClean();for(const q of s.d.end){const f=drDo(q);f(9)}s.free=true;s.after=0;$('drSkip').hidden=true;$('drTap').hidden=true;s.done?.('end')};
+const drSkip=()=>{if(!drS||drS.over)return;const v=$('drFade');v.classList.add('on');setTimeout(()=>{drEnd();v.classList.remove('on')},drCalm()?0:260)};
+
+/* a scene is seen from closer by than the game: 4 screen pixels for each art pixel on a phone, not 3 */
+const drZoom=()=>{const d=window.devicePixelRatio||1,k=max(1,round((innerWidth<700||innerHeight<500?4:5)*d));if(k!==K){K=k;VW=view.width/K;VH=view.height/K;ctx.imageSmoothingEnabled=false}};
+
+/* ---------- the steps. Each gives a function that is called with dt until it says true ---------- */
+const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=0;
+  switch(k){
+  case'all':{let L=s.slice(1).map(drDo);return dt=>{L=L.filter(f=>!f(dt));return!L.length}}
+  case'wait':return dt=>(t+=dt)>=a;
+  case'place':return()=>{o.x=S.x+b;o.y=S.y+c;o.vx=o.vy=0;o.moving=false;return true};
+  /* nobody can get stuck: after four seconds they are simply there */
+  case'walk':{const X=S.x+b[0],Y=S.y+b[1],v=c||34;return dt=>{t+=dt;if(t>4||dt>1){o.x=X;o.y=Y;o.vx=o.vy=0;o.moving=false;return true}if(nlWalk(o,X,Y,v,min(dt,.05),1.5)){o.vx=o.vy=0;o.moving=false;return true}return false}}
+  case'face':return()=>{if(b==='down'||b==='up'){o.dir=b==='up'?1:0}else if(b==='left'||b==='right'){o.dir=2;o.flip=b==='left'?-1:1}else{const q=drWho(b);nlFace(o,q.x,q.y)}return true};
+  case'pose':return()=>{o.nlp=b?{k:b,t:0,tool:'none'}:null;o.still=0;return true};
+  case'hold':return()=>{o.has=b||'';return true};
+  case'ink':return()=>{o.ink=true;return true};
+  case'still':return()=>{S.still=a;return true};
+  case'look':{const x0=cam.x,y0=cam.y,l=b||1;return dt=>{t+=dt;const q=min(1,t/l),e=q*q*(3-2*q);cam.x=x0+(S.x+a[0]-x0)*e;cam.y=y0+(S.y+a[1]-y0)*e;return q>=1}}
+  case'colour':{const l=b||0,at=c&&drWho(c);S.from=S.colour;return dt=>{t+=dt;const q=l?min(1,t/l):1;if(q>=1||drCalm()||!at){S.ring=null;S.colour=S.from+(a-S.from)*q}else S.ring={x:at.x,y:at.y-10,r:q*q*(3-2*q)*hypot(VW,VH)*.8,to:a};return q>=1}}
+  /* a bubble: a turn, a breath, then the words. A tap goes on; with a time, it goes on by itself */
+  case'say':{let up=false;return dt=>{t+=dt;if(t<.3)return false;if(!up){up=true;drBubble(o,b,!c);S.tap=false}if(c?t-.3>=c:S.tap&&t>.55){S.tap=false;drBubble(null);return true}S.tap=false;return false}}
+  /* the player does something: the button shows near the person, and nothing hurries */
+  case'do':{S.act={word:b,at:o,r:c||20,hit:false};return()=>{if(!S.act.hit)return false;S.act=null;return true}}
+  case'ask':{let up=false,sub=null;S.pick=null;return dt=>{if(!up&&(t+=dt)>.3){up=true;drAsk(a)}if(S.pick===null)return false;if(!sub){$('drAsk').hidden=true;S.chose=S.pick;sub=drSub(a[S.pick][1])}return sub(dt)}}
+  case'note':return()=>{(S.facts??={})[a]=b;return true};
+  case'call':return()=>{a();return true}
+  }throw Error('no such step: '+k)};
+const drSub=L=>{let i=0,f=null;return dt=>{for(;;){if(!f){if(i>=L.length)return true;f=drDo(L[i++])}if(!f(dt))return false;f=null}}};
+
+/* ---------- every frame ---------- */
+const drStep=dt=>{const S=drS;drZoom();time+=dt;S.t+=dt;if(!S.still)S.anim=(S.anim||0)+dt;
+  if(S.run){let n=0;while(S.run&&n++<20&&S.run(n>1?0:dt))drNext()}
+  for(const o of[hero,...Object.values(S.cast)]){if(o.nlp&&!S.still)o.nlp.t+=dt;if(!o.moving&&!S.still&&!(o===hero&&(S.act||S.free))){o.still+=dt;o.ph+=(round(o.ph/Math.PI)*Math.PI-o.ph)*ease(18,dt)}}
+  /* the player walks when there is something to do, and afterwards */
+  hero.act=hero.draw=null;if(S.act||S.free){heroStep(dt);const m=S.free?S.d.clear*1.1:S.d.room,x=hero.x-S.x,y=hero.y-S.y,l=hypot(x,y);if(l>m&&!S.free){hero.x=S.x+x/l*m;hero.y=S.y+y/l*m}}
+  if(S.free){cam.x+=(hero.x-cam.x)*ease(cfg.cam*.6,dt);cam.y+=(hero.y-6-cam.y)*ease(cfg.cam*.6,dt);S.after+=dt;S.d.after?.(S)}
+  const w=S.act&&!S.act.hit&&hypot(hero.x-S.act.at.x,hero.y-S.act.at.y)<S.act.r?S.act.word:'',b=$('drAct');if(b.hidden!==!w)b.hidden=!w;if(w&&b.textContent!==w)b.textContent=w;
+  const go=!!(S.act||S.free);if(go!==S.go){S.go=go;$('drTap').hidden=go;document.body.classList.toggle('dramaGo',go);if(!go)letGo()}
+  parts=parts.filter(p=>{p.t+=S.still?0:dt;p.x+=p.vx*dt;p.z+=S.still?0:p.vz*dt;return p.t<p.l});
+  if(!S.still&&!drCalm())for(const q of S.d.things)if(q.steam&&random()<dt*5)parts.push({x:S.x+q.at[0]+random()*8-4,y:S.y+q.at[1],z:20,vx:random()*3-1,vy:0,vz:9,g:0,t:0,l:1.3,c:'#fff3e0',s:random()<.4?2:1});
+  return true};
+
+/* ---------- drawing ---------- */
+const drBody=o=>{const y0=o.y,up=/^(seat|seatdown|lap)$/.test(o.nlp?.k)?3:0;peAt(o,()=>{if(!up)shade(SH.s,o.x,o.y,.3)});o.y-=up;peAt(o,()=>{compose(o);const s=o.has&&drArt(o.has),put=()=>{if(!s)return;const a=o.dir===2?hrHand[0]:[(hrHand[0][0]+hrHand[1][0])/2,(hrHand[0][1]+hrHand[1][1])/2];spr(s,round(o.x+a[0]-s.width/2+(o.dir===2?(o.flip<0?-1:1)*2:0)),round(o.y+a[1]-s.height/2-1))};
+  if(o.dir===1)put();spr(hc,o.x-24,o.y-40);if(o.dir!==1)put();
+  if(o.ink&&o.dir!==1){const h=o.nlp&&/dab|down|hold|write/.test(o.nlp.k)?1:0,n=HRX+(o.dir===2?10:7),x=o.dir===2&&o.flip<0?22-n:n-24;for(const[a,b]of[[0,0],[1,0],[0,1]])dot(o.x+x+a,o.y-40+HRY+10+h+b,1,'#3246b0')}});o.y=y0};
+const drList=list=>{if(!drOn)return;const S=drS;
+  for(const q of S.d.things){const s=drThing(q),z=q.z||1,x=S.x+q.at[0],y=S.y+q.at[1],put=(s,x,y)=>ctx.drawImage(s,X(x),Y(y),s.width*z*K,s.height*z*K);list.push({y:y+(q.by||0),d:()=>{if(q.shade!==0)shade(SH.m,x,y-1,.25);if(q.art==='pot'){const o=floor((S.anim||0)*2)%2;put(drArt('ladle'),x+1,y-s.height*z-3+o)}put(s,x-s.width*z/2,y-s.height*z);if(q.lamp)lamps.push({x,y:y-(q.up||0),s:null,dim:q.lamp})}})}
+  for(const o of Object.values(S.cast))list.push({y:o.y,d:()=>drBody(o)})};
+/* the grey: colour is taken out of the finished picture, outside a growing ring when it comes back */
+const drGrey=(a,r)=>{if(a<=.01)return;const w=view.width,h=view.height;ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.globalAlpha=a;ctx.beginPath();ctx.rect(0,0,w,h);if(r&&r.r>0)ctx.arc(X(r.x),Y(r.y),r.r*K,0,TAU,true);ctx.fill();ctx.restore()};
+const drOver=()=>{const S=drS;if(S.ring){const a=1-S.colour,k=S.ring;drGrey(a*.5,{...k,r:k.r});drGrey(a*.5,{...k,r:max(0,k.r-9)})}else drGrey(1-S.colour);
+  /* the bubble follows the head of the one who speaks */
+  const b=$('drSay');if(S.who&&!b.hidden){const o=S.who,u=innerWidth/view.width,x=X(o.x)*u,y=Y(o.y-25*peSize(o)[1])*u,w=b.offsetWidth,h=b.offsetHeight,l=clamp(x-w/2,10,innerWidth-w-10),t=max(56,y-h-10);b.style.transform=`translate(${round(l)}px,${round(t)}px)`;b.style.setProperty('--tail',round(clamp(x-l,16,w-16))+'px')}};
+
+/* ---------- what is on the glass ---------- */
+const drBubble=(o,t,tap)=>{const b=$('drSay');drS.who=o;b.hidden=!o;if(o){b.firstChild.textContent=t;b.classList.toggle('tap',!!tap);b.style.transform='translate(-999px,0)'}};
+const drAsk=L=>{const b=$('drAsk');b.textContent='';L.forEach(([t],i)=>drE('button','',b,t).onclick=()=>{if(drS.pick===null)drS.pick=i});b.hidden=false};
+const drClean=()=>{drBubble(null);$('drAsk').hidden=true;$('drAct').hidden=true};
+const drUi=()=>{if($('drama'))return;const st=drE('style');st.textContent=`
+body.drama>*:not(#view):not(#drama):not(#stick):not(#loading):not(#drCard):not(style):not(script){display:none!important}body.drama:not(.dramaGo) #stick{display:none!important}
+#drama{position:fixed;inset:0;z-index:6;pointer-events:none;font-family:"Nunito Sans",system-ui,sans-serif}#drama [hidden],#drCard[hidden]{display:none!important}
+#drTap{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}#drTap:focus{outline:0}
+#drSay{position:absolute;left:0;top:0;max-width:min(264px,calc(100vw - 20px));width:max-content;box-sizing:border-box;padding:9px 13px 10px;background:#fffaf0;color:#231c3a;border:3px solid #231c3a;border-radius:6px;font-size:16px;font-weight:600;line-height:1.35}
+#drSay::before{content:'';position:absolute;left:calc(var(--tail,50%) - 8px);bottom:-10px;border:8px solid transparent;border-top-color:#231c3a;border-bottom:0}#drSay::after{content:'';position:absolute;left:calc(var(--tail,50%) - 5px);bottom:-5px;border:5px solid transparent;border-top-color:#fffaf0;border-bottom:0}
+#drSay i{display:none;position:absolute;right:6px;bottom:3px;width:0;height:0;border:4px solid transparent;border-top:5px solid #8a5a30;border-bottom:0}#drSay.tap{padding-right:20px}#drSay.tap i{display:block;animation:drUp 1s steps(2) infinite}@keyframes drUp{50%{transform:translateY(-2px)}}
+#drSkip,#drAct,#drAsk button,#drCard button{pointer-events:auto;font:600 17px "Nunito Sans",system-ui,sans-serif;color:#231c3a;background:#fffaf0;border:3px solid #231c3a;border-radius:6px;min-height:48px;padding:6px 16px}
+#drSkip{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));min-height:44px;font-size:15px;background:#241e2e;color:#f4ead0}
+#drAct{position:absolute;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));min-width:96px;min-height:96px;border-radius:50%;background:#f2c14e;font-size:21px;font-weight:700}
+#drAsk{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;gap:10px;width:min(320px,calc(100vw - 32px))}
+#drFade{position:absolute;inset:0;background:#191420;opacity:0;transition:opacity .25s}#drFade.on{opacity:1}
+#drCard{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 28px));box-sizing:border-box;padding:18px;background:#241e2e;color:#f4ead0;border:3px solid #8a6b3f;border-radius:8px;font:16px/1.45 "Nunito Sans",system-ui,sans-serif}#drCard p{margin:0 0 10px}#drCard ol{margin:0 0 14px;padding-left:22px}#drCard button{width:100%}
+#drSkip:focus-visible,#drAct:focus-visible,#drAsk button:focus-visible,#drCard button:focus-visible{outline:3px solid #8fd8ff}@media(prefers-reduced-motion:reduce){#drSay.tap i{animation:none}#drFade{transition:none}}`;document.head.append(st);
+  const r=drE('div','drama',document.body),tap=drE('button','drTap',r);tap.setAttribute('aria-label','Go on');const say=drE('div','drSay',r);say.setAttribute('role','status');drE('span','',say);drE('i','',say);say.hidden=true;
+  drE('div','drAsk',r).hidden=true;const a=drE('button','drAct',r);a.hidden=true;drE('button','drSkip',r,'Skip').onclick=drSkip;drE('div','drFade',r);
+  tap.addEventListener('pointerdown',e=>{e.preventDefault();if(drS)drS.tap=true});tap.addEventListener('click',e=>{if(!e.detail&&drS)drS.tap=true});
+  const hit=()=>{if(drS?.act&&!a.hidden)drS.act.hit=true};a.addEventListener('pointerdown',e=>{e.preventDefault();hit()});a.addEventListener('click',e=>{if(!e.detail)hit()});
+  /* keys: only walking and "go on" while a scene plays */
+  addEventListener('keydown',e=>{if(!drOn)return;const k=e.key.toLowerCase();if(/^(arrow|[wasd]$)/.test(k)||k==='tab')return;if(k===' '||k==='enter'){if(e.target.closest?.('#drAsk,#drSkip,#drCard'))return;e.preventDefault();if(!e.repeat){if(!a.hidden)hit();else drS.tap=true}}e.stopImmediatePropagation()},true)};
