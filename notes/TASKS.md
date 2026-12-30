@@ -13,7 +13,11 @@ To claim one, write your name and the date after it and push. When it is done, m
 ## Bring over, in this order
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
 1. **[Claude, release chat, 30 Dec 2026, by the owner]** Android app that wraps `game/`, built by GitHub Actions, with an updater. Written, not built yet: it waits for the owner. Releases are run by the release chat only (`RELEASE.md`)
-2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: travel tuning (mounts, ferries), names on roads. The map itself is done and may be used
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** A small mission for each of them (`game/errands.js`)
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Guild commissions of seventeen kinds, ranks D to S+, ten old matters and twenty stories of the lands (`game/commission.js`)
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Pets and farm animals in the towns (`game/barn.js`)
+0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Travel: riding, carriages, ships, bells, the Pegadog quest, the teleport scroll, choosing the first country (`game/travel.js`, `game/voyage.js`, `game/firstland.js`). Later: adopting pets.
+2. **[Claude, 26 Dec, in progress: richer roads and city streets]** The 50x world, what is left: names on roads. The map itself is done and may be used
    - **[Claude, Vibecoding chat, 27 Dec, in progress]** New character sprites. Done: the hero, 20 class outfits, 27 recruits, 36 townsfolk (living in the towns), the Look screen. Weapons are done too
      - Reference for this task (owner's wish: the Wake Me There look): `notes/char_sprites/`, a generator drawn from code with looks for the hero, the 27 recruits and the 20 class outfits. Added by the Wake Me There chat, which is not taking the task.
 3. (done: helmets, armor, trinkets)
@@ -29,6 +33,12 @@ To claim one, write your name and the date after it and push. When it is done, m
 12. **Online (the owner's plan, 29 Dec 2026):** public servers and private servers for friends; enemy strength that follows the group; a parry; loot for the whole party; 1v1, 3v3 and 5v5 like a MOBA with one's own characters or set builds. **Done:** parry, difficulty, the game without a screen, co-op on a private server with party loot and guilds. **Next:** a first evening with real phones and a real line; the arena against computer players, then online with the rules on the server; public servers with accounts
 
 ## Done
+- Arena, 1v1 against the computer (Claude, Vibecoding chat, 30 Dec 2026). Next: online 1v1, then teams
+- The ten neighbours say where they would go, each in their own voice (Claude, Vibecoding chat, texts, 30 Dec 2026)
+- Towns safe by day, raided by night (Claude, Vibecoding chat, 30 Dec 2026)
+- Places for the party, enemies shared out (Claude, Vibecoding chat, 30 Dec 2026)
+- Monsters live in their climate and near their land; the monster book (Claude, crafting chat, 30 Dec 2026)
+- Crafting, smithing, alchemy, monster drops, plants and ores of ten lands (Claude, crafting chat, 30 Dec 2026). Open for the words chat: `CRTELL`, `CRTHANK`, `CRRUM`, `CRGROWS`, the lines of `CRM`, eight lessons in `craft.js`. Open for the UI chat: the look of the three tabs
 - People who teach and point the way: lessons, rumours of labyrinths and other deep places, famous places, far cities (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Monsters with tempers, feuds between species, livelier companions, blood and bodies (Claude, Vibecoding chat, 30 Dec 2026)
 - End-game: ten labyrinths, one for each lore region, with mythic weapons; new dungeon stairs (Claude, art chat, 30 Dec 2026)

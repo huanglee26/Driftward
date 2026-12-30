@@ -20,7 +20,7 @@ const rxField=(x,y)=>noise(x/640,y/640,83)+noise(x/170,y/170,84)*.2;
 const rxTrail=(x,y)=>{const w=min(1,(noise(x/2100,y/2100,85)+.16)*7)*8;if(w<4)return 99;const n=rxField(x,y);if(abs(n)>.13)return 99;const a=rxField(x+5,y)-n,b=rxField(x,y+5)-n;return abs(n)/(hypot(a,b)/5+1e-4)-w};
 /* the branch of a wayside place: from its door to the nearest road, in the same bent space as the road, so that it meets it exactly */
 const rxMemo=new Map(),RXFAR=1500;
-const rxBranch=s=>{const k=s.x+','+s.y;let r=rxMemo.get(k);if(r!==undefined)return r;r=null;const y0=s.y+(s.kind==='inn'?14:s.kind==='camp'?40:s.kind==='famous'?70:s.wl?22:6),w=roadBend(s.x,y0),a=mod(w[0],WW),c=w[1],o=geo.road;let D=RXFAR*RXFAR;
+const rxBranch=s=>{const k=s.x+','+s.y;let r=rxMemo.get(k);if(r!==undefined)return r;r=null;const y0=s.y+(s.kind==='inn'?14:s.kind==='camp'?40:s.kind==='famous'?70:s.kind==='tale'?-150:s.wl?22:6),w=roadBend(s.x,y0),a=mod(w[0],WW),c=w[1],o=geo.road;let D=RXFAR*RXFAR;
   if(s.kind!=='blight')around(o,a,c,(q,n,off)=>{if(n<0)return;const ax=o.X[q]+off,ay=o.Y[q],dx=o.X[n]-o.X[q],dy=o.Y[n]-o.Y[q],t=clamp(((a-ax)*dx+(c-ay)*dy)/(dx*dx+dy*dy||1),0,1),px=ax+dx*t,py=ay+dy*t,d=(px-a)**2+(py-c)**2;if(d<D){D=d;r={ax:a,ay:c,bx:px,by:py,l:sqrt(d),x:s.x,y:s.y}}});
   
   // no road near: the path joins the nearest trail
@@ -58,10 +58,10 @@ function*rxGround(ox,oy,towns,sites,C){const N=RXN(C),n=(N>>2)+2,K=new Uint8Arra
   const RM_=new Float32Array(n*n),RH_=new Float32Array(n*n),RS_=new Float32Array(n*n),R=yield*grid((x,y)=>{const q=rxRoad(x,y,rxNear),k=((y-y0)/4)*n+(x-x0)/4;RM_[k]=q[0];RH_[k]=q[1];RS_[k]=rxSide(x,y,q);return abs(q[0])-q[1]});yield;
   const road=R.some(v=>v<8),side=RS_.some(v=>v<4),br=rxBranches(ox+C/2,oy+C/2),P=yield*grid((x,y)=>rxPath(x,y,br)),path=P.some(v=>v<4),TQ=[];for(const t of towns)TQ.push(yield*grid((x,y)=>townQ(t,x,y)));
   const TX=towns.map((t,k)=>TQ[k].some(q=>q<1.36)||hypot(t.x-ox-64,t.y-oy-64)<t.core+100),any=TX.some(q=>q),memo=new Map(),memoT=new Map(),plank=new Uint8Array(N*N);
-  const lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
+  const RG=sites.filter(q=>q.kind==='ring'),lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
   if(road||side||path||any||sites.length)for(let y=0;y<N;y++){if(y%10===9)yield;for(let x=0;x<N;x++){const wx=x0+x,wy=y0+y,o=y*N+x;let c=null,k=0,z=0,sz=null,r=-1;
     if(any)for(let q=0;q<towns.length;q++)if(TX[q]){const p=cityPart(towns[q],at(TQ[q],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[q]}}
-    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re||road&&T0&&!mdPlanned(T0)&&(z===4||z===8||z===9)&&at(R,x,y)<0&&hypot(wx-T0.x,(wy-T0.y)*1.12)>cityPlan(T0).R2+20)z=0;
+    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re||road&&T0&&!mdPlanned(T0)&&(z===4||z===8||z===9)&&at(R,x,y)<0&&hypot(wx-T0.x,(wy-T0.y)*1.12)>cityPlan(T0).R2+20)z=0;if(z&&RG.length&&RG.some(q=>hypot(wx-q.x,(wy-q.y)*ARFLAT)<ARR+5))z=0; // sand of an arena lies over a field
     if(z===10){const T=sz,s=rxStone(wx,wy,(a,b,h)=>h<.93&&cityPart(T,min(.99,townQ(T,a,b)),a,b)===10,memoT);if(s===1)k=7;else if(s){c=s;k=6}}
     else if(z){r=H(wx,wy,20);c=cityGround(sz,z,wx,wy,r);if(c)k=z===8?4:z===3||z===6||z===9||z===12?3:2}
     else{if(sites.length){r=H(wx,wy,20);for(const s of sites)if(c=siteGround(s,wx,wy,r)){k=5;break}}
@@ -86,12 +86,12 @@ const _rc=[0,0,0],rxBlend=(G,x,y,land,r,wet)=>{const{K,O,N}=G,o=(y+RXP)*N+x+RXP,
 
 /* ---------- soft borders between kinds of land ---------- */
 /* biomes are read every 8 pixels with a margin and blended over about 24. Returns f(x, y, shade, r) giving a colour, and f.at for the kind. */
-const rxLand=(ox,oy,C)=>{const n=(C>>3)+5,B=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)B[j*n+i]=biomeAt(ox+(i-2)*8,oy+(j-2)*8);const one=B.every(b=>b===B[0]),W=new Float32Array(8),out=[0,0,0];
+const rxLand=(ox,oy,C)=>{const n=(C>>3)+5,B=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)B[j*n+i]=biomeAt(ox+(i-2)*8,oy+(j-2)*8);const one=B.every(b=>b===B[0]),W=new Float32Array(8),out=[0,0,0],T=pvTint(ox,oy),tp=[0,0,0];
   // a tent 3 cells wide, so the mix is smooth everywhere
   const mix=(x,y)=>{W.fill(0);const fx=x/8+2,fy=y/8+2,ix=floor(fx),iy=floor(fy);for(let j=-1;j<=2;j++)for(let i=-1;i<=2;i++){const a=ix+i,b=iy+j,w=max(0,1.5-abs(fx-a))*max(0,1.5-abs(fy-b));if(w)W[B[min(n-1,max(0,b))*n+min(n-1,max(0,a))]]+=w}let s=0,t=0;for(let i=0;i<8;i++){W[i]=W[i]**1.6;s+=W[i]}for(let i=0;i<8;i++)W[i]/=s};
-  return{one,b0:B[0],kind:(x,y,r)=>{if(one)return B[0];mix(x,y);let q=r;for(let i=0;i<8;i++){q-=W[i];if(q<0)return i}return B[0]},
+  return{one,b0:B[0],T,kind:(x,y,r)=>{if(one)return B[0];mix(x,y);let q=r;for(let i=0;i<8;i++){q-=W[i];if(q<0)return i}return B[0]},
     // smooth mix, with some pixels taking one side fully: a painted fade with grain
-    grass:(x,y,s,r,r2)=>{if(one)return BIOMES[B[0]].g[s];mix(x,y);let q=r2,pick=B[0];for(let i=0;i<8;i++){q-=W[i];if(q<0){pick=i;break}}const c=BIOMES[pick].g[s];out[0]=c[0]*.3;out[1]=c[1]*.3;out[2]=c[2]*.3;for(let i=0;i<8;i++)if(W[i]>0){const g=BIOMES[i].g[s];out[0]+=g[0]*W[i]*.7;out[1]+=g[1]*W[i]*.7;out[2]+=g[2]*W[i]*.7}return out}}};
+    grass:(x,y,s,r,r2)=>{if(one){const c=BIOMES[B[0]].g[s];if(!T)return c;out[0]=c[0];out[1]=c[1];out[2]=c[2];T.g(B[0],x,y,out);if(T.p)T.p(B[0],x,y,r,out);return T.d?T.d.g(x,y,r,r2,out):out}mix(x,y);let q=r2,pick=B[0];for(let i=0;i<8;i++){q-=W[i];if(q<0){pick=i;break}}const c=BIOMES[pick].g[s];out[0]=c[0]*.3;out[1]=c[1]*.3;out[2]=c[2]*.3;for(let i=0;i<8;i++)if(W[i]>0){const g=BIOMES[i].g[s];out[0]+=g[0]*W[i]*.7;out[1]+=g[1]*W[i]*.7;out[2]+=g[2]*W[i]*.7;if(T){tp[0]=tp[1]=tp[2]=0;T.g(i,x,y,tp);const w=W[i]*.7+(i===pick?.3:0);out[0]+=tp[0]*w;out[1]+=tp[1]*w;out[2]+=tp[2]*w}}if(T&&T.p)T.p(pick,x,y,r,out);if(T&&T.d)T.d.g(x,y,r,r2,out);return out}}};
 /* two colours, stepped with grain: w 0 gives a, 1 gives b */
 const _rm=[0,0,0],rxMix=(a,b,w,r)=>{w=clamp(floor((w+(r-.5)*.3)*5+.5)/5,0,1);for(let v=0;v<3;v++)_rm[v]=a[v]+(b[v]-a[v])*w;return _rm};
 

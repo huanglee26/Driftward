@@ -70,7 +70,8 @@ const BDHINT={
  camp:['hunter|guard|merchant|courier',3,'Bandits took my whole cart. A week later I walked past their fire, and their chief was sitting on my best chest.','Every camp has a chief, and he keeps the treasure close. Drive them all out, and it stays empty for a day. Then somebody else moves in.'],
  ruins:['scholar|gambler|traveler',4,'I dug in those ruins for a whole day, and I found a spoon. My wife went a week later, and came home with a cow.','Old ruins fill up again. Don’t ask me how, or who does it. If the chest is empty, wait a week, and go back.'],
  rime:['sailor|elder|pilgrim|bard',20,'My grandson fought at the Rime Line. He says the sky is green down there, and nothing has a shadow.','It’s sixty degrees south, where the ice begins. Nothing beyond it is weak. But what people bring back is worth three times as much as anything here.'],
- fly:['courier|bard|traveler',2,'If you see me fly over, I won’t wave. I’m not proud. I’m just too fast to see you.','Keep on flying, and you go faster and faster. For a long journey, it’s the only sensible way.'],
+ fly:['courier|bard|traveler',2,'At breakfast, I remembered my sister’s birthday. She lives three countries away. So I took the bell, and I was there for lunch.','Pick a place on your map. If it isn’t too far, a carriage will take you there. Ships go from one harbour to another. And if you’ve been to a town before, its bell answers ours, and you’re there in no time.'],
+ wings:['child|bard|gambler|hunter',40,'Something white flew over our roof, with wings like half the sky! My brother says it was a cloud. Clouds don’t wag their tails.','That was Pegadog! A keeper in the Fairy Forest, in France, knows all about it. People say that it carries its friends. But go there when you’re very strong. It likes to play rough.'],
  fallen:['healer|priest|pilgrim',2,'I thought we’d lost {name} when the bell rang last. Do you know what the first word was, after the healer came? “Cold.”','If we get to the fallen soon enough, we can call them back. So can you, with any healing of your own. Please don’t walk past them.'],
  bell:['guard|innkeeper|villager|farmer',2,'When the bell rings at the wrong hour, my wife counts the children, and I go and get the hayfork.','It means that monsters have come in from the fields. We all do what we can. And we remember who stayed to help.'],
  price:['merchant|smith|villager',1,'{name} pays less for nails than I do. But then, {name} sat with the smith’s mother when she was ill.','People here don’t ask a friend for what they’d ask a stranger. It’s not a secret. We just don’t mention it to strangers.'],
@@ -178,7 +179,7 @@ const bdPlay=(o,s)=>{const m=bdMem(o);m.d=PERIOD();m.f.sc=BDSC.indexOf(s);
 const bdPickHint=o=>{const l=Object.keys(BDHINT).filter(k=>!G.heard[k]&&BDHINT[k][1]<=LV);if(!l.length)return'';const me=l.filter(k=>BDHINT[k][0].split('|').includes(o.age==='child'||o.age==='elder'?o.age:o.job)||BDHINT[k][0].split('|').includes(o.job)),a=me.length?me:random()<.5?l:[];return a.length?pickFrom(a):''};
 const bdNews=(o,pre='')=>{const m=bdMem(o);m.f.nd===PERIOD()||(m.f.nd=PERIOD(),m.f.nw=0);
   const most=bdOf(o)>=30?4:3;if(m.f.nw>=most&&!pre){bdHub(o,pickFrom(BDNO.done));return}m.f.nw++;
-  if(!pre&&o.age!=='child'&&(!o.nb&&lbRumour(o)||random()<.2&&tlRumour(o)||random()<.12&&nbRumour(o)))return;
+  if(!pre&&o.age!=='child'&&(!o.nb&&lbRumour(o)||random()<.2&&tlRumour(o)||!o.nb&&crRumour(o)||random()<.12&&nbRumour(o)))return;
   if(!pre&&!o.nb&&random()<.3&&gdLeft(o)&&gdTell(o))return;
   const h=random()<.62?bdPickHint(o):'';
   if(h){const q=BDHINT[h];bdSay(pre+q[2],[['What do you mean?',()=>{G.heard[h]=1;nlBond(o,1);save();bdHub(o,q[3])},1],['I see.',()=>bdHub(o,pickFrom(['That’s how it was told to me.','Well. That’s how I heard it.','You’ll understand it when you’re out there.']))]]);return}
@@ -204,7 +205,8 @@ const bdHub=(o,t)=>{if(TL[o.tl]?.adv){adHub(o,t);return}const b=bdOf(o),l=[],m=b
   if(o.nb){nbHub(o,t);return}
   if(o.job==='merchant'&&o.age!=='child')l.push(['What are you selling?',()=>{bdSay('Have a look. Take your time.',[['Let’s talk about something else.',()=>bdHub(o,back)]]);lnTalk(o)},1]);
   else if(o.job==='smith'&&o.age==='adult'&&here&&!o.wf&&!o.tl)l.push(['Can I see your work?',()=>bgOpen(),1]);
-  if(o.job!=='merchant'&&lnOffer(o)&&l.length<2)l.push(['Is there anything you need done?',()=>bdAsk(o),1]);
+  if(crTeach(o))l.push([crJob(o)==='smith'?'Would you teach me your trade?':'What do you put in your remedies?',()=>crTalk(o)]);
+  if(o.job!=='merchant'&&lnOffer(o)&&l.length<3)l.push(['Is there anything you need done?',()=>bdAsk(o),1]);
   if(b>=60&&m.f.sec&&m.f.sd!==PERIOD()){const s=bdStone();if(s)l.push(['Do you know of any more stones?',()=>{m.f.sd=PERIOD();bdMark(s,'The humming stone')}])}
   if(l.length<3&&gdLeft(o))l.push(['Where would you go, in my place?',()=>gdAsk(o)]);
   l.push([o.age==='child'?'What have you been up to?':'What’s the talk in town?',()=>bdNews(o)]);bdSay(t,l)};

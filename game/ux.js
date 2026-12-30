@@ -29,7 +29,9 @@ document.documentElement.style.setProperty('--i-x',`url("data:image/svg+xml,${en
 const uxIcon=(k,px=32)=>{const c=uxPix(UXI[k],UXP);c.style.cssText=`width:${px}px;height:${px}px;image-rendering:pixelated;display:block`;c.setAttribute('aria-hidden','true');return c};
 /* ---------- settings of its own ---------- */
 for(const[k,v]of Object.entries({uxText:1,uxHud:1,uxPlace:true,uxCalm:true}))if(typeof cfg[k]!==typeof v)cfg[k]=typeof saved[k]===typeof v?saved[k]:v;
-const uxApply=()=>{const s=document.documentElement.style;s.setProperty('--ts',cfg.uxText);s.setProperty('--hud',cfg.uxHud);document.body.classList.toggle('uxstill',!!cfg.calm)};
+/* large text on a narrow screen: the pages lay themselves out for it (uxbig in ux.css) */
+const uxBig=()=>document.body.classList.toggle('uxbig',cfg.uxText>1&&(innerWidth>innerHeight?(innerWidth-70)/2:innerWidth)/cfg.uxText<332);addEventListener('resize',()=>uxBig());
+const uxApply=()=>{const s=document.documentElement.style;s.setProperty('--ts',cfg.uxText);s.setProperty('--hud',cfg.uxHud);uxBig();document.body.classList.toggle('uxstill',!!cfg.calm)};
 /* ---------- the panel at the top left ---------- */
 const uxBar=(id,n)=>{const i=$(id),b=i.parentElement;b.classList.add('ux-'+n);b.prepend(E('i','ghost'));return b};
 const uxHpN=E('span','uxn'),uxLv=E('div','uxlv'),uxLvN=E('b');
@@ -43,7 +45,7 @@ const UXJER=/^[\u0020-\u007e\u00a0-\u00a3\u00a5\u00a7-\u00ab\u00ae-\u00b0\u00b4\
 /* a boss is named once, in Jacquard 24, when the fight begins */
 const uxBosses=new WeakSet();
 const uxFoeShow=()=>{let b=lockT&&lockT.hp>0&&!lockT.gone&&foes.includes(lockT)&&hypot(lockT.x-hero.x,lockT.y-hero.y)<190?lockT:null,bd=150;if(!b)for(const s of foes)if(s.mad&&s.hp>0&&!s.gone&&!s.kin){const d=hypot(s.x-hero.x,s.y-hero.y);if(d<bd){bd=d;b=s}}
-  uxFoe.hidden=!b||!!tmL||hero.fly;if(!b)return;const w=clamp(b.hp/b.mhp*100,0,100)+'%',k=b.broke>0,key=b.m.id+b.lv+b.m.weak.map(x=>+!!knows(b.m,x));uxFoeH.style.width=uxFoeG.style.width=w;uxFoeS.style.width=(k?clamp(b.broke/(b.bmax||STAG.open),0,1):clamp(b.sh/(b.shm||maxShield(b.m)),0,1))*100+'%';uxFoe.classList.toggle('broken',k);uxFoe.classList.toggle('boss',isBoss(b.m));if(isBoss(b.m)&&b.mad&&!uxBosses.has(b)){uxBosses.add(b);if(cfg.uxPlace)uxBanner(b.m.name,'',true)}
+  uxFoe.hidden=!b||!!tmL||hero.fly;if(!b)return;const w=clamp(b.hp/b.mhp*100,0,100)+'%',k=b.broke>0,key=b.m.id+(b.ar?b.m.name+b.ar.wep:'')+b.lv+b.m.weak.map(x=>+!!knows(b.m,x));uxFoeH.style.width=uxFoeG.style.width=w;uxFoeS.style.width=(k?clamp(b.broke/(b.bmax||STAG.open),0,1):clamp(b.sh/(b.shm||maxShield(b.m)),0,1))*100+'%';uxFoe.classList.toggle('broken',k);uxFoe.classList.toggle('boss',isBoss(b.m));if(isBoss(b.m)&&b.mad&&!uxBosses.has(b)){uxBosses.add(b);if(cfg.uxPlace)uxBanner(b.m.name,'',true)}
   if(key!==uxFoeKey){uxFoeKey=key;uxFoeN.textContent=b.m.name;uxFoeN.classList.toggle('long',b.m.name.length>14);uxFoeN.classList.toggle('vlong',b.m.name.length>17);uxFoeL.textContent='Lv '+b.lv;{const d=b.lv-LV;uxFoeL.dataset.d=d<=-3?0:d<=3?1:d<=10?2:3}uxFoeW.replaceChildren(...b.m.weak.map(x=>{const y=knows(b.m,x),e=E('span',y?'k-'+x:'un',y?x==='thunder'?'storm':x:'?');return e}))}};
 /* ---------- the name of a place ---------- */
 const uxPlace=E('div','uxplace');uxPlace.setAttribute('aria-hidden','true');uxPlace.hidden=true;document.body.append(uxPlace);
@@ -65,7 +67,7 @@ for(const q of document.querySelectorAll('[data-close]'))if(q.textContent==='Clo
 {const d=E('div','uxname'),n=$('talkName');n.before(d);d.append(n,$('talkKind'))}
 /* a heading for the Skills page, whose own row only holds tabs */
 $('skillSheet').querySelector('.row.top').classList.add('uxseg');
-const uxPages=()=>{let cur='';for(const[b,s]of UXTAB){const on=!$(s).hidden||s==='heroSheet'&&!$('lookSheet').hidden;if(on)cur=b;$(b).setAttribute('aria-current',on?'page':'false')}if(cur==='bNet'&&$('bNet').hidden){cur='bSet';$('bSet').setAttribute('aria-current','page')}const c=document.body.classList,was=c.contains('uxopen');c.toggle('uxopen',!!cur);c.toggle('uxtalk',!$('talkSheet').hidden);if((cur||!$('talkSheet').hidden)&&!$('toast').hidden)document.body.style.setProperty('--say',$('toast').offsetHeight+'px');if(cur){uxLast=cur;if(!was){uxTabs();uxPlace.hidden=true}uxVital()}};
+const uxPages=()=>{let cur='';for(const[b,s]of UXTAB){const on=!$(s).hidden||s==='heroSheet'&&!$('lookSheet').hidden;if(on)cur=b;$(b).setAttribute('aria-current',on?'page':'false')}if(cur==='bNet'&&$('bNet').hidden){cur='bSet';$('bSet').setAttribute('aria-current','page')}const c=document.body.classList,was=c.contains('uxopen');c.toggle('uxopen',!!cur);c.toggle('uxtalk',!$('talkSheet').hidden||!$('rideSheet').hidden||!$('startSheet').hidden);if((cur||c.contains('uxtalk'))&&!$('toast').hidden)document.body.style.setProperty('--say',$('toast').offsetHeight+'px');if(cur){uxLast=cur;if(!was){uxTabs();uxPlace.hidden=true}uxVital()}};
 {const o=new MutationObserver(uxPages);for(const s of SHEETS)o.observe($(s),{attributes:true,attributeFilter:['hidden']})}
 let uxHp0=0;
 const uxVital=()=>{const m=maxHp(),h=ceil2(clamp(G.hp,0,m));uxVitH.style.width=h/m*100+'%';uxVitN.textContent=(innerWidth>innerHeight?'':'HP ')+h;uxVitL.textContent=G.lum.toLocaleString('en');if(G.hp<uxHp0-1&&document.body.classList.contains('uxopen')){uxNav.classList.remove('hit');void uxNav.offsetWidth;uxNav.classList.add('hit')}uxHp0=G.hp};
@@ -73,7 +75,7 @@ const uxVital=()=>{const m=maxHp(),h=ceil2(clamp(G.hp,0,m));uxVitH.style.width=h
 const uxSplit=(box,left)=>{const go=()=>{if(box.querySelector(':scope>.uxl'))return;const k=[...box.children];if(!k.length)return;const l=E('div','uxl'),r=E('div','uxr'),n=left(k);l.append(...k.slice(0,n));r.append(...k.slice(n));o.disconnect();box.append(l,r);o.observe(box,{childList:true})},o=new MutationObserver(go);o.observe(box,{childList:true});go()};
 uxSplit($('gearBox'),k=>max(1,k.findIndex(e=>e.classList.contains('grtabs'))));
 /* ---------- the Hero page: who he is on top, the rest in four tabs. A new part finds its tab by its fold key; unknown ones go to About ---------- */
-const UXHT=[['stats','Stats'],['party','Party'],['journal','Journal'],['about','About']],UXHK={'hero class':'stats','hero stats':'stats','hero train':'stats','hero party':'party','hero tales':'journal','hero lab':'journal','hero jobs':'journal','hero heard':'journal','hero info':'about'};
+const UXHT=[['stats','Stats'],['party','Party'],['journal','Journal'],['about','About']],UXHK={'hero class':'stats','hero stats':'stats','hero train':'stats','hero party':'party','hero tales':'journal','hero lab':'journal','hero ring':'journal','hero guild':'journal','hero jobs':'journal','hero hunts':'journal','hero heard':'journal','hero info':'about'};
 let uxHt='stats';
 const uxHeroTab=t=>{uxHt=t;for(const q of $('heroBox').querySelectorAll('.uxht button'))q.setAttribute('aria-pressed',q.dataset.t===t);for(const p of $('heroBox').querySelectorAll('.uxpane'))p.hidden=p.dataset.t!==t;const s=$('heroSheet'),b=$('heroBox').querySelector('.uxr');if(b&&innerWidth<innerHeight)s.scrollTop=min(s.scrollTop,max(0,b.offsetTop-52));else s.scrollTop=0};
 const uxMate=(row,i)=>{const t=G.team[i],d=row.firstElementChild;if(!t||!d||d.classList.contains('uxmate'))return;const w=E('div','uxmate'),x=E('div');let c;if(t.k==='c')c=slFace(t.id,52);else{c=E('canvas');c.width=c.height=26;const k=FOLKS[t.id]?.sprite;if(k)c.getContext('2d').drawImage(hrPaint(hrPose(lkGhost({dir:0})),k).c,-14,-14)}c.setAttribute('aria-hidden','true');x.append(...d.childNodes);if(t.k==='c'){const m=mates.find(q=>q.k==='c'&&q.id===t.id),b=E('div','bar'),f=E('i');f.style.width=clamp((m?.hp||0)/tpFull(t.id)*100,0,100)+'%';b.append(f);x.append(b)}w.append(c,x);d.replaceWith(w)};
@@ -82,7 +84,7 @@ const uxMate=(row,i)=>{const t=G.team[i],d=row.firstElementChild;if(!t||!d||d.cl
   l.append(k[0]);for(const e of k.slice(1))P[UXHK[e.dataset.key]||'about'].append(e);
   if(!P.journal.children.length)P.journal.append(E('p','uxnone','Nothing written down yet. People in the towns have plenty to tell.'));
   P.party.querySelectorAll('.fb>.up').forEach(uxMate);
-  const n=G.jobs.length+Object.keys(G.tales).filter(id=>TL[id]&&G.tales[id].c<3).length;if(n)bar.children[2].append(E('span','n',n));if(G.team.length)bar.children[1].append(E('span','n',G.team.length));if(G.cls&&freeStat()>0)bar.children[0].classList.add('pt');
+  const n=G.jobs.length+Object.keys(G.tales).filter(id=>TL[id]&&G.tales[id].c<tlN(id)).length;if(n)bar.children[2].append(E('span','n',n));if(G.team.length)bar.children[1].append(E('span','n',G.team.length));if(G.cls&&freeStat()>0)bar.children[0].classList.add('pt');
   o.disconnect();box.append(l,r);o.observe(box,{childList:true});uxHeroTab(uxHt)};o.observe(box,{childList:true})}
 /* a card at the top of the Hero page says who he is, with bars */
 const uxWho=()=>{const l=$('heroBox').querySelector('.lkcard');if(!l||l.querySelector('.uxwho'))return;const d=E('div','uxwho'),c=G.cls?CLASSES[G.cls].name:'Drifter',a=LV>1?need(LV-1):0,row=(k,v,m)=>{const r=E('div','vl '+k),b=E('div','bar'),i=E('i');i.style.width=clamp(v/m*100,0,100)+'%';b.append(i);r.append(E('small','',k.toUpperCase()),b,E('span','',ceil2(v)+' / '+m));return r};
@@ -93,11 +95,19 @@ new MutationObserver(uxWho).observe($('heroBox'),{childList:true,subtree:true});
  $('setSheet').querySelector('.fold').before(w);sliders('uxSl',{uxText:['Text size',.9,1.4,.05,1,'x'],uxHud:['Play screen opacity',.4,1,.05,1,'']},uxApply);ck('uxPlace','Show the name of a place on arrival');ck('uxCalm','Fold the bars away when all is calm');seg('uxtheme',()=>{uxTheme();save()});
  {const l=E('label','ck'),i=E('input');i.type='checkbox';i.id='uxMini';i.checked=!$('miniBox').classList.contains('shut');i.onchange=()=>$('miniF').click();l.append(i,'Show the minimap');b.append(l)}}
 $('calm').addEventListener('change',uxApply);uxApply();
+/* ---------- developer sliders (the owner, 30 Dec 2026: hidden from players) ----------
+   Sea level, mountains, walking feel and the like, with their Reset. Seven quick taps on the title of the Settings page show or hide them (cfg.uxDev).
+   A save whose sliders were moved before they were hidden keeps them in view, so that nobody is stuck with a changed world. */
+const uxDevSet=on=>{cfg.uxDev=on;$('uxDev').hidden=!on};
+{const[w,b]=bgFold('set dev','Developer sliders'),r=E('div','row'),q=E('button','','Hide these'),t=$('setSheet').querySelector('h2');w.id='uxDev';w.style.scrollMarginTop='70px';$('reset').textContent='Reset sliders';q.id='uxDevOff';q.onclick=()=>{uxDevSet(false);save()};r.append($('reset'),q);
+ b.append(E('p','','These change the world and how the hero moves. They are for testing.'),$('worldSl'),$('feelSl'),r);const l=[...$('setSheet').querySelectorAll('.fold')];l.at(-1).after(w);
+ let n=0,at=0;t.addEventListener('click',()=>{const z=performance.now();n=z-at<900?n+1:1;at=z;if(n<7)return;n=0;uxDevSet(!cfg.uxDev);save();if(cfg.uxDev)w.scrollIntoView()});
+ uxDevSet(typeof saved.uxDev==='boolean'?saved.uxDev:[FEEL,WORLD].some(g=>Object.keys(g).some(k=>abs(cfg[k]-g[k][4])>1e-6)))}
 /* ---------- names in the world step up when they would cover each other ---------- */
 let uxBox=[],uxBoxT=-1;const uxSpot=(t,x,y,s)=>{if(uxBoxT!==tick+time){uxBoxT=tick+time;uxBox=[]}const w=t.length*s*.2+2,h=s*.42;for(let i=0;i<5;i++){const q=uxBox.find(b=>abs(b[0]-x)<b[2]+w&&abs(b[1]-y)<h+1.2);if(!q)break;y=q[1]-h-1.4}uxBox.push([x,y,w]);if(/Lv \d+$/.test(t))uxBox.push([x,y+3.6,15]);return y};
 /* the reserve skills open outside the outer arc and, in portrait, above the stick */
 FAN.r=194;FAN.gap=.32;const uxFanLow=()=>innerWidth<560?176:32;
-const uxMapR=()=>innerWidth>innerHeight?.62:1.25,uxMapH=()=>{const p=innerWidth>innerHeight;return p?innerHeight-150:innerHeight-(pick?470:330)};
+const uxMapR=()=>innerWidth>innerHeight?.62:1.25,uxMapH=()=>{const p=innerWidth>innerHeight;return p?innerHeight-150:innerHeight-(pick?536:330)};
 /* the map takes the room that is left, so it is drawn again when a place is chosen */
 new MutationObserver(()=>{if(!$('mapSheet').hidden)drawMap()}).observe($('pickBox'),{attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',()=>{if(!$('mapSheet').hidden)drawMap()});
@@ -134,3 +144,9 @@ if(/^http/.test(location.protocol)){const l=E('link');l.rel='manifest';l.href='d
 
 /* the Summon button: a card with the Mark, where Fly was */
 {const b=$('summon');b.textContent='';const c=ucBack(17,23),k=E('canvas');k.width=17;k.height=23;k.getContext('2d').drawImage(c,0,0);k.style.cssText='width:26px!important;height:35px!important;image-rendering:pixelated';k.setAttribute('aria-hidden','true');b.append(k,E('span','tx','Summon'));b.setAttribute('aria-expanded',false)}
+
+/* two lines on the changing button: the upper one sits where the arc is slanted, so it moves in a little (checked letter by letter in tests/smoke.py) */
+const uxCtx=()=>{const w=$('ctx').textContent.trim().split(/\s+/);$('ctx').classList.toggle('uxtwo',w.length>1&&w[0].length>3)};new MutationObserver(uxCtx).observe($('ctx'),{childList:true,characterData:true,subtree:true});
+/* a long word in a monster's name gets smaller letters, so that it does not break; one that would become too small to read is divided */
+const uxFitC=document.createElement('canvas').getContext('2d'),uxFit=e=>{if(e.dataset.fit)return;e.dataset.fit=1;uxFitC.font="700 12.5px 'Nunito Sans',sans-serif";const w=e.clientWidth||66,m=max(...e.textContent.split(/[\s-]+/).map(t=>uxFitC.measureText(t).width))+1,z=12.5*min(1,w/m);if(z<10.5){e.textContent=e.textContent.replace(/\S{12,}/,t=>t.slice(0,ceil2(t.length/2-.6))+'\u00ad'+t.slice(ceil2(t.length/2-.6)));e.style.fontSize='11px'}else e.style.fontSize=e.textContent.length>17?'11px':z<12.5?z.toFixed(1)+'px':'';if(e.textContent.length>17)e.style.lineHeight='11.5px'};
+new MutationObserver(()=>{for(const e of $('cardGrid').querySelectorAll('.card.card>b'))uxFit(e)}).observe($('cardGrid'),{childList:true,subtree:true});

@@ -22,7 +22,7 @@ with sync_playwright() as p:
             time.sleep(.25)
     A=page(8941)
     A.evaluate("()=>{setClass('GU');closeSheets();G.op=0;G.xp=need(32);LV=level();G.lum=4321;G.weapons.push('w_musket');G.main='w_musket';G.cards.wolf=3;G.look={outfit:'coat',hat:'beret'};G.bonds={};G.wins=77;cfg.fps30=false;cfg.uxtheme='dark';save()}")
-    full=A.evaluate("()=>{const g=JSON.parse(JSON.stringify(G));return g}")
+    full=A.evaluate("()=>{fgNote(MONS.kapre);fgNote(MONS.wolf);G.met.wolf.k=3;const g=JSON.parse(JSON.stringify(G));return g}")
     tab="k=>{closeSheets();open('setSheet');cyMode=k;return cyPanel().then(()=>{$('cyBox').scrollIntoView({block:'center'})})}"
     A.evaluate(tab,'out');A.wait_for_function("document.querySelector('.cya').value.length>50");A.wait_for_timeout(300);A.screenshot(path=os.path.join(SHOTS,'50-carry-out.png'));code=A.evaluate("document.querySelector('.cya').value")
     ok('a hero becomes a code',code.startswith('DRIFT1.z.') and len(code)<30000,len(code));print('  letters in the code:',len(code))
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok('what is no hero is refused in words',all(q==[True,True] for q in why) and B.evaluate("LV")==4,why)
     B.fill('#cyIn','Here you go:\n'+code[:900]+'\n  '+code[900:]+'\n');B.click('text=Who is it?');B.wait_for_function("document.querySelector('#cyOut').textContent");B.wait_for_timeout(200);B.screenshot(path=os.path.join(SHOTS,'51-carry-in.png'));t=B.evaluate("document.querySelector('#cyOut').textContent");ok('one sees who it is before anything changes','Lv 33 Gunner' in t and '4,321' in t and 'Lv 4' in t and B.evaluate("LV")==4,t)
     with B.expect_navigation():B.click('text=Play as this hero')
-    B.wait_for_function(UP,timeout=60000);g=B.evaluate("()=>JSON.parse(JSON.stringify(G))");diff=[k for k in full if g.get(k)!=full[k] and k not in('got','hp','mp','st','walk','seen','form','toil','learnt','skills')];ok('the whole hero is there',not diff and B.evaluate("LV")==33 and B.evaluate("curW().id")=='w_musket',diff)
+    B.wait_for_function(UP,timeout=60000);g=B.evaluate("()=>JSON.parse(JSON.stringify(G))");diff=[k for k in full if g.get(k)!=full[k] and k not in('got','met','hp','mp','st','walk','seen','form','toil','learnt','skills')];ok('the whole hero is there',not diff and full['met'] and all(k in g['met'] and g['met'][k]['n']>=v['n'] and g['met'][k]['k']>=v['k'] and g['met'][k]['w']==v['w'] for k,v in full['met'].items()) and B.evaluate("LV")==33 and B.evaluate("curW().id")=='w_musket',diff)
     ok('the settings of the device stay, and are read again',B.evaluate("cfg.uxtheme")=='light' and B.evaluate("document.documentElement.classList.contains('uxlight')"));B.wait_for_timeout(700);ok('and it is said',B.evaluate("$('toast').textContent")=='Your hero is here.',B.evaluate("$('toast').textContent"))
     ok('the start is not watched any longer',B.evaluate("localStorage.getItem(KEY+'-try')")is None and B.evaluate("localStorage.getItem(KEY+'-in')")is None)
     B.evaluate(tab,'');B.wait_for_timeout(200);B.screenshot(path=os.path.join(SHOTS,'52-carry-back.png'))

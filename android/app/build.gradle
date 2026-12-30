@@ -17,8 +17,11 @@ android {
         versionCode 1        // raise by 1 for every release
         versionName '0.1.0'  // notes/releases/v<this>.md must exist
     }
-    // the game itself, as it is: no copy to keep in step
-    sourceSets { main { assets.srcDirs = ['../../game'] } }
+    // the game itself and the building chat's part for playing nearby, as they are: no copies to keep in step
+    sourceSets { main {
+        assets.srcDirs = ['../../game']
+        java.srcDirs = ['src/main/java', '../../nearby']
+    } }
     signingConfigs {
         app {
             storeFile releaseKey

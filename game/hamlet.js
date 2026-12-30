@@ -44,12 +44,8 @@ const HMART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   for(const k of['ice','pool'])flNone.add(A[k]);flNone.add(MDART.pond);
   return A})();
 /* a small shrine or chapel under the region's own roof */
-const HMSHR={},hmShrine=(reg,snow)=>HMSHR[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=38,h=54,[c,g]=cv(w,h),f=boxer(g),wa=S.w[0],r=snow?SNOWROOF:S.r[0],k=S.k;
-  f(5,h-20,28,18,INK);f(6,h-19,26,16,wa[0]);f(27,h-19,5,16,wa[1]);f(6,h-18,26,2,SHD);topRoof(f,1,h-46,36,28,k,r,k==='tall'||k==='gable'?1:0,wa);
-  if(k==='curve'||k==='steep')topRoof(f,9,h-51,20,14,k,r,0,wa);else if(k==='tall'||k==='gable'||k==='hip'){f(13,h-50,12,14,INK);f(14,h-42,10,5,wa[0]);f(17,h-41,4,4,'#ffe08a');topRoof(f,12,h-52,14,11,'hip',r,0,wa)}
-  f(14,h-15,10,13,INK);f(15,h-14,8,11,'#8a5236');f(18,h-14,1,11,INK);{const z=/^(flat|flat2|domed|thatch)$/.test(k)?k==='thatch'?8:0:-1;if(z<0){f(18,0,2,4,INK);f(18,0,2,1,'#ffd25e')}else if(z){f(18,z,2,5,INK);f(18,z,2,1,'#ffd25e')}}f(11,h-3,16,3,INK);f(12,h-3,14,1,'#e6dccb');return c})();
 /* a house on legs, over water */
-const HMST=new Map(),hmStilt=(reg,w,wi,ri)=>{const k=reg+w+wi%9+'_'+ri%9;let s=HMST.get(k);if(!s){const h=cityHouse(reg,w,1,wi,ri,false,null),[c,g]=cv(h.width,h.height+9),f=boxer(g);for(const x of[3,round(h.width/2)-1,h.width-6]){f(x,h.height-2,3,11,INK);f(x+1,h.height-2,1,10,'#a9713c')}f(0,h.height-1,h.width,4,INK);f(1,h.height,h.width-2,1,'#c98f52');g.drawImage(h,0,0);HMST.set(k,s=c)}return s};
+const HMST=new Map(),hmStilt=(reg,w,wi,ri)=>{if(vnWant)return cityHouse(reg,w,1,wi,ri,false,null);const k=reg+w+wi%9+'_'+ri%9;let s=HMST.get(k);if(!s){const h=cityHouse(reg,w,1,wi,ri,false,null),[c,g]=cv(h.width,h.height+9),f=boxer(g);for(const x of[3,round(h.width/2)-1,h.width-6]){f(x,h.height-2,3,11,INK);f(x+1,h.height-2,1,10,'#a9713c')}f(0,h.height-1,h.width,4,INK);f(1,h.height,h.width-2,1,'#c98f52');g.drawImage(h,0,0);HMST.set(k,s=c)}return s};
 
 /* ---------- layouts ---------- */
 const hmPlan=t=>{const h=(k,a=0)=>H(t.i,a,1600+k),R=t.rad,X0=t.x,Y0=t.y,Re=R*.86,reg=loreRegion(t),b=biomeAt(X0,Y0),big=t.size===2,seg=[],spots=[],homes=[],lamps=[],trees=[],fields=[],fence=[];
@@ -126,10 +122,10 @@ const hmProps=(t,p,x0,y0,x1,y1,out)=>{const{reg,snow}=p,A=CITYART,h=(k,a,b=0)=>H
   const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&(o.wet||dry(x,y,min(14,s.width/2))))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=i==='palm'?TREES[5][1]:flTree(biomeAt(x,y),x,y);out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   const c=p.center;if(t.cap)add(cuHeart(t),0,4,min(18,cuHeartR(t)),{dep:12});else if(c==='well')add(t.i%3?WELL:HMART.well2,0,0,7);else if(c==='fire')add(HMART.fire,0,2,7,{lamp:1,smoke:1});else if(c==='sign')add(SPR.sign,0,0,4,{dep:3});else if(c==='bell')add(SPR.bell,0,0,5);else if(c==='statue')add(A.statue,0,2,9,{dep:9});else if(c==='cart')add(HMART.cart,0,0,9);else if(c==='pond')add(MDART.pond,0,8,22,{dep:18});else if(c==='oak'){const x=round(t.x),y=round(t.y);if(inside(x,y))out.push({k:'tree',x,y,s:snow?TREES[3][0].c:p.b===4||p.b===6?HMART.acacia:HMART.oak,ph:t.i,r:7,t:1})}
   for(const o of p.fence)add(o.s,o.u,o.v,o.r,{dep:o.dep,win:o.win,lamp:o.lamp});
-  for(const o of p.spots)add(o.s,o.u,o.v,o.r,{dep:o.dep,win:o.win,lamp:o.lamp});
+  for(const o of p.spots)if(!bnStatue(o.s))add(o.s,o.u,o.v,o.r,{dep:o.dep,win:o.win,lamp:o.lamp});
   for(const[u,v]of p.lamps)if(hmPart(t,p,.5,u,v)===4&&!p.homes.some(o=>abs(u-o.u)<o.r+4&&v<o.v+14&&v>o.v-26))add(cuLamp(loreRegion(t)),u,v,3,{dep:3,lamp:1});
   p.boats.forEach(([u,v],i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&!p.homes.some(o=>abs(u-o.u)<28&&abs(v-o.v)<24)&&[[0,0],[-13,0],[13,0],[0,-6]].every(([a,b])=>height(x+a,y+b)<cfg.sea-.008))out.push({k:'town',x,y,s:MDART.boat[floor(h(3,i)*3)],r:12,dep:7})});
-  for(const o of p.homes){if(o.k==='yurt'||o.k==='tent')add(HMART[o.k][o.i],o.u,o.v,o.r,{dep:o.dep,win:1});else if(o.k==='stilt')add(hmStilt(reg,24,o.wi,o.ri),o.u,o.v,o.r,{dep:o.dep,win:1,wet:1});else add(cityHouse(reg,o.w,o.fl,o.wi,o.ri,snow,o.sm?{smoke:1}:null),o.u,o.v,o.r,{dep:o.dep,win:1,smoke:o.sm})}
+  for(const o of p.homes){if(o.k==='yurt'||o.k==='tent')add(HMART[o.k][o.i],o.u,o.v,o.r,{dep:o.dep,win:1});else if(o.k==='stilt')add(hmStilt(vnOf(t),24,o.wi,o.ri),o.u,o.v,o.r,{dep:o.dep,win:1,wet:1});else add(cityHouse(vnOf(t),o.w,o.fl,o.wi,o.ri,snow,o.sm?{smoke:1}:null),o.u,o.v,o.r,{dep:o.dep,win:1,smoke:o.sm})}
   for(const[u,v,i]of p.trees)if(i==='palm'?hmPart(t,p,.5,u,v)===4&&!p.homes.some(o=>abs(u-o.u)<o.r+6&&v>o.v-14&&v<o.v+26):1)tree(u,v,i);
   // trees and bushes in what room is left; how many depends on the kind
   const n=round(p.R*p.R/420);for(let i=0;i<n;i++){if(h(1,i)>p.crowd)continue;const a=h(2,i)*TAU,r=p.R*1.05*sqrt(h(4,i)),u=round(cos(a)*r),v=round(sin(a)*r/1.08);if(!inside(round(t.x+u),round(t.y+v))||HMOPEN(u,v,8)||hypot(u,v)<26||hmPart(t,p,.5,u,v)!==4||mdNear(p,u,v)[0]<6||roadAt(t.x+u,t.y+v)<8||p.homes.some(o=>abs(u-o.u)<o.r+9&&v>o.v-16&&v<o.v+24)||[...p.spots,...p.fence].some(o=>abs(u-o.u)<o.r+9&&v>o.v-o.dep-6&&v<o.v+14)||p.trees.some(o=>abs(u-o[0])<16&&abs(v-o[1])<12)||p.fields.some(f=>abs(u-f.u)<f.w/2+8&&abs(v-f.v)<f.h/2+8))continue;

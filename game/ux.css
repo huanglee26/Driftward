@@ -392,6 +392,22 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 #cardGrid .card.card>b,.ucname{position:absolute;left:13px;right:13px;top:103px;height:35px;display:grid;place-items:center;font:700 12.5px/14px 'Nunito Sans',sans-serif;color:#33243f;text-align:center;text-wrap:balance}.ucname{left:20px;right:20px;top:153px;height:54px;font-size:17px;line-height:19px}
 .uccard.foil::after{content:'';position:absolute;inset:4px;background:linear-gradient(115deg,#0000 30%,#ff9ad855 40%,#ffe27a66 48%,#8affef66 56%,#0000 68%) no-repeat;background-size:280% 100%;animation:uxglint 3.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}.uccard.foil.gold::after{background-image:linear-gradient(115deg,#0000 40%,#fff6cc80 50%,#0000 60%)}
 
+/* ---------- commissions (commission.js) ---------- */
+.cmbar{position:relative;overflow:hidden;height:7px}.cmbar i{position:absolute;left:0;top:0;bottom:0;height:auto}.cmr{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 5px;font:700 15px/1 'Nunito Sans',sans-serif;color:#17111f;box-shadow:0 0 0 2px var(--ol)}.cmme{display:flex;gap:10px;align-items:center;margin:10px 0 6px}.cmh{display:flex;gap:9px;align-items:center;margin-bottom:3px}.cmj .cmt{display:block;line-height:1.35}.cmj small{display:block;margin-top:2px}.cmj .cmp{color:var(--gold)}
+
+/* ---------- where the story begins (firstland.js) ---------- */
+#startSheet{position:fixed;inset:0 0 calc(var(--say,-14px) + 14px) 0;max-width:none;max-height:none;margin:0;border:0;padding:calc(14px + var(--sat)) calc(14px + var(--sar)) calc(12px + var(--sab)) calc(14px + var(--sal));background:var(--bg);color:var(--tx);overflow:hidden;box-shadow:0 90px 0 0 var(--bg)}#startSheet>div{height:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}#startSheet h2,#startSheet p,#startSheet .row{flex:none}#startSheet p{margin:0;color:var(--tx)}#startSheet .row{margin:0;flex-wrap:nowrap}#startFind{flex:1;min-width:0}
+#startRegs{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:4px}#startRegs[hidden]{display:none}#startRegs button{flex:none;font-size:14px}#startSheet #startRegs button[aria-pressed=true]{border-image-source:var(--f-rowon);color:var(--gold)}
+#startList{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;align-content:start;grid-auto-rows:max-content}.sheet .flrow{min-height:62px;height:auto;display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;justify-items:start;padding:4px 8px 6px;font-size:16px}.flrow span{font-weight:600;color:var(--gold)}.flrow small{grid-column:1/3}.sheet .flrow[aria-pressed=true]{border-image-source:var(--f-rowon)}#startGo{flex:none;min-height:50px}
+@media(max-height:480px){#startSheet>div>p{display:none}#startSheet>div{gap:6px}#startGo{min-height:44px}}
+
+/* ---------- riding and travel (voyage.js) ---------- */
+body.tvtrip #stick{visibility:hidden}#menu #ride[aria-pressed=true]{border-image-source:var(--f-rowon)!important}
+#rideSheet{left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(8px + var(--sab) + var(--say,0px));max-width:680px;margin:auto;max-height:calc(76% - var(--say,0px));padding:4px 8px 6px;border:8px solid transparent;border-image:var(--f-panel) 8 fill/8px;background:none;color:var(--tx);animation:uxtalk .18s ease-out}#rideSheet p{color:var(--tx);margin:0 0 8px}#rideSheet h3{margin:12px 0 0}
+.sheet .tvrow{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center}.tvrow .tvpic{image-rendering:pixelated;width:76px;height:60px}.tvrow small{display:block}.sheet .tvwide{width:100%;margin:8px 0 4px}.tvlum{display:block;margin-top:8px}
+#rideSheet .tvto{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.tvto small{display:block}
+#tvWays{flex-wrap:wrap;gap:8px;margin:6px 0}#tvWays[hidden]{display:none}#tvWays small{flex:1 0 100%}#tvWays .tvway{flex:1 1 76px;min-width:0;display:grid;justify-items:center;align-content:center;gap:1px;min-height:52px;padding:4px 6px}#tvWays .tvway small{flex:none}
+
 /* ---------- the binder (uxsummon.js) ---------- */
 #menu #summon canvas{width:22px!important;height:30px!important}#menu #summon .tx{font-size:11.5px;letter-spacing:-.2px}#summon[aria-expanded=true]{border-image-source:var(--f-rowon)!important}
 .smbook{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(6px + var(--sat));width:200px;padding:2px 6px 8px;border:8px solid transparent;border-image:var(--f-panel) 8 fill/8px;color:var(--tx);animation:smin .16s ease-out;touch-action:manipulation}@keyframes smin{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.94)}}
@@ -417,3 +433,31 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 .wki{image-rendering:pixelated;flex:none}.wks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.wks span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;background:var(--ol);box-shadow:inset 0 0 0 2px var(--ln2)}.wks b{font-size:14px;line-height:1;color:#fff6e0}.wks .none .wki{filter:grayscale(1);opacity:.45}
 .wkr>div{min-width:0;flex:1}.sheet .wkr button{display:flex;align-items:center;gap:6px;min-width:104px;justify-content:flex-start;padding:6px 10px;flex:none}.wkr button:disabled .wki{filter:grayscale(1);opacity:.5}.sheet .wkr button.ask{color:var(--tx)}
 .wkr.shut b{color:var(--dim,inherit)}.wknew{animation:wknew 1.4s ease-out}@keyframes wknew{0%{background:#fff6d8;filter:brightness(1.8)}35%{background:#f2c14e66}100%{background:transparent;filter:none}}
+/* ---------- crafting (craftui.js): four tabs on the Gear page, materials as small tiles ---------- */
+.crseg{margin-bottom:12px}#gearBox .crseg button{font-size:14px;padding:4px 2px}
+.crg,.crw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.sheet .crm{position:relative;flex:none;width:50px;height:50px;min-height:0;min-width:0;padding:0;border:0;border-image:none;border-radius:4px;background:var(--tile);box-shadow:inset 0 0 0 2px var(--ln2);display:grid;place-items:center}
+#gearBox .crm canvas{float:none;margin:0;display:block}.crm i{position:absolute;right:2px;bottom:1px;padding:0 3px;font:500 15px/1 'Jersey 15',monospace;color:#fff6e0;background:#191420;border-radius:3px}
+.sheet .crm.r1{box-shadow:inset 0 0 0 2px #5fae63}.sheet .crm.r2{box-shadow:inset 0 0 0 2px #4f97cf}.sheet .crm.r3{box-shadow:inset 0 0 0 2px #a878d8}.sheet .crm.r4{box-shadow:inset 0 0 0 2px #e09038}
+.sheet .crm.on,.sheet .crm.on:not(#x){box-shadow:inset 0 0 0 3px var(--gf),0 0 0 2px var(--ol);background-color:var(--onb)!important}.crm .plus{font:500 24px/1 'Jersey 15',monospace;color:var(--dis)}
+.crw{align-items:center}.crw .go{flex:1;min-width:96px}.crs{padding:8px 0;border-top:1px solid var(--line)}.crs b{font-size:15px}.crno{color:var(--dn)}.crat{color:var(--qt);margin-top:10px!important}.crvt{color:var(--gold);font-weight:600}
+.crsaid{padding:8px 10px;background:var(--deep);border-left:4px solid var(--gf)}.crln{padding:2px 0;color:var(--qt)}.crad{color:var(--up)}.crdim{opacity:.55}.crc .ltt{margin:4px 0}
+@media(max-width:380px){#gearBox .crseg button{font-size:13px}}
+/* ---------- monster book (fieldguide.js): the second page of Cards ---------- */
+#fgTabs{margin-bottom:12px}#fgFind,#cardGrid .fgc,#cardGrid .fgg,#cardGrid .fgn{grid-column:1/-1;min-width:0}#cardGrid .fgc{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:10px 0 6px;padding:3px 3px 8px;scrollbar-width:thin}#cardGrid .fgc[hidden]{display:none}#cardGrid .fgc button{flex:none;white-space:nowrap;margin:0}#cardGrid .fgn{margin:4px 0 8px;color:var(--qt)}#cardGrid .fgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.sheet .fgt,.sheet .fgt.on{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;padding:8px 4px;border:0;border-image:none;border-radius:4px;background:var(--row);box-shadow:inset 0 0 0 2px var(--ln2);color:var(--tx);font:600 13px/16px 'Nunito Sans',sans-serif;text-align:center}.fgt canvas{image-rendering:pixelated}.fgt span{min-height:32px;display:grid;place-items:center;text-wrap:balance}
+.sheet .fgt.on{box-shadow:inset 0 0 0 3px var(--gf),0 0 0 2px var(--ol)}.sheet .fgt.un{background:var(--deep)}.fgt.un canvas,.fgpic .un{filter:brightness(1.7)}.fgt.un span{color:var(--qt)}.fgt i{position:absolute;right:4px;top:4px;padding:0 5px;font:600 12px/16px 'Nunito Sans',sans-serif;color:#fff6e0;background:#191420;border-radius:3px}
+.fgpic{flex:none;width:104px}#cardInfo .fgr{margin:3px 0}#cardInfo .ct>button{margin:8px 8px 0 0}
+/* ---------- the check before the Android test version, 30 Dec 2026 ---------- */
+.sheet{overflow-x:hidden;overflow-x:clip}#skillBox .seg{flex-wrap:wrap}#skillBox .row.top .seg{flex-wrap:nowrap}#skillBox .seg button{min-width:44px}.stat span{min-width:max-content}
+#cardInfo:has(>.fgpic){display:block}#cardInfo:has(>.fgpic)::after{content:'';display:block;clear:both}#cardInfo>.fgpic{float:left;margin:0 12px 6px 0}
+/* large text on a narrow screen */
+.uxbig .sheet .seg button,.uxbig .sheet .grtabs button,.uxbig .sheet .two button{font-size:11px;padding:4px 1px;min-width:0}.uxbig #skillBox .seg{flex-wrap:wrap}.uxbig #skillBox .seg button{font-size:11.5px;flex:1 0 30%}.uxbig .skt .seg,.uxbig #skillBox .row.top .seg{flex-wrap:nowrap}
+.uxbig .uxht .n{margin-left:2px}.uxbig .uxht .pt::after{right:2px;top:5px;width:5px;height:5px}
+.uxbig .bgdoll{zoom:.76}.uxbig .lkcard canvas{width:72px;height:76px}.uxbig .uxwho .vl{grid-template-columns:20px 1fr max-content;gap:4px}
+.uxbig .stat span{min-width:0}.uxbig .stats{column-gap:12px}.uxbig .sheet .lts{flex-wrap:wrap}.uxbig .sheet .lts>div{flex:1 1 130px}.uxbig .sheet .lts>button{margin-left:auto}.uxbig .stat{flex-wrap:wrap;gap:0 6px}.uxbig .stat b{margin-left:auto}
+.uxbig .sheet .tvrow{grid-template-columns:50px minmax(0,1fr) auto}.uxbig .tvrow .tvpic{width:50px;height:40px}.uxbig .sheet .flrow{grid-template-columns:minmax(0,1fr)}.uxbig #startList{grid-template-columns:minmax(0,1fr)}
+.uxbig .up:not(.tvrow){flex-wrap:wrap}.uxbig .up:not(.tvrow)>div:first-child,.uxbig .up:not(.tvrow)>canvas+div{flex:1 1 150px;min-width:0}.uxbig .up:not(.tvrow)>button{margin-left:auto}
+.uxbig #cardInfo .ct{flex:1 1 150px}.uxbig .fgpic{zoom:.7}
+.uxbig #talkSheet #talkPic{width:52px;height:52px}.uxbig #talkName{font-size:19px;min-width:0}.uxbig #talkText{font-size:16px!important;line-height:1.4}
+#ctx.arc.uxtwo.uxtwo{font-size:13px;line-height:14px;padding:0 4px 0 12px}
+.uxbig .sheet .flrow>span{grid-column:1;grid-row:auto;justify-self:start}.uxbig #slotGrid{zoom:.84}

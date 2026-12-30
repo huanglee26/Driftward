@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -27,6 +28,7 @@ import android.webkit.WebViewClient;
 import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
@@ -42,6 +44,7 @@ public class MainActivity extends Activity {
     static volatile boolean visible;
 
     private WebView web;
+    private Near near;
     private ValueCallback<Uri[]> picked;
     private String writing;
     private boolean out; // in a file window that we opened ourselves
@@ -75,6 +78,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "DriftNative");
+        final AssetManager files = getAssets();
+        near = new Near(this, new Door.Files() { @Override public InputStream open(String name) throws IOException { return files.open(name); } });
+        web.addJavascriptInterface(near, "DriftNear");
         web.setWebViewClient(new Files());
         web.setWebChromeClient(new Chooser());
         web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
@@ -166,13 +172,14 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (web != null) {
             Updater.watcher = null;
+            near.close();
             web.destroy();
             web = null;
         }
         super.onDestroy();
     }
 
-    /** Back closes the open page of the game; with none open the game goes to the background, as with the Home button. */
+    /** The page says what Back does (apBack in app.js). When it has nothing to close, the game goes to the background, as with the Home button. */
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         if (web == null) {
@@ -222,6 +229,7 @@ public class MainActivity extends Activity {
             if (v == web) {
                 web = null;
                 Updater.watcher = null;
+                near.close();
                 v.destroy();
                 recreate();
             }

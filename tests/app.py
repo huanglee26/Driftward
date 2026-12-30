@@ -8,6 +8,7 @@ def ok(n,v,x=''):
     if not v:bad.append(n)
 read=lambda *p:open(os.path.join(ROOT,*p),encoding='utf8').read()
 A='android/app/src/main/';main=read(A+'java/app/driftward/MainActivity.java');up=read(A+'java/app/driftward/Updater.java');app=read('game/app.js');rel=read(A+'java/app/driftward/Release.java')
+near=read('nearby/Near.java');host=read('game/host.js');ok('playing nearby: both sides use the same names',set(re.findall(r'@JavascriptInterface\s+public (?:synchronized )?\w+ (\w+)\(',near))==set(re.findall(r"nhAsk\('(\w+)'",host)));man=read(A+'AndroidManifest.xml');ok('the app may do all it needs for that',all('android.permission.'+x+'"' in man for x in('INTERNET','ACCESS_NETWORK_STATE','ACCESS_WIFI_STATE','CHANGE_WIFI_MULTICAST_STATE','WAKE_LOCK')) and 'cleartextTrafficPermitted="true"' in read(A+'res/xml/network.xml'))
 have=set(re.findall(r'@JavascriptInterface public \w+ (\w+)\(',main));used=set(re.findall(r'\bapN\.(\w+)\(',app));ok('the page asks the phone only for what it has',used==have,(used,have))
 calls=set(re.findall(r'window\.(ap\w+)&&',main));given=set(re.findall(r'window\.(ap\w+)=',app));ok('the phone calls only what the page has',calls==given,(calls,given))
 stages=set(re.findall(r'set\((?:\w+ [^"]*\? )?"(\w+)"',up))|set(re.findall(r'\? "\w+" : "(\w+)"',up))|{''};texts=app.split('const apSays=')[1].split('const apDo=')[0];ok('every stage has its words',all(s=='' or re.search(r'\b'+s+':',texts) for s in stages) and {'ready','found','failed','offline'}<=stages,stages)
@@ -18,7 +19,7 @@ odd=[f for f in os.listdir(os.path.join(ROOT,'game')) if not re.fullmatch(r'[A-Z
 BASE=dict(version='0.1.0',stage='',percent=0,auto=True,name='',size=0,notes='',news='',fresh=False)
 NOTES='Ten new places in the far south.\nMonsters now dodge.\nFixed: a button that was cut off.'
 def st(**k):return json.dumps({**BASE,**k})
-STUB="window.DriftNative={log:[],s:%s,state(){return this.s},check(){this.log.push('check')},install(){this.log.push('install')},auto(v){this.log.push('auto '+v)},seen(){this.log.push('seen')},write(n,t){this.log.push('write '+n+' '+t.length)}}"
+STUB="window.DriftNear={log:[],open(n){this.log.push('open');return JSON.stringify({error:'no wifi here'})},shut(){return 'null'},look(on){this.log.push('look '+on);return 'null'},found(){return '[]'}};window.DriftNative={log:[],s:%s,state(){return this.s},check(){this.log.push('check')},install(){this.log.push('install')},auto(v){this.log.push('auto '+v)},seen(){this.log.push('seen')},write(n,t){this.log.push('write '+n+' '+t.length)}}"
 UP="document.getElementById('loading').hidden"
 SW=re.search(r'SW=r"""(.*?)"""',read('tests/text_sweep.py'),re.S)[1]
 def serve(c): # as the app does it: the files under http://localhost/, no server
@@ -28,10 +29,10 @@ def serve(c): # as the app does it: the files under http://localhost/, no server
     c.route('http://localhost/**',f)
 with sync_playwright() as p:
     b=p.chromium.launch();er=[]
-    for w,h,look in[(360,740,'dark'),(892,412,'light')]:
+    for w,h,look,big in[(360,740,'dark',1),(892,412,'light',1),(320,568,'dark',1.4),(360,740,'light',1.4)]:
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,has_touch=True);serve(c);c.add_init_script(STUB%json.dumps(st(fresh=True,news=NOTES)))
         g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)[:200]));g.on('console',lambda m:er.append(m.text[:200]) if m.type=='error' else None);g.goto('http://localhost/#steady');g.wait_for_function(UP,timeout=60000);J=g.evaluate
-        J("k=>{setClass('W');G.op=0;closeSheets();cfg.time='day';cfg.uxtheme=k;uxTheme();uxApply();foes=[];$('toast').hidden=true}",look);tag=f' {w}x{h}'
+        J("k=>{setClass('W');G.op=0;closeSheets();cfg.time='day';cfg.uxtheme=k;uxTheme();uxApply();foes=[];$('toast').hidden=true}",look);J('t=>{cfg.uxText=t;uxApply();uxBig()}',big);tag=f' {w}x{h} text {big}'
         g.wait_for_function("DriftNative.log.includes('seen')",timeout=9000);ok('a new version says so once'+tag,'0.1.0 is here' in J("$('toast').textContent"))
         def stage(**k):J("s=>apState(s)",st(**k));g.wait_for_timeout(120)
         J("()=>{DriftNative.log.length=0;closeSheets();open('setSheet')}")
@@ -39,13 +40,16 @@ with sync_playwright() as p:
                       ('ready',dict(name='0.2.0',size=5400000,notes=NOTES),'install'),('asking',dict(name='0.2.0'),None),('failed',dict(name='0.2.0',notes=NOTES),'install'),('blocked',dict(name='0.2.0'),'install'),('off',{},None)]:
             stage(stage=n,**k);r=J("()=>{DriftNative.log.length=0;const b=$('apGo'),t=$('apText').textContent;if(!b.hidden)b.click();return[t.length>8&&!/undefined|NaN/.test($('apBox').textContent),DriftNative.log[0]||null]}")
             ok('stage '+n+tag,r==[True,do],r);sw=J(SW);ok('its words can be read'+tag,not sw,sw)
-            if n in('found','ready'):g.screenshot(path=os.path.join(SHOTS,f'60-app-{n}-{w}.png'))
+            if n in('found','ready'):g.screenshot(path=os.path.join(SHOTS,f'60-app-{n}-{w}-{big}.png'))
         stage(stage='ready',name='0.2.0',notes=NOTES)
         for t in['','{}','null','[]','{"version":1}']:J("s=>apState(s)",t)
         ok('a broken answer changes nothing'+tag,'0.2.0 is ready' in J("$('apText').textContent"))
         J("()=>{DriftNative.log.length=0;$('apAuto').click()}");ok('updating by itself can be switched off'+tag,J("DriftNative.log")==['auto false'])
         ok('back closes the open page, then leaves the game'+tag,J("[apBack(),$('setSheet').hidden,apBack()]")==[True,True,False])
-        for s in J('SHEETS'):J("s=>{closeSheets();open(s)}",s);ok('back closes '+s+tag,J("s=>[apBack(),$(s).hidden,$('acts').hidden,apBack()]",s)==[True,True,False,False])
+        for s in[x for x in J('SHEETS') if x!='startSheet']:J("s=>{closeSheets();open(s)}",s);ok('back closes '+s+tag,J("s=>[apBack(),$(s).hidden,$('acts').hidden,apBack()]",s)==[True,True,False,False])
+        ok('back closes the binder'+tag,J("()=>{closeSheets();smOpen();const a=!smBox.hidden;return[a,apBack(),smBox.hidden]}")==[True,True,True])
+        ok('back keeps the choice of the first country'+tag,J("()=>{open('startSheet');const r=[apBack(),$('startSheet').hidden];closeSheets();return r}")==[True,False])
+        ok('back never leaves a fight at the first press'+tag,J("()=>{foes=[];const f=addFoe(MONS.wolf||Object.values(MONS)[0],hero.x+60,hero.y,5,{});f.mad=1;const r=[apBack(),$('toast').textContent,apBack()];foes=[];r.push(apBack());return r}")==[True,'Press Back again to leave the game.',False,False])
         J("()=>{$('toast').hidden=true;foes=[]}");g.wait_for_function("/0.2.0 is ready/.test($('toast').textContent)&&!$('toast').hidden",timeout=9000)
         J("()=>{$('toast').hidden=true;foes=[]}");g.wait_for_timeout(3600);ok('a ready update is told once'+tag,not J("!$('toast').hidden&&/0.2.0/.test($('toast').textContent)"))
         J("()=>{closeSheets();open('setSheet');cyMode='out';return cyPanel()}");g.wait_for_function("document.querySelector('.cya').value.length>50");J("()=>{DriftNative.log.length=0}");g.click('text=Save as a file')

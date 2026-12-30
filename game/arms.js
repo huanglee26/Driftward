@@ -61,7 +61,7 @@ const WMOD={
  w_claws:{ail:['bleed',.22],t:'May cause bleeding'},w_cestus:{brk:1.5,t:'Heavy stagger'},w_frostfist:{ail:['slow',.25],t:'May slow'},w_stormfist:{chain:.35,t:'Lightning jumps to another enemy'},w_dragonfist:{wave:'last',wm:.6,wp:5,ail:['burn',.2],t:'The last blow sends out a wave of fire'},
  w_marksman:{crit:.1,t:'+10% critical chance'},
  w_blaster:{chain:.3,every:4,t:'Every fourth shot arcs to another enemy'}};
-const wpMod=W=>W.mod??=ltMods(W);
+const wpMod=W=>crCoat(W.mod??=ltMods(W));
 /* what the player reads about a weapon's attack */
 const wpText=w=>{const m=wpMod(w),g=w.type==='gun'&&gunOf(w);return g?g.t+'. '+WPHOLD[wpHoldOf(w)].t+', drag to aim. '+g.mag+(g.mag>1?' rounds':' round')+', '+g.re+' s reload'+(m.t?'. '+m.t:''):WT[w.type].t+(m.t?'. '+m.t:'')};
 
@@ -96,7 +96,7 @@ const wpBurst=(x,y,r,m,W,c=wpCols(W))=>{r*=min(1.3,auSize(W.type!=='staff')*1.15
 /* arrows, bullets, orbs and flying cuts. They fly straight, turn a little toward a target if they have one, and may pierce. */
 const wpShoot=(W,ang,m,o={})=>{const t=WT[W.type],mod=wpMod(W),v=o.v||t.v||300;if(mod.home&&!o.g){const c=cos(ang),s=sin(ang);let b=null,bd=1e9;for(const f of foes)if(f.hp>0&&!f.gone){const x=f.x-hero.x,y=f.y-hero.y,d=hypot(x,y)||1;if(d<200&&(x*c+y*s)/d>.75&&d<bd){bd=d;b=f}}o={...o,g:b}}bolts.push({st:1,W,x:hero.x+cos(ang)*9,y:hero.y+sin(ang)*6,z:8,dx:cos(ang),dy:sin(ang),t:0,v,l:(o.far||t.far||90)*(1+(mod.rng||0))*1.12/v,boom:o.boom,back:o.back,m,pierce:(o.pierce||0)+(mod.pierce||0)+(o.boom?0:auPierce(W.type!=='staff')),g:o.g||null,turn:(o.turn||0)+(mod.home||0),c:o.c||wpCols(W),str:o.look||W.type,heavy:o.heavy,o:{kb:o.kb,...(o.o||{})},on:o.on,hit:new Set()})};
 const wpFly=(b,dt)=>{b.t+=dt;const x0=b.x,y0=b.y;if(b.g&&b.turn&&b.g.hp>0&&!b.hit.has(b.g)){const x=b.g.x-b.x,y=b.g.y-b.y,l=hypot(x,y)||1,k=ease(b.turn,dt);b.dx+=(x/l-b.dx)*k;b.dy+=(y/l-b.dy)*k;const n=hypot(b.dx,b.dy)||1;b.dx/=n;b.dy/=n}
-  const s=b.v*dt;b.x+=b.dx*s;b.y+=b.dy*s;const near=foes.filter(f=>f.hp>0&&!f.gone&&!b.hit.has(f)).map(f=>{const u=clamp((f.x-x0)*b.dx+(f.y-y0)*b.dy,0,s);return[u,f,hypot(f.x-x0-b.dx*u,f.y-y0-b.dy*u)]}).filter(q=>q[2]<q[1].r+5).sort((p,q)=>p[0]-q[0]);
+  const s=b.v*dt;b.x+=b.dx*s;b.y+=b.dy*s;if(arStop(b,dt)){if(b.back){b.back=false;b.t=0;b.hit.clear();b.g=null;const x=hero.x-b.x,y=hero.y-b.y,d=hypot(x,y)||1;b.x-=b.dx*6;b.y-=b.dy*6;b.dx=x/d;b.dy=y/d;return true}if(b.boom)wpBurst(b.x-b.dx*5,b.y-b.dy*5,b.boom[0],b.boom[1],b.W,b.W.elem||wpMod(b.W).el3?b.c:ELEM[0].c);return false}const near=foes.filter(f=>f.hp>0&&!f.gone&&!b.hit.has(f)).map(f=>{const u=clamp((f.x-x0)*b.dx+(f.y-y0)*b.dy,0,s);return[u,f,hypot(f.x-x0-b.dx*u,f.y-y0-b.dy*u)]}).filter(q=>q[2]<q[1].r+5).sort((p,q)=>p[0]-q[0]);
   for(const[,f]of near){wpHit(f,b.m*.85**b.hit.size,b.W,b.dx,b.dy,!!b.heavy,b.o,b.sub?{sub:1}:{});b.hit.add(f);b.on?.(f);if(b.pierce--<=0){if(b.boom)wpBurst(b.x,b.y,b.boom[0],b.boom[1],b.W,b.W.elem||wpMod(b.W).el3?b.c:ELEM[0].c);return false}}
   if(b.str==='staff'&&random()<dt*50)parts.push({x:b.x+random()*4-2,y:b.y,z:b.z+random()*4-2,vx:-b.dx*20,vy:0,vz:4,g:0,t:0,l:.25,c:b.c[1],s:1});
   if(b.back&&b.t>b.l){b.back=false;b.t=0;b.l*=1.1;b.hit.clear();b.g=null;const x=hero.x-b.x,y=hero.y-b.y,d=hypot(x,y)||1;b.dx=x/d;b.dy=y/d;return true}
@@ -203,6 +203,7 @@ const WPCARRY={sword:[-1,-1,.14],axe:[-1.05,-1.05,-.1],hammer:[-1.05,-1.05,-.1],
 const wpPut=(id,x,y,ang)=>{const s=wpTurn(id,ang);ctx.drawImage(s,X(round(x))-36*K,Y(round(y))-36*K,72*K,72*K)};
 const wpFist=(x,y,c,W)=>{const p=wpPal(W);dot(x-3,y-3,6,HP.o);dot(x-2,y-2,4,p.M);dot(x-2,y-2,2,p.L)};
 const drawWeapon=front=>{const h=hero,a=h.act,W=curW(),ty=W.type;if(a?.n==='roll'||h.leap)return;const st=a&&a.n==='strike'&&a.W?a:null,cast=a&&a.n==='cast',d=h.dir,fl=d===2&&h.flip<0?-1:1,i=d===2?0:1,z=h.z||0,H0=k=>[h.x+hrHand[k][0],h.y+hrHand[k][1]-z],[hx,hy]=H0(i),grip=(x,y)=>dot(x-1,y-1,2,hrRamp(ctMe().skin).B),long=ty==='spear'||ty==='staff';
+  if(paWeapon(front,h,W,ty,d,fl,z,H0,grip))return;
   if(ty==='fist'){if(front===(d!==1)){let push=0,ux=0,uy=0;if(st){const t=poseT(st);push=t<.1?-2:t<.2?7:3;ux=h.dx*push;uy=h.dy*push}const k=st&&st.i%2;for(const j of[0,1]){if(d===2&&j===1&&!st)continue;const[x,y]=H0(j);wpFist(x+(j===(k?0:i)?ux:0),y+(j===(k?0:i)?uy:0),0,W)}}return}
   if(!st&&!(h.draw&&(ty==='bow'||ty==='gun'))){let q=cast?(d===2?-1:-1.4):(WPCARRY[ty]||WPCARRY.sword)[d];if(fl<0)q=Math.PI-q;const behind=d===1||d===2&&long&&!cast;if(front===behind)return;const far=d===2&&long&&!cast,[x,y]=far?H0(1):[hx,hy];wpPut(W.id,x,y,q);if(ty==='whip'){const c=wpPal(W);oval(x+fl*2,y+4,3,4,HP.o,3,16);oval(x+fl*2,y+4,3,4,c.w,1,18)}if(ty==='bow')wpString(W,x,y,q,0);if(!behind)grip(x,y);if(ty==='dagger'&&d!==2){const[p,r]=H0(0);wpPut(W.id,p,r,Math.PI-q);if(!behind)grip(p,r)}return}
   const t=st?poseT(st):0,base=atan2(h.dy,h.dx),sd=(d===2?h.flip:1)*(st&&st.i%2?-1:1),thrust=st&&(st.kind==='thrust'||WT[ty].far);let q=t<.1?-1.9-.4*t/.1:t<.22?-2.3+4.2*((t-.1)/.12):1.9,push=0;if(!st||thrust){q=0;push=!st?0:ty==='gun'?(t<.1?0:-4*max(0,1-(t-.1)/.12)):t<.1?-5*t/.1:t<.2?-5+14*((t-.1)/.1):9-9*min(1,(t-.2)/.15)}
