@@ -84,10 +84,6 @@ const MDART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   A.fence=mk(22,9,f=>{f(0,2,22,5,INK);f(1,3,20,1,'#c98f52');f(1,5,20,1,'#9a6a3a');for(const x of[1,9,17]){f(x,0,4,9,INK);f(x+1,1,2,7,'#c98f52')}});
   return A})();
 /* the market hall: an open arcade under the region's own roof */
-const MDHALL={},mdHall=(reg,snow)=>MDHALL[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=60,d=S.k==='flat'||S.k==='flat2'?26:28,H0=d+30,[c,g]=cv(w,H0),f=boxer(g),wa=S.w[S.w.length-1],r=snow?SNOWROOF:S.r[S.r.length-1],y=d+4;
-  f(3,y-2,w-6,H0-y+1,INK);f(4,y,w-8,H0-y-2,'#5b4650');f(4,y,w-8,4,wa[0]);f(4,y+4,w-8,1,wa[1]);for(let i=0;i<4;i++){f(9+i*12,H0-11,6,5,['#e0563f','#ffd25e','#7bbf57','#f0a04a'][i]);f(9+i*12,H0-11,6,1,'#fff6e0');f(8+i*12,H0-6,8,3,'#c98f52')}for(let i=0;i<5;i++){const x=4+i*11.8;f(x,y+4,5,H0-y-6,INK);f(x+1,y+4,3,H0-y-7,'#c8c2bd');f(x+3,y+4,1,H0-y-7,'#8f8794')}
-  f(4,5+d,w-8,3,SHD);topRoof(f,1,5,w-2,d,S.k,r,S.k==='flat2'?2:S.k==='tall'||S.k==='gable'?1:0,wa);if(S.k==='tall'||S.k==='gable')topRoof(f,w/2-9,1,18,14,'hip',r,0,wa);f(w/2-1,0,2,7,INK);f(w/2+1,0,7,4,'#ff7a59');f(1,H0-3,w-2,3,INK);f(2,H0-2,w-4,1,'#c8c2bd');return c})();
-
 /* ---------- houses, gardens and street life ---------- */
 /* a free place for something w wide: every corner in a yard, clear of streets by m */
 const mdFree=(t,p,u,v,w,m,dep=12)=>{for(const a of[-w,0,w])for(const b of[0,-dep]){const x=u+a,y=v+b,q=townQ(t,t.x+x,t.y+y);if(q>=1||mdPart(t,q,t.x+x,t.y+y)!==4||mdNear(p,x,y)[0]<m||hypot(x,y)>p.Re-14&&roadAt(t.x+x,t.y+y)<4)return false}return true};

@@ -44,10 +44,6 @@ const HMART=(()=>{const mk=(w,h,d)=>{const[c,g]=cv(w,h);d(boxer(g));return c},el
   for(const k of['ice','pool'])flNone.add(A[k]);flNone.add(MDART.pond);
   return A})();
 /* a small shrine or chapel under the region's own roof */
-const HMSHR={},hmShrine=(reg,snow)=>HMSHR[reg+(snow?1:0)]??=(()=>{const S=STYLES[reg],w=38,h=54,[c,g]=cv(w,h),f=boxer(g),wa=S.w[0],r=snow?SNOWROOF:S.r[0],k=S.k;
-  f(5,h-20,28,18,INK);f(6,h-19,26,16,wa[0]);f(27,h-19,5,16,wa[1]);f(6,h-18,26,2,SHD);topRoof(f,1,h-46,36,28,k,r,k==='tall'||k==='gable'?1:0,wa);
-  if(k==='curve'||k==='steep')topRoof(f,9,h-51,20,14,k,r,0,wa);else if(k==='tall'||k==='gable'||k==='hip'){f(13,h-50,12,14,INK);f(14,h-42,10,5,wa[0]);f(17,h-41,4,4,'#ffe08a');topRoof(f,12,h-52,14,11,'hip',r,0,wa)}
-  f(14,h-15,10,13,INK);f(15,h-14,8,11,'#8a5236');f(18,h-14,1,11,INK);{const z=/^(flat|flat2|domed|thatch)$/.test(k)?k==='thatch'?8:0:-1;if(z<0){f(18,0,2,4,INK);f(18,0,2,1,'#ffd25e')}else if(z){f(18,z,2,5,INK);f(18,z,2,1,'#ffd25e')}}f(11,h-3,16,3,INK);f(12,h-3,14,1,'#e6dccb');return c})();
 /* a house on legs, over water */
 const HMST=new Map(),hmStilt=(reg,w,wi,ri)=>{if(vnWant)return cityHouse(reg,w,1,wi,ri,false,null);const k=reg+w+wi%9+'_'+ri%9;let s=HMST.get(k);if(!s){const h=cityHouse(reg,w,1,wi,ri,false,null),[c,g]=cv(h.width,h.height+9),f=boxer(g);for(const x of[3,round(h.width/2)-1,h.width-6]){f(x,h.height-2,3,11,INK);f(x+1,h.height-2,1,10,'#a9713c')}f(0,h.height-1,h.width,4,INK);f(1,h.height,h.width-2,1,'#c98f52');g.drawImage(h,0,0);HMST.set(k,s=c)}return s};
 

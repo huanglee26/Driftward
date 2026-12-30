@@ -55,7 +55,7 @@ const NLWEAR={guard:[['armor','vest'],['helmet'],{cape:.4}],knight:[['armor'],['
  villager:[['tunic','vest','dress','coat','tunic'],['','','','cap','headband','bandana','coif'],{}],child:[['tunic','vest','dress'],['','','','cap','straw'],{}],elder:[['robe','coat','dress','vest'],['','','coif','cap'],{}]};
 const NLHELM={SE:'helmet',EA:'kabuto',SA:'dome',ME:'kulah',AF:'helmet',NE:'spangen',WE:'morion',MD:'galea',AM:'helmet',OC:'helmet'};
 const nlMemo=new Map(),nlWho=(t,n)=>{const k=t.i+':'+n;let q=nlMemo.get(k);if(q)return q;let j=0;const h=()=>H(t.i*7+n*131,j++,2500),pk=l=>l[floor(h()*l.length)],reg=loreRegion(t);
-  const a=h(),basic=NLBASIC[n]||(n>=60&&n<64?'merchant':''),age=basic?'adult':a<.15?'child':a<.28?'teen':a<.82?'adult':'elder';let id=basic||(age==='child'?'child':age==='elder'&&h()<.6?'elder':pk(NLPICK));if(age==='teen'&&/knight|priest|smith|noble|witch|healer|innkeeper/.test(id))id='villager';
+  const a=h(),basic=NLBASIC[n]||(n>=60&&n<64?'merchant':SVJOB[n]||''),age=basic?'adult':a<.15?'child':a<.28?'teen':a<.82?'adult':'elder';let id=basic||(age==='child'?'child':age==='elder'&&h()<.6?'elder':pk(NLPICK));if(age==='teen'&&/knight|priest|smith|noble|witch|healer|innkeeper/.test(id))id='villager';
   const race=h()<.62?'human':pk(['elf','dwarf','cat','fox','wolf','rabbit','horned','dragon','fin','orc']),W=NLWEAR[id],[O,HT,x]=W,s={race};
   s.skin=NLRSKIN[race]&&h()<.8?pk(NLRSKIN[race]):h()<.78?pk(NLSKIN[reg]):pk(['fair','light','tan','brown','deep','rose','olive','ebony']);
   s.hair=pk(LKC.hair.slice(0,-1));if(age==='elder'&&h()<.25||h()<(x.bald||.03))s.hair='bald';s.fringe=pk(LKC.fringe);s.haircol=age==='elder'?pk(NLGREY):h()<.14?pk(NLFANCY):pk(/fox/.test(race)?['#c8742a','#d9742a','#e8e4e0','#9a4a2e']:NLHAIR);s.eyes=pk(LKC.eyes);
