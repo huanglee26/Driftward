@@ -26,10 +26,11 @@ It has only been tested in a simulated phone browser, not on a real phone.
 
 | File | What it holds |
 |---|---|
-| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, culture, culart, culand, fable, realm, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux. Styles: its own, then `ux.css` (last, so it wins) |
+| `game/index.html` | Page, styles, buttons, panels. Loads the scripts in order: data, towns, art, geodata, geo, engine, flora, herbal, hero, cast, roads, arms, loot, sets, lgart, legends, gear, grart, regions, evo, combat, skilldata, classdata, icons, paths, monskills, skills, stats, aura, classes, city, fields, midtown, hamlet, wayside, wilds, dungeon, lairs, hoard, meld, depth, culture, culart, culand, fable, realm, mob, mobs, mofolk, anim, people, lives, voices, bonds, chatter, dusk, fauna, wayfar, tales, oaths, opening, learn, market, powers, rpg, look, bag, minimap, pals, seal, tamer, ux. Styles: its own, then `ux.css` (last, so it wins) |
 | `game/towns.js` | 32,105 more real towns (GeoNames, CC BY 4.0, credited in Setup and README) and 23,077 outposts, added to `PLACE_ROWS`. Made by `tools/9_towns.py` |
 | `game/geo.js`, `game/geodata.js` | The real Earth at 50x: shores, rivers, roads, height, climate, cities. The data is made by `tools/3b_geo.py` |
 | `game/flora.js` | Trees, shrubs, and the shadow layer for everything that stands still |
+| `game/herbal.js` | Plants, stones, flowers and the colour of the earth for 24 parts of the world |
 | `game/hero.js` | How people move and are drawn: poses, body, hair, hats, clothes, hand positions |
 | `game/cast.js` | Who people are: the hero, his 20 class outfits, 27 recruits, 36 townsfolk |
 | `game/look.js` | The Look screen: the player's own skin, hair, eyes, clothes, hat and extras |
@@ -171,6 +172,10 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 **The Look screen (`look.js`, names start with `lk`).** Opened from the Hero screen. `G.look` is null (the usual hero) or holds only what the player chose; anything else follows the class outfit. Always replace `G.look`, never edit it in place: `ctMe` watches for a new object. `lkClean` drops anything it does not know, so to add a choice, add it to `LKC` and its name to `LKN`. Free to use. Only `race` changes numbers (small bonuses in `NLRACE`, `lives.js`; no choice means Human); the rest is cosmetic.
 
 **Plants and shadows (`flora.js`, names start with `fl`).** `TREES[biome]` and `BUSH[biome]` list the kinds of each climate and `FLW` how common they are. Get one with `flTree(biome, x, y)` or `flBush(...)`, never by index. A crown may carry its own trunk (`tr`, `lift`).
+- **Plants, stones and earth of each land (`herbal.js`, names start with `pv`; the owner, 30 Dec 2026: "regional plants and terrain").** `pvAt(x, y)` gives one of 24 plant regions (`PVB`, by latitude and longitude, borders waver). `PVR[region]` lists for each climate the trees `t`, shrubs `b`, flowers `f`, stones `r`, the colour of the ground `g`, what is added to rock `k`, and a pattern `p` (dunes or bare earth). `PVK` holds how each plant is drawn, the first time it is needed. `flTree`, `flBush` ask it first, so keep calling those; stones are `pvRock`, flowers `pvFlower`.
+  - Only the pictures depend on the land. Positions, sizes for collision and numbers did not change.
+  - Ground colours: never read `BIOMES[b].g` for something drawn on the ground of the world; `rxLand(...).grass` and `LD.T.rock` have the land's colour in them, the maps use `pvGround`. One degree is 19,200 pixels: think of that when choosing the scale of a noise or a table.
+  - Cacti and agaves grow in the Americas alone (a test checks it).
 - `flShade` draws one shadow layer before anything that stands: each sprite's own outline, flattened and slanted to the right (`flShadow`). New standing props get a shadow by themselves; put flat ones (ponds) in `flNone`.
 - `cityProps` turns a tree into a shrub where its crown would hide a house or a street.
 
@@ -536,3 +541,4 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 - 26 Dec 2026, Claude: skill buttons with aim, hold-to-switch and cancel; 171 skills and 692 monster skills in real time; ailments for both sides; lock-on; party members now stand apart from the hero; shiny cards keep their colours.
 - 26 Dec 2026, Claude: renamed the game to Driftward on screen (the save key stays `windmere-2`, so progress is kept). Added weapons, monster attacks, shields, perfect dodge, four more elements and smithies. Fly moved to the menu; its old button now swaps weapons.
 - 26 Dec 2026, Claude: first commit from the Windmere prototype. Removed the wake-up bell and screen; flying is now plain travel. Fixed: the Talk button replaced Seal when an adventurer stood near a weakened monster.
+- 30 Dec 2026, Claude (art chat), asked by the owner: plants, stones and earth of 24 parts of the world (`herbal.js`), with small hooks in `flora.js`, `engine.js`, `roads.js`, `minimap.js`, `rpg.js`.
