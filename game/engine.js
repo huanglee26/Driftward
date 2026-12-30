@@ -112,9 +112,9 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
     let d=0;const tr=e>pk?1+floor((e-pk)/MTS):0,lim=pk+tr*MTS;for(let q=1;q<=FACE+3;q++)if(F[p-q*hW]>lim){d=q;break}
     const lq=(y>>2)*33+(x>>2),lv=LVA&&e>=sea&&(LVA[lq]||LVA[lq+1]||LVA[lq+33]||LVA[lq+34])?mtLava(VC,wx,wy):0;
     if(lv>0){c=mtLavaC(lv,wx,wy,r);if(d&&d<=FACE&&c===MTL[0])c=MTL[1];wet=true;for(let k=0;k<FR;k++){const a=noise(wx/11,wy/9,1361)*4+k/FR;if((a-floor(a))<.22&&lv>.5){const Q=fi[k][1].data;Q[o]=255;Q[o+1]=226;Q[o+2]=128;Q[o+3]=150}}}
-    else if(tr&&!(d&&d<=FACE)||d&&d<=FACE){const l=clamp((F[p-(x>1?2:x)]-F[p+(x<C-2?2:C-1-x)])*-14,-.3,.3),sn=mtSnow(b===BIOMES[3]?3:0,lat,cfg.mode==='earth'?bilM(wx,wy):.5,e-pk,wx,wy),as=ASH?gAt(ASH,x,y):0;
-      if(d&&d<=FACE){c=mtFace(b,d,FACE,wx,wy,r,l,sn,as).slice();if(!tr&&d>=FACE-1)c=c.map(v=>v*.74)}
-      else{c=mtTop(b,tr,(e-lim)/MTS+1,l,wx,wy,r2,b.g[r<.5?1:0],sn,as).slice();const lo=pk+(tr-1)*MTS;if(F[p+hW]<=lo||F[p+hW*2]<=lo){const w=sn>.4?[250,253,255]:tr<3&&as<.4?b.g[2]:b.top[1].map(v=>min(255,v*1.12));c=[0,1,2].map(i=>c[i]*.35+w[i]*.65)}
+    else if(tr&&!(d&&d<=FACE)||d&&d<=FACE){const l=clamp((F[p-(x>1?2:x)]-F[p+(x<C-2?2:C-1-x)])*-14,-.3,.3),sn=mtSnow(b===BIOMES[3]?3:0,lat,cfg.mode==='earth'?bilM(wx,wy):.5,e-pk,wx,wy),as=ASH?gAt(ASH,x,y):0,rb=LD.T?LD.T.rock(b,x,y):b;
+      if(d&&d<=FACE){c=mtFace(rb,d,FACE,wx,wy,r,l,sn,as).slice();if(!tr&&d>=FACE-1)c=c.map(v=>v*.74)}
+      else{c=mtTop(rb,tr,(e-lim)/MTS+1,l,wx,wy,r2,rb.g[r<.5?1:0],sn,as).slice();const lo=pk+(tr-1)*MTS;if(F[p+hW]<=lo||F[p+hW*2]<=lo){const w=sn>.4?[250,253,255]:tr<3&&as<.4?rb.g[2]:rb.top[1].map(v=>min(255,v*1.12));c=[0,1,2].map(i=>c[i]*.35+w[i]*.65)}
         if(d>FACE)c=c.map(v=>v*.82)}if(RM)c=RM(x,y,c,r,wx,wy,1)}
     else{
       if(e<sea){wet=true;const dp=(sea-e)/WADE*1.35+(r-.5)*.25+noise(wx/30,wy/14,33)*.5;c=SEA[clamp(floor(dp+.3),0,3)];if(RM)c=rmSea(wx,wy,c);
@@ -142,10 +142,10 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
     if(RM){rmProp(x,y,tx,ty,r,v,props);continue}
     const dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(GR?1+noise(x/1700,y/1700,55)*1.3:1);
     if(r<dens&&!((tx+ty)&1&&dens>.3)){const s=flTree(b,x,y);if(roadside(x,y-14,2)||roadside(x,y-24,2))props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});else props.push({k:'tree',x,y,s:s.c,ph:v*9,r:5,t:s.t})}
-    else if(r<dens+.025)props.push({k:'rock',x,y,s:ROCK[v<.5?0:1],r:v<.5?6:5});
+    else if(r<dens+.025)props.push({k:'rock',x,y,s:pvRock(b,x,y,v),r:v<.5?6:5});
     else if(r<dens+.06)props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});
     else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy)||roadside(gx,gy,2))continue;
-      props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:FLOWER[floor(v*4)],ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
+      props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:pvFlower(gx,gy,v),ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
   if(VC)mtLamps(VC,ox,oy,C,props);dkLamps(ox,oy,C,props);
   return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}}
 let budget=0,frame=0,lamps=[];

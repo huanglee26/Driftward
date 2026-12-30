@@ -64,7 +64,7 @@ const FLT={oak:()=>flTrunk(6,11),thin:()=>flTrunk(4,12),big:()=>flTrunk(8,12),bi
   [b(P.sav,'#33361d',1),spread(22,12,7,P.sav,'#33361d'),b(P.sav,'#33361d',2,{},1),b(P.sav,'#33361d',3,{dot:'#e0954a'},2)],[b(P.tun,'#24404a',1,{dot:'#d86a7a'}),b(P.tun,'#24404a',2,{},1),spread(18,11,7,P.tun,'#24404a'),b(['#5a3f62','#7d5a86','#a17cab','#c3a0c8','#e4cbe6'],'#3c2a45',4,{},2)])}
 const flPick=(W,q)=>{let s=0;for(const w of W)s+=w;q*=s;for(let i=0;i<W.length;i++){q-=W[i];if(q<0)return i}return 0};
 /* the tree that grows at a spot. Neighbours often share a kind, so there are groves */
-const flTree=(b,x,y)=>{const r=H(round(x),round(y),1701),g=H(floor(x/230),floor(y/230),1702);return TREES[b][flPick(FLW[b],r<.38?g:H(round(x),round(y),1703))]},flBush=(b,x,y)=>BUSH[b][floor(H(round(x),round(y),1704)*BUSH[b].length)];
+const flTree=(b,x,y)=>{const own=pvTree(b,x,y);if(own)return own;const r=H(round(x),round(y),1701),g=H(floor(x/230),floor(y/230),1702);return TREES[b][flPick(FLW[b],r<.38?g:H(round(x),round(y),1703))]},flBush=(b,x,y)=>pvBushAt(b,x,y)||BUSH[b][floor(H(round(x),round(y),1704)*BUSH[b].length)];
 
 /* ---------- shadows ---------- */
 /* every sprite's shadow lies on the ground to its right: its own outline, flattened and slanted. Made once for each sprite. */
