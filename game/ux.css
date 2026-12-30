@@ -396,6 +396,7 @@ body.uxtalk:has(.sheet:not([hidden])) #toast#toast#toast{top:auto!important;bott
 body.tvtrip #stick{visibility:hidden}#menu #ride[aria-pressed=true]{border-image-source:var(--f-rowon)!important}
 #rideSheet{left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(8px + var(--sab) + var(--say,0px));max-width:680px;margin:auto;max-height:calc(76% - var(--say,0px));padding:4px 8px 6px;border:8px solid transparent;border-image:var(--f-panel) 8 fill/8px;background:none;color:var(--tx);animation:uxtalk .18s ease-out}#rideSheet p{color:var(--tx);margin:0 0 8px}#rideSheet h3{margin:12px 0 0}
 .sheet .tvrow{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center}.tvrow .tvpic{image-rendering:pixelated;width:76px;height:60px}.tvrow small{display:block}.sheet .tvwide{width:100%;margin:8px 0 4px}.tvlum{display:block;margin-top:8px}
+#rideSheet .tvto{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.tvto small{display:block}
 #tvWays{flex-wrap:wrap;gap:8px;margin:6px 0}#tvWays[hidden]{display:none}#tvWays small{flex:1 0 100%}#tvWays .tvway{flex:1 1 76px;min-width:0;display:grid;justify-items:center;align-content:center;gap:1px;min-height:52px;padding:4px 6px}#tvWays .tvway small{flex:none}
 
 /* ---------- the binder (uxsummon.js) ---------- */

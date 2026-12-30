@@ -56,6 +56,7 @@ const tvList=list=>{if(tvStand&&!dn&&!hero.fly)list.push({y:tvStand.y,d:tvStandD
 const tvShop=t=>{const b=$('rideBox'),g=tvG();b.textContent='';$('rideName').textContent='Carriage stand';b.append(E('p','','“Where to? Or do you want to ride by yourself?”'));
   const go=E('button','go tvwide','Choose a place on the map');go.onclick=()=>open('mapSheet');b.append(go,E('h3','','Animals'));
   for(const k of tvStock(t)){const m=tvMount(k),own=g.own.includes(k),poor=G.lum<m.cost;b.append(tvRow(m,tvSpeed(m)+(own?'':'. '+m.cost.toLocaleString('en')+' Lumens'),own?'Ride':'Buy',()=>{if(own){closeSheets();tvUp(k);return}if(G.lum<m.cost)return;G.lum-=m.cost;g.own.push(k);g.fav=k;save();tvBtn();say('The '+m.n.toLowerCase()+' is yours. Tap Ride to get on.',3400);tvShop(t);},!own&&!poor,!own&&poor))}
+  {const c=round((40+LV*6)*MKI.tele[1]/5)*5,r=E('div','up tvrow'),d=E('div'),u=E('button',G.lum>=c?'go':'','Buy'),i=mkCan(ikGood('tele'),42);i.style.justifySelf='center';d.append(E('b','',MKI.tele[0]+(mkHas('tele')?' (you have '+mkHas('tele')+')':'')),E('small','',MKI.tele[2]+' '+c.toLocaleString('en')+' Lumens'));u.disabled=G.lum<c;u.setAttribute('aria-label','Buy '+MKI.tele[0]+' for '+c+' Lumens');u.onclick=()=>{if(G.lum<c)return;G.lum-=c;mkPut('tele');tvShop(t)};r.append(i,d,u);b.append(E('h3','','For the road'),r)}
   b.append(E('small','tvlum','You have '+G.lum.toLocaleString('en')+' Lumens.'));if($('rideSheet').hidden)open('rideSheet')};
 
 /* ---------- 2. trips ---------- */
@@ -81,9 +82,21 @@ const tvWays=p=>{const from=here&&here.e<20?here.t:null,out=[];if(!from||dn||her
   if(km<=TVBY.coach.max){const L=tvWay('coach',hero.x,hero.y,p.x,p.y);if(L)add('coach',L)}
   if(t&&tvPort(t)&&tvPort(from)&&km<=TVBY.ship.max&&km>15){const L=tvWay('ship',hero.x,hero.y,p.x,p.y);if(L)add('ship',L)}
   if(t&&G.seen[t.i]){const x=p.x+round((hero.x-p.x)/WW)*WW;add('bell',[[hero.x,hero.y],[x,p.y]])}return out};
-const tvPick=()=>{const b=$('tvWays');b.textContent='';b.hidden=true;$('pickFly').hidden=cfg.mode!=='earth'||!tvWings();if(!pick||cfg.mode!=='earth'||dn||hero.fly)return;b.hidden=false;const p={...pick},W=tvWays(p);if(!W){b.append(E('small','','Stand in a town to take a carriage, a ship or the bell.'));return}
+const tvPick=()=>{const b=$('tvWays');b.textContent='';b.hidden=true;$('pickFly').hidden=cfg.mode!=='earth'||!tvWings();if(!pick||cfg.mode!=='earth'||hero.fly)return;const p={...pick},n=mkHas('tele');if(n&&p.t&&G.seen[p.t.i]&&!(here&&!dn&&here.e<20&&here.t.i===p.t.i)){b.hidden=false;const e=E('button','tvway');e.append(E('b','','Scroll'),E('small','','You have '+n));e.setAttribute('aria-label','Teleport scroll to '+p.name+', you have '+n);e.onclick=()=>tvRead(p.t);b.append(e)}if(dn)return;b.hidden=false;const W=tvWays(p);if(!W){b.append(E('small','','Stand in a town to take a carriage, a ship or the bell.'));return}
   for(const w of W){const e=E('button','tvway'),n=E('b','',TVBY[w.by].n),s=E('small','',w.cost.toLocaleString('en')+' Lumens');e.append(n,s);e.disabled=G.lum<w.cost;e.setAttribute('aria-label',TVBY[w.by].n+' to '+p.name+', '+w.cost+' Lumens');e.onclick=()=>tvGo(w,p);b.append(e)}
   if(!W.length&&!(p.t&&here&&p.t.i===here.t.i))b.append(E('small','','No carriage or ship goes there from here. The bell only reaches towns you have visited.'));else if(W.length&&W.every(w=>G.lum<w.cost))b.append(E('small','','You have '+G.lum.toLocaleString('en')+' Lumens.'))};
+/* the teleport scroll (the owner, 30 Dec 2026): from anywhere, dungeons too, to any town already visited. It is read for a moment, and a blow stops that; only a scroll that worked is gone */
+let tvTele=null;
+const tvTeleWhy=()=>!mkHas('tele')?'You have none left.':hero.fly||tvTrip?'Not in the air.':cfg.mode!=='earth'||dn&&dn.seal?'The scroll stays dark here.':tvWar()||time-foughtAt<3?'Not in a fight.':'';
+const tvTowns=()=>PLACES.filter(p=>G.seen[p.i]&&!(here&&!dn&&here.e<20&&here.t.i===p.i)).map(p=>[kmTo(...(dn?[dn.back[1],dn.back[0]]:[hero.y,hero.x]),p.lat,p.lon)||0,p]).sort((a,b)=>a[0]-b[0]);
+const tvRead=t=>{const w=tvTeleWhy();if(w){say(w,2400);return false}if(!G.seen[t.i]||tvTele)return false;pick=null;closeSheets();tvOff();tvTele={t:0,p:settle(t)};fx.push({k:'column',x:hero.x,y:hero.y,t:0,l:1.2,c:['#ffffff','#8fe4ff']});say('You read the name of '+t.name+' aloud.',1600);return true};
+/* used from the satchel: the towns to choose from, the nearest first */
+const tvScroll=()=>{const w=tvTeleWhy();if(w)return w;const l=tvTowns();if(!l.length)return'You have not visited another town yet.';const b=$('rideBox');b.textContent='';$('rideName').textContent='Teleport scroll';b.append(E('p','','Which town do you want to go to?'));
+  if(!dn){const m=E('button','tvwide','Choose on the map');m.onclick=()=>open('mapSheet');b.append(m)}
+  for(const[km,p]of l.slice(0,40)){const r=E('div','up tvto'),d=E('div'),g=E('button','go','Go');d.append(E('b','',p.name),E('small','',p.country+', '+round(km).toLocaleString('en')+' km'));g.setAttribute('aria-label','Go to '+p.name);g.onclick=()=>tvRead(p);r.append(d,g);b.append(r)}
+  if($('rideSheet').hidden)open('rideSheet');return''};
+const tvTeleStep=dt=>{const q=tvTele;if(!q)return;if(hero.flash>.2||hero.act||hero.fly||G.hp<=0){tvTele=null;if(G.hp>0)say('The words break off. The scroll is still whole.',2600);return}q.t+=dt;q.n=(q.n||0)+dt*40;while(q.n>1){q.n--;const a=random()*TAU;parts.push({x:hero.x+cos(a)*13,y:hero.y+sin(a)*6,z:0,vx:0,vy:0,vz:26,g:0,t:0,l:.6,c:random()<.5?'#8fe4ff':'#ffffff',s:1})}
+  if(q.t<1.1)return;tvTele=null;mkPut('tele',-1);const p=q.p;if(dn)dnLeave();arrive(p.x,p.y+30);fx.push({k:'dnfade',x:hero.x,y:hero.y,t:0,l:.6},{k:'column',x:hero.x,y:hero.y,t:0,l:1,c:['#ffffff','#8fe4ff']});if(G.stop&&G.stop.name===p.name)G.stop=null;say('You are in '+p.name+'. The scroll crumbles.',3000);save()};
 /* on the way. s: pixels covered, len: of the whole way, T: seconds it takes */
 let tvTrip=null;
 const tvGo=(w,p)=>{if(G.lum<w.cost||tvTrip||hero.fly||dn)return false;if(tvWar()){closeSheets();say('Not in the middle of a fight.');return false}tvOff();G.lum-=w.cost;G.trips++;const C=[0];for(let i=1;i<w.L.length;i++)C.push(C[i-1]+hypot(w.L[i][0]-w.L[i-1][0],w.L[i][1]-w.L[i-1][1]));
@@ -159,7 +172,7 @@ const tvPanel=x=>{const g=tvG();if(!g.q||g.q>3)return;const r=E('div','up'),d=E(
 
 /* ---------- joined to the game ---------- */
 let tvT=0;
-const tvStep=dt=>{for(const f of foes)if(f.m.id==='pegadog'&&!f.gone&&f.spd>14&&!cfg.calm){f.bow=(f.bow||0)+dt*40;while(f.bow>1){f.bow--;const c=floor(random()*6);parts.push({x:f.x+random()*16-8,y:f.y+c*.8-2,z:0,vx:0,vy:0,vz:3,g:0,t:0,l:.7,c:TVBOW[c],s:2})}}tvRideStep(dt);if(hero.boat&&hero.moving)hero.rowP=(hero.rowP||0)+dt*min(7,hypot(hero.vx,hero.vy)*.055);if(hero.ride)tvWarm();for(const f of tvFeathers)if(hypot(f.x-hero.x,f.y-hero.y)<13){tvFind(f);break}};
+const tvStep=dt=>{tvTeleStep(dt);for(const f of foes)if(f.m.id==='pegadog'&&!f.gone&&f.spd>14&&!cfg.calm){f.bow=(f.bow||0)+dt*40;while(f.bow>1){f.bow--;const c=floor(random()*6);parts.push({x:f.x+random()*16-8,y:f.y+c*.8-2,z:0,vx:0,vy:0,vz:3,g:0,t:0,l:.7,c:TVBOW[c],s:2})}}tvRideStep(dt);if(hero.boat&&hero.moving)hero.rowP=(hero.rowP||0)+dt*min(7,hypot(hero.vx,hero.vy)*.055);if(hero.ride)tvWarm();for(const f of tvFeathers)if(hypot(f.x-hero.x,f.y-hero.y)<13){tvFind(f);break}};
 const tvSlow=()=>{tvFindStand();tvWild();tvBtn()};
 const tvHere=()=>{if(dn||hero.fly||hero.boat||hero.ride)return null;if(tvFay&&hypot(tvFay.x-hero.x,tvFay.y-hero.y)<30&&!foes.some(s=>s.m.id==='pegadog'&&!s.gone))return tvFay;if(tvStand&&hypot(tvStand.x-6-hero.x,tvStand.y+11-hero.y)<30)return tvStand;return null};
 const tvShift=o=>{if(tvStand)tvStand.x+=o;if(tvFay)tvFay.x+=o;for(const f of tvFeathers)f.x+=o;if(tvTrip)for(const p of tvTrip.L)p[0]+=o};
