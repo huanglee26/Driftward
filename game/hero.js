@@ -141,8 +141,9 @@ const hrPose=h=>{const d=h.dir,calm=cfg.calm,sp=hypot(h.vx,h.vy),mv=h.moving||ab
       if(side){P.x=[-1,2,1][n];P.hx=[-1,1,0][n];P.arm=[[[0,10],[14,13],[10,15]][n],[2,-2,-1][n]];P.leg=[[[-1,0],[3,0],[2,0]][n],[[1,0],[-4,0],[-3,0]][n]]}
       else{const w=d?-1:1;P.y+=[1,d?0:1,0][n];P.x=[1,-1,0][n];P.arm=d?[[1,0,0][n],[[14,10],[9,9],0][n]]:[[0,1,0][n],[[14,10],[6,15],[4,15]][n]];P.leg=[[[-1,0],[-1,w<0?1:0],[0,0]][n],[[1,0],[1,w<0?0:1],[0,0]][n]]}}
     else if(a.n==='cast'){const n=st<.24?0:1;P.armTop=true;P.eyes=n?0:1;P.y+=n?0:1;P.hy=n?-1:0;if(side){P.x=n?0:-1;P.arm=n?[[14,9],[12,8]]:[[10,14],[9,13]];P.leg=n?[[-3,0],[2,0]]:[[0,0],[0,0]]}else{P.arm=n?[[-1,6],[15,6]]:[[6,14],[8,14]];P.leg=[[-1,0],[1,0]]}if(d===1)P.arm=n?P.arm:[1,1]}
-    else if(a.n==='parry'){const n=st<PA.open+.04?0:1;P.armTop=true;P.eyes=1;P.y+=n?1:0;P.x=side?n?-1:0:0;P.arm=side?n?[[11,12],[10,12]]:[[13,8],[12,10]]:d?[[2,8],[12,8]]:n?[[5,12],[10,12]]:[[4,9],[11,8]];P.leg=side?[[-2,0],[2,0]]:[[-1,0],[1,0]]}
+    else if(a.n==='parry')paPose(P,a,side,d);
     else if(a.n==='roll'){P.y+=2;P.hy=1;P.eyes=1;P.armTop=true;P.arm=side?[[9,14],[9,14]]:d?[1,1]:[[4,14],[10,14]];P.leg=[[side?1:1,0],[side?0:-1,0]]}}
+  else if(h===hero&&paWon()>=0)paWinPose(P,paWon(),side,d);
   else if(h.draw&&h===hero){P.armTop=true;P.arm=side?[[14,12],[7,12]]:d?[0,[9,9]]:[1,[6,15]]}
   else if(h.flash>.12&&h===hero){P.hx=side?-1:0;P.hy=1;P.x-=side?1:0;P.eyes=2;P.arm=side?[[11,11],-2]:[[-1,11],[15,11]];P.armTop=true}
   if(h.nlp)nlPose(h,P);if(h.sit)tvPose(h,P);return P};

@@ -37,6 +37,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 - The ten neighbours say where they would go, each in their own voice (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Towns safe by day, raided by night (Claude, Vibecoding chat, 30 Dec 2026)
 - Places for the party, enemies shared out (Claude, Vibecoding chat, 30 Dec 2026)
+- Monsters live in their climate and near their land; the monster book (Claude, crafting chat, 30 Dec 2026)
 - Crafting, smithing, alchemy, monster drops, plants and ores of ten lands (Claude, crafting chat, 30 Dec 2026). Open for the words chat: `CRTELL`, `CRTHANK`, `CRRUM`, `CRGROWS`, the lines of `CRM`, eight lessons in `craft.js`. Open for the UI chat: the look of the three tabs
 - People who teach and point the way: lessons, rumours of labyrinths and other deep places, famous places, far cities (Claude, Vibecoding chat, texts, 30 Dec 2026)
 - Monsters with tempers, feuds between species, livelier companions, blood and bodies (Claude, Vibecoding chat, 30 Dec 2026)

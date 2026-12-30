@@ -58,7 +58,7 @@ const crKind=(m,j,x,y)=>{const h=k=>H(m,j,k),e=height(x,y),b=biomeAt(x,y);if(inR
   if(rock&&r<.62)return r<.4||!land?'iron':land[2];
   if(wet&&r<.7)return cfg.mode==='earth'&&shoreAt(x,y)<240?r<.5?'seaholly':'salt':'reed';
   if(land&&r>.7)return land[h(3014)<.5?0:1];if(land&&r>.67)return land[2];if(r<.07)return'moonwort';
-  return CRWILD[b][floor(h(3015)*CRWILD[b].length)]};
+  const w=hbGrow(b);return w[floor(h(3015)*w.length)]};
 const crSpot=(i,j)=>{const m=cfg.mode==='earth'?mod(i,floor(WW/CRG)):i,key=m+':'+j;let q=crMemo.get(key);if(q===undefined){q=null;if(H(m,j,3001)<.56)for(let n=0;n<4&&!q;n++){const x=m*CRG+14+floor(H(m,j,3002+n)*(CRG-28)),y=j*CRG+14+floor(H(m,j,3006+n)*(CRG-28));if(y<40||cfg.mode==='earth'&&y>WH-40||height(x,y)<cfg.sea+.022||solidGround(x-7,y)||solidGround(x+7,y)||solidGround(x,y-6)||mtHot(x,y))continue;if(cfg.mode==='earth'&&(roadAt(x,y)<9||townsNear(x,y,24).length)||sitesNear(x,y,64).length)continue;const k=crKind(m,j,x,y);if(CRM[k])q={x,y,k,key,b:biomeAt(x,y),n:CRM[k].rar?1:1+floor(H(m,j,3016)*2)}}trim(crMemo,900);crMemo.set(key,q)}return q&&(m===i?q:{...q,x:q.x+(i-m)*CRG})};
 /* trees, rocks and houses are only known where the ground is built, and building it takes long (blocked() would force it). So a plant takes its exact place
    when the ground under it is there: the first free one of nine, always in the same order. crForce builds the ground, for the one place somebody tells of */
