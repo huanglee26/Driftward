@@ -1,6 +1,6 @@
 /* only on the test page: choose a scene, and afterwards the three questions */
-const DRTEST=[['carrots','The soup'],['page5','The five pages']];
+const DRTEST=[['carrots','The soup'],['page5','The five pages'],['verse','The old notebook']];
 const drCard=(L,lead,q)=>{let c=$('drCard');if(!c){c=drE('div','drCard',document.body);c.setAttribute('role','dialog')}c.textContent='';c.setAttribute('aria-label',lead);drE('p','',c,lead);if(q){const l=drE('ol','',c);for(const t of['What happened?','When did you know?','Was any part too slow?'])drE('li','',l,t);drE('p','',c,'Tell me in the chat.')}for(const[t,f]of L)drE('button','',c,t).onclick=f;c.hidden=false};
-const drGo=id=>{if($('drCard'))$('drCard').hidden=true;hero.has='';if($('drSkip'))$('drSkip').hidden=false;drPlay(id,k=>{if(k==='card'){const o=DRTEST.find(t=>t[0]!==id);drCard([['Play it again',()=>drGo(id)],['The other scene: '+o[1],()=>drGo(o[0])]],'That was the test scene. Three questions for you:',true)}})};
-const drTest=()=>{setClass('W');G.op=0;cfg.weather=false;drUi();document.body.classList.add('drama');$('drSkip').hidden=true;$('drTap').hidden=true;closeSheets();const h=location.hash.slice(1);if(DRSCENES[h])drGo(h);else drCard(DRTEST.map(([id,t])=>[t,()=>drGo(id)]),'Two test scenes. Which one?')};
+const drGo=id=>{if($('drCard'))$('drCard').hidden=true;hero.has='';if($('drSkip'))$('drSkip').hidden=false;drPlay(id,k=>{if(k==='card'){drCard([['Play it again',()=>drGo(id)],...DRTEST.filter(t=>t[0]!==id).map(o=>[o[1],()=>drGo(o[0])])],'That was the test scene. Three questions for you:',true)}})};
+const drTest=()=>{setClass('W');G.op=0;cfg.weather=false;drUi();document.body.classList.add('drama');$('drSkip').hidden=true;$('drTap').hidden=true;closeSheets();const h=location.hash.slice(1);if(DRSCENES[h])drGo(h);else drCard(DRTEST.map(([id,t])=>[t,()=>drGo(id)]),'Three test scenes. Which one?')};
 const drTick=setInterval(()=>{if($('loading').hidden){clearInterval(drTick);drTest()}},50);

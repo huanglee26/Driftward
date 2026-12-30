@@ -14,6 +14,7 @@ const drPose=(k,h,P,side,back,t)=>{const o=sin(t*5)>0?1:0;
   if(DRSIT.test(k)){P.sit='all';P.y=0;P.leg=[[0,0],[0,0]];P.arm=[0,0];P.hy=/down/.test(k)?1:0;if(/down/.test(k))P.eyes=1;
     if(/^lap/.test(k)){P.armTop=!back;P.arm=side?[[11,14],[12,14]]:[[5,15],[9,15]]}
     if(k==='seatlay'){P.armTop=!back;P.arm=side?[[13,12+o],[11,14]]:[[5,15],[9,15]]}
+    if(k==='seatwrite'){P.hy=1;P.armTop=!back;P.arm=side?[[12+o,14],[11,14]]:[[5,15],[8+o*2,15]]}
     if(k==='seatshow'){P.armTop=!back;P.arm=side?[[14,11],[12,13]]:[[5,13],[9,13]]}
     if(k==='seatpalms'){const p=t%1.2<.6;P.hy=1;P.armTop=!back;P.arm=side?[[12,12],[11,14]]:p?[[3,13],[11,13]]:[[4,14],[10,14]]}}
   else if(k==='down'){P.hy=1;P.eyes=1}
@@ -24,7 +25,7 @@ const drPose=(k,h,P,side,back,t)=>{const o=sin(t*5)>0?1:0;
 };
 
 /* ---------- things that stand there, drawn in code ---------- */
-const DRART={},drArt=k=>DRART[k]??=(()=>{const S={table:[26,14],stool:[8,7],sheet:[6,4],blanksheet:[6,4],pages:[7,8],blank:[6,7],wallpage:[7,9],nail:[2,2],bench:[26,10],bowl:[8,5],paper:[6,7],ladle:[12,9]}[k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030';
+const DRART={},drArt=k=>DRART[k]??=(()=>{const S={table:[26,14],stool:[8,7],sheet:[6,4],blanksheet:[6,4],pages:[7,8],blank:[6,7],wallpage:[7,9],nail:[2,2],book:[12,6],bookturn:[12,8],pen:[5,6],bucket:[9,9],bench:[26,10],bowl:[8,5],paper:[6,7],ladle:[12,9]}[k];if(!S)return null;const[v,g]=cv(...S),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030';
   if(k==='bench'){f(0,0,26,6,O);f(1,1,24,4,'#b07a44');f(1,1,24,1,'#d8a468');f(9,2,1,3,'#8a5a30');f(17,2,1,3,'#8a5a30');f(2,6,4,4,O);f(20,6,4,4,O);f(3,5,2,4,'#7a5028');f(21,5,2,4,'#7a5028')}
   if(k==='table'){f(0,0,26,8,O);f(1,1,24,5,'#a8733e');f(1,1,24,1,'#cf9a5c');f(1,6,24,1,'#7a5028');f(7,2,1,3,'#96643a');f(17,2,1,3,'#96643a');f(2,8,4,6,O);f(20,8,4,6,O);f(3,8,2,5,'#7a5028');f(21,8,2,5,'#7a5028')}
   if(k==='stool'){f(0,0,8,3,O);f(1,1,6,1,'#b07a44');f(1,3,2,4,O);f(5,3,2,4,O)}
@@ -32,6 +33,9 @@ const DRART={},drArt=k=>DRART[k]??=(()=>{const S={table:[26,14],stool:[8,7],shee
   if(k==='pages'){f(1,0,6,7,O);f(0,1,6,7,O);f(2,1,4,5,'#e8dcc0');f(1,2,4,5,'#fff8e8');f(2,3,2,1,'#6a6488');f(2,5,3,1,'#6a6488')}
   if(k==='blank'){f(0,0,6,7,O);f(1,1,4,5,'#fffdf4')}
   if(k==='wallpage'){f(0,0,7,9,'#5a4632');f(1,0,5,8,'#fff8e8');f(3,0,1,1,'#3a3440');f(2,2,3,1,'#6a6488');f(2,4,2,1,'#6a6488');f(2,6,3,1,'#6a6488')}
+  if(k==='book'||k==='bookturn'){const y=k==='book'?0:2;f(0,y,12,6,'#5a3218');f(1,y,10,5,'#fff8e8');f(6,y,1,5,'#c8b890');f(2,y+1,3,1,'#6a6488');f(2,y+3,2,1,'#9a94b0');f(8,y+1,2,1,'#6a6488');if(k==='bookturn'){f(5,0,3,5,'#8a7458');f(5,0,2,4,'#fffdf4')}}
+  if(k==='pen'){f(0,4,1,2,O);f(1,3,1,1,O);f(1,1,3,2,'#e8eef8');f(3,0,2,2,'#b8c4d8')}
+  if(k==='bucket'){f(1,1,7,8,O);f(0,1,9,2,O);f(1,2,7,1,'#7ab0c8');f(2,3,5,5,'#a8733e');f(2,3,1,5,'#cf9a5c');f(2,5,5,1,'#8a94a4');f(1,0,1,1,O);f(7,0,1,1,O);f(2,0,5,1,'#8a94a4')}
   if(k==='nail'){f(0,0,2,2,'#2b2030');f(0,0,1,1,'#c8d0da')}
   if(k==='bowl'){f(0,0,8,3,O);f(1,3,6,1,O);f(2,4,4,1,O);f(1,1,6,2,'#8fa3c4');f(5,1,2,2,'#64789c');f(2,3,4,1,'#64789c');f(1,0,6,1,'#e8b04a');f(3,0,1,1,'#e0702a')}
   if(k==='paper'){f(0,0,6,7,O);f(1,1,4,5,'#fff8e8');f(2,2,2,1,'#6a6488');f(2,4,3,1,'#6a6488')}
@@ -41,7 +45,7 @@ const drThing=q=>q.art==='pot'?nlArt('pot'):q.art==='lantern'?CITYART.lantern:q.
 /* ---------- the start ---------- */
 const drPlay=(id,done)=>{const d=DRSCENES[id];closeSheets();letGo();
   const x=round(xOf(d.at[1])),y=round(yOf(d.at[0]));arrive(x,y);clearLife();drUi();
-  drS={id,d,x,y,cast:{},t:0,i:0,run:null,still:false,colour:d.colour,from:d.colour,ring:null,free:false,act:null,roam:null,extra:{},page:null,after:0,done};drOn=true;document.body.classList.add('drama');
+  drS={id,d,x,y,cast:{},t:0,i:0,run:null,still:false,colour:d.colour,from:d.colour,ring:null,free:false,act:null,roam:null,extra:{},gone:false,fast:false,page:null,after:0,done};drOn=true;document.body.classList.add('drama');
   for(const[k,c]of Object.entries(d.cast))drS.cast[k]=actor({id:k,name:c.name,age:c.age||'adult',look:ctLook(c.look,'dr-'+k),out:c.out,x:x+c.at[0],y:y+c.at[1],nlp:null,vx:0,vy:0,mode:3});   // mode 3: they walk the path of the script, through nothing that would hold them
   /* the ground around the scene is cleared of what grows there; its own things can be bumped into */
   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const c=chunk(floor(x/C)+i,floor(y/C)+j,true);if(!c)continue;const near=p=>hypot(p.x-x,(p.y-y)*.9)<d.clear;c.props=c.props.filter(p=>!near(p));c.solid=c.solid.filter(p=>!near(p));
@@ -50,8 +54,10 @@ const drPlay=(id,done)=>{const d=DRSCENES[id];closeSheets();letGo();
   for(const s of d.set||[])drDo(s)(9);drNext()};
 const drNext=()=>{const L=drS.d.steps;drS.run=drS.i<L.length?drDo(L[drS.i++]):null;if(!drS.run)drEnd()};
 /* what is true afterwards is written once. Playing to the end and skipping both come here */
-const drEnd=()=>{const s=drS;if(s.over)return;s.over=true;s.run=null;s.still=false;s.act=s.roam=s.page=null;s.extra={};$('drFade').classList.remove('on');drClean();for(const q of s.d.end){const f=drDo(q);f(9)}s.free=true;s.after=0;$('drSkip').hidden=true;$('drTap').hidden=true;s.done?.('end')};
-const drSkip=()=>{if(!drS||drS.over)return;const v=$('drFade');v.classList.add('on');setTimeout(()=>{drEnd();v.classList.remove('on')},drCalm()?0:260)};
+const drEnd=()=>{const s=drS;if(s.over)return;s.over=true;s.run=null;s.still=false;s.act=s.roam=s.page=null;s.extra={};$('drFade').classList.remove('on');drClean();for(const q of s.d.end){const f=drDo(q);f(9)}s.free=!s.d.last;s.after=0;$('drSkip').hidden=true;$('drTap').hidden=true;s.done?.('end')};
+/* a choice that is remembered is never skipped: before it stands ['stop', what is true by then], and skipping goes there, asks, and ends */
+const drSkipNow=()=>{const S=drS,L=S.d.steps,k=L.findIndex((s,i)=>i>=S.i&&s[0]==='stop');if(k<0||S.fast){drEnd();return}drClean();S.still=false;S.act=S.roam=S.page=S.run=null;S.extra={};S.fast=true;for(const q of L[k][1])drDo(q)(9);S.i=k;drNext()};
+const drSkip=()=>{if(!drS||drS.over)return;const v=$('drFade');v.classList.add('on');setTimeout(()=>{if(!drS.over)drSkipNow();v.classList.remove('on')},drCalm()?0:260)};
 
 /* a scene is seen from closer by than the game: 4 screen pixels for each art pixel on a phone, not 3 */
 const drZoom=()=>{const d=window.devicePixelRatio||1,k=max(1,round((innerWidth<700||innerHeight<500?drS?.d.zoom?.[innerWidth<700?0:1]||4:5)*d));if(k!==K){K=k;VW=view.width/K;VH=view.height/K;ctx.imageSmoothingEnabled=false}};
@@ -79,17 +85,22 @@ const drDo=s=>{const[k,a,b,c]=s,S=drS,o=typeof a==='string'?drWho(a):null;let t=
   case'seq':return drSub(s.slice(1));
   case'put':return()=>{S.extra[a]=b;return true};
   case'take':return()=>{delete S.extra[a];return true};
+  case'stop':return()=>{$('drSkip').hidden=true;return true};
+  case'gone':return()=>{S.gone=a;return true};
+  /* reading: a finger goes along under the lines, and a few notes float up */
+  case'read':{const l=a;return dt=>{t+=dt;const p=S.page;if(p){p.read=min(1,t/l);if(!drCalm()&&floor(t/.7)!==floor((t-dt)/.7))(p.notes??=[]).push({x:8+H(floor(t/.7),1,3304)*30,t:0,k:floor(t/.7)%2})}return t>=l}}
+  case'finger':return()=>{if(S.page)S.page.read=null;return true};
   case'fade':return dt=>{if(!t)$('drFade').classList.add('on');return(t+=dt)>(drCalm()?.05:.4)};
   /* a page seen from close by: in, flip, press (what was written shows for a moment), out */
-  case'page':case'hands':{const l=b||.35;return dt=>{t+=dt;const q=min(1,t/l),p=S.page??={kind:k,on:0,face:0,w:1,ink:0};if(a==='in')p.on=q;if(a==='out')p.on=1-q;if(a==='flip'){p.w=drCalm()?1:abs(cos(q*Math.PI));if(q>=.5&&!p.did){p.did=1;p.face^=1}}if(a==='press')p.ink=min(1,sin(q*Math.PI)*1.8);if(q>=1){p.did=0;p.w=1;p.ink=0;if(a==='out')S.page=null}return q>=1}}
+  case'page':case'hands':case'verse':{const l=b||.35;return dt=>{t+=dt;const q=min(1,t/l),p=S.page??={kind:k,on:0,face:0,w:1,ink:0};if(a==='in')p.on=q;if(a==='out')p.on=1-q;if(a==='flip'){p.w=drCalm()?1:abs(cos(q*Math.PI));if(q>=.5&&!p.did){p.did=1;p.face^=1}}if(a==='press')p.ink=min(1,sin(q*Math.PI)*1.8);if(q>=1){p.did=0;p.w=1;p.ink=0;if(a==='out')S.page=null}return q>=1}}
   case'still':return()=>{S.still=a;return true};
-  case'look':{const x0=cam.x,y0=cam.y,l=b||1;return dt=>{t+=dt;const q=min(1,t/l),e=q*q*(3-2*q);cam.x=x0+(S.x+a[0]-x0)*e;cam.y=y0+(S.y+a[1]-y0)*e;return q>=1}}
+  case'look':{S.focus=a;const x0=cam.x,y0=cam.y,l=b||1;return dt=>{t+=dt;const q=min(1,t/l),e=q*q*(3-2*q);cam.x=x0+(S.x+a[0]-x0)*e;cam.y=y0+(S.y+a[1]-y0)*e;return q>=1}}
   case'colour':{const l=b||0,at=c&&drWho(c);S.from=S.colour;return dt=>{t+=dt;const q=l?min(1,t/l):1;if(q>=1||drCalm()||!at){S.ring=null;S.colour=S.from+(a-S.from)*q}else S.ring={x:at.x,y:at.y-10,r:q*q*(3-2*q)*hypot(VW,VH)*.8,to:a};return q>=1}}
   /* a bubble: a turn, a breath, then the words. A tap goes on; with a time, it goes on by itself */
   case'say':{let up=false;return dt=>{t+=dt;if(t<.3)return false;if(!up){up=true;drBubble(o,b,!c);S.tap=false}if(c?t-.3>=c:S.tap&&t>.55){S.tap=false;drBubble(null);return true}S.tap=false;return false}}
   /* the player does something: the button shows near the person, and nothing hurries */
   case'do':{S.act={word:b,at:o||{x:S.x+a[0],y:S.y+a[1]},r:c||20,hit:false};S.roam=s[4]?{}:null;return()=>{if(!S.act.hit)return false;S.act=S.roam=null;hero.vx=hero.vy=0;hero.moving=false;return true}}
-  case'ask':{let up=false,sub=null;S.pick=null;return dt=>{if(!up&&(t+=dt)>.3){up=true;drAsk(a)}if(S.pick===null)return false;if(!sub){$('drAsk').hidden=true;S.chose=S.pick;sub=drSub(a[S.pick][1])}return sub(dt)}}
+  case'ask':{let up=false,sub=null;S.pick=null;return dt=>{if(!up&&(t+=dt)>.3){up=true;drAsk(a)}if(S.pick===null)return false;if(!sub){$('drAsk').hidden=true;S.chose=S.pick;if(b){/* remembered at once, before the scene is over */(S.facts??={})[b]='ab'[S.pick];(G.drs??={})[b]='ab'[S.pick];save();if(S.fast){drEnd();return true}$('drSkip').hidden=false}sub=drSub(a[S.pick][1])}return sub(dt)}}
   case'note':return()=>{(S.facts??={})[a]=b;return true};
   case'call':return()=>{a();return true}
   }throw Error('no such step: '+k)};
@@ -101,8 +112,10 @@ const drStep=dt=>{const S=drS;drZoom();time+=dt;S.t+=dt;if(!S.still)S.anim=(S.an
   for(const o of[hero,...Object.values(S.cast)]){if(o.nlp&&!S.still)o.nlp.t+=dt;if(!o.moving&&!S.still&&!(o===hero&&(S.act||S.free||S.roam))){o.still+=dt;o.ph+=(round(o.ph/Math.PI)*Math.PI-o.ph)*ease(18,dt)}}
   /* the player walks when there is something to do, and afterwards */
   hero.act=hero.draw=null;if(S.act||S.free||S.roam){heroStep(dt);const B=S.d.box;if(B){hero.x=clamp(hero.x,S.x+B[0],S.x+B[2]);hero.y=clamp(hero.y,S.y+B[1],S.y+B[3])}const m=S.roam?S.d.clear*.95:S.free||B?1e9:S.d.room,x=hero.x-S.x,y=hero.y-S.y,l=hypot(x,y);if(l>m&&!S.free){hero.x=S.x+x/l*m;hero.y=S.y+y/l*m}}
-  if(S.roam){const[x,y]=S.d.look;cam.x+=((hero.x+S.x+x)/2-cam.x)*ease(3,dt);cam.y+=((hero.y-6+S.y+y)/2-cam.y)*ease(3,dt)}
-  if(S.free){const r=S.d.inside,x=r?S.x+S.d.look[0]+(hero.x-S.x)*.6:hero.x,y=r?S.y+S.d.look[1]+(hero.y-S.y-10)*.35:hero.y-6;cam.x+=(x-cam.x)*ease(cfg.cam*.6,dt);cam.y+=(y-cam.y)*ease(cfg.cam*.6,dt);S.after+=dt;S.d.after?.(S)}
+  if(S.roam){const[x,y]=S.focus||S.d.look;cam.x+=((hero.x+S.x+x)/2-cam.x)*ease(3,dt);cam.y+=((hero.y-6+S.y+y)/2-cam.y)*ease(3,dt)}
+  if(S.page?.notes&&!S.still)S.page.notes=S.page.notes.filter(n=>(n.t+=dt)<2.6);
+  if(S.free){const r=S.d.inside,x=r?S.x+S.d.look[0]+(hero.x-S.x)*.6:hero.x,y=r?S.y+S.d.look[1]+(hero.y-S.y-10)*.35:hero.y-6;cam.x+=(x-cam.x)*ease(cfg.cam*.6,dt);cam.y+=(y-cam.y)*ease(cfg.cam*.6,dt);}
+  if(S.over){S.after+=dt;S.d.after?.(S)}
   const w=S.act&&!S.act.hit&&hypot(hero.x-S.act.at.x,hero.y-S.act.at.y)<S.act.r?S.act.word:'',b=$('drAct');if(b.hidden!==!w)b.hidden=!w;if(w&&b.textContent!==w)b.textContent=w;
   const go=!!(S.act||S.free||S.roam);if(go!==S.go){S.go=go;$('drTap').hidden=go;document.body.classList.toggle('dramaGo',go);if(!go)letGo()}
   parts=parts.filter(p=>{p.t+=S.still?0:dt;p.x+=p.vx*dt;p.z+=S.still?0:p.vz*dt;return p.t<p.l});
@@ -110,7 +123,7 @@ const drStep=dt=>{const S=drS;drZoom();time+=dt;S.t+=dt;if(!S.still)S.anim=(S.an
   return true};
 
 /* ---------- drawing ---------- */
-const drBody=o=>{const y0=o.y,up=DRSIT.test(o.nlp?.k)?4:0;peAt(o,()=>{if(!up)shade(SH.s,o.x,o.y,.3)});o.y-=up;peAt(o,()=>{compose(o);const s=o.has&&drArt(o.has),put=()=>{if(!s)return;const a=o.dir===2?hrHand[0]:[(hrHand[0][0]+hrHand[1][0])/2,(hrHand[0][1]+hrHand[1][1])/2];spr(s,round(o.x+a[0]-s.width/2+(o.dir===2?(o.flip<0?-1:1)*2:0)),round(o.y+a[1]-s.height/2-1))};
+const drBody=o=>{if(o===hero&&drS.gone)return;const y0=o.y,up=DRSIT.test(o.nlp?.k)?4:0;peAt(o,()=>{if(!up)shade(SH.s,o.x,o.y,.3)});o.y-=up;peAt(o,()=>{compose(o);const s=o.has&&drArt(o.has),put=()=>{if(!s)return;const a=o.dir===2?hrHand[0]:[(hrHand[0][0]+hrHand[1][0])/2,(hrHand[0][1]+hrHand[1][1])/2];spr(s,round(o.x+a[0]-s.width/2+(o.dir===2?(o.flip<0?-1:1)*2:0)),round(o.y+a[1]-s.height/2-1))};
   if(o.dir===1)put();spr(hc,o.x-24,o.y-40);if(o.dir!==1)put();
   if(o.inky&&o.dir!==1)for(const h of o.dir===2?[hrHand[0]]:hrHand){dot(o.x+h[0]-1,o.y-40+h[1]+40-1,2,'#3246b0')}
   if(o.ink&&o.dir!==1){const h=o.nlp&&/dab|down|hold|write/.test(o.nlp.k)?1:0,n=HRX+(o.dir===2?10:7),x=o.dir===2&&o.flip<0?22-n:n-24;for(const[a,b]of[[0,0],[1,0],[0,1]])dot(o.x+x+a,o.y-40+HRY+10+h+b,1,'#3246b0')}});o.y=y0};
@@ -120,22 +133,29 @@ const drList=list=>{if(!drOn)return;const S=drS;if(S.d.inside)list.push({y:-1e12
 /* the grey: colour is taken out of the finished picture, outside a growing ring when it comes back */
 const drGrey=(a,r)=>{if(a<=.01)return;const w=view.width,h=view.height;ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.globalAlpha=a;ctx.beginPath();ctx.rect(0,0,w,h);if(r&&r.r>0)ctx.arc(X(r.x),Y(r.y),r.r*K,0,TAU,true);ctx.fill();ctx.restore()};
 /* one thing, shown large: above the people when upright, beside them when sideways. Once in a scene, for what the scene is about */
-const drPageBig=p=>{const tall=VH>VW,e=p.on*p.on*(3-2*p.on),k=K,hands=p.kind==='hands',W=26,H2=29,u=view.width/innerWidth,cx=round(tall?view.width/2:view.width*.735),y=round((tall?80:70)*u-(1-e)*H2*k*.25);ctx.save();ctx.globalAlpha=e;
-  if(hands){for(const s of[-1,1]){/* palms up the thumbs point out, backs up they point in */const v=drHand(p.face),w=v.width*k*max(.08,p.w),x=cx+s*11.5*k,m=(s<0)===!p.face;ctx.save();ctx.translate(round(x),y);if(!m)ctx.scale(-1,1);ctx.drawImage(v,round(-w/2),0,round(w),v.height*k);ctx.restore()}ctx.restore();return}
+const drPageBig=p=>{const tall=VH>VW,e=p.on*p.on*(3-2*p.on),k=K,hands=p.kind==='hands',W=26,H2=29,u=view.width/innerWidth,cx=round(tall?view.width/2:view.width*(p.kind==='verse'?.79:.735)),y=round((tall?80:70)*u-(1-e)*H2*k*.25);ctx.save();ctx.globalAlpha=e;
+  if(p.kind==='verse'){ctx.restore();drVerse(p,e,cx,y,k,u);return}
+  if(hands){for(const s of[-1,1]){/* palms up the thumbs point out, backs up they point in */const v=drHand(p.face,s>0?1:0),w=v.width*k*max(.08,p.w),x=cx+s*11.5*k,m=(s<0)===!p.face;ctx.save();ctx.translate(round(x),y);if(!m)ctx.scale(-1,1);ctx.drawImage(v,round(-w/2),0,round(w),v.height*k);ctx.restore()}ctx.restore();return}
   const f=(a,b,c,d,q)=>{ctx.fillStyle=q;const x0=round(cx+(a-W/2)*k*p.w),x1=round(cx+(a+c-W/2)*k*p.w),y0=round(y+b*k),y1=round(y+(b+d)*k);ctx.fillRect(x0,y0,max(1,x1-x0),max(1,y1-y0))};
   ctx.globalAlpha=e*.35;f(2,2,W,H2,'#1a1430');ctx.globalAlpha=e;f(0,0,W,H2,'#2b2030');f(1,1,W-2,H2-2,p.face?'#efe4cc':'#fffdf4');f(W-2,1,1,H2-2,p.face?'#d8c8a6':'#e8dfc8');f(1,H2-2,W-2,1,p.face?'#d8c8a6':'#e8dfc8');f(20,1,5,1,'#d8ccb0');f(22,2,3,1,'#d8ccb0');f(24,3,1,1,'#d8ccb0');
   /* pressed lines: thin strokes that slope to the left, a verse of two lines, a gap, two lines. Nobody can read it */
   if(p.ink>0){ctx.globalAlpha=e*p.ink;const L=[4,8.5,15.5,20];L.forEach((Y,r)=>{let x=3;const end=[21.5,18,22,14][r];while(x<end-1.5){const n=1+floor(H(x*2,r,3301)*5);for(let i=0;i<n&&x<end;i++){const up=H(x*2,r,3302)>.68?1.5:0;for(let t=-up;t<2;t+=.5)f(x+t*.5,Y+t,.5,.5,'#c3b89f'),f(x+t*.5+.5,Y+t,.5,.5,'#ffffff');f(x+1,Y+2,.5,.5,'#cfc5ae');x+=1.5}x+=1.5}})}ctx.restore()};
-/* a hand, 22 by 27, thumb on the left: palm (0) or back (1). Ink on the fingertips */
-const DRHAND=[],drHand=b=>DRHAND[b]??=(()=>{const[v,g]=cv(22,27),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030',s='#f2c79a',S='#d49a68',l='#fde2c2',I='#3d4f9e',D='#2c3a78',F=[[5,4],[9,2],[13,3],[17,7]];
+/* a page of the old notebook, 46 by 31. This time the words can be read, and they lean to the left, like the lines that were pressed into page five */
+const DRVERSE=['And one came late,','by the morning door,','and asked us what','the song was for.'];
+const drVerse=(p,e,cx,y,k,u)=>{const W=46,f=(a,b,c,d,q)=>{ctx.fillStyle=q;ctx.fillRect(round(cx+(a-W/2)*k),round(y+b*k),round(c*k),round(d*k))};ctx.save();ctx.globalAlpha=e*.35;f(2,2,W,30,'#1a1430');ctx.globalAlpha=e;f(-3,0,W+3,30,'#3a2010');f(-2,1,3,28,'#e8dcc0');f(1,1,1,28,'#a89870');f(2,1,W-3,28,'#f8ecd0');f(2,1,2,28,'#e4d4ae');f(2,27,W-3,2,'#e4d4ae');f(W-2,1,1,28,'#dccba4');for(const[a,b]of[[40,4],[36,25],[8,26],[41,15]])f(a,b,1,1,'#e0cc9c');
+  const font=n=>ctx.font=`500 ${n}px "Jersey 15",ui-monospace,monospace`;let fs=round(5.6*k);font(fs);const room=(W-13)*k,most=max(...DRVERSE.map(t=>ctx.measureText(t).width));if(most>room)font(fs=floor(fs*room/most));ctx.textAlign='left';ctx.textBaseline='alphabetic';const X0=cx+(6.4-W/2)*k,wid=[];DRVERSE.forEach((t,i)=>{wid[i]=ctx.measureText(t).width;ctx.save();ctx.translate(round(X0+(i%2)*k),round(y+(7+i*5.1+(i>1?1.2:0))*k));ctx.transform(1,0,.3,1,0,0);ctx.fillStyle='#34305c';ctx.fillText(t,0,0);ctx.restore()});p.wide=max(...wid)/k;
+  if(p.read!=null){const q=min(3.999,p.read*4),i=floor(q),a=(X0+(i%2)*k+wid[i]*(q-i)-cx)/k+W/2-1.5,b=8+i*5.1+(i>1?1.2:0);/* it points up, from below the line */for(let n=0;n<7;n++){const s=n*.35;f(a+s-.7,b+n,4.4,1,'#2b2030')}f(a,b-.7,2.6,1,'#2b2030');for(let n=0;n<7;n++){const s=n*.35;f(a+s,b+n,3,1,'#f2c79a');f(a+s+2.2,b+n,.8,1,'#d49a68')}f(a+.6,b+.3,1.4,1.4,'#fde2c2')}
+  for(const n of p.notes||[]){const q=n.t/2.6,a=n.x+sin(n.t*3+n.k)*1.5,b=-4-q*9;ctx.globalAlpha=e*min(1,(1-q)*2)*min(1,n.t*4);f(a-1,b+3,4,3,'#2b2030');f(a+1,b-2,2,6,'#2b2030');f(a+2,b-2,3,2,'#2b2030');f(a-.5,b+3.5,2.5,2,'#ffe08a');f(a+1.5,b-1.5,1,5.5,'#ffe08a')}ctx.restore()};
+/* a hand, 22 by 27, thumb on the left: palm (0) or back (1). r 0: her left one, she writes with it, so the ink is on thumb, two fingers and along the outer edge. r 1: a few spots */
+const DRHAND=[],drHand=(b,r)=>DRHAND[b+2*r]??=(()=>{const[v,g]=cv(22,27),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030',s='#f2c79a',S='#d49a68',l='#fde2c2',I='#3d4f9e',D='#2c3a78',F=[[5,4],[9,2],[13,3],[17,7]];
   for(const[x,y]of F)f(x-1,y,5,14,O),f(x,y-1,3,1,O);f(4,12,17,10,O);f(5,22,14,1,O);f(0,11,4,5,O);f(1,10,2,1,O);f(1,15,4,3,O);f(2,17,4,3,O);f(4,22,16,5,O);f(5,23,14,4,'#5a7a4a');f(5,23,14,1,'#d8a840');f(17,24,2,3,'#46603a');
-  f(5,12,15,9,s);f(6,21,12,1,S);f(1,11,2,4,s);f(1,14,3,3,s);f(3,16,3,3,s);for(const[n,[x,y]]of F.entries()){f(x,y,3,12,s);f(x+2,y,1,12,S);if(!b)f(x,y+6,2,1,S);else{f(x,y,2,2,l);f(x,y+7,2,1,S);f(x,12,2,1,l)}/* the ink: most on the fingers that hold the pen */for(const[u,w]of[[[0,4],[1,3],[2,2]],[[0,3],[1,5],[2,2]],[[0,2],[1,1]],[[1,1]]][n])f(x+u,y,1,w,u===2?D:I)}
-  for(const x of[8,12,16])f(x,y0(x),1,12-y0(x),O);f(1,11,2,2,I);f(2,13,1,1,I);f(18,13,2,8,S);
-  if(!b){f(6,14,9,1,S);f(8,17,8,1,S);f(6,15,1,4,S);f(7,13,3,2,I);f(9,15,1,1,D);f(14,20,2,1,I);f(6,12,3,1,l)}else{f(9,15,1,4,S);f(13,15,1,4,S);f(6,13,2,1,I);f(8,14,1,1,D)}
+  f(5,12,15,9,s);f(6,21,12,1,S);f(1,11,2,4,s);f(1,14,3,3,s);f(3,16,3,3,s);for(const[n,[x,y]]of F.entries()){f(x,y,3,12,s);f(x+2,y,1,12,S);if(!b)f(x,y+6,2,1,S);else{f(x,y,2,2,l);f(x,y+7,2,1,S);f(x,12,2,1,l)}if(!r)for(const[u,w]of[[[0,4],[1,3],[2,2]],[[0,3],[1,5],[2,2]],[],[]][n])f(x+u,y,1,w,u===2?D:I)}
+  for(const x of[8,12,16])f(x,y0(x),1,12-y0(x),O);if(!r){f(1,11,2,2,I);f(2,13,1,1,I)}f(18,13,2,8,S);
+  if(!b){f(6,14,9,1,S);f(8,17,8,1,S);f(6,15,1,4,S);if(r){f(9,4,1,1,I);f(14,17,2,1,I)}else{f(18,12,2,6,I);f(17,14,1,3,D);f(18,18,1,2,I)}f(6,12,3,1,l)}else{f(9,15,1,4,S);f(13,15,1,4,S);if(r){f(9,5,1,1,I);f(13,14,1,1,I);f(6,17,1,1,D)}else{f(19,12,1,6,I);f(18,14,1,3,D);f(6,13,2,1,I)}}
   function y0(x){return x===8?3:x===12?3:7}return v})();
 const drOver=()=>{const S=drS;if(S.ring){const a=1-S.colour,k=S.ring;drGrey(a*.5,{...k,r:k.r});drGrey(a*.5,{...k,r:max(0,k.r-9)})}else drGrey(1-S.colour);if(S.page)drPageBig(S.page);
   /* the bubble follows the head of the one who speaks */
-  const b=$('drSay');if(S.who&&!b.hidden){const o=S.who,u=innerWidth/view.width,x=X(o.x)*u,y=Y(o.y-25*peSize(o)[1])*u,w=b.offsetWidth,h=b.offsetHeight,l=clamp(x-w/2,10,innerWidth-w-10),t=max(56,y-h-10);b.style.transform=`translate(${round(l)}px,${round(t)}px)`;b.style.setProperty('--tail',round(clamp(x-l,16,w-16))+'px')}};
+  const b=$('drSay');if(S.who&&!b.hidden){const o=S.who,u=innerWidth/view.width,x=X(o.x)*u,y=Y(o.y-25*peSize(o)[1])*u,w=b.offsetWidth,h=b.offsetHeight,l=clamp(x-w/2,10,innerWidth-w-10),t=max(l+w>innerWidth-116?62:8,y-h-10);/* only the Skip button is in the way up there */b.style.transform=`translate(${round(l)}px,${round(t)}px)`;b.style.setProperty('--tail',round(clamp(x-l,16,w-16))+'px')}};
 
 /* ---------- what is on the glass ---------- */
 const drBubble=(o,t,tap)=>{const b=$('drSay');drS.who=o;b.hidden=!o;if(o){b.firstChild.textContent=t;b.classList.toggle('tap',!!tap);b.style.transform='translate(-999px,0)'}};

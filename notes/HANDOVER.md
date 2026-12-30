@@ -483,6 +483,8 @@ Treat v0.71 as the fixed source, so the target does not move. Most rules are in 
 
 ## 9. Log (newest first)
 
+**30 Dec 2026, building chat: a third story scene, `scenes/verse.js`** (names begin with `vs`), still outside the game. A choice that is remembered is saved at once in `G.drs`; before it stands a step `['stop', what is true by then]`, and skipping goes there and asks. New steps: `verse`, `hands`, `read`, `finger`, `gone`. In scenes people walk straight (`drWalk`), because `nlWalk` swerves by chance when somebody sets off.
+
 **30 Dec 2026, building chat (called "Vibecoding chat" in older notes): two story scenes, outside the game.** Second scene: `page5.js` (names begin with `pf`), in a room of its own. The director also knows `near`, `aside`, `seq`, `put`, `take`, `page`, `fade` and `inky` now.
 
 **30 Dec 2026, building chat: a first story scene, outside the game.** `scenes/` holds a director (`stage.js`, prefix `dr`), one scene as a list of steps (`carrots.js`, from section 6 of the words chat's staging guide) and a test page. `python3 scenes/build.py OUT` copies `game/` and puts six small hooks in the copy; `game/` itself knows nothing of it, and `scenes/test.py` checks that. It stays outside until the owner has played it. What is true after a scene is one list (`end`), used by playing and by skipping. The hug, the kneeling and the inn are stand-ins until the art chat draws them.

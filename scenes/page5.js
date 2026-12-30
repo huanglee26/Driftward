@@ -1,6 +1,6 @@
 /* "Page five": Corrin's Tale, act 1, quest 2, the return. Scene 5 of the words chat's staging of act 1.
    One sentence: it wasn't the wind. */
-/* the room upstairs, drawn in code: 150 by 122, the wall is 46 high. The window is a hole, and people walk past behind it */
+/* the room with the table, on the ground floor, drawn in code: 150 by 122, the wall is 46 high. The window is a hole, and people walk past behind it */
 const PFWIN=[70,10,26,20];let pfWall=null;
 const pfRoom=()=>pfWall??=(()=>{const[v,g]=cv(150,122),f=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#2b2030';
   f(0,0,150,122,O);f(2,2,146,44,'#e6d2a6');for(let i=0;i<150;i+=3)for(let j=3;j<44;j+=3)if(H(i,j,3310)>.86)f(i,j,2,1,'#d8c08e');f(2,2,146,3,'#7a5028');f(2,5,146,1,'#5a3a22');for(const x of[2,48,144])f(x,2,4,44,'#7a5028'),f(x,2,1,44,'#96643a');f(2,40,146,6,'#96643a');f(2,40,146,1,'#b07a44');f(2,45,146,1,'#5a3a22');
