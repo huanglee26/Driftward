@@ -29,8 +29,9 @@ with sync_playwright() as p:
     # a quiet place, no strangers
     J("()=>{populate.off=1;const o=PLACES.find(p=>p.name==='Manila');hero.x=o.x;hero.y=o.y+60}");shot(g,'town')
     at=lambda dx,dy:J(f"()=>[(hero.x+({dx})-OX)*K*innerWidth/view.width,(hero.y-6+({dy})-OY)*K*innerWidth/view.width]")
+    J("()=>{setInterval(()=>{if(window._calm)folk=[]},15)}") # nobody else near: a town's guard helps in a fight, and his blows are not the hero's
     def hits(dx,dy,press,wait=.7):
-        J("f=>("+FOE+")(...f)",[dx,dy]);h=J("foes[0].hp");press();time.sleep(wait);return h-J("foes.length?foes[0].hp:0")
+        J("()=>{_calm=true;folk=[]}");J("f=>("+FOE+")(...f)",[dx,dy]);h=J("foes[0].hp");press();time.sleep(wait);r=h-J("foes.length?foes[0].hp:0");J("()=>{_calm=false}");return r
     hit3=lambda *a:next((n for n in(hits(*a) for _ in range(3)) if n>0),0) # the wolf steps out of reach about once in 25 blows, also on a phone
     J("()=>{G.main='w_bsword';showWeapon()}")
     def click(dx,dy,t=.12):
