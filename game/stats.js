@@ -66,6 +66,13 @@ const TOIL_H=700,TOIL_X=2.992;
 const toilAt=h=>min(.5,.1*Math.log(1+(TOIL_X-1)*h)/Math.log(TOIL_X));
 const toilOff=s=>toilAt(G.toil[isPhys(s)?1:0]/TOIL_H);
 const toil=(i,cost,left,full)=>{G.toil[i]+=cost/50/(1-toilAt(G.toil[i]/TOIL_H))*clamp(1-left/full,0,1)*(time-max(foughtAt,hurtAt)<6?1:.5)};
+/* Practice (hidden; the owner, 31 Dec 2026: "training is not upgraded by Lumens, it is a hidden stat that increases depending on how often the character
+   uses physical or magic attacks"). G.prac counts [magic, physical] attacks that landed; one attack counts once, however many it hits. Each level gives 8% more
+   damage of that kind, as the bought Might and Charm did, and takes a little longer than the last: 1 at 40 attacks, 5 at 1,000, 15 at 9,000, 25 (the most) at
+   25,000. Never show, name or explain it, like hard work above. Class changes do not touch it. */
+const PRSTEP=40,PRMAX=25,prLevel=i=>min(PRMAX,Math.sqrt(G.prac[i]/PRSTEP)),prAt=[-9,-9],practise=i=>{if(time-prAt[i]<.25&&time>=prAt[i])return;prAt[i]=time;if(G.prac[i]<PRSTEP*PRMAX**2)G.prac[i]++};
+/* broken numbers, and saves from when it was bought: what was paid for stays, as if practised */
+function prTidy(o){const n=v=>Number.isFinite(v)&&v>0?min(v,40*625):0;if(o&&!('prac'in o))G.prac=[40*n(o.charm)**2,40*n(o.blade)**2];G.prac=[n(G.prac?.[0]),n(G.prac?.[1])]}
 /* what is paid is exact, so training is felt smoothly; what is shown is rounded */
 /* skills cost half as much again since 27 Dec 2026, by the owner's wish. The training above counts the cost before that, so its pace is the same */
 const SKCOST=1.5;

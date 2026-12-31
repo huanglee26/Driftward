@@ -86,7 +86,7 @@ const ltSell=id=>{if(G.weapons.length<2||id===G.main)return;const w=ltGet(id);G.
 let ltOpen='';
 const ltCard=(w,smith,again)=>{const d=E('div','ltc'),r=E('div','up'),l=E('button','ltn'),op=ltOpen===w.id;l.append(wpIcon(w.id,32),E('b','',w.name),E('small','',WT[w.type].n+', ATK '+w.atk+(w.mag?', MAG '+w.mag:'')),ltPips(w),bgDiff(w));if(bgNew.has(w.id))l.querySelector('small').append(E('span','newt',' New'));l.setAttribute('aria-expanded',op);l.tabIndex=-1;l.onclick=()=>{};
   r.append(l,bgEquip(w,again));d.append(r);if(!op)return d;
-  d.append(E('p','ltt',RARITY[w.rar]+'. '+wText(w)+'. '+wpText(w)+'.'));if(armMul(w.type)<1)d.append(E('p','ltt weaker',round(armMul(w.type)*100)+'% strength for your class'));if(w.maker)d.append(E('p','ltt',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));d.append(...wsCard(w));
+  d.append(E('p','ltt',RARITY[w.rar]+'. '+wText(w)+'. '+wpText(w)+'.'));if(armMul(w.type)<1)d.append(E('p','ltt weaker',round(armMul(w.type)*100)+'% strength for your class'));if(w.maker)d.append(E('p','ltt',LTMAKER[w.maker][0]+': '+LTMAKER[w.maker][3](ltGroup(w))+'.'));d.append(rfPart(w,k=>{ltOpen=k;again()}),...wsCard(w));
   const[pw,pb]=bgFold('parts','Attachments, '+(w.parts||[]).length+' of 5');d.append(pw);LTSLOT[ltGroup(w)].forEach((n,at)=>{const p=(w.parts||[]).find(p=>p.at===at);pb.append(wkRow(w,at,n,p,p&&ltName(p),p&&ltDoes(p),()=>{const k=ltFit(w.id,at);if(k)ltOpen=k;setTimeout(again);return k}))});
   if(bgWorn(w)&&G.main&&G.side){const u=E('button','lte','Swap hands');u.onclick=()=>{bgHold(G.side,'main');again()};d.append(u)}
   if(w.id!==G.main&&G.weapons.length>1){const u=E('button','lte','Sell for '+ltWorth(w)+' Lumens');u.onclick=()=>{ltSell(w.id);again()};d.append(u)}return d};
