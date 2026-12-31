@@ -28,6 +28,7 @@ In `windows/`: Electron, so the same browser engine as in the tests. Same `game/
 - **Never change** `http://localhost/`, nor the names in `windows/builder.js`: the hero is kept under them.
 - *Files:* `main.js` window, save, updates; `preload.js` all that the page may ask for (`DriftNative`, `DriftNear`); `door.js` and `near.js` playing nearby, the twins of `nearby/Door.java` and `Near.java`. **Change one door, change both**: `tests/nearby.py` runs with either (`DOOR=node`).
 - *The save:* the page's own store, and a copy in `%APPDATA%\Driftward\saves\hero.json` every half minute and at the end, with the last five starts beside it. An empty store is filled from it.
+- *Two players in one window* (`game/split.js`, names start with `two`; `DriftTwo` in `preload.js`): the window holds two pages of the same game. Player 2's has a store of its own (`persist:two`) and saves in `saves\\two`. Player 1 hosts a world that opens to this computer only, player 2 walks in, and they are a party. **Only player 1's page reads controllers**; it hands on what player 2's does, so that none moves two heroes. Player 2's page hears no mouse and no keys.
 - *Updates:* electron-updater, from `windows/latest.yml` of the release `windows`. The test program never updates itself.
 - *Not signed:* Windows warns "Windows protected your PC" at the first start (More info, Run anyway). Only a bought certificate removes that.
 - *Try it without packing:* `cd windows && npm install && npm start`.

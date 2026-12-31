@@ -30,7 +30,7 @@ body.pc #no{display:none}
 body.pc kbd:not([hidden]){display:block;position:absolute;min-width:20px;padding:0 5px;box-sizing:border-box;font:700 12px/16px 'Nunito Sans',sans-serif;text-align:center;white-space:nowrap;color:#241e2e;background:#f4ead0;box-shadow:0 0 0 2px #120e1a,inset 0 -2px 0 #c9b88c;transform:translateX(-50%)}
 #pcKeys kbd{top:62px}#pcKeys .k-strike{top:66px}#pcKeys .k-swap{left:21px;top:64px}#pcKeys .k-strike{left:86px}#pcKeys .k-s0{left:165px}#pcKeys .k-s1{left:227px}#pcKeys .k-s2{left:289px}#pcKeys .k-s3{left:351px}#pcKeys .k-roll{left:419px}#pcKeys .k-pcPa{left:481px}#pcKeys .k-ctx{left:499px}body.pckey #pcKeys .k-ctx{left:561px}
 #menu kbd{top:62px}
-body.pcnav .sheet :focus{outline:3px solid var(--sel)!important;outline-offset:1px}
+body.pcnav .sheet :focus,body.two .sheet .pcsel{outline:3px solid var(--sel)!important;outline-offset:1px}
 /* pages use the room */
 .pchelp .stat{justify-content:flex-start}.pchelp .stat b{flex:0 0 168px;text-align:left;color:var(--gold)}.pchelp .stat span{color:var(--tx)}
 @media(orientation:landscape){
@@ -50,3 +50,10 @@ body.pckey #view.pcfoe{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 body.pckey #view.pcuse{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' shape-rendering='crispEdges'%3E%3Cpath fill='%23120e1a' d='M10 1h5v8h-5zM10 16h5v8h-5zM1 10h8v5H1zM16 10h8v5h-8z'/%3E%3Cpath fill='%239ff0e0' d='M12 2h1v6h-1zM12 17h1v6h-1zM2 12h6v1H2zM17 12h6v1h-6zM12 12h1v1h-1z'/%3E%3C/svg%3E") 12 12,crosshair}
 #pcLays{margin:4px 0 8px}
 #pcPa path{fill:var(--gold)}#pcPa svg{width:20px;height:20px}#pcPa span{font:600 12px/13px 'Nunito Sans',sans-serif!important;color:var(--tx)}
+/* a narrow half: the whole bar stands in the middle, with what is right of it */
+body.pc.pcslim #acts{margin-left:-268px}body.pckey.pcslim #acts{margin-left:-300px}
+/* two players in one window */
+#twoWait{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(18,14,26,.72)}#twoWait[hidden]{display:none}
+#twoWait>div{max-width:360px;margin:20px;padding:18px 22px;text-align:center;color:var(--tx);background:linear-gradient(var(--b1),var(--b2));box-shadow:0 0 0 2px var(--ol),0 0 0 4px var(--gold),0 0 0 6px var(--ol)}
+#twoWait b{display:block;font:400 26px/30px 'Jersey 15',sans-serif;color:var(--gold);margin-bottom:6px}
+body.pc.pcslim .uxfoe.uxfoe{left:auto;right:8px;margin:0;width:min(260px,calc(100vw - 216px))}

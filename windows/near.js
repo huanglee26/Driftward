@@ -9,10 +9,10 @@ module.exports=class Near{
   constructor({game,hosting=()=>{},ports=PORT}){this.game=game;this.hosting=hosting;this.ports=ports;this.door=null;this.told=null;this.ears=null;this.list=new Map();this.mine=''}
   /* a voice on the network. If it fails, the address and the QR code still work */
   voice(){try{const{Bonjour}=require('bonjour-service');return new Bonjour({interface:addresses()[0],bind:'0.0.0.0'},()=>{})}catch{return null}}
-  async open(name){await this.shut();const at=addresses();if(!at.length)return JSON.stringify({error:'This computer is in no home network. Connect it to Wi-Fi or a cable first.'});
-    const word=crypto.randomBytes(24).toString('hex'),d=new Door({game:this.game,word,max:FRIENDS});let port;try{port=await d.start(this.ports)}catch{return JSON.stringify({error:'The door could not be opened. Close other programs that share things in your network, then try again.'})}
+  async open(name,alone=false){await this.shut();/* alone: for the second player at this computer only, so no address, no name on the network and no question from the firewall */const at=alone?[]:addresses();if(!alone&&!at.length)return JSON.stringify({error:'This computer is in no home network. Connect it to Wi-Fi or a cable first.'});
+    const word=crypto.randomBytes(24).toString('hex'),d=new Door({game:this.game,word,max:FRIENDS});let port;try{port=await d.start(this.ports,alone?'127.0.0.1':undefined)}catch{return JSON.stringify({error:'The door could not be opened. Close other programs that share things in your network, then try again.'})}
     this.door=d;this.hosting(true);this.mine=name=name.slice(0,40);
-    const v=this.told=this.voice();if(v)try{const s=v.publish({name,type:TYPE,port,host:'driftward-'+word.slice(0,8)+'.local',disableIPv6:true}),r=s.records.bind(s);s.records=()=>r().filter(q=>q.type!=='A'||at.includes(q.data));s.on('error',()=>{})}catch{}
+    const v=this.told=alone?null:this.voice();if(v)try{const s=v.publish({name,type:TYPE,port,host:'driftward-'+word.slice(0,8)+'.local',disableIPv6:true}),r=s.records.bind(s);s.records=()=>r().filter(q=>q.type!=='A'||at.includes(q.data));s.on('error',()=>{})}catch{}
     return JSON.stringify({port,word,at})}
   shut(){const v=this.told,d=this.door;this.told=this.door=null;this.mine='';if(d){d.stop();this.hosting(false)}if(v)try{v.unpublishAll(()=>v.destroy())}catch{}return'null'}
   look(on){if(this.ears){try{this.ears.destroy()}catch{}this.ears=null}this.list.clear();if(!on)return'null';const v=this.ears=this.voice();if(!v)return'null';

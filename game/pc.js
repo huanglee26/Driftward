@@ -9,6 +9,7 @@
    Mouse and keys roll and parry with two keys. Skills: press shows the reach, letting go casts at the pointer.
    Bow: hold for the wide volley, with Shift for the straight line, the same two shots as on the phone. */
 const pcFine=matchMedia('(hover:hover) and (pointer:fine)');
+let twoOn=false,twoPads=null,twoAwake=null; // two players in one window: set by split.js
 let pcDev='touch',pcPS=false;const pcMouse={x:0,y:0,down:false,at:-9,seen:false},pcBtn=[];
 const pcOpen=()=>[...document.querySelectorAll('.sheet')].find(s=>!s.hidden)||(pcDev==='pad'&&!smBox.hidden?smBox:null);
 const pcPlay=()=>!pcOpen()&&$('loading').hidden;
@@ -24,9 +25,9 @@ const PCBAR=['swap','strike','s0','s1','s2','s3','roll','pcPa','ctx'],PCTOP=['ri
 {const b=E('button','act arc');b.id='pcPa';b.setAttribute('aria-label','Parry');b.innerHTML=PASVG.parry;$('acts').append(b);press('pcPa',()=>pcParry())}
 const pcTag={};{const a=E('div','');a.id='pcKeys';a.setAttribute('aria-hidden','true');for(const k of PCBAR){const t=pcTag[k]=E('kbd','k-'+k);a.append(t)}$('acts').append(a);
  for(const k of PCTOP){const t=pcTag[k]=E('kbd','k-'+k);t.setAttribute('aria-hidden','true');$('menu').append(t)}}
-const pcShow=()=>{const c=document.body.classList,wide=innerWidth>=700&&(pcDev==='pad'||innerHeight>=520),on=pcDev!=='touch'&&wide;c.toggle('pc',on);c.toggle('pcpad',pcDev==='pad');c.toggle('pckey',pcDev==='key'&&on);
+const pcShow=()=>{const c=document.body.classList,wide=innerWidth>=(twoOn?560:700)&&(pcDev==='pad'||innerHeight>=(twoOn?250:520)),on=pcDev!=='touch'&&wide;c.toggle('pc',on);c.toggle('pcpad',pcDev==='pad');c.toggle('pcslim',on&&innerWidth<790);c.toggle('pckey',pcDev==='key'&&on);
   document.documentElement.style.setProperty('--pcz',on?clamp(min(innerHeight/860,innerWidth/1300),1,2.6).toFixed(3):1);pcTwo=pcDev==='key';const L=PCLAB[pcDev==='pad'?pcPS?'ps':'pad':pcLol()?'lol':'wasd'];for(const k in pcTag)pcTag[k].textContent=L[k];pcTags();if(!$('mapSheet').hidden)drawMap()};
-const pcTags=()=>{for(const k of PCBAR){const b=$(k);pcTag[k].hidden=!pcTag[k].textContent||b.hidden||b.style.visibility==='hidden'}if($('pcPa').hidden!==!!hero.fly)$('pcPa').hidden=!!hero.fly;/* only on a change: the observer below watches it */for(const k of PCTOP){const b=$(k),t=pcTag[k];t.hidden=b.hidden||!b.offsetWidth;t.style.left=b.offsetLeft+b.offsetWidth/2+'px'}};
+const pcTags=()=>{for(const k of PCBAR){const b=$(k);pcTag[k].hidden=!pcTag[k].textContent||b.hidden||b.style.visibility==='hidden'}if($('pcPa').hidden!==!!hero.fly)$('pcPa').hidden=!!hero.fly;/* only on a change: the observer below watches it */for(const k of PCTOP){const b=$(k),t=pcTag[k];t.hidden=b.hidden||!b.offsetWidth;/* one under the other, as in a high window: the key stands beside its button */const up=$('menu').offsetHeight>$('menu').offsetWidth*1.3;t.style.left=b.offsetLeft+(up?b.offsetWidth+22:b.offsetWidth/2)+'px';t.style.top=up?b.offsetTop+b.offsetHeight/2-8+'px':''}};
 const pcUse=d=>{if(d===pcDev||d==='key'&&!pcFine.matches)return;if(pcDev==='pad'){pcPadOff()}pcDev=d;pcDrop();pcShow();if(typeof pcHelp==='function')pcHelp()};
 addEventListener('resize',pcShow);{const o=new MutationObserver(pcTags);for(const k of[...PCBAR,...PCTOP])o.observe($(k),{attributes:true,attributeFilter:['hidden','style']})}
 
@@ -167,14 +168,14 @@ addEventListener('keyup',e=>{if(e.key==='Shift')pcShift=false;const a=PCK[pcLol(
 let pcAt=null; // the middle of the last chosen thing: pages are often built anew after a press
 const pcList=()=>{const s=pcOpen();if(!s)return[];const l=[...s.querySelectorAll('button,input,select')];return l.filter(e=>{if(e.disabled||e.matches('.uxx')||!e.offsetWidth)return false;const r=e.getBoundingClientRect();return r.width>1&&getComputedStyle(e).visibility!=='hidden'})};
 const pcMid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r]};
-const pcPick=e=>{if(!e)return;document.body.classList.add('pcnav');e.focus({preventScroll:true,focusVisible:true});e.scrollIntoView({block:'center',inline:'nearest'});const m=pcMid(e);pcAt=[m[0],m[1]]};
+const pcPick=e=>{if(!e)return;document.body.classList.add('pcnav');document.querySelector('.pcsel')?.classList.remove('pcsel');e.classList.add('pcsel');e.focus({preventScroll:true,focusVisible:true});e.scrollIntoView({block:'center',inline:'nearest'});const m=pcMid(e);pcAt=[m[0],m[1]]};
 /* the chosen thing; if the page was built anew, the one nearest to where it was */
-const pcNow=()=>{const a=document.activeElement,l=pcList();if(l.includes(a))return a;if(!l.length)return null;const s=pcOpen();if(!pcAt||pcNow.s!==s.id){pcNow.s=s.id;const h=[...s.querySelectorAll('.row')][0];return l.find(e=>!h||!h.contains(e))||l[0]}return l.map(e=>[e,pcMid(e)]).sort((p,q)=>hypot(p[1][0]-pcAt[0],p[1][1]-pcAt[1])-hypot(q[1][0]-pcAt[0],q[1][1]-pcAt[1]))[0][0]};
+const pcNow=()=>{const a=document.activeElement,l=pcList();if(l.includes(a))return a;if(!l.length)return null;const s=pcOpen();if(!pcAt||pcNow.s!==s.id){pcNow.s=s.id;const w=l.find(e=>!G.cls&&e.matches('.cbtn')||e.closest('#startList'));if(w)return w;const h=[...s.querySelectorAll('.row')][0];return l.find(e=>!h||!h.contains(e))||l[0]}return l.map(e=>[e,pcMid(e)]).sort((p,q)=>hypot(p[1][0]-pcAt[0],p[1][1]-pcAt[1])-hypot(q[1][0]-pcAt[0],q[1][1]-pcAt[1]))[0][0]};
 const pcGo=d=>{const l=pcList();if(!l.length)return;const a=document.activeElement;if(!l.includes(a)||pcNow.s!==pcOpen().id){const n=pcNow();pcNow.s=pcOpen().id;pcPick(n);return}
   const r=pcMid(a)[2],v=d==='up'||d==='down',sg=d==='down'||d==='right'?1:-1;let b=null,bd=1e9;for(const e of l){if(e===a)continue;const q=pcMid(e)[2],go=v?sg>0?q.top-r.bottom:r.top-q.bottom:sg>0?q.left-r.right:r.left-q.right;if(go<-8)continue;const off=v?max(0,q.left-r.right,r.left-q.right):max(0,q.top-r.bottom,r.top-q.bottom);if(!v&&off>40)continue;const mid=v?abs(q.left+q.width/2-r.left-r.width/2):abs(q.top+q.height/2-r.top-r.height/2),s=max(0,go)+off*3+mid*.25;if(s<bd){bd=s;b=e}}
   if(!b&&!v)b=l[l.indexOf(a)+sg]; // nothing beside it: the next one in the order of the page, so that all can be reached
   if(b)pcPick(b);else pcOpen().scrollBy({top:v?sg*120:0})};
-const pcPress=()=>{const e=pcNow();if(!e)return;if(e!==document.activeElement)pcPick(e);if(e.type==='text'){e.focus();return}e.click()};
+const pcPress=()=>{const e=pcNow();if(!e)return;if(e!==document.activeElement)pcPick(e);if(e.type==='text'){e.focus();return}const new1=!G.cls||pcOpen()?.id==='startSheet';e.click();/* the very first choices: on to the button that says yes */if(new1){const y=pcList().find(b=>b.matches('.go')&&(b.closest('.ccard')||b.closest('#startSheet')));if(y&&y!==e)pcPick(y)}};
 /* back: out of a talk or a page; from the Look page to the Hero page, as its own button does */
 const pcBack=()=>{const s=pcOpen();if(s===smBox){smShut();return}if(s?.id==='startSheet'||umShut())return;const b=s?.querySelector('[data-close]');b?b.click():closeSheets()};
 const pcTab=n=>{const l=[...$('uxNav').querySelectorAll(':scope>button')].filter(b=>!b.hidden&&b.id!=='uxShut');if(!document.body.classList.contains('uxopen'))return;const i=l.findIndex(b=>b.getAttribute('aria-current')==='page');l[(i+n+l.length)%l.length].click();pcAt=null;pcNow.s=''};
@@ -185,14 +186,14 @@ addEventListener('pointerdown',()=>document.body.classList.remove('pcnav'),true)
    0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 View, 9 Menu, 10 left stick, 11 right stick, 12 to 15 the cross */
 const PCDZ=.18;let pcOn=-1,pcMoved=false,pcRep={d:'',t:0},pcHp=0,pcRow=0;
 const pcPadOff=()=>{if(pcMoved){pcMoved=false;letGo()}pcStick=null;pcBtn.length=0;pcRep.d=''};
-const pcPads=()=>[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected);
+const pcPads=()=>{const l=[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected);return twoPads?twoPads(l):l};
 const pcAxis=(x,y)=>{const m=hypot(x,y);if(m<PCDZ)return null;const q=min(1,(m-PCDZ)/(.95-PCDZ));return{dx:x/m,dy:y/m,mag:q}};
 const pcRumble=(a,b,ms)=>{if(!cfg.pcRumble||cfg.calm||pcDev!=='pad')return;const p=pcPads().find(p=>p.index===pcOn);p?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:b})?.catch?.(()=>{})};
 const pcDown=i=>{const sh=pcOpen();if(i===9){sh?pcBack():pcMenu();return}if(i===8){if(!sh||sh===smBox)smOpen();return}
   if(sh){if(i===0)pcPress();else if(i===1)pcBack();else if(i===4)pcTab(-1);else if(i===5)pcTab(1);else if(i===6)pcSub(-1);else if(i===7)pcSub(1);else if(i===3&&sh.id==='mapSheet')$('zMe').click();return}
   if(i===7)pcAttack(true,'pad');else if(i===0)pcDoIt();else if(i===1)pcSk?pcCast('pad',true):pcRoll();else if(i===2)pcSwap();else if(i===11)pcLock();else if(i===12)pcFly();else if(i===14)pcLock(-1);else if(i===15)pcLock(1);else{const s={6:0,4:1,5:2,3:3}[i];if(s!==undefined)pcSkill(s,'pad')}};
 const pcUp=i=>{if(i===7)pcAttack(false,'pad');else if(pcSk?.by==='pad'&&{6:0,4:1,5:2,3:3}[i]===pcSk.i)pcCast('pad')};
-const pcPadTick=(now,dt)=>{const l=pcPads();if(!l.length||!document.hasFocus()){if(pcMoved||pcBtn.some(Boolean)){pcDrop();pcPadOff()}return}
+const pcPadTick=(now,dt)=>{const l=pcPads();if(!l.length||!(twoAwake?twoAwake():document.hasFocus())){if(pcMoved||pcBtn.some(Boolean)){pcDrop();pcPadOff()}return}
   let p=l.find(p=>p.index===pcOn)||l[0];const alive=q=>q.buttons.some(b=>b.pressed||b.value>.5)||q.axes.slice(0,4).some(a=>abs(a)>.5);if(!alive(p))p=l.find(alive)||p;if(p.index!==pcOn){pcOn=p.index;pcBtn.length=0}
   if(alive(p)&&pcDev!=='pad'){pcPS=/054c|sony|playstation|dualshock|dualsense|wireless controller/i.test(p.id);pcUse('pad')}if(pcDev!=='pad')return;
   const L=pcAxis(p.axes[0]||0,p.axes[1]||0),R=pcAxis(p.axes[2]||0,p.axes[3]||0),sh=pcOpen();pcStick=R&&R.mag>.15&&!sh?R:null;

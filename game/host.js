@@ -7,6 +7,7 @@
      look(on)    begins or ends looking for worlds nearby
      found()     what has been found so far: [{name,at:'192.168.1.20:8787'},…]
    Names start with nh. Loaded after net.js. */
+let nhOnly=[]; // [true]: the door opens only for the second player at this computer (split.js)
 let NH=null,nhSeen=[],nhLooks=false,nhLast='';const NHMAX=8;
 const nhCan=()=>typeof DriftNear==='object'&&!!DriftNear&&!!DriftNear.open,nhAsk=(f,...a)=>{try{return JSON.parse(DriftNear[f](...a)||'null')}catch(e){return null}};
 const nhKept=()=>{try{return JSON.parse(ntStore('world')||'null')}catch{return null}};
@@ -14,7 +15,7 @@ const nhKept=()=>{try{return JSON.parse(ntStore('world')||'null')}catch{return n
 let nhMark='';const nhStamp=()=>{if(nhMark)return nhMark;let h=5381;for(const o of[MONS,FOLKS,CLASSES,DNK])for(const k of Object.keys(o).sort())for(const c of k+' ')h=(h*33^c.charCodeAt(0))>>>0;return nhMark=h.toString(36)};
 
 /* ---------- the host ---------- */
-const nhHost=name=>{name=name.trim();if(name.length<2){ntWhy('Choose a name of at least 2 letters.');return}ntQuit(true);ntStore('name',name);const w=name+'’s world',r=nhAsk('open',w);
+const nhHost=name=>{name=name.trim();if(name.length<2){ntWhy('Choose a name of at least 2 letters.');return}ntQuit(true);ntStore('name',name);const w=name+'’s world',r=nhAsk('open',w,...nhOnly);
   if(!r||r.error||!r.port){ntWhy(r?.error||'The door could not be opened. Is Wi-Fi or your hotspot on?');return}
   const world=dwWorld({name:w,max:NHMAX,tz:new Date().getTimezoneOffset(),kept:nhKept(),save:o=>ntStore('world',JSON.stringify(o))}),H=NH={world,port:r.port,at:Array.isArray(r.at)?r.at.map(String).slice(0,4):[],guests:new Map(),ok:new Set(),line:null,beat:0,over:false};
   const line=H.line=new WebSocket('ws://127.0.0.1:'+r.port+'/host?'+r.word),to=t=>{if(line.readyState===1)line.send(t)};H.to=to;
@@ -39,10 +40,11 @@ setInterval(()=>{if(nhCan())nhLook()},700);
 
 /* ---------- the pages ---------- */
 /* before joining: host a world, or walk into one that is near */
-const nhPage=(box,btn)=>{if(!nhCan())return;const wait=NT&&!NT.over;box.append(E('h3','','Worlds near you'));if(!nhSeen.length)box.append(E('p','','None yet. Friends must be on the same Wi-Fi, or on the hotspot of whoever hosts.'));for(const q of nhSeen){const r=E('div','up'),d=E('div');d.append(E('b','',q.name),E('small','',q.at));const b=btn('Join','go',()=>ntJoin(q.at,$('netName').value,''),'Join '+q.name);b.disabled=!!wait;r.append(d,b);box.append(r)}
+const nhPage=(box,btn)=>{if(!nhCan())return;const wait=NT&&!NT.over;if(window.DriftTwo&&!wait)box.append(E('h3','','On this computer'),btn('Play together on this PC','go',()=>twoStart()));box.append(E('h3','','Worlds near you'));if(!nhSeen.length)box.append(E('p','','None yet. Friends must be on the same Wi-Fi, or on the hotspot of whoever hosts.'));for(const q of nhSeen){const r=E('div','up'),d=E('div');d.append(E('b','',q.name),E('small','',q.at));const b=btn('Join','go',()=>ntJoin(q.at,$('netName').value,''),'Join '+q.name);b.disabled=!!wait;r.append(d,b);box.append(r)}
   box.append(E('h3','','Host a world'),E('p','','Your '+(window.DriftNative?.pc?'computer':'phone')+' keeps the world, and up to '+(NHMAX-1)+' friends come to you. You keep your own hero, and so do they.'));const b=btn('Open your world','go',()=>nhHost($('netName').value));b.disabled=!!wait;box.append(b,E('h3','','Join by address'))};
 /* while hosting: who is at the door, and how friends find it */
 const nhHere=(box,btn)=>{if(!NH)return;const w=nhWaiting();if(w.length){box.append(E('h3','','At the door'));for(const g of w){const r=E('div','up'),d=E('div');d.append(E('b','',g.name));r.append(d,btn('Let in','go',()=>nhLet(g),'Let '+g.name+' in'),btn('Not now','',()=>nhNo(g),'Send '+g.name+' away'));box.append(r)}}
+  if(nhOnly.length){box.append(E('p','','The two of you play on this computer. To let friends in as well, stop playing together, open your world here, and begin again.'));return}
   const f=E('div','nhq'),d=E('div');d.append(E('b','','Friends can come in'),E('p','','They join the same Wi-Fi, or your hotspot, and find your world under Friends. A phone or computer without the app opens this in its browser:'));for(const a of NH.at)d.append(E('p','nha',a+':'+NH.port));if(!NH.at.length)d.append(E('p','','No Wi-Fi and no hotspot right now.'));f.append(d);if(NH.at.length){const c=nhQr('http://'+NH.at[0]+':'+NH.port);if(c)f.append(c)}box.append(f)};
 
 /* ---------- a QR code ---------- bytes, level L, versions 2 and 3: room for 53 letters, more than any address here */
