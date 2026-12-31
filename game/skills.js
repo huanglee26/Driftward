@@ -203,7 +203,7 @@ const foeIcon=(m,px)=>{const[x,y,w,h]=m.box,c=E('canvas');c.width=w;c.height=h;c
   b.addEventListener('pointermove',e=>{if(g&&g.bow&&e.pointerId===g.id&&hero.draw){const x=e.clientX-g.x,y=e.clientY-g.y,m=hypot(x,y);hero.draw.aim=m>16?{dx:x/m,dy:y/m,mag:min(1,m/70)}:null;return}if(g&&e.pointerId===g.id&&g.bub)pickBubble(e.clientX-g.x,e.clientY-g.y,46)});
   const end=(e,cancel)=>{if(!g||e.pointerId!==g.id)return;clearTimeout(g.timer);const q=g;g=null;wpUp(cancel);atkRing=false;b.classList.remove('down','held');if(q.bub){const p=closeBubbles();if(p&&!cancel){if(p.weapon)swapWeapon();else{lockT=p.foe;lockT.mad=true}}}};
   b.addEventListener('pointerup',e=>end(e,false));b.addEventListener('pointercancel',e=>end(e,true));b.addEventListener('click',e=>{if(e.detail===0)act('strike')})}
-$('swap').onclick=()=>{if(!hero.fly)swapWeapon()};
+press('swap',()=>{if(!hero.fly)swapWeapon()}); /* at the touch, so that it works with the other thumb on the stick */
 addEventListener('blur',()=>{wpUp(true);atkRing=false});
 addEventListener('keydown',e=>{if(typing(e)||e.repeat||e.ctrlKey||e.metaKey)return;const i='1234'.indexOf(e.key);if(e.key&&i>=0&&G.skills[i][0])useSkill(G.skills[i][0]);});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='j')wpUp()});

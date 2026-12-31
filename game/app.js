@@ -26,7 +26,7 @@ if(apN){
   window.apSaved=how=>{const f=apDone;apDone=null;f?.({yes:'Saved.',no:'Nothing was saved.',none:'This phone has no place for files. Copy the code instead.'}[how]||'The file could not be written. Copy the code instead.')};
   window.apEdges=(t,r,b,l)=>{const s=document.documentElement.style,e=(k,side,n,least)=>s.setProperty(k,'max('+least+'env(safe-area-inset-'+side+',0px),'+(+n||0)+'px)');e('--sat','top',t,'');e('--sar','right',r,'');e('--sab','bottom',b,'6px,');e('--sal','left',l,'')};
   /* the phone's Back: what lies on top first (binder, then page or talk). The choice of the first country stays. In a fight, or with friends, only the second press leaves */
-  let back=-9e9;window.apBack=()=>{if(!smBox.hidden){smShut();return true}if(!$('startSheet').hidden)return true;if(SHEETS.some(s=>!$(s).hidden)){closeSheets();return true}
+  let back=-9e9;window.apBack=()=>{if(!smBox.hidden){smShut();return true}if(!$('startSheet').hidden)return true;if(umShut())return true;if(SHEETS.some(s=>!$(s).hidden)){closeSheets();return true}
     if(!(ntOn()||arOn()||foes.some(f=>f.mad&&f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<300)))return false;const n=performance.now();if(n-back<2500){back=-9e9;return false}back=n;say('Press Back again to leave the game.',2400);return true};
   const[w,b]=bgFold('set app','The app'),e=apEl={v:E('b'),t:E('p'),b:E('button'),a:E('input'),l:E('label','ck'),n:E('div'),h:E('b'),p:E('p')};
   w.id='apBox';e.t.setAttribute('role','status');e.t.id='apText';e.b.id='apGo';e.b.onclick=apPress;e.a.type='checkbox';e.a.id='apAuto';e.a.onchange=()=>{try{apN.auto(e.a.checked)}catch{e.a.checked=!e.a.checked}};

@@ -1,13 +1,13 @@
 'use strict';
-/* The pages for alchemy, smithing and materials. They live on the Gear page behind a row of four tabs (Worn, Alchemy, Smithy, Materials) and use the
+/* The pages for alchemy, smithing and materials. They live on the Gear page behind a row of four tabs (Gear, Bag, Alchemy, Smithy) and use the
    parts that are there: bgFold, ltc cards, hdt chips. The look belongs to the UI chat (ux.css, "crafting"). Names start with cr. Loaded before bag.js. */
 let crTab='',crOpenId='',crType='sword',crSaid='';const crPicks={},crMix={brew:[],smith:[]};
-const CRTABS=[['','Worn'],['brew','Alchemy'],['smith','Smithy'],['mats','Materials']],CRTYPES=[...Object.keys(WT).map(k=>[k,WT[k].n]),['head','Helmets'],['body','Armor'],['trinket','Trinkets']];
+const CRTABS=[['','Gear'],['mats','Bag'],['brew','Alchemy'],['smith','Smithy']],CRTYPES=[...Object.keys(WT).map(k=>[k,WT[k].n]),['head','Helmets'],['body','Armor'],['trinket','Trinkets']];
 const crCan36=(c,px)=>{const e=mkCan(c,px);e.setAttribute('aria-hidden','true');return e};
 const crJoin=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 /* the words for the virtues of a material, as far as the hero knows them */
 const crVirtText=k=>{const s=crSees(k).map(v=>CRV[v][0]+(CRM[k].v[v]>1?' '+['','','II','III'][CRM[k].v[v]]:''));return s.join(', ')+(crVirt(k).length>s.length?', and something else':'')};
-const crSeg=(b,again)=>{const r=E('div','seg crseg');r.setAttribute('aria-label','Parts of the Gear page');for(const[k,n]of CRTABS){const q=E('button','',n);q.setAttribute('aria-pressed',crTab===k);q.dataset.cr=k;q.onclick=()=>{if(crTab===k)return;crTab=k;crSaid='';bgPick=null;again();$('gearSheet').scrollTop=0};r.append(q)}b.append(r);return r};
+const crSeg=(b,again)=>{const r=E('div','seg crseg');r.setAttribute('aria-label','Parts of the Gear page');for(const[k,n]of CRTABS){const q=E('button','',n);q.setAttribute('aria-pressed',crTab===k);q.dataset.cr=k;q.onclick=()=>{if(crTab===k)return;umSwitch('gearSheet',()=>{crTab=k;crSaid='';bgPick=null;if(!k)umPick('-');again()})};r.append(q)}b.append(r);return r};
 const crOpen=(tab,type)=>{crTab=tab;if(type)crType=type;closeSheets();crKeep=true;bgOpen()};let crKeep=false;
 /* a button with a material on it */
 const crBtn=(k,on,n,go,dim)=>{const b=E('button','crm r'+CRM[k].rar+(on?' on':''));b.append(crCan36(crPic(k),36),E('i','',''+n));b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',CRM[k].name+', you have '+n+'. '+crVirtText(k));b.title=CRM[k].name;b.disabled=!!dim;b.onclick=go;return b};
@@ -34,6 +34,6 @@ const crRecipes=(b,kind,again)=>{const at=crPlace(kind),all=crList2(kind).filter
 const CRGROUP=[['From monsters',k=>!CRM[k].trophy&&!crFromLand(k)],['From the land',k=>crFromLand(k)],['Trophies',k=>!!CRM[k].trophy]];const crFromLand=k=>!!CRM[k].land||/yarrow|flax|mint|resin|lemongrass|redcapm|wormwood|lichen|^pear|liana|gum|poppy|reed|seaholly|moonwort|iron|salt|sulphur/.test(k);
 const crMats=b=>{const own=crOwned();if(!own.length&&!Object.keys(HDMAT).some(hdHas)){b.append(E('p','crat','Nothing yet. Monsters leave things behind, and every land grows something of its own.'));return}
   for(const[n,f]of CRGROUP){const l=own.filter(f).sort((a,b)=>CRM[b].rar-CRM[a].rar||crHas(b)-crHas(a));if(!l.length)continue;const[w,x]=bgFold('craft '+n,n,true,l.length+(l.length===1?' kind':' kinds'));for(const k of l){const r=E('div','up'),s=E('div','skt'),t=E('div');t.append(E('b','',CRM[k].name+' ×'+crHas(k)),E('small','crvt',crVirtText(k)),E('small','',CRM[k].from+'. '+CRM[k].say));s.append(crCan36(crPic(k),42),t);r.append(s);x.append(r)}b.append(w)}
-  const h=Object.keys(HDMAT).filter(hdHas);if(h.length){const[w,x]=bgFold('craft rulers','From rulers and bosses',true,h.length+(h.length===1?' kind':' kinds'));for(const k of h){const r=E('div','up'),s=E('div','skt'),t=E('div');t.append(E('b','',HDMAT[k][0]+' ×'+hdHas(k)),E('small','',k==='dust'?'For the forge, and for joining skills.':'For the forge, under Worn.'));s.append(crCan36(ikMat(k),42),t);r.append(s);x.append(r)}b.append(w)}};
+  const h=Object.keys(HDMAT).filter(hdHas);if(h.length){const[w,x]=bgFold('craft rulers','From rulers and bosses',true,h.length+(h.length===1?' kind':' kinds'));for(const k of h){const r=E('div','up'),s=E('div','skt'),t=E('div');t.append(E('b','',HDMAT[k][0]+' ×'+hdHas(k)),E('small','',k==='dust'?'For the forge, and for joining skills.':'For the forge, under Gear.'));s.append(crCan36(ikMat(k),42),t);r.append(s);x.append(r)}b.append(w)}};
 /* everything below the row of tabs. The first box holds what stays on the left on a wide screen */
-const crPanel=(b,again)=>{const top=E('div','crtop');crSeg(top,again);if(crTab!=='mats')top.append(crTryBox(crTab,again));b.append(top);if(crTab==='mats')crMats(b);else crRecipes(b,crTab,again)};
+const crPanel=(b,again)=>{const top=E('div','crtop');crSeg(top,again);if(crTab!=='mats')top.append(crTryBox(crTab,again));b.append(top);if(crTab==='mats'){mkBag(b,again);wkBag(b);crMats(b)}else crRecipes(b,crTab,again)};
