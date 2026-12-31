@@ -1,4 +1,5 @@
-"""One phone hosts, friends join it: the real door (nearby/Door.java) and several players in real browsers. Needs a JDK. Run: python3 tests/nearby.py"""
+"""One phone hosts, friends join it: the real door (nearby/Door.java) and several players in real browsers. Needs a JDK. Run: python3 tests/nearby.py
+With DOOR=node it tries the door of the Windows app instead (windows/door.js), which needs only Node."""
 import os,sys,time,json,socket,subprocess,tempfile,threading,http.server,functools,io,urllib.request,urllib.error
 from playwright.sync_api import sync_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));SHOTS=os.path.join(ROOT,'test-shots');os.makedirs(SHOTS,exist_ok=True);bad=[];PORT=8951;WORD='secret'
@@ -11,8 +12,10 @@ def until(f,s=8):
         if f():return True
         time.sleep(.08)
     return False
-out=tempfile.mkdtemp();subprocess.run(['javac','-d',out,os.path.join(ROOT,'nearby','Door.java'),os.path.join(ROOT,'tests','java','DoorMain.java')],check=True,stderr=subprocess.DEVNULL)
-D=subprocess.Popen(['java','-cp',out,'DoorMain',os.path.join(ROOT,'game'),str(PORT),WORD],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+NODE=os.environ.get('DOOR')=='node' # the computer's door (windows/door.js) in place of the phone's
+if NODE:cmd=['node',os.path.join(ROOT,'tests','door.js')]
+else:out=tempfile.mkdtemp();subprocess.run(['javac','-d',out,os.path.join(ROOT,'nearby','Door.java'),os.path.join(ROOT,'tests','java','DoorMain.java')],check=True,stderr=subprocess.DEVNULL);cmd=['java','-cp',out,'DoorMain']
+D=subprocess.Popen(cmd+[os.path.join(ROOT,'game'),str(PORT),WORD],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
 def door(t):D.stdin.write(t+'\n');D.stdin.flush();return D.stdout.readline().strip()
 # the app serves the host his own page; here a small server does
 class Q(http.server.SimpleHTTPRequestHandler):

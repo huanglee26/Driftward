@@ -25,7 +25,7 @@ jobs:
         with: { name: screenshots, path: test-shots }
   together:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -36,6 +36,8 @@ jobs:
       - run: javac -Xlint:-options -d /tmp/near -cp "$(ls -d $ANDROID_HOME/platforms/android-*/android.jar | sort -V | tail -1)" nearby/*.java
       - run: python3 tests/carry.py
       - run: python3 tests/pc.py
+      - run: DOOR=node python3 tests/nearby.py
+      - run: for f in windows/*.js; do node --check $f; done && cd windows && npm ci --no-audit --no-fund && cd .. && python3 tests/windows.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: together, path: test-shots }

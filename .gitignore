@@ -8,3 +8,5 @@ server/guilds*.json
 /server/data/
 /android/**/build/
 /android/.gradle/
+/windows/node_modules/
+/windows/dist/

@@ -3,7 +3,7 @@
    private preview to a friend's server. Here he is packed into a code or a small file and unpacked at the other address. It is a copy: he stays
    where he was as well. Names start with cy. Loaded after tamer.js; the first step of coming in is in engine.js (cyCome), before anything reads the save.
    A code: DRIFT1. then z (packed) or p (plain), a checksum, and the save as base64. */
-const CYMAX=8e6,CYHERE=/^(ux|fps30$|calm$|chat$|blood$|bodies$)/; // settings that belong to a device, not to a hero
+const CYMAX=8e6,CYHERE=/^(ux|pc|fps30$|calm$|chat$|blood$|bodies$)/; // settings that belong to a device, not to a hero
 const cyLv=xp=>{let l=1;while(l<9999&&need(l)<=xp)l++;return l};
 const cyHash=s=>hashStr(s).toString(36);
 const cyB64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};

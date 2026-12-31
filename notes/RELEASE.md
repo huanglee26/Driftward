@@ -18,3 +18,16 @@ Secrets of the repo: `SIGNING_KEY` (the key file as base64, alias `app`) and `SI
 - Back: closes the binder, a page or a talk; in a fight, in the arena or with friends only the second press leaves (`apBack` in `app.js`).
 - Updates: `latest.json` of the newest GitHub release, looked up at the start and every six hours. On Wi-Fi it downloads by itself, on mobile data the player presses the button. Size and SHA-256 are checked, and Android checks the signature. It goes in a minute after the player has left. The first time Android asks for a yes; later ones go by themselves on Android 12 and newer.
 - A new file in `game/` may only have letters, digits, `_`, `-` and dots in its name, and no folders.
+
+# The Windows app (PC port chat, 31 Dec 2026)
+
+In `windows/`: Electron, so the same browser engine as in the tests. Same `game/`, same version number and the same owner's yes as above.
+
+- **To make one:** run "Release the Windows app" with `test` or `players`. It builds on Windows, installs the program there, plays it (`tests/windows.py`) and puts it up: `windows-test` for the owner, `windows` for players. Those releases always keep their names, so the link to the download never changes. **Never mark them "latest": the phone reads the latest release.**
+- Windows' own notes go into `notes/releases/v<version>-windows.md`; without that file the phone's are used.
+- **Never change** `http://localhost/`, nor the names in `windows/builder.js`: the hero is kept under them.
+- *Files:* `main.js` window, save, updates; `preload.js` all that the page may ask for (`DriftNative`, `DriftNear`); `door.js` and `near.js` playing nearby, the twins of `nearby/Door.java` and `Near.java`. **Change one door, change both**: `tests/nearby.py` runs with either (`DOOR=node`).
+- *The save:* the page's own store, and a copy in `%APPDATA%\Driftward\saves\hero.json` every half minute and at the end, with the last five starts beside it. An empty store is filled from it.
+- *Updates:* electron-updater, from `windows/latest.yml` of the release `windows`. The test program never updates itself.
+- *Not signed:* Windows warns "Windows protected your PC" at the first start (More info, Run anyway). Only a bought certificate removes that.
+- *Try it without packing:* `cd windows && npm install && npm start`.

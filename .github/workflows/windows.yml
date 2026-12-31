@@ -1,0 +1,61 @@
+name: Release the Windows app
+# Only by hand, and only when the owner says so (notes/RELEASE.md). Everything in test.yml must pass first.
+# "test" makes a second program, Driftward Test, in the release windows-test. "players" puts Driftward into the release "windows", which players'
+# programs look at. Both are kept apart from the phone's releases: the phone looks at the newest one, and that must stay the phone's own.
+on:
+  workflow_dispatch:
+    inputs:
+      kind: { description: "test = Driftward Test for the owner, players = everybody gets it", type: choice, options: [test, players], default: test }
+permissions: { contents: read }
+concurrency: release-windows
+jobs:
+  checks:
+    uses: ./.github/workflows/test.yml
+  windows:
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions: { contents: write }
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: "${{ github.token }}", KIND: "${{ inputs.kind }}", PYTHONUTF8: "1" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Version and names, and that this one is newer than the last
+        run: |
+          V=$(grep -oP "versionName '\K[0-9.]+" android/app/build.gradle); echo "V=$V" >> $GITHUB_ENV
+          if [ "$KIND" = players ]; then N=Driftward-Setup; T=windows; X=Driftward; D=driftward
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Players get it from main only"; exit 1; }
+            L=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/windows/latest.yml" 2>/dev/null | grep -oP '^version: \K.*' | tr -d '\r' || true)
+            [ -z "$L" ] || { [ "$L" != "$V" ] && [ "$(printf '%s\n%s\n' "$L" "$V" | sort -V | tail -1)" = "$V" ]; } || { echo "::error::$V is not above $L"; exit 1; }
+          else N=Driftward-Test-Setup; T=windows-test; X=Driftward-Test; D=driftward-test; fi
+          for k in N T X D; do echo "$k=${!k}" >> $GITHUB_ENV; done
+      - name: Build
+        working-directory: windows
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Install it as a player would, and look into it
+        run: |
+          "windows/dist/$N.exe" /S; EXE="$(cygpath "$LOCALAPPDATA")/Programs/$D/$X.exe"
+          for i in $(seq 60); do [ -f "$EXE" ] && [ -f "$(dirname "$EXE")/resources/app.asar" ] && break; [ $i = 60 ] && { ls -R "$(cygpath "$LOCALAPPDATA")/Programs" | head -40; exit 1; }; sleep 2; done; sleep 5
+          taskkill //F //IM "$X.exe" 2>/dev/null || true
+          diff -r game "$(dirname "$EXE")/resources/game" && echo "EXE=$(cygpath -w "$EXE")" >> $GITHUB_ENV
+      - name: Play it
+        run: pip install playwright && python tests/windows.py "$EXE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: "test-shots/win-*.png" }
+      - name: Put it up
+        run: |
+          cd windows/dist; F="notes/releases/v$V-windows.md"; [ -f "../../$F" ] || F="notes/releases/v$V.md"
+          if [ "$KIND" = test ]; then S="For the owner. Not for players."; TITLE="Windows test app $V"; else S="$(cat "../../$F")"; TITLE="Driftward for Windows $V"; fi
+          gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --prerelease --latest=false --target "$GITHUB_SHA" --title "$TITLE" --notes "$S"
+          gh release upload "$T" "$N.exe" --clobber
+          # latest.yml comes last: only then do players' programs hear of the new one
+          if [ "$KIND" = players ]; then gh release upload "$T" "$N.exe.blockmap" --clobber; gh release upload "$T" latest.yml --clobber; fi
+          gh release edit "$T" --prerelease --title "$TITLE" --notes "$S"
+      - name: Is it live, and the same file?
+        run: |
+          curl -fsSL -o /tmp/l.exe "https://github.com/$GITHUB_REPOSITORY/releases/download/$T/$N.exe"; cmp /tmp/l.exe "windows/dist/$N.exe" && sha256sum /tmp/l.exe
