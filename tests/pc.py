@@ -91,8 +91,11 @@ with sync_playwright() as p:
     shot(g,'league')
     # fighting by click
     def fight(w,dist,t=2.6):
+        # open ground: with a tree or a wall between them he steps round it first, as he should
+        J("()=>{pcStop();const o=window._open||(()=>{const p=PLACES.find(p=>p.name==='Manila');for(let r=0;r<400;r+=12)for(let i=0;i<24;i++){const x=p.x+cos(i/24*TAU)*r,y=p.y+60+sin(i/24*TAU)*r;if([-24,-12,0,12,24].every(v=>pcFree(x-30,y+v)&&pcLine(x-30,y+v,x+130,y+v)))return[x,y]}return null})();window._open=o;if(o){hero.x=o[0];hero.y=o[1];hero.vx=hero.vy=0;hero.act=null}}");time.sleep(.5)
         J("w=>{G.main=w;showWeapon();wpAmmo[w]=99}",w);J("f=>("+FOE+")(...f)",[dist,0]);J("()=>{const f=foes[0];window._f=f;f.hold=99;window._first=-1;const hx=hero.x,hy=hero.y;clearInterval(window._fi);window._fi=setInterval(()=>{if(_first<0&&f.hp<f.mhp)_first=Math.round(hypot(hero.x-hx,hero.y-hy))},4);const n=addFoe(MONS.wolf,hero.x-16,hero.y-14);n.hp=n.mhp=1e6;n.cd=99;n.hold=99;window._n2=n}");time.sleep(.15)
         q=J("[(foes[0].x-OX)*K*innerWidth/view.width,(foes[0].y-8-OY)*K*innerWidth/view.width]");M.move(*q);M.down(button='right');M.up(button='right');time.sleep(t);r=J("[_f.mhp-_f.hp,round(hypot(_f.x-hero.x,_f.y-hero.y)),pcWay?.o===_f]");KB.press('s');time.sleep(.1);r.append(J("!atkHeld&&!hero.draw&&!pcHit"));time.sleep(.5);return r
+    fight('w_bsword',60,.4);ok('there is open ground to fight on',J('!!_open'))
     for w,far in(('w_bsword',0),('w_spear',0) if J("!!WEAP.w_spear") else ('w_bsword',0),('w_sbow',60),('w_musket',60),(J("Object.values(WEAP).find(w=>w.type==='staff').id"),50)):
         r=fight(w,95);ok(f'a right click on a monster fights it with {w}',r[0]>0 and r[2] and r[3] and (0<=J('_first')<22 if far else J('_first')>=22),r+[J('_first')]) # how far he had walked when his first blow landed: with a bow or gun hardly at all
     J("()=>{G.main='w_bsword';showWeapon()}");J("f=>("+FOE+")(...f)",[60,0]);J("()=>{foes[0].hp=1;window._f=foes[0]}");KB.press('a');time.sleep(2);ok('A goes for the nearest, and he stops when it falls',J("(_f.hp<=0||_f.gone)&&!pcWay&&!atkHeld"),J("[_f.hp,!!pcWay,atkHeld]"))
