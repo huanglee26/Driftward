@@ -63,7 +63,7 @@ const MGWIN=3,MGTRIES=3;
 const mgFight=()=>foes.some(f=>f.hp>0&&!f.gone&&hypot(f.x-hero.x,f.y-hero.y)<190);
 /* called when a skill of the hero goes off (castSkill) */
 const mgCast=a=>{const s=a.s,base=SKILLS[s.id];if(!base||s.link)return;
-  if(s.tail)phAgain.push({t:.42,a:{...a,echo:1,s:auSkill({...s.tail,id:s.id,rar:s.rar,ult:s.ult,fz:1,lv:s.lv})}});
+  if(s.tail)phAgain.push({t:.42,a:{...a,echo:1,c:vfCols(s.tail),s:auSkill({...s.tail,id:s.id,rar:s.rar,ult:s.ult,fz:1,lv:s.lv})}});
   if(!mgFight()){mgLast=null;return}
   if(s.drain){const n=maxHp()*s.drain*healPow();G.hp=min(maxHp(),G.hp+n);fx.push({k:'num',x:hero.x,y:hero.y-26,t:0,l:1,n:'+'+round(n),c:'#a8f0a0'})}
   G.prof[s.id]=min(mgNeed(base),(G.prof[s.id]||0)+1);if(G.prof[s.id]===mgNeed(base)&&!G.got['full:'+s.id]){G.got['full:'+s.id]=1;fx.push({k:'ringfx',x:hero.x,y:hero.y,t:0,l:.8,c:'#ffe27a'});say(mgV(s.id).name+': full proficiency.',2600)}
@@ -77,7 +77,7 @@ const mgCombo=(p,s,a)=>{if(mgSup(p)||mgSup(s))return;const f1=mgFam(p),f2=mgFam(
   const both=(p.ult||s.ult?1.3:1)*(1+.1*(mgProf(p)+mgProf(s))),B={spot:{range:200,size:38,pow:1.25,wait:.05},field:{range:200,size:36,pow:.34,dur:2.5},chain:{range:200,size:5,pow:.85},line:{range:150,size:15,pow:1.25},barrage:{range:170,size:6,pow:.36}}[P[1]],pe=e=>e==='steel'?'weapon':e;
   const c={id:'mg:'+key,mgc:1,name:P[0],el:pe(f1==='steel'?f2:f1),els:f1===f2?undefined:[pe(f1==='steel'?f2:f1),pe(f1==='steel'?f1:f2)],shape:P[1],cd:0,ty:f1==='steel'&&f2==='steel'?'attack':'magic',st:P[2],ch:/field|barrage/.test(P[1])?.15:.5,...B,pow:B.pow*both};
   if(!G.combos[key])setTimeout(()=>say('New combination: '+P[0]+'.',3000),500);G.combos[key]=(G.combos[key]||0)+1;
-  const ang=atan2(t.y-hero.y,t.x-hero.x);phAgain.push({t:.32,a:{n:'cast',s:c,c:skCols(c),echo:1,combo:1,ang,t0:t,px:t.x,py:t.y}});fx.push({k:'num',x:t.x,y:t.y-(t.m.sz||20)-12,t:-.3,l:1,n:P[0],c:'#ffe27a'},{k:'ringfx',x:t.x,y:t.y,t:0,l:.5,c:skCols(c)[1]})};
+  const ang=atan2(t.y-hero.y,t.x-hero.x);phAgain.push({t:.32,a:{n:'cast',s:c,c:vfCols(c),echo:1,combo:1,ang,t0:t,px:t.x,py:t.y}});fx.push({k:'num',x:t.x,y:t.y-(t.m.sz||20)-12,t:-.3,l:1,n:P[0],c:'#ffe27a'},{k:'vfmeet',x:t.x,y:t.y-9,r:26,t:0,l:.34,c:f1===f2?skCols(c):vfCols(c)})};
 
 /* ---------- fusion: the first skill gives the form, the second adds its own ---------- */
 const MGREF={bolt:3,arc:3,line:3.1,spot:3,field:.76,nova:2.4,dash:3,blink:3.4,fan:1.1,chain:2.2,leap:4.4,flurry:.83,barrage:.72},MGREFU={bolt:9,arc:8.5,line:8,spot:8.4,field:1.7,nova:6.4,dash:8.6,blink:9.6,fan:1.3,chain:5.5,leap:9,flurry:.9,barrage:.7};
