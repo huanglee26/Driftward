@@ -3,8 +3,9 @@
    adventurers, chests, the Monster Realm and travel. Loaded after engine.js. */
 
 /* ---------- save data ---------- */
+const PERIOD=()=>floor(Date.now()/(4*36e5)); // stands before the save is read: svTidy below asks for it
 const G={home:'',guild:{},tv:{},binder:null,drops:[],wake:[0,0,0,0,0],xp:0,lum:0,hp:0,mp:-1,st:-1,toil:[0,0],pts:{},cards:{},team:[],chests:{},seen:{},wins:0,big:0,seals:0,leg:0,cls:'',subs:{},tree:{},ranks:{},base:{},forks:{},trips:0,rooms:0,cleared:0,bonds:{},tales:{},lab:{},ar:{},mem:{},heard:{},dream:{},learnt:{},jobs:[],prof:{},evo:{},combos:{},spent:{},fused:[],sites:{},found:0,walk:0,from:'',op:0,opened:0,prac:[0,0],weapons:['w_bsword'],gear:{},pack:[],bare:{},fold:{},sort:'rarity',main:'w_bsword',side:'',known:{},mon:{},skills:[['fire','',''],['slash','',''],['','',''],['','','']],got:{fire:1,slash:1},stop:null,realm:0,look:null,tipBreak:0,form:0,mats:{},rec:{},virt:{},dry:{},met:{},picked:{},tried:{},herbs:0,made:0,finds:0,items:{antidote:1,bread:2},books:[],kits:{},town:{s:{},q:{},k:{},g:{}},hunts:[],rest:0,slept:0};
-{const o=saved.G;if(o)for(const k in G)if(k in o&&(typeof o[k]===typeof G[k]||k==='stop'))G[k]=o[k];prTidy(o);G.bonds=nlTidy(G.bonds);bdTidy();tlTidy();lbTidy();arTidy();mkTidy();svTidy();G.form=Number.isFinite(G.form)?clamp(G.form,-1,1):0}
+{const o=saved.G;if(o)for(const k in G)if(k in o&&(typeof o[k]===typeof G[k]&&(o[k]!==null||G[k]===null)||k==='stop'))G[k]=o[k];G.team=Array.isArray(G.team)?G.team.filter(q=>q&&q.id):[];prTidy(o);G.bonds=nlTidy(G.bonds);bdTidy();tlTidy();lbTidy();arTidy();mkTidy();svTidy();G.form=Number.isFinite(G.form)?clamp(G.form,-1,1):0}
 const need=l=>round(40*l**1.6);                       // the same curve as Wake Me There, no maximum level
 /* EXP is paid in parts of the level the hero is on, so the pace stays the same at any level. XPACE is how many plain monsters of
    his own level a level takes: [at the start, more for each level]. The owner's table of 29 Dec: fast [6,.4], medium [12,.8], slow [24,1.6] */
@@ -25,7 +26,6 @@ for(const m of MON){MONS[m.id]=m;m.fly=/winged|ghost|jelly/.test(m.shape)}
 const TIER=['','Minor','Common','Dangerous','Great','Legendary'],BAND=[[1,15],[5,30],[20,50],[40,70],[60,90]];
 const FOLK=FOLK_ROWS.map(r=>({id:r[0],name:r[1],job:r[2],look:r[3],kind:r[4],n:r[5],persona:r[6]})),FOLKS={};
 for(const f of FOLK){f.sprite=CTFOLK[f.id];FOLKS[f.id]=f}
-const PERIOD=()=>floor(Date.now()/(4*36e5));
 const hourNow=()=>ntHour()??(cfg.time==='day'?12:cfg.time==='night'?23:svHour());
 const tod=()=>{const h=hourNow();return h<5||h>=19?'night':h<7?'dawn':h<11?'morning':h<15?'noon':'golden'};
 const isNight=()=>tod()==='night';
@@ -311,9 +311,10 @@ const run=()=>{cancelAnimationFrame(raf);last=performance.now();raf=requestAnima
 const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image'));i.src=u});
 const pixels=i=>{const[c,g]=cv(i.width,i.height);g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height).data};
 const boot=async()=>{
-  const[e,m]=await Promise.all([ART.earth,BIART].map(loadImg)),geoReady=geoLoad(),N=RW*RH;RS=new Uint8Array(N);RM=new Uint8Array(N);RB=new Uint8Array(N);
-  let d=pixels(e);for(let i=0,j=0;i<N;i++,j+=4){RS[i]=d[j];RM[i]=d[j+1];RB[i]=min(7,(d[j+2]+8)>>5)}await geoReady;
+  /* the pictures are often ready before the last scripts are, and the start needs all of them */
+  const all=document.readyState==='loading'?new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true})):0,[e,m]=await Promise.all([loadImg(ART.earth),loadImg(BIART),all]),geoReady=geoLoad(),N=RW*RH;RS=new Uint8Array(N);RM=new Uint8Array(N);RB=new Uint8Array(N);
+  let d=pixels(e);for(let i=0,j=0;i<N;i++,j+=4){RS[i]=d[j];RM[i]=d[j+1];RB[i]=min(7,(d[j+2]+8)>>5)}await geoReady;cmTidy();
   biSet();AW=m.width;const mk=()=>cv(m.width,m.height);let g;[AT,g]=mk();g.drawImage(m,0,0);[ATF,g]=mk();g.translate(AW,0);g.scale(-1,1);g.drawImage(m,0,0);ATW=[AT,ATF].map(s=>{const[c,g]=mk();g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return c});
   S0=hashStr(cfg.mode==='earth'?'terra':cfg.seed);size();const[hx,hy]=cfg.mode==='earth'?HOMEXY():[0,0];{let x=cfg.x??hx,y=cfg.y??hy;if(oldMap&&blocked(x,y,8,1)||oldMap&&height(x,y)<cfg.sea-WADE){const t=nearTown(x,y,90000)?.t;[x,y]=t?[t.x,t.y+30]:[hx,hy]}if(!saved.G&&cfg.mode==='earth'){[x,y]=drifterStart(nearTown(hx,hy,900)?.t||PLACES[0])}if(blocked(x,y,5,1))for(let r=8,ok=false;r<500&&!ok;r+=8)for(let i=0;i<20;i++){const u=x+cos(i/20*TAU)*r,v=y+sin(i/20*TAU)*r;if(!blocked(u,v,5,1)){x=u;y=v;ok=true;break}}/* the ground may have changed since the save */arrive(x,y)}for(const k in G.tree)if(!CLASSES[k])delete G.tree[k];if(G.cls&&!CLASSES[G.cls])G.cls='';readTree();if(!(G.hp>0))G.hp=maxHp();if(!(G.mp>=0))G.mp=maxMp();if(!G.toil.every?.(n=>n>=0)||G.toil.length!==2)G.toil=[0,0];if(!(G.st>=0))G.st=maxSt();mgClean();readTree();lnClean(!saved.G?.learnt&&!!saved.G);phRead();fixSlots();learnSkills(true);showDot();$('loading').hidden=true;ui();slow();
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);letGo();save()}else run()});addEventListener('resize',()=>{size();if(!$('mapSheet').hidden)drawMap()});setInterval(()=>{if(!document.hidden)save()},4000);window.claude?.hot?.snapshot?.(state);run();if(cyWell())setTimeout(()=>say('Your hero is here.',4000),400);else if(cyBack)setTimeout(()=>say('That hero could not be woken here. Yours is back.',6000),400);if(G.op)setTimeout(()=>G.op===2?fstAsk():opTell(G.from),500);if(!G.cls)setTimeout(()=>{if(!G.cls&&SHEETS.every(s=>$(s).hidden)){skillTabTop='tree';open('skillSheet')}},900)};
-boot().catch(e=>{if(cyFail())return;console.error(e);$('loading').querySelector('p').textContent='The map could not be loaded. Close this page and open it again.'});
+sosUp();boot().catch(e=>{if(cyFail())return;console.error(e);sosShow()});
