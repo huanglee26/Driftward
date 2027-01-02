@@ -114,6 +114,14 @@ const ruClear=(s,x,y)=>{const d=hypot(x-s.x,(y-s.y-12)*1.15);if(d>s.R+30)return 
 const RUMD=[[1,.025,.06,.07],[.12,.008,.03,.34],[.3,.1,.13,.05],[.55,.02,.2,.1],[1.9,.02,.07,.07]];
 const ruMood=(x,y)=>{const a=noise(x/390,y/330,2950),b=noise(x/460,y/380,2951);return RUMD[a>.26?1:a<-.3?4:b>.3?2:b<-.32?3:0]};
 
+/* ---------- why one stops there ---------- */
+/* something to gather lies at many scenes, as in craft.js and back after the same four hours: an everyday material, one time in four the better one */
+const RUFIND={ruin:['bone','gdust'],bones:['bone','fang'],rocks:['iron',2],arch:['iron',2],mounds:['iron',2],trunk:[0,1],glade:[0,1],pond:['reed',1],hole:['reed',1],palms:[0,1],bigtree:[0,1],boat:['salt','seaholly'],hives:[0,1],stones:['bone','gdust'],thorns:[0,2],icepond:['lichen',2]};
+const ruFind=s=>{if(s.fi!==undefined)return s.fi;s.fi=null;const F=RUFIND[s.l],W=CRLAND[s.t?loreRegion(s.t):crLandOf(s.x,s.y)];if(!F)return null;let k=F[H(s.m,s.j,2971)<.25?1:0];if(typeof k==='number')k=W?.[k];if(!CRM[k])return null;const a=H(s.m,s.j,2972)*TAU;return s.fi={x:round(s.x+cos(a)*34),y:round(s.y+20+sin(a)*12),k,key:'r'+s.key,b:s.b,n:1}};
+/* monsters set on the people at one scene in four once the hero is near (g.amb, wayfar.js). Whoever helps is thanked like one who helped to gather */
+const ruHelp=()=>{for(const g of wfAll){if(!g.woe||g.amb)continue;if(!g.foe){g.foe=foes.filter(f=>f.raid&&hypot(f.x-g.ppl[0].x,f.y-g.ppl[0].y)<170);if(!g.foe.length)g.woe=0;continue}
+  if(g.foe.some(f=>f.hp>0&&!f.gone&&foes.includes(f)))continue;g.woe=0;const o=g.ppl.find(nlLive);if(!o||!g.foe.some(f=>f.mine)||hypot(o.x-hero.x,o.y-hero.y)>260)continue;const l=bdSum(4);nlBond(o,6);o.say=['♥',3];gain(0,l);save();say(o.name+' is safe, and gives you '+l+' Lumens.',4200)}};
+
 /* ---------- who is there ---------- */
 WFK.rest=[0,['traveler'],0,1];
 WFSAY.rest=['Sit down, if you like. Your feet will thank you.','No hurry here. That’s why I stopped.','Nice spot, isn’t it? Don’t tell everyone.'];
@@ -122,9 +130,9 @@ WFSOLO.rest=['Nearly done. Nearly.','Good weather for it.','My grandfather did t
 /* they stay where they are, and do what they came for */
 const ruStay=(o,dt)=>{const q=o.stay;if(hypot(q.x-o.x,q.y-o.y)>9){if(!nlWalk(o,q.x,q.y,24,dt,6))return}nlStop(o,dt);if(q.k!=='sit'&&hypot(hero.x-o.x,hero.y-o.y)<24){nlFace(o,hero.x,hero.y);o.nlp=null;return}o.dir=q.k==='sit'?0:2;if(!o.nlp)o.nlp={k:q.k,t:random(),tool:q.tool}};
 const ruSeen=new Map();
-const ruPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth'||inRealm(hero.y))return;for(const s of ruNear(hero.x,hero.y,far-40)){const d=hypot(s.x-hero.x,s.y-hero.y),t=ruSeen.get(s.key);if(t!==undefined&&time-t<90&&time>=t||fnAll.some(q=>q.home===s.key)||wfAll.some(g=>g.home===s.key))continue;if(!stock.on&&d<far*.5&&t!==undefined)continue;
+const ruPopulate=far=>{ruHelp();if(dn||hero.fly||hero.boat||cfg.mode!=='earth'||inRealm(hero.y))return;for(const s of ruNear(hero.x,hero.y,far-40)){const d=hypot(s.x-hero.x,s.y-hero.y),t=ruSeen.get(s.key);if(t!==undefined&&time-t<90&&time>=t||fnAll.some(q=>q.home===s.key)||wfAll.some(g=>g.home===s.key))continue;if(!stock.on&&d<far*.5&&t!==undefined)continue;
   ruProps(s);ruSeen.set(s.key,time);trim(ruSeen,400);const night=isNight();
   for(const l of s.life){let[k,a,b,c]=l;if(ruNew(s))k={camel:'goat',gazelle:'deer'}[k]||k;
    if(k==='gather'||k==='man'||k==='pair'){if(wfAll.length>4||night&&k!=='pair'||H(s.m,s.j,2960+floor(time/90))<.3)continue;if(k==='gather'){if(nlFree(s.x-60,s.y+30)&&biomeAt(s.x,s.y)!==4)wfMake('gather',s.x-60,s.y+30);continue}
-    const g={k:'rest',ppl:[],path:null,i:0,t:0,x:s.x,y:s.y,amb:false,rest:0,born:time,stay:1,home:s.key},L=k==='man'?[[a,b,c,l[4],l[5]]]:a.map((j,i)=>[j,b[i][0],b[i][1],'sit','']);for(const[j,x,y,p,tool]of L){const u=s.x+x,v=s.y+y;if(!nlFree(u,v)||roadAt(u,v)<3)continue;wfPerson(g,j,u,v).stay={x:u,y:v,k:p,tool}}if(g.ppl.length)wfAll.push(g);continue}
+    const g={k:'rest',ppl:[],path:null,i:0,t:0,x:s.x,y:s.y,amb:false,rest:0,born:time,stay:1,home:s.key},L=k==='man'?[[a,b,c,l[4],l[5]]]:a.map((j,i)=>[j,b[i][0],b[i][1],'sit','']);for(const[j,x,y,p,tool]of L){const u=s.x+x,v=s.y+y;if(!nlFree(u,v)||roadAt(u,v)<3)continue;wfPerson(g,j,u,v).stay={x:u,y:v,k:p,tool}}if(g.ppl.length){if(!stock.on&&H(s.m,s.j,2980+floor(time/90))<.25)g.amb=g.woe=true;wfAll.push(g)}continue}
    if(night&&FNK[k][4]||fnAll.length>20)continue;for(let i=0;i<c;i++){const u=s.x+a+(random()-.5)*46,v=s.y+b+(random()-.5)*26;if(k==='duck'||nlFree(u,v)){const q=fnAdd(k,u,v);q.home=s.key;if(k==='duck'){q.x=s.x+(random()-.5)*40;q.y=s.y+(random()-.5)*18}}}}}};
