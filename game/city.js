@@ -97,9 +97,9 @@ const QUARTERS={market:'Market quarter',craft:'Craft quarter',scholar:'Scholarsâ
 const isBig=t=>t.size>=5;
 /* the plan of a large city, in offsets from its middle */
 const planMemo=new Map(),cityPlan=t=>{let p=planMemo.get(t.i);if(p)return p;const h=k=>H(t.i,k,1201),R1=clamp(t.rad*.3,235,520),R2=t.rad*.7,ty=['market','craft','scholar','garden','temple','rest'];for(let i=5;i>0;i--){const j=floor(h(i)*(i+1));[ty[i],ty[j]]=[ty[j],ty[i]]}
-  const rot=h(20)*.4,rc=(R1+58+R2)/2,b=biomeAt(t.x,t.y);p={R1,R2,rot,ty,reg:loreRegion(t),snow:b===3||b===7,farm:!(b===3||b===4||b===7),cs:ty.map((k,i)=>{const a=(i+.5)/6*TAU+rot;return{k,u:round(cos(a)*rc),v:round(sin(a)*rc/1.12)}})};pnSet(t,p);if(planMemo.size>40)planMemo.clear();planMemo.set(t.i,p);return p};
+  const rot=h(20)*.4,rc=(R1+58+R2)/2,b=biomeAt(t.x,t.y);p={R1,R2,rot,ty,reg:loreRegion(t),snow:b===3||b===7,farm:!(b===3||b===4||b===7),cs:ty.map((k,i)=>{const a=(i+.5)/6*TAU+rot;return{k,u:round(cos(a)*rc),v:round(sin(a)*rc/1.12)}})};pnSet(t,p);pnDry(t,p);if(planMemo.size>40)planMemo.clear();planMemo.set(t.i,p);return p};
 /* 1 great square, 2 avenue, 3 street, 4 garden, 5 foot of the wall, 6 paved yard, 7 quarter square, 8 field, 9 farm lane, 10 rock footpath */
-const bigPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const p=cityPlan(t);if(p.lay!=='ring')return pnPart(t,p,u,v);const r=hypot(u,v*1.12);if(abs(u)<17||abs(v)<15)return 2;
+const bigPart=(t,q,x,y)=>{const z=bigPart0(t,q,x,y);return z>1&&pnSea(t)?pnShore(t,z,x,y):z},bigPart0=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const p=cityPlan(t);if(p.lay!=='ring')return pnPart(t,p,u,v);const r=hypot(u,v*1.12);if(abs(u)<17||abs(v)<15)return 2;
   if(r>p.R1){if(r<p.R1+12)return 5;if(r<p.R1+56)return 2;if(r<p.R2){for(const c of p.cs)if(hypot(u-c.u,(v-c.v)*1.2)<50)return 7;if(abs(abs(u)-abs(v)*1.12)<18)return 2}else if(r<p.R2+26)return 2;
     else if(p.farm){const a=mod(u,BX*2),b=mod(v,BY*2);return a<8||a>BX*2-8||b<7||b>BY*2-7?9:H(floor(u/BX/2),floor(v/BY/2),1210+t.i)<.62?8:4}}
   const s=rxBend(t,u,v),z=rxStreet(t,s[0],s[1]);return r<p.R1&&(z===4||z===10&&hypot(u,v*1.2)<t.core+70)?6:z};

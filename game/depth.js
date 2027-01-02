@@ -19,7 +19,8 @@ const DPW=[[58,52,70],[98,90,112],[136,128,148],[176,170,178],[208,202,198]],DPR
 const DPT=13,DPH=15,DPC=16,dpMemo=new Map();
 /* the ring of a city as a height for each spot, in offsets from its middle. Towers stand at the gates and between them */
 const dpRing=t=>{let g=dpMemo.get(t.i);if(g)return g;const P=cityPlan(t),R=P.R1,Rm=R+6,ts=[],sq=P.lay==='court'||P.lay==='medina';/* the wall may have any shape (cityplan.js): beside each gate a tower, and others where it turns */for(const s of[-1,1])for(const k of[-1,1]){let a=Rm,b=Rm;for(let i=0;i<12;i++){a*=Rm/pnIn(P,k*36,s*a);b*=Rm/pnIn(P,s*b,k*36)}ts.push([k*36,s*a],[s*b,k*36])}for(const a of P.lay==='star'?[1,3,5,7,9,11,13,15]:P.lay==='court'?[2,6,10,14,1,3,5,7,9,11,13,15]:[2,6,10,14,1,3,5,7,9,11,13,15])ts.push(pnAt(pnIn,P,a/16*TAU,Rm));
-  const dryM=new Map(),dry=(u,v)=>{const a=floor((t.x+u)/16),b=floor((t.y+v)/16),k=a+','+b;let w=dryM.get(k);if(w===undefined){const x=a*16+8,y=b*16+8;w=height(x,y)>cfg.sea+.02&&!solidGround(x,y);dryM.set(k,w)}return w};
+  ts.push(...pnEnds(t,P,Rm));
+  const dryM=new Map(),dry=(u,v)=>{const a=floor((t.x+u)/16),b=floor((t.y+v)/16),k=a+','+b;let w=dryM.get(k);if(w===undefined){const x=a*16+8,y=b*16+8;w=height(x,y)>cfg.sea+.02&&!solidGround(x,y)&&(!pnSea(t)||coastAt(x,y)>PNQ+14);dryM.set(k,w)}return w};
   const base=(u,v)=>{const r=pnIn(P,u,v);if(r<R-22||r>R+34)return 0;for(const[a,b]of ts){const e=sq?max(abs(u-a),abs(v-b)*1.08)+1.2:hypot(u-a,(v-b)*1.08);if(e<13.5){if(!dry(a,b))return 0;return e>10.2&&mod(floor((atan2(v-b,u-a)+4)*2.55),2)?31:e>10.2?27:25}}
     if(r<R||r>=R+DPT||abs(u)<26||abs(v)<24||!dry(u,v))return 0;const arc=P.lay==='court'?abs(u)>abs(v)*1.12?v:u:atan2(v*1.12,u)*R;if(r<R+2)return DPH+2;if(r>=R+DPT-3)return DPH+(mod(floor(arc/4),2)?5:2);return DPH};
   g={R,base,ts};if(dpMemo.size>12)dpMemo.clear();dpMemo.set(t.i,g);return g};

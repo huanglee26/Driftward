@@ -52,6 +52,28 @@ const pnPark=(t,p,i,j)=>i>=-1&&i<=0&&j>=-1&&j<=0?false:H(t.i*131+i,j,1709)<.085;
 const pnFree=(t,p,u,v)=>{if(p.lay==='grid')return pnPark(t,p,floor(u/BX),floor(v/BY));if(p.lay==='star'){const s=pnIn(p,u,v);return s>p.R1-4&&s<p.R1+50}if(p.lay!=='garden')return false;const r=hypot(u,v*1.12);if(r>p.R1-6&&r<p.R1+62)return true;if(r<p.R1)return false;const D=p.cs.map(q=>hypot(u-q.u,(v-q.v)*1.2)).sort((a,b)=>a-b);return D[1]-D[0]<50};
 const pnQuarter=(p,u,v)=>{let A=1e9,k='';for(const q of p.cs){const d=hypot(u-q.u,(v-q.v)*1.2);if(d<A){A=d;k=q.k}}return k};
 
+/* ---------- by the sea ---------- */
+/* A city stops before the water: sand, then a promenade that follows the shore (PNQ deep), and only behind it walls and houses. The avenues end there;
+   a wooden pier runs on into the sea. pnSea: whether a town reaches the sea at all. Distances from coastAt (geo.js) */
+const PNQ=54,pnSea=t=>t.sea??=(()=>{for(let i=0;i<36;i++)for(const k of[.3,.55,.8,1])if(shoreAt(t.x+cos(i/36*TAU)*t.rad*k,t.y+sin(i/36*TAU)*t.rad*k)<90)return true;return false})();
+/* the piers: where each of the four avenues meets the water, and 64 pixels on. East, west, south, north */
+const pnPiers=t=>t.pier??=!pnSea(t)||t.size<5||mdPlanned(t)?[]:[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>{for(let r=t.core;r<t.rad*.74;r+=4)if(coastAt(t.x+a*r,t.y+b*r)<0)return[24,48,64].every(k=>coastAt(t.x+a*(r+k),t.y+b*(r+k))<-4)?r:0;return 0}),
+ pnPier=(t,u,v)=>{const P=pnPiers(t);if(!P.length)return false;const on=(w,r,L)=>L&&w<9&&r>L-24&&r<L+64;return on(abs(v),abs(u),P[u>0?0:1])||on(abs(u),abs(v),P[v>0?2:3])};
+const pnFar=new Map(),pnShore=(t,z,x,y)=>{const a=floor(x/16),b=floor(y/16),k=b*524288+mod(a,WW/16);let f=pnFar.get(k);if(f===undefined){trim(pnFar,20000);pnFar.set(k,f=shoreAt(a*16+8,b*16+8)>120)}if(f)return z;
+  const d=coastAt(x,y);if(d>PNQ)return z;const u=x-t.x,v=y-t.y,p=cityPlan(t),o=pnOut(p,u,v);if(pnPier(t,u,v))return 11;if(d<9)return 0;
+  if(o>p.R2+17)return z===2||z===3?(d>18?z:0):d<30?0:z;return d>19?2:0};
+/* where a wall meets the promenade it ends in a tower */
+const pnEnds=(t,p,R)=>{if(!pnSea(t)||!p.wall)return[];const out=[],at=a=>pnAt(pnIn,p,a/180*Math.PI,R),dry=q=>coastAt(t.x+q[0],t.y+q[1])>PNQ+26;let was=dry(at(0));for(let a=1;a<=360;a++){const q=at(a),d=dry(q);if(d!==was){const k=d?q:at(a-1);if(abs(k[0])>50&&abs(k[1])>46)out.push(k)}was=d}return out};
+/* squares of the quarters that would stand in the water or on the promenade move along, each to the driest free spot nearest to its own */
+const pnDry=(t,p)=>{if(!pnSea(t))return p;const ok=(u,v,m)=>{const x=t.x+u,y=t.y+v;return coastAt(x,y)>PNQ+m&&riverAt(x,y)>m},lo=p.lay==='grid'?t.core+95:p.R1*(p.lay==='star'?1.2:1)+(p.lay==='star'?130:112),
+  free=(c,u,v,m,g)=>pnOut(p,u,v)<p.R2-m+6&&abs(u)>72&&abs(v)>64&&ok(u,v,m)&&!p.cs.some(q=>q!==c&&!q.wet&&hypot(q.u-u,(q.v-v)*1.2)<g),L=p.cs.filter(c=>!ok(c.u,c.v,62));for(const c of L)c.wet=1;
+  for(const c of L){let b=null,bs=1e9;for(const[m,g,a]of[[62,118,lo],[54,104,lo-24]]){for(let i=0;i<72;i++)for(let r=a;r<p.R2-40;r+=14){const[u,v]=pnAt(pnIn,p,i/72*TAU,r),s=hypot(u-c.u,v-c.v);if(s<bs&&free(c,u,v,m,g)){bs=s;b=[u,v]}}if(b)break}
+   if(!b)continue;c.wet=0;c.u=round(b[0]);c.v=round(b[1]);if(p.lay==='court'||p.lay==='grid'){const u=round(c.u/BX)*BX,v=round(c.v/BY)*BY;if(pnIn(p,u,v)>lo-42&&free(c,u,v,62,118)){c.u=u;c.v=v}}}
+  /* a small town on a narrow shore has room for fewer squares */
+  p.cs=p.cs.filter(c=>!c.wet);return p};
+/* for the maps: keeps what is drawn of a town on the land. An outline of 90 spokes, each as long as the land goes */
+const pnLand=(g,t,x,y,k)=>{if(!pnSea(t))return;const L=t.land??=Array.from({length:90},(_,i)=>{const c=cos(i/90*TAU),s=sin(i/90*TAU);let r=0;while(r<t.rad&&(r<t.core||coastAt(t.x+c*r,t.y+s*r)>6))r+=14;return[c*r,s*r]});g.beginPath();L.forEach(([a,b],i)=>g[i?'lineTo':'moveTo'](x+a*k,y+b*k));g.closePath();g.clip()};
+
 /* ---------- houses ---------- */
 /* where lanes are crooked or curved, houses are packed: first those whose door opens on a street, then the rest. In squares of PNM pixels, each on its own */
 const PNM=150,PNSHOP=['#e0563f','#3f7fb5','#4f9a57','#e0a53a'];
