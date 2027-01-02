@@ -255,7 +255,7 @@ Plain scripts, no libraries and no build step. All scripts share one global scop
 - *The mount* is on T now. R swapped the weapon and mounted at once.
 - *View:* at most 430 art pixels across (`size`), so a big screen does not see more than others.
 - *The program for Windows* is in `windows/`, see `notes/RELEASE.md`. What only it has is `apPC` in `app.js`, and two players in one window (`split.js`): a new part of the play screen must fit a half of 638 x 720 and of 1280 x 358 as well.
-- *Test:* `python3 tests/pc.py`, with a pretend controller. `server/headless.js` leaves `pc.js` out.
+- *Test:* `python3 tests/pc.py`, with a pretend controller. `server/headless.js` leaves `pc.js` out. It looks for open ground up to 2,000 from the middle of Manila, because the old town is fuller since 2 Jan 2027.
 
 **Skills.** `SKILLS` joins 36 made by hand (`SKILL_ROWS`), 135 converted ones (`SKILL_MORE`) and 627 class and hybrid ones (`SKILL_CLASS`). `shape` decides what a skill does (`castSkill`) and how it is aimed (`drawAim`). A skill is known from the start (`PHBASE`), from the tree, from the points in a class, or because it was found (`known`). Hybrid skills have level 999, so only the tree gives them. `boons` applies what a skill grants you, whatever its shape. `skHit` deals the damage and applies ailments (`ail`, `AIL`).
 
