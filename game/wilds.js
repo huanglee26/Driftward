@@ -130,16 +130,16 @@ const wlLay=s=>{const out=[],h=k=>H(s.m+7,s.j,1700+k),b=s.b,put=(n,v,x,y,r,o={})
   if(!cuBare(s))wlDress(s,out);return out};
 /* grass, stones and shrubs against the foot of what stands there */
 const wlDress=(s,out)=>{const n=out.length,b=s.b;for(let i=0;i<n;i++){const p=out[i];if(!p.s||p.s.width<13)continue;const w=p.s.width/2,m=2+floor(w/6);for(let k=0;k<m;k++){const a=H(round(p.x)+k*7,round(p.y),1801),q=H(round(p.x)+k*7,round(p.y),1802),x=round(p.x+(a*2-1)*(w+2)),mid=p.door&&abs(x-p.x)<15||s.kind==='camp'&&p.y<s.y+30&&q>.5;if(mid)continue;const y=round(p.y+1+q*3);if(q<.62)out.push({k:'tuft',x,y,b,ph:a*20,bend:0});else if(q<.8&&w>18)out.push({k:'bush',x,y:y+1,s:flBush(b,x,y),ph:a*9});else if(q<.93)out.push({k:'rock',x,y:y+1,s:MTB[b][2],r:0})}}};
-const wlProps=s=>s.pr??=s.kind==='ring'?arLay(s):wlLay(s);
+const wlProps=s=>s.ru?ruProps(s):s.pr??=s.kind==='ring'?arLay(s):wlLay(s);
 /* the ground: worn earth that thins out unevenly, so that grass comes through at its edge */
-const wlGround=(s,x,y,r)=>{if(s.dl)return null;if(s.kind==='tale')return styGround(s,x,y,r);if(s.kind==='ring')return arGround(s,x,y,r);const dx=x-s.x,dy=(y-s.y)*1.28,d=hypot(dx,dy),n=noise(x/23,y/19,1811)*20+noise(x/8,y/7,1812)*8,B=RXBK[s.b],K=s.kind,e=(c)=>c[noise(x/12,y/9,1813)+r*.3>.2?2:1];if(s.cu){const c=cuGround(s,x,y,r);if(c||s.rm)return c||null}
+const wlGround=(s,x,y,r)=>{if(s.ru)return ruGround(s,x,y,r);if(s.dl)return null;if(s.kind==='tale')return styGround(s,x,y,r);if(s.kind==='ring')return arGround(s,x,y,r);const dx=x-s.x,dy=(y-s.y)*1.28,d=hypot(dx,dy),n=noise(x/23,y/19,1811)*20+noise(x/8,y/7,1812)*8,B=RXBK[s.b],K=s.kind,e=(c)=>c[noise(x/12,y/9,1813)+r*.3>.2?2:1];if(s.cu){const c=cuGround(s,x,y,r);if(c||s.rm)return c||null}
   if(K==='camp'){if(d<13&&r<.8)return[70,58,58];return d+n<70?e(B):null}
   if(K==='spring'){const q=d+n*.35;if(q<24)return q<9?[70,176,190]:q<18?[98,202,206]:[158,226,220];return q<37?wlP(WLS[s.b],.45+noise(x/7,y/6,1814)*.5+r*.15):null}
   if(K==='blight')return null;const R=K==='famous'?s.l==='giza'||s.l==='army'?150:112:K==='stones'||K==='field'?58:K==='cairn'?17:K==='elder'?34:40;
   if(d+n*1.5>R)return null;const patch=noise(x/30,y/24,1815)+noise(x/9,y/8,1816)*.4+(1-d/R)*.75;if(patch<.22)return null;
   if(/crypt|gate|statue|famous/.test(K)&&!/bones|elder|mounds|moai|barrows|cairns|hook|paint|choc|shilin|dragon|baobab|causeway|chimney|rootbridge|fb_|fairy|santa|snowqueen|baba|griffin|bunyan|minmin|mokele|peach/.test(s.l||'')&&patch>.5){const sx=x+(floor(y/9)&1)*6,j=!mod(floor(y),9)||!mod(floor(sx),12);return j?wlP(WLS[s.b],.28):wlP(WLS[s.b],.62+(H(floor(sx/12),floor(y/9),1817)-.5)*.24+noise(x/9,y/7,1818)*.16)}
   return e(B)};
-const wlClear=(s,x,y)=>{const d0=hypot(x-s.x,(y-s.y)*1.2);if(d0>s.R+20)return false;if(s.kind==='tale'&&styOpen(s,x,y))return true;if(s.name&&d0<(s.cu?124:104))return true;if(wlGround(s,x,y,.5))return true;for(const p of wlProps(s)){if(!p.s||!p.wlp)continue;const w=p.s.width/2;if(abs(x-p.x)<w+6&&y>p.y-(p.dep||5)-8&&y<p.y+(w>12?20:7))return true}return false};
+const wlClear=(s,x,y)=>{if(s.ru)return ruClear(s,x,y);const d0=hypot(x-s.x,(y-s.y)*1.2);if(d0>s.R+20)return false;if(s.kind==='tale'&&styOpen(s,x,y))return true;if(s.name&&d0<(s.cu?124:104))return true;if(wlGround(s,x,y,.5))return true;for(const p of wlProps(s)){if(!p.s||!p.wlp)continue;const w=p.s.width/2;if(abs(x-p.x)<w+6&&y>p.y-(p.dep||5)-8&&y<p.y+(w>12?20:7))return true}return false};
 
 /* ---------- who lives there ---------- */
 const WLC=[[['goblin','goblin','kobold','imp'],'ogre'],[['bandit','bandit','rogueblade'],'bandking'],[['cultist','cultist','skeleton'],'necro'],[['orc','orc','redcap'],'ogre']];

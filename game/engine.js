@@ -111,7 +111,7 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
   // slow fields are sampled every 4 pixels and blended
   const grid=grid0,gAt=(a,x,y)=>{const i=x>>2,j=y>>2,u=(x&3)/4,v=(y&3)/4,q=j*33+i;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+33]*(1-u)+a[q+34]*u)*v};
   const LAWN=grid((x,y)=>noise(x/46,y/38,36)+noise(x/13,y/11,37)*.35);yield;
-  const SITES=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[],GR=cfg.mode==='earth'?yield*rxGround(ox,oy,towns,SITES,C):null,RM=rmOn(oy)?rmChunk(ox,oy,grid):null;
+  const SITES=cfg.mode==='earth'?[...sitesNear(ox+64,oy+64,190),...ruNear(ox+64,oy+64,170)]:[],GR=cfg.mode==='earth'?yield*rxGround(ox,oy,towns,SITES,C):null,RM=rmOn(oy)?rmChunk(ox,oy,grid):null;
   for(let y=0;y<C;y++){if(y%10===9)yield;for(let x=0;x<C;x++){
     const wx=ox+x,wy=oy+y,p=(y+pad)*hW+x,e=F[p],r=H(wx,wy,20),r2=r*97%1,b=BIOMES[LD.one||e<=pk&&r<=.985&&F[p-hW]<=pk&&F[p-hW*4]<=pk&&F[p-hW*8]<=pk&&F[p-hW*FACE]<=pk?LD.b0:LD.kind(x,y,r2)],o=(y*C+x)*4;let c;
     let d=0;const tr=e>pk?1+floor((e-pk)/MTS):0,lim=pk+tr*MTS;for(let q=1;q<=FACE+3;q++)if(F[p-q*hW]>lim){d=q;break}
@@ -138,7 +138,7 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
       if(d>FACE)c=[c[0]*.78,c[1]*.78,c[2]*.78]}
     D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}}
   yield;bg.putImageData(im,0,0);if(wet)for(const[g,m]of fi)g.putImageData(m,0,0);yield;
-  const props=[],sites=cfg.mode==='earth'?sitesNear(ox+64,oy+64,190):[];for(const s of sites)for(const q of siteProps(s))if(q.x>=ox&&q.x<ox+C&&q.y>=oy&&q.y<oy+C)props.push(q);for(const t of towns){cityProps(t,ox,oy,ox+C,oy+C,props);yield}const roadside=(x,y,m=9)=>GR&&GR.clear(x,y)<m,inCity=(x,y)=>towns.some(t=>townQ(t,x,y)<1.03||hypot(x-t.x,(y-t.y)*1.2)<t.core+8)||sites.some(s=>s.wl?wlClear(s,x,y):hypot(x-s.x,(y-s.y)*1.2)<(s.kind==='blight'?78:62));
+  const props=[],sites=SITES;for(const s of sites)for(const q of siteProps(s))if(q.x>=ox&&q.x<ox+C&&q.y>=oy&&q.y<oy+C)props.push(q);for(const t of towns){cityProps(t,ox,oy,ox+C,oy+C,props);yield}const roadside=(x,y,m=9)=>GR&&GR.clear(x,y)<m,inCity=(x,y)=>towns.some(t=>townQ(t,x,y)<1.03||hypot(x-t.x,(y-t.y)*1.2)<t.core+8)||sites.some(s=>s.wl?wlClear(s,x,y):hypot(x-s.x,(y-s.y)*1.2)<(s.kind==='blight'?78:62));
   for(let j=0;j<8;j++){yield;for(let i=0;i<8;i++){const tx=cx*8+i,ty=cy*8+j,x=tx*T+3+floor(H(tx,ty,50)*10),y=ty*T+4+floor(H(tx,ty,51)*10),e=height(x,y);
     if(roadside(x,y)||inCity(x,y))continue;const b=biomeAt(x,y),r=H(tx,ty,52),v=H(tx,ty,53);if(e<sea+.045&&cfg.mode==='earth')mtBank(x,y,e,b,H(tx,ty,1353),v,props);if(e<sea+.045)continue;if(VC&&(mtLava(VC,x,y)>0||mtLava(VC,x,y-8)>0))continue;const as=VC?mtAsh(VC,x,y):0;
     if(RM&&e>pk-.1){if(!solidGround(x,y)&&!solidGround(x,y-6))rmProp(x,y,tx,ty,r,v,props,1);continue}
@@ -146,12 +146,12 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
     if(as>.25){const q=H(tx,ty,1355);if(q<.05)props.push({k:'rock',x,y,s:MTB[4][q<.015?0:2],r:5});else if(q<.05+.05*(1-as)+.012)props.push({k:'tree',x,y,s:SPR.dead[q<.08?0:1],ph:0,r:4,t:0});if(as>.6||r<as)continue}
     if(RM){rmProp(x,y,tx,ty,r,v,props);continue}
     const DL=LD.T&&LD.T.d;if(DL&&DL.w(clamp(x-ox,0,127),clamp(y-oy,0,127))>H(tx,ty,4143)*.9+.05){dlProp(DL.q,x,y,tx,ty,r,v,props,!roadside(x,y-14,2)&&!roadside(x,y-24,2));continue}
-    const dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(GR?1+noise(x/1700,y/1700,55)*1.3:1);
+    const MD=GR?ruMood(x,y):RUMD[0],dens=[.05,.24,.03,.08,.022,.3,.035,.035][b]*cfg.wood*(1+noise(x/150,y/150,54)*1.6)*(GR?1+noise(x/1700,y/1700,55)*1.3:1)*MD[0];
     if(r<dens&&!((tx+ty)&1&&dens>.3)){const s=flTree(b,x,y);if(roadside(x,y-14,2)||roadside(x,y-24,2))props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});else props.push({k:'tree',x,y,s:s.c,ph:v*9,r:5,t:s.t})}
-    else if(r<dens+.025)props.push({k:'rock',x,y,s:pvRock(b,x,y,v),r:v<.5?6:5});
-    else if(r<dens+.06)props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});
+    else if(r<dens+MD[1])props.push({k:'rock',x,y,s:pvRock(b,x,y,v),r:v<.5?6:5});
+    else if(r<dens+max(MD[1],MD[2]))props.push({k:'bush',x,y,s:flBush(b,x,y),ph:v*9});
     else for(let q=0;q<3;q++){const a=H(tx,ty,60+q);if(a<[.55,.5,.5,.14,.05,.6,.62,.3][b]){const gx=tx*T+floor(H(tx,ty,70+q)*16),gy=ty*T+floor(H(tx,ty,80+q)*16);if(height(gx,gy)<sea+.05||solidGround(gx,gy)||roadside(gx,gy,2))continue;
-      props.push(a<.07&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:pvFlower(gx,gy,v),ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
+      props.push(a<MD[3]&&(b<2||b===5||b===7)?{k:'flower',x:gx,y:gy,s:pvFlower(gx,gy,v),ph:a*90}:{k:'tuft',x:gx,y:gy,b,ph:a*20,bend:0})}}}}
   if(LD.T&&LD.T.d)dlStones(LD.T.d.q,props);if(VC)mtLamps(VC,ox,oy,C,props);dkLamps(ox,oy,C,props);
   arClean(props,sites);return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}}
 let budget=0,frame=0,lamps=[];

@@ -71,6 +71,8 @@ const townsAt=(x,y)=>{const bi=Math.floor(x/GB),bj=Math.floor(y/GB),key=bj*GBX+b
 /* how far into a town a spot is: 0 the middle, 1 the ragged edge */
 const townQ=(t,x,y)=>{const u=x-t.x,v=(y-t.y)*1.12;return hypot(u,v)/t.rad*(1+noise(u/130+t.i,v/130,67)*.28)};
 const townOf=(x,y)=>{const l=townsAt(x,y);if(!l)return null;let b=null,q=1;for(const t of l){const k=townQ(t,x,y);if(k<q){q=k;b=t}}return b&&{t:b,q}};
+/* how far inland from the waterline of the sea or a lake, with its small bays. Below 0 is water. The same line as in heightE */
+const coastAt=(x,y)=>{const s=shoreAt(x,y);return abs(s)<SHMAX?s+48*(noise(x/150,y/150,1)*.34+noise(x/58,y/58,2)*.17+noise(x/25,y/25,3)*.07):s};
 const heightE=(x,y)=>{if(y<0)return-.6;if(y>DNY)return dnH(x,y);if(y>WH-CELL*4)return.9;x=mod(x,WW);bend(x,y,_w);const bx=mod(_w[0],WW),by=clamp(_w[1],1,WH-1);
   let s=shoreD(bx,by),d=s/48;if(abs(s)<SHMAX)d+=noise(x/150,y/150,1)*.34+noise(x/58,y/58,2)*.17+noise(x/25,y/25,3)*.07;
   let e=-.07+(d>0?min(d*.06,.2):max(d*.045,-.5));const sea=cfg.sea,bed=sea-.045;
@@ -83,7 +85,7 @@ const heightE=(x,y)=>{if(y<0)return-.6;if(y>DNY)return dnH(x,y);if(y>WH-CELL*4)r
   if(d>-1){const r=lineD(0,bx,by);if(r<16){const deep=r<-24?.05:0;const to=bed-deep;if(e>to)e-=(e-to)*min(1,(16-r)/26)}}
   if(d>.2){const r=roadAt(x,y);if(r<14){const k=min(1,(14-r)/12);e+=(clamp(e,sea+.06,.22)-e)*k}}
   // cities are level and dry at the heart, and avenues bridge rivers
-  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.35){if(e>.22&&q<1.06)e+=(.22-e)*min(1,(1.06-q)*9);const u=abs(x-t.x),v=abs(y-t.y);if(hypot(u,v*1.2)<t.core+34)e=max(e,sea+.06);else if(mdPlanned(t)){const k=d>-3?mdDry(t,x,y):0;if(k)e=max(e,sea+k)}else if(q<1&&(u<18||v<16)&&d>-1.5)e=max(e,sea+.06)}}
+  if(l)for(const t of l){const q=townQ(t,x,y);if(q<1.35){if(e>.22&&q<1.06)e+=(.22-e)*min(1,(1.06-q)*9);const u=abs(x-t.x),v=abs(y-t.y);if(hypot(u,v*1.2)<t.core+34)e=max(e,sea+.06);else if(mdPlanned(t)){const k=d>-3?mdDry(t,x,y):0;if(k)e=max(e,sea+k)}else if(q<1&&(u<18||v<16)){if(d>.9)e=max(e,sea+.06);else if(pnPier(t,x-t.x,y-t.y))e=max(e,sea+.03)}}}
   return e};
 /* Climate comes from the raster, with ragged edges and pockets of a neighbouring kind so long walks keep changing. */
 const POCKET=[1,0,0,7,2,6,5,1];
@@ -95,10 +97,12 @@ const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* the part of a town at a spot: city.js for large cities, midtown.js for medium ones, hamlet.js for small ones. 0 is outside */
 const cityPart=(t,q,x,y)=>mdPlanned(t)?mdPart(t,q,x,y):bigPart(t,q,x,y);
 /* the houses, lamps and so on that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);fdProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--){const p=out[i];if(p.win&&!p.wet&&!footOk(t,p)||!p.win&&p.r&&!p.wet&&hypot(p.x-t.x,p.y-t.y)>(mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20)&&roadAt(p.x,p.y)<4)out.splice(i,1)}
+const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);fdProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--){const p=out[i];if(p.win&&!p.wet&&!footOk(t,p)||!p.win&&p.r&&!p.wet&&townEnd(t,p.x-t.x,p.y-t.y)>0&&roadAt(p.x,p.y)<4)out.splice(i,1)}
   svPut(t,out,n,x0,y0,x1,y1);
   // a tree in front of a house or on the near side of a street would hide it: a shrub grows there instead
   for(let i=n;i<out.length;i++){const p=out[i];if(p.k!=='tree'||p.x===round(t.x)&&p.y===round(t.y))continue;const w=p.s.width*.42,hides=out.some(o=>o.win&&p.y>o.y&&p.y<o.y+p.s.height+4&&abs(o.x-p.x)<w+(o.r||8))||[14,24].some(d=>{const z=cityPart(t,min(.99,townQ(t,p.x,p.y-d)),p.x,p.y-d);return z>0&&z<4});if(hides)out[i]={k:'bush',x:p.x,y:p.y,s:flBush(biomeAt(p.x,p.y),p.x,p.y),ph:p.ph}}
   return out};
 /* the foot of a building never covers water or a country road (check 18a). Country roads run in as far as a town's own streets */
-const footOk=(t,p)=>{const re=mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20;for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a*1.25,y=p.y+b+(b?0:4);if(height(x,y)<cfg.sea+.004||re&&hypot(x-t.x,y-t.y)>re-6&&roadAt(x,y)<2)return false}return true};
+/* how far a spot is past the end of a town's own streets */
+const townEnd=(t,u,v)=>mdPlanned(t)?hypot(u,v)-mdPlan(t).Re:cityPlan(t).lay==='ring'?hypot(u,v)-cityPlan(t).R2-20:pnOut(cityPlan(t),u,v)-cityPlan(t).R2-20;
+const footOk=(t,p)=>{for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a*1.25,y=p.y+b+(b?0:4);if(height(x,y)<cfg.sea+.004||townEnd(t,x-t.x,y-t.y)>-6&&roadAt(x,y)<2)return false}return true};

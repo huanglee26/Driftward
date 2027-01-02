@@ -1,13 +1,14 @@
 'use strict';
 /* Medium cities (sizes 3 and 4, about 3,900 of them). Every name starts with md. Loaded after city.js.
-   Small towns are a bent grid and large cities are walled rings; a medium city grows out of its land, in one of four layouts:
+   Small towns are a bent grid and large cities are walled rings; a medium city grows out of its land, in one of eight layouts
+   (the last four are in cityplan.js, pnMidKind chooses):
    - quay:  a promenade that follows the shore or river, with piers and boats, and terraces of lanes behind it
    - high:  one long winding high street that widens into the market, back lanes on both sides, and alleys between
    - green: a village green with a pond, ring lanes around it, and lanes in a web
    - fork:  a three-cornered market where roads meet, fork, and join up again
    Main streets start where real country roads come in. A plan is a list of street pieces in offsets from the town's middle, made once and
    kept; everything depends only on the town, so a city is always the same. Plans must not call height(): height() asks them. */
-const mdIs=t=>t.size===3||t.size===4,mdPlanned=t=>t.size<5,MDNAME={quay:'Waterside town',harbour:'Harbour town',high:'Market town',green:'Garden town',fork:'Crossroads town'};
+const mdIs=t=>t.size===3||t.size===4,mdPlanned=t=>t.size<5,MDNAME={quay:'Waterside town',harbour:'Harbour town',high:'Market town',green:'Garden town',fork:'Crossroads town',grid:'Chartered town',web:'Rambling town',coil:'Winding town',twin:'Twin town'};
 const MDB=48,mdMemo=new Map();
 /* street pieces by square, for quick look-ups */
 const mdIndex=p=>{
@@ -26,7 +27,7 @@ const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.cl
   const roads=E.length;
   // water near by
   let wn=0,wx=0,wy=0,sea=0;for(let i=0;i<20;i++){const a=i/20*TAU;for(const f of[.45,.62,.78]){const q=polar(a,R*f),s=shoreAt(X0+q[0],Y0+q[1]);if(s<8||riverAt(X0+q[0],Y0+q[1])<0){wn++;wx+=cos(a);wy+=sin(a);if(s<8)sea++;break}}}
-  const pick=h(1);p.kind=wn>=3&&hypot(wx,wy)>wn*.35?'quay':pick<.38?'high':pick<.7?'green':'fork';p.name=MDNAME[p.kind==='quay'&&sea>wn/2?'harbour':p.kind];
+  const pick=h(1);p.kind=wn>=3&&hypot(wx,wy)>wn*.35?'quay':pnMidKind(t,pick);p.name=MDNAME[p.kind==='quay'&&sea>wn/2?'harbour':p.kind];
   const fill=n=>{if(!E.length)E.push(h(2)*TAU);while(E.length<n){const s=E.map(a=>mod(a,TAU)).sort((a,b)=>a-b);let g=0,at=0;s.forEach((a,i)=>{const d=(i+1<s.length?s[i+1]:s[0]+TAU)-a;if(d>g){g=d;at=a+d*(.42+h(3,E.length)*.16)}});E.push(at)}};
   if(p.kind==='quay'){const a=p.a=atan2(wy,wx),n=[cos(a),sin(a)],u=[-n[1],n[0]],at=(s,m)=>[u[0]*s+n[0]*m,u[1]*s+n[1]*m],S=[],M=[],wet=(s,m)=>{const q=at(s,m);return shoreAt(X0+q[0],Y0+q[1])<30||riverAt(X0+q[0],Y0+q[1])<20};
     for(let s=-R*.78;s<=R*.78+1;s+=26){let m=-R*.2;while(m<R*.6&&!wet(s,m+12))m+=12;S.push(s);M.push(m)}
@@ -53,6 +54,7 @@ const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.cl
     for(let k=0;k<rings.length;k++){const n=5+k*4,tw=h(21,k)*TAU;for(let i=0;i<n;i++){const a=tw+(i+h(22,k*20+i)*.45)/n*TAU;if(E.some(e=>gap(e,a)*(core+k*84)<44))continue;const end=k+1<rings.length?on(k+1,a+(h(23,k*20+i)-.5)*.22):polar(a,R),f=h(24,k*20+i)<.42;add(curve(on(k,a),end,8,70+k*20+i),f?6:8,f?10:3)}}
     spots.push(['pond',r1*.42,r1*.3,20],['bench',-r1*.5,r1*.42,7],['bench',-r1*.42,-r1*.36,7]);for(let i=0;i<9;i++){const a=i/9*TAU+h(25);const q=polar(a,r1-21);if(E.every(e=>gap(e,a)>.3)&&!(abs(q[0]-r1*.42)<46&&abs(q[1]-r1*.3)<32))trees.push(q)}
     for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;if(E.every(e=>gap(e,a)>.2))lamps.push(polar(a,r1+17))}}
+  else if(PNMIDS[p.kind])PNMIDS[p.kind]({p,R,Re,E,fill,add,curve,polar,gap,h,core,big,lamps,trees,spots});
   else{fill(3);p.a=E[0];const arms=E.map((e,i)=>({e,P:curve(polar(e,Re+6),[0,0],24,1+i)})).sort((a,b)=>mod(a.e,TAU)-mod(b.e,TAU));for(const m of arms)add(m.P,13,2);
     const on=(m,f)=>m.P[clamp(round((1-f)*(m.P.length-1)),0,m.P.length-1)];
     arms.forEach((m,i)=>{for(const s of[-1,1]){const c=on(m,.36+h(26,i*2+s)*.1),a=m.e+s*(.42+h(27,i*2+s)*.22),d=polar(a,R*(.86+h(28,i)*.1)),L=add(curve(c,d,18,10+i*2+s),9,3),q=L[floor(L.length*.5)],f=h(29,i*2+s)<.5;add(curve(q,polar(a+s*.34,R*.9),10,20+i*2+s),f?6:8,f?10:3)}
@@ -67,7 +69,7 @@ const mdPlan=t=>{let p=mdMemo.get(t.i);if(p)return p;if(mdMemo.size>60)mdMemo.cl
 /* [distance to the edge of the nearest street (negative on it, at most 50), its part]. The main street wins where streets cross. */
 const _md=[0,0],mdNear=(p,u,v)=>{const l=p.flat[(floor(v/MDB)+40)*80+floor(u/MDB)+40];_md[0]=50;_md[1]=0;if(!l||abs(u)>1900||abs(v)>1900)return _md;let on=99;for(const s of l){const d=sqrt(segD(u,v,s[0],s[1],s[2],s[3]))-s[4];if(d<0){if(s[5]<on)on=s[5];if(d<_md[0])_md[0]=d}else if(d<_md[0]){_md[0]=d;_md[1]=s[5]}}if(on<99)_md[1]=on;return _md};
 /* the market square has the layout's own shape */
-const mdSquare=(t,p,u,v)=>{const c=t.core;if(p.kind==='green')return hypot(u,v*1.15)<c*.5;if(p.kind==='quay')return hypot(u,v*1.15)<c*.82;const a=cos(p.a)*u+sin(p.a)*v,b=cos(p.a)*v-sin(p.a)*u;if(p.kind==='high')return(a/(c*1.7))**2+(b/(c*.78))**2<1;
+const mdSquare=(t,p,u,v)=>{const c=t.core;if(p.kind==='green')return hypot(u,v*1.15)<c*.5;if(p.kind==='quay'||PNMIDS[p.kind])return hypot(u,v*1.15)<c*.82;const a=cos(p.a)*u+sin(p.a)*v,b=cos(p.a)*v-sin(p.a)*u;if(p.kind==='high')return(a/(c*1.7))**2+(b/(c*.78))**2<1;
   let m=0;for(const e of p.cor)m=max(m,-(cos(e)*u+sin(e)*v));return m<c*.55&&hypot(u,v)<c*1.25};
 const MDGX=92,MDGY=74;
 const mdPlot=(t,p,i,j)=>{p.plots??=new Map();const k=i*999+j;let r=p.plots.get(k);if(r===undefined){const u=(i+.5)*MDGX,v=(j+.5)*MDGY;r=H(t.i*131+i,j,1470)<.36&&townQ(t,t.x+u,t.y+v)>.62&&[[0,0],[-34,-25],[34,-25],[-34,25],[34,25]].every(([a,b])=>mdNear(p,u+a,v+b)[0]>4)&&shoreAt(t.x+u,t.y+v)>90;p.plots.set(k,r)}return r};
@@ -104,6 +106,7 @@ const mdProps=(t,x0,y0,x1,y1,out)=>{const p=mdPlan(t);if(p.hm)return hmProps(t,p
   const add=(s,u,v,r,o={})=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,min(14,s.width/2)))out.push({k:'town',x,y,s,r,dep:6,...o})},tree=(u,v,i)=>{const x=round(t.x+u),y=round(t.y+v);if(inside(x,y)&&dry(x,y,4)){const e=flTree(biomeAt(x,y),x,y);out.push({k:'tree',x,y,s:e.c,ph:u+v,r:5,t:e.t})}};
   const part=(u,v)=>mdPart(t,min(.99,townQ(t,t.x+u,t.y+v)),t.x+u,t.y+v),c=t.core;
   if(p.statue&&!t.cap)add(A.statue,0,4,9,{dep:9});else if(p.kind==='green'||p.kind==='quay'||t.cap)add(t.cap?TOWER:WELL,0,0,t.cap?8:7);else add(t.i&1?A.fountain:WELL,0,p.kind==='high'?-6:0,t.i&1?19:7,{dep:t.i&1?14:6});
+  if(p.twin)add(t.i&1?WELL:A.statue,p.twin[0],p.twin[1]+4,t.i&1?7:9,{dep:t.i&1?6:9});
   if(hall)add(mdHall(reg,snow),hall[0],hall[1],28,{dep:15,win:1});
   // stalls around the market
   for(let i=0;i<9;i++){const a=i/9*TAU+.35,ex=p.kind==='high'?1.35:.72,q=cos(a)*c*ex,w=sin(a)*c*(p.kind==='high'?.62:.72),u=cos(p.a)*q-sin(p.a)*w,v=sin(p.a)*q+cos(p.a)*w;if(p.kind==='green'||hypot(u,v)<30||h(1,i)>.9||part(u,v)!==1||part(u-11,v)!==1||part(u+11,v)!==1)continue;if(p.seg.some(s=>s[5]===2&&segD(u,v-3,s[0],s[1],s[2],s[3])<21*21))continue;add(cuStalls(loreRegion(t))[floor(h(2,i)*5)],u,v+5,11,{dep:7})}

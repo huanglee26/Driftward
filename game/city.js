@@ -97,9 +97,9 @@ const QUARTERS={market:'Market quarter',craft:'Craft quarter',scholar:'Scholarsâ
 const isBig=t=>t.size>=5;
 /* the plan of a large city, in offsets from its middle */
 const planMemo=new Map(),cityPlan=t=>{let p=planMemo.get(t.i);if(p)return p;const h=k=>H(t.i,k,1201),R1=clamp(t.rad*.3,235,520),R2=t.rad*.7,ty=['market','craft','scholar','garden','temple','rest'];for(let i=5;i>0;i--){const j=floor(h(i)*(i+1));[ty[i],ty[j]]=[ty[j],ty[i]]}
-  const rot=h(20)*.4,rc=(R1+58+R2)/2,b=biomeAt(t.x,t.y);p={R1,R2,rot,ty,reg:loreRegion(t),snow:b===3||b===7,farm:!(b===3||b===4||b===7),cs:ty.map((k,i)=>{const a=(i+.5)/6*TAU+rot;return{k,u:round(cos(a)*rc),v:round(sin(a)*rc/1.12)}})};if(planMemo.size>40)planMemo.clear();planMemo.set(t.i,p);return p};
+  const rot=h(20)*.4,rc=(R1+58+R2)/2,b=biomeAt(t.x,t.y);p={R1,R2,rot,ty,reg:loreRegion(t),snow:b===3||b===7,farm:!(b===3||b===4||b===7),cs:ty.map((k,i)=>{const a=(i+.5)/6*TAU+rot;return{k,u:round(cos(a)*rc),v:round(sin(a)*rc/1.12)}})};pnSet(t,p);pnDry(t,p);if(planMemo.size>40)planMemo.clear();planMemo.set(t.i,p);return p};
 /* 1 great square, 2 avenue, 3 street, 4 garden, 5 foot of the wall, 6 paved yard, 7 quarter square, 8 field, 9 farm lane, 10 rock footpath */
-const bigPart=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const p=cityPlan(t),r=hypot(u,v*1.12);if(abs(u)<17||abs(v)<15)return 2;
+const bigPart=(t,q,x,y)=>{const z=bigPart0(t,q,x,y);return z>1&&pnSea(t)?pnShore(t,z,x,y):z},bigPart0=(t,q,x,y)=>{const u=x-t.x,v=y-t.y;if(hypot(u,v*1.2)<t.core)return 1;if(q>=1)return 0;const p=cityPlan(t);if(p.lay!=='ring')return pnPart(t,p,u,v);const r=hypot(u,v*1.12);if(abs(u)<17||abs(v)<15)return 2;
   if(r>p.R1){if(r<p.R1+12)return 5;if(r<p.R1+56)return 2;if(r<p.R2){for(const c of p.cs)if(hypot(u-c.u,(v-c.v)*1.2)<50)return 7;if(abs(abs(u)-abs(v)*1.12)<18)return 2}else if(r<p.R2+26)return 2;
     else if(p.farm){const a=mod(u,BX*2),b=mod(v,BY*2);return a<8||a>BX*2-8||b<7||b>BY*2-7?9:H(floor(u/BX/2),floor(v/BY/2),1210+t.i)<.62?8:4}}
   const s=rxBend(t,u,v),z=rxStreet(t,s[0],s[1]);return r<p.R1&&(z===4||z===10&&hypot(u,v*1.2)<t.core+70)?6:z};
@@ -111,7 +111,7 @@ const cityGround0=(t,z,x,y,r)=>{if(z===4||!z)return null;if(hmIs(t)&&z!==11)retu
   if(!fdLane(t,x,y))return null;const a=mod(x-t.x+20,BX*2)-20,b=mod(y-t.y+20,BY*2)-20;return fdDirt(x,y,r,abs(a)<9&&abs(b)>12?a:abs(b)<8&&abs(a)>12?b:99)};
 const waterNear=(x,y)=>shoreAt(x,y)<240||riverAt(x,y)<110;
 /* the name of the part of a large city around a spot, for the screen */
-const districtAt=(t,x,y)=>{if(mdPlanned(t))return mdPlan(t).name;if(!isBig(t))return'';const u=x-t.x,v=y-t.y,p=cityPlan(t),r=hypot(u,v*1.12);return QUARTERS[r<p.R1?'old':r>p.R2+26?'farm':waterNear(x,y)?'harbour':quarterOf(p,u,v)]};
+const districtAt=(t,x,y)=>{if(mdPlanned(t))return mdPlan(t).name;if(!isBig(t))return'';const u=x-t.x,v=y-t.y,p=cityPlan(t);return QUARTERS[pnIn(p,u,v)<p.R1?'old':pnOut(p,u,v)>p.R2+26?'farm':waterNear(x,y)?'harbour':p.lay==='garden'?pnQuarter(p,u,v):quarterOf(p,u,v)]};
 const quarterOf=(p,u,v)=>p.ty[floor(mod((atan2(v*1.12,u)-p.rot)/TAU,1)*6)];
 const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A={...CITYART,stall:cuStalls(reg)},LAMP=cuLamp(reg),h=(k,a,b)=>H(t.i*131+a,b,k),inside=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
   const dry=(x,y,w=14)=>height(x,y)>cfg.sea+.02&&height(x-w,y)>cfg.sea+.01&&height(x+w,y)>cfg.sea+.01&&!solidGround(x,y)&&!solidGround(x-12,y-8)&&!solidGround(x+12,y-8),partAt=(x,y)=>bigPart(t,.5,x,y);
@@ -123,7 +123,7 @@ const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A={.
   // the wall and its gates
   dpWall(t,x0,y0,x1,y1,out);
   // trees and lamps along the boulevard
-  for(const[R,st]of[[R1+21,54],[R1+50,54]]){const m=floor(TAU*R/st);for(let k=0;k<m;k++){const a=k/m*TAU,u=cos(a)*R,v=sin(a)*R/1.12;if(!inside(round(t.x+u),round(t.y+v))||abs(u)<30||abs(v)<28||R>R1+40&&abs(abs(u)-abs(v)*1.12)<30)continue;if(k%4===3)add(LAMP,u,v,3,{dep:3,lamp:1});else tree(u,v,0)}}
+  if(p.lay==='ring'||p.lay==='court')for(const[R,st]of[[R1+21,54],[R1+50,54]]){const m=floor(TAU*R/st);for(let k=0;k<m;k++){const a=k/m*TAU,[u,v]=pnAt(pnIn,p,a,R);if(!inside(round(t.x+u),round(t.y+v))||abs(u)<30||abs(v)<28||R>R1+40&&abs(abs(u)-abs(v)*1.12)<30)continue;if(k%4===3)add(LAMP,u,v,3,{dep:3,lamp:1});else tree(u,v,0)}}
   // one feature on each quarter square
   for(const c of p.cs){if(t.x+c.u+70<x0||t.x+c.u-70>x1||t.y+c.v+70<y0||t.y+c.v-70>y1)continue;const M=(s,a,b,r,o)=>add(s,c.u+a,c.v+b,r,o);
     if(c.k==='market'){M(A.fountain,0,4,19,{dep:14});for(const[a,b,i]of[[-32,-10,0],[32,-10,1],[-28,24,2],[28,24,3]])M(A.stall[i],a,b,11,{dep:7})}
@@ -133,10 +133,12 @@ const bigProps=(t,x0,y0,x1,y1,out)=>{const p=cityPlan(t),{R1,R2,reg,snow}=p,A={.
     else if(c.k==='temple'){M(SPR.pillar,0,0,6);for(const[a,b]of[[-26,-14],[26,-14],[-26,18],[26,18]])M(A.lantern,a,b,5,{dep:4,lamp:1})}
     else{M(WELL,0,2,6);M(SPR.bell,-26,6,5);M(A.hay,28,-6,10,{dep:7});M(SPR.sign,20,22,3,{dep:3})}
     for(const s of[-1,1])M(LAMP,s*42,4,3,{dep:3,lamp:1})}
-  // the blocks
-  for(let j=floor((y0-t.y-60)/BY);j<=floor((y1-t.y+60)/BY);j++)for(let i=floor((x0-t.x-60)/BX);i<=floor((x1-t.x+60)/BX);i++){const at0=rxUnbend(t,(i+.5)*BX,(j+.5)*BY),cu=at0[0],cv2=at0[1],cx=t.x+cu,cy=t.y+cv2,q=townQ(t,cx,cy);if(q>=1.02)continue;const own=townOf(cx,cy);if(own&&own.t.i!==t.i)continue;const r=hypot(cu,cv2*1.12),g=(k)=>h(1240+k,i,j),far=hypot(cu,cv2*1.2)<t.core+16;
+  // the blocks: packed where lanes are crooked (cityplan.js), set out in rows elsewhere
+  pnExtra(t,p,x0,y0,x1,y1,add,tree,LAMP);
+  if(p.pack)for(let j=floor((y0-t.y)/PNM);j<=floor((y1-t.y)/PNM);j++)for(let i=floor((x0-t.x)/PNM);i<=floor((x1-t.x)/PNM);i++)for(const o of pnBlock(t,p,i,j)){if(!inside(round(t.x+o.u),round(t.y+o.v)))continue;if(o.w)add(cityHouse(vnOf(t),o.w,o.fl,o.wi,o.ri,snow,o.sm||o.shop?{smoke:o.sm?1:0,shop:o.shop}:null),o.u,o.v,o.w/2-1,{dep:11,win:1,smoke:o.sm?1:0});else if(o.k==='tree')tree(o.u,o.v,0);else if(o.k==='lamp')add(LAMP,o.u,o.v,3,{dep:3,lamp:1});else if(o.k==='well')add(WELL,o.u,o.v,6);else add(A[o.k],o.u,o.v,o.k==='bench'||o.k==='anvil'?7:10,{dep:5,lamp:o.k==='lantern'?1:0})}
+  for(let j=floor((y0-t.y-60)/BY);j<=floor((y1-t.y+60)/BY);j++)for(let i=floor((x0-t.x-60)/BX);i<=floor((x1-t.x+60)/BX);i++){const at0=rxUnbend(t,(i+.5)*BX,(j+.5)*BY),cu=at0[0],cv2=at0[1],cx=t.x+cu,cy=t.y+cv2,q=townQ(t,cx,cy);if(q>=1.02)continue;const own=townOf(cx,cy);if(own&&own.t.i!==t.i)continue;const ro=pnOut(p,cu,cv2),r=pnIn(p,cu,cv2)<R1?0:max(ro,R1);if(p.pack&&ro<R2+20||p.lay==='grid'&&pnPark(t,p,i,j))continue;const g=(k)=>h(1240+k,i,j),far=hypot(cu,cv2*1.2)<t.core+16;
     const hs=(a,b,w,fl,o)=>build(cityHouse(vnOf(t),w,fl,floor(g(a+40)*9),floor(h(1300,i>>1,j>>1)*9+(g(b+60)<.25?1:0)),snow,o),cu+a,cv2+b,o?.smoke?{smoke:1}:{}),tr=(a,b)=>{const z=partAt(cx+a,cy+b);if(z===4||z===6)tree(cu+a,cv2+b,g(a+b)<.6?0:1)},it=(s,a,b,rr,o)=>{const z=partAt(cx+a,cy+b);if(z===4||z===6||z===8)add(s,cu+a,cv2+b,rr,o)};
-    if((i+j&1)===0&&r<R2){const l=rxUnbend(t,i*BX+15,j*BY+15),z=partAt(t.x+l[0],t.y+l[1]);if(z===4||z===6)add(LAMP,l[0],l[1],3,{dep:3,lamp:1})}
+    if((i+j&1)===0&&ro<R2){const l=rxUnbend(t,i*BX+15,j*BY+15),z=partAt(t.x+l[0],t.y+l[1]);if(z===4||z===6)add(LAMP,l[0],l[1],3,{dep:3,lamp:1})}
     if(far)continue;
     if(r<R1){if(g(1)<.08){it(WELL,0,4,6);for(const a of[-26,26])tr(a,-6),tr(a,26);continue}for(const a of[-27,0,27])for(const b of[-3,32])if(g(a+b+70)<.93)hs(a,b,24,g(a+b+80)<.35?3:2,b===32&&g(a+90)<.3?{shop:['#e0563f','#3f7fb5','#4f9a57'][floor(g(a)*3)]}:null);continue}
     if(r>R2+20){if((i&1)||(j&1)){if(g(2)<.1)it(A.hay,g(3)*30-15,g(4)*30-10,10,{dep:7});continue}const z=partAt(cx,cy);if(!p.farm){if(g(5)<.6)hs(-20,-3,28,1);if(g(6)<.5)hs(20,31,24,1);if(g(7)<.5)tr(20,-6);continue}
