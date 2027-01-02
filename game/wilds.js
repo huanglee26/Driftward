@@ -156,7 +156,7 @@ const wlChests=()=>{for(const s of sitesNear(hero.x,hero.y,520)){if(!s.wl)contin
 const WLSAY=['A name is cut here, worn smooth by many hands.','Someone left bread. It is still warm.','Two armies met here. Nobody remembers who won.','The stones lean south, all of them.','A small drawing of a wolf. The paint is older than the road.','Here a promise was made, and kept.','The moss has grown over a date. The year is before the count.','Travellers add one stone each. You add yours.'];
 /* true when the place was one of these */
 const wlUse=s=>{if(s.kind==='ring'){arDoor(s);return true}if(!s.wl)return false;const now=Date.now(),wait=(G.sites[s.key]||0)-now;if(/cave|barrow|crypt/.test(s.kind)){dnEnter(s);return true}
-  if(s.lab){lbDoor(s);return true}if(s.kind==='famous'){say('“'+s.t+'”',5200);return true}
+  if(s.lab){lbDoor(s);return true}if(s.dl){dnEnter(s);say('“'+s.t+'”',5200);return true}if(s.kind==='famous'){say('“'+s.t+'”',5200);return true}
   if(s.kind==='elder'){refill();say('You sleep between the roots, and wake rested.',3000);save();return true}
   if(s.kind==='spring'){for(const k in hail)hail[k]=0;G.hp=maxHp();G.st=maxSt();puff(s.x,s.y,24,'#dff6f2',50,40);say('Warm to the bones. HP and stamina restored.',3000);save();return true}
   if(s.kind==='stones'){if(wait>0){say('The stones are silent.');return true}G.sites[s.key]=now+6e5;G.mp=maxMp();hero.haste=max(hero.haste||0,60);fx.push({k:'column',x:s.x,y:s.y-4,t:0,l:1.1,c:['#ffffff','#b99cff']});puff(s.x,s.y,30,'#b99cff',70,60);say('The stones hum. Your feet feel light.',3000);save();return true}

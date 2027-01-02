@@ -3,7 +3,7 @@
    Glowcap Forest, Crystal Fields, Starfall Plain. At most one in each square of DLG pixels, only in wild country far from towns, and on no map.
    dlAt(i, j) chooses it, dlW(x, y) says how much of it there is at a spot (0 to 1, ragged edge), dlChunk colours the ground, dlProp plants it.
    In the heart of each stands a landmark with a chest that follows the rules of famous places. Nobody explains any of it. It keeps clear of the arena's rings. Loaded after fable.js; names start with dl. */
-const DLG=5760; /* 45 chunks; divides the world evenly, so a land never leaves its square */
+const DLG=11520; /* 90 chunks; divides the world evenly, so a land never leaves its square. Twice as wide since 2 Jan 2027: fewer lands, but large ones */
 /* g: ground, dark to light; v: veins or patches; f: specks; rock; sea; amb: the light at night; mote: what drifts in the air; own: what grows or lies there for gathering ('*' the best of the nearest country) */
 const DLK={
  cap:{name:'Glowcap Forest',at:[0,1,2,3,5,7],g:['#275763','#2f6870','#3a7b7b'],v:'#5cc4a8',f:'#b0ffe0',rock:['#39505e','#54707a'],sea:'#2fd0c0',amb:[58,108,124],mote:['#9ff5d8','#d8fff0','#7ae0ff'],own:['moonwort','redcapm','moonwort','lichen'],big:.085,small:.09,stone:.012},
@@ -11,18 +11,20 @@ const DLK={
  star:{name:'Starfall Plain',at:[2,4,6,7,3],g:['#20244b','#282d5c','#31386f'],v:'#5d4f9e',f:'#ffffff',rock:['#1d1f3e','#3d4478'],sea:'#3a4ab0',amb:[70,78,150],mote:['#ffffff','#ffeeb0','#bcd0ff'],own:['iron','moonwort','*','sulphur'],big:.028,small:.055,stone:.022}};
 for(const k in DLK){const q=DLK[k];q.k=k;q.g=q.g.map(rgb);q.rock=q.rock.map(rgb);for(const n of['v','f','sea'])q[n]=rgb(q[n])}
 const dlMemo=new Map(),dlAt=(i,j)=>{const m=mod(i,WW/DLG),k0=m*8192+j;let s=dlMemo.get(k0);if(s===undefined){s=wlPlain(()=>{const h=k=>H(m,j,4100+k);if(j<0||h(0)>.8)return null;
-  for(let k=0;k<9;k++){const R=round(900+h(30+k)*720),q=R*1.36+190,x=round(m*DLG+q+h(10+k)*(DLG-q*2)),y=round(j*DLG+q+h(20+k)*(DLG-q*2)),la=latOf(y);if(la<-56||la>80)continue;const e=height(x,y);
+  for(let k=0;k<14;k++){const R=round((2300+h(30+k)*1700)*(k<6?1:k<10?.8:.62)),q=R*1.36+190,x=round(m*DLG+q+h(10+k)*(DLG-q*2)),y=round(j*DLG+q+h(20+k)*(DLG-q*2)),la=latOf(y);if(la<-56||la>80)continue;const e=height(x,y);
    if(e<cfg.sea+.05||e>peakAt()-.12||shoreAt(x,y)<150||roadAt(x,y)<200||mtVolc(x,y)||townsNear(x,y,R*1.25+420).length||wlFamNear(x,y,R*1.25+260).length||arNear(x,y,R*1.36+120).length||styNear(x,y,R*1.36+80).length)continue;
    let land=0,ok=true;for(let a=0;a<16;a++){const r=a%2?.85:.5;if(height(x+cos(a*.393)*R*r,y+sin(a*.393)*R*r)>cfg.sea+.02)land++}if(land<11)continue;
    for(const r of[60,110])for(let a=0;a<12&&ok;a++){const z=height(x+cos(a*.524)*r,y+sin(a*.524)*r*.8);if(z<cfg.sea+.03||z>peakAt()-.08)ok=false}if(!ok)continue;
    for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1&&ok;a++)for(const z of[siteAt(floor(x/SG)+a,floor(y/SG)+b),wlAt(floor(x/WG)+a,floor(y/WG)+b),fbAt(floor(x/FG)+a,floor(y/FG)+b)])if(z&&hypot(z.x-x,z.y-y)<330)ok=false;if(!ok)continue;
    const b=biomeAt(x,y),L=Object.values(DLK).filter(q=>q.at.includes(b));if(!L.length)continue;const D=L[floor(h(1)*L.length)],T=DLHEART[D.k];
-   return{x,y,R,D,m,j,s:{x,y,kind:'famous',name:T[0],t:T[1+floor(h(2)*(T.length-1))],l:'dl_'+D.k,key:'z'+m+','+j,m,j,wl:1,b,v:floor(h(3)*64),R:130,cu:1,dl:1}}}return null});trim(dlMemo,1500);dlMemo.set(k0,s)}
+   return{x,y,R,D,m,j,s:{x,y,kind:'famous',name:T[0],t:T[1+floor(h(2)*(T.length-1))],l:'dl_'+D.k,key:'zz'+m+','+j,m,j,wl:1,b,v:floor(h(3)*64),R:130,cu:1,dl:1}}}return null});trim(dlMemo,1500);dlMemo.set(k0,s)}
  if(!s||m===i)return s;const o=(i-m)*DLG;return{...s,x:s.x+o,s:{...s.s,x:s.x+o}}};
 /* the land around a spot, or null. Each one lies wholly in its own square */
 const dlOf=(x,y)=>{if(cfg.mode!=='earth'||y>WH*.84||y<0)return null;const q=dlAt(floor(x/DLG),floor(y/DLG));return q&&hypot(x-q.x,(y-q.y)*1.1)<q.R*1.36+170?q:null};
 const dlIn=(q,x,y)=>{const u=mod(x,WW),d=hypot(x-q.x,(y-q.y)*1.1);return clamp((q.R*(1+noise(u/760,y/690,4131)*.42+noise(u/170,y/150,4132)*.12)-d)/190+.5,0,1)};
 const dlW=(x,y)=>{const q=dlOf(x,y);return q?dlIn(q,x,y):0};
+/* the number of the land for habitat.js, or the climate */
+const dlB=(x,y,b)=>{const q=dlOf(x,y);return q&&dlIn(q,x,y)>.5?HBDL[q.D.k]:b};
 const dlNear=(x,y,r)=>{const out=[];for(let j=floor((y-r)/DLG);j<=floor((y+r)/DLG);j++)for(let i=floor((x-r)/DLG);i<=floor((x+r)/DLG);i++){const q=dlAt(i,j);if(q&&hypot(q.x-x,q.y-y)<r)out.push(q.s)}return out};
 
 /* ---------- the ground ---------- known at every 4th pixel of a chunk: how much (W) and the pattern (A, B) */
@@ -96,7 +98,7 @@ const dlHeart=k=>_dlH[k]||(_dlH[k]=DLHART[k]());
  CULX.dl_gem=(s,put,ring)=>{put(dlHeart('gem'),0,0,8,40,{dep:30,glow:'200,160,255',gh:44,gr:120});gl(put,'gema',[[-74,20],[76,22],[-42,48]]);gl(put,'gemb',[[46,50],[-88,-14]]);gl(put,'gem2',[[96,-22],[-104,-36]])};
  CULX.dl_star=(s,put,ring)=>{put(dlHeart('star'),0,0,20,54,{dep:46,glow:'255,225,140',gh:50,gr:130});gl(put,'met',[[-92,34],[96,40]]);gl(put,'ray',[[-60,50],[58,54],[-26,64],[104,2]]);gl(put,'gla1',[[-108,-20],[110,-34]])}}
 let dlNow=0,dlHere=null;
-const dlStep=dt=>{if(dn||cfg.mode!=='earth'){dlNow=0;return}const q=dlOf(hero.x,hero.y),w=q?dlIn(q,hero.x,hero.y):0;if(q)dlHere=q;dlNow+=(w-dlNow)*ease(1.6,dt);if(dlNow<.002)dlNow=0;
+let dlStep=dt=>{if(dn||cfg.mode!=='earth'){dlNow=0;return}const q=dlOf(hero.x,hero.y),w=q?dlIn(q,hero.x,hero.y):0;if(q)dlHere=q;dlNow+=(w-dlNow)*ease(1.6,dt);if(dlNow<.002)dlNow=0;
  if(!w||sky>.5||hero.fly)return;const k=q.D.k,N=isNight()?1:.55;if(random()<dt*(cfg.calm?3:9)*w*N){const x=cam.x+(random()-.5)*VW*1.1,y=cam.y+(random()-.5)*VH*1.1,up=k!=='star';parts.push({x,y,z:up?2:30+random()*30,vx:(random()-.5)*7+(k==='star'?16:3),vy:(random()-.5)*4,vz:up?5+random()*6:-16,g:0,t:0,l:2+random()*1.6,c:pickFrom(q.D.mote),s:random()<.3?2:1})}};
 /* the light of the night there: a glow of its own */
 const dlAmb=a=>dlNow&&dlHere&&!hero.fly?a.map((v,i)=>v+(max(v,dlHere.D.amb[i])-v)*dlNow*.8):a;

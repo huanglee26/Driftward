@@ -10,7 +10,7 @@ const LRMORE={cave:['minotaur'],barrow:['banshee'],crypt:['lich'],sand:['sphinx'
 DNK.maze={f:[[112,96,84],[136,116,98],[160,138,112]],w:[[74,56,58],[122,96,82]],rim:[188,164,132],lamp:'torch',brick:1,dark:.82,ids:['bat','skeleton','goblin','imp','bandit','gargoyle'],boss:['minotaur']};
 const LRNAME={webs:'Webbed dark',maze:'Labyrinth',rocks:'Restless cave',bones:'Uneasy graves',wail:'Wailing halls',vessel:'Living crypt',greed:'Cursed tomb',storm:'Halls of wind',riddle:'Riddle house',slide:'Frozen hollow',vents:'Fire veins',bog:'Drowned roots'};
 const lrPick=(th,lv=LV)=>pickFrom([...DNK[th].boss,...(LRMORE[th]||[]).filter(id=>MONS[id].tier<4||lv>=LRGREAT)]);
-const lrStart=()=>{dn.ruler=gdRules(dn.key)||lrPick(dn.th);dn.law=LRLAW[dn.ruler]||'';if(dn.law==='maze')dn.th='maze';dn.boon={};dn.got=[];dn.jar=0;lrClear()};
+let lrStart=()=>{dn.ruler=gdRules(dn.key)||lrPick(dn.th);dn.law=LRLAW[dn.ruler]||'';if(dn.law==='maze')dn.th='maze';dn.boon={};dn.got=[];dn.jar=0;lrClear()};
 const lrClear=()=>{for(const k in EFF)delete EFF[k]};
 
 /* ---------- the labyrinth ----------  8 by 8 cells five tiles apart, passages two tiles wide, a few loops; some cells grow into rooms */
@@ -42,7 +42,7 @@ const LRFRIEND={webs:'spider',maze:'wolf',rocks:'boar',bones:'bonehound',wail:'b
 const lrFriend=()=>{const n=dn.got.filter(k=>k==='friend').length;while(tpPals.filter(p=>p.own===hero).length<n){const p=pwSpot(hero.x,hero.y,14,40);if(!p)return;tpAdd(hero,MONS[LRFRIEND[dn.law]]||MONS.wolf,p[0],p[1],round(maxHp()*.8),.5,1e9)}};
 
 /* ---------- what lies on a floor ---------- */
-const lrFill=(free,put)=>{const L=dn.law,R=dn.R,rooms=dn.rooms,start=rooms[rooms.length-1],goal=rooms[0];dn.haz=[];dn.gifts=[];dn.more=[];dn.fall=[];dn.lt=0;dn.next=6;dn.bell=0;dn.gust=null;dn.dim=0;
+let lrFill=(free,put)=>{const L=dn.law,R=dn.R,rooms=dn.rooms,start=rooms[rooms.length-1],goal=rooms[0];dn.haz=[];dn.gifts=[];dn.more=[];dn.fall=[];dn.lt=0;dn.next=6;dn.bell=0;dn.gust=null;dn.dim=0;
   const spot=(r,m,q=9)=>{const[x0,y0]=dnXY(r.x,r.y),[x1,y1]=dnXY(r.x+r.w-1,r.y+r.h-1);for(let i=0;i<14;i++){const x=x0+m+R()*max(1,x1-x0-m*2),y=y0+m*.7+R()*max(1,y1-y0-m*1.4);if(free(x,y,q)&&hypot(x-dn.goal.x,y-dn.goal.y)>40&&(r!==start||hypot(x-dn.in[0],y-dn.in[1])>46))return[x,y]}return null},
    haz=(k,x,y,r,o={})=>dn.haz.push({k,x:round(x),y:round(y),r,s:floor(R()*6),t:R()*4,...o});
   /* the way on, behind a riddle */
@@ -90,7 +90,7 @@ const lrStep=dt=>{if(!dn||!dn.haz){lrSlip=0;return}const h=hero,L=dn.law;dn.lt+=
   dn.bell=max(0,dn.bell-dt);dn.dim=max(0,dn.dim-dt)};
 /* a monster of the dream has fallen; true for things of the place */
 const lrFell=f=>{if(!dn||!dn.haz)return;if(f.lr){dn.jar=1;dn.jarXY=null;if(!cfg.calm)cam.shake=3;fx.push({k:'column',x:f.x,y:f.y,t:0,l:.9,c:['#ffffff','#cdaeff']})}else if(dn.law==='bones'&&!f.kin&&!f.lead&&dn.haz.length<40)dn.haz.push({k:'bones',x:round(f.x),y:round(f.y),r:9,s:floor(random()*6),t:0})};
-const lrBoss=f=>{f.pwThing=1;if(dn.law==='vessel')f.lrBack=dn.jar?0:2};
+let lrBoss=f=>{f.pwThing=1;if(dn.law==='vessel')f.lrBack=dn.jar?0:2};
 /* the deathless one stands up again while its vessel is whole */
 const lrBack=s=>{if(!(s.lrBack>0)||!dn||dn.jar)return false;s.lrBack--;return pwDown(s,{hp:.4},'Deathless','#cdaeff')};
 /* the wrong stair leads back to the start, and something followed */
@@ -100,10 +100,10 @@ const lrDark=d=>dn&&dn.law?clamp(d+(dn.law==='webs'?.03:0)+(dn.dim>0?.12*min(1,d
 const lrGlow=()=>lrM('light')?150:dn&&dn.dim>0?84-34*min(1,dn.dim):84;
 
 /* ---------- pictures ---------- */
-const lrPics={},lrBlob=(k,r,s)=>lrPics[k+round(r)+'-'+s]??=(()=>{const w=ceil2(r*2.3)+4,h=ceil2(w/1.4),[c,g]=cv(w,h),P={ice:[[196,230,250],[170,212,242],[226,246,255],[120,170,212]],bog:[[96,128,52],[74,102,44],[142,176,74],[46,62,40]]}[k];
+const lrPics={},lrBlob=(k,r,s)=>lrPics[k+round(r)+'-'+s]??=(()=>{const w=ceil2(r*2.3)+4,h=ceil2(w/1.4),[c,g]=cv(w,h),P={ice:[[196,230,250],[170,212,242],[226,246,255],[120,170,212]],bog:[[96,128,52],[74,102,44],[142,176,74],[46,62,40]],glow:[[74,58,128],[58,46,104],[150,120,220],[40,34,76]]}[k];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x-w/2)/r,v=(y-h/2)/r*1.4,a=atan2(v,u),e=hypot(u,v)-(1+noise(cos(a)*1.7+s*9,sin(a)*1.7,2301)*.22);if(e>0){continue}let q=e>-.09?3:noise(x/7+s*20,y/4,2302)>.22?2:noise(x/11,y/6+s*20,2303)>.05?1:0;if(k==='ice'&&e<-.15&&abs(mod(x+y*2.1+s*7,23)-5)<1.1&&noise(x/9,y/9,2304)>-.1)q=2;g.fillStyle='rgba('+P[q].join()+','+(k==='ice'?q===3?.75:.82:.92)+')';g.fillRect(x,y,1,1)}return c})();
 const lrDraw=c=>[c.width,c.height],lrGround=()=>{if(!dn||!dn.haz)return;const see=z=>abs(z.x-cam.x)<VW/2+50&&abs(z.y-cam.y)<VH/2+50;
-  for(const z of dn.haz){if(!see(z))continue;if(z.k==='ice'||z.k==='bog'){const c=lrBlob(z.k,z.r,z.s),[w,h]=lrDraw(c);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X(z.x-(w>>1)),Y(z.y-(h>>1)),w*K,h*K)}
+  for(const z of dn.haz){if(!see(z))continue;if(z.k==='ice'||z.k==='bog'){const c=lrBlob(z.k==='bog'&&dwOf()?'glow':z.k,z.r,z.s),[w,h]=lrDraw(c);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X(z.x-(w>>1)),Y(z.y-(h>>1)),w*K,h*K)}
     else if(z.k==='web'){const ry=z.r/1.4;ctx.globalAlpha=(z.burn?z.burn:1)*.62;for(let i=0;i<8;i++){const q=i/8*TAU+z.s;line(z.x,z.y,z.x+cos(q)*z.r,z.y+sin(q)*ry,1,'#e8ecf6')}for(const u of[.36,.68,1])for(let i=0;i<8;i++){const a=i/8*TAU+z.s,b=(i+1)/8*TAU+z.s,m=(a+b)/2,k=u*.84;line(z.x+cos(a)*z.r*u,z.y+sin(a)*ry*u,z.x+cos(m)*z.r*k,z.y+sin(m)*ry*k,1,'#c6cee0');line(z.x+cos(m)*z.r*k,z.y+sin(m)*ry*k,z.x+cos(b)*z.r*u,z.y+sin(b)*ry*u,1,'#c6cee0')}ctx.globalAlpha=1}
     else if(z.k==='vent'){const p=mod(z.t,5.2),hot=p>3&&p<4.8?min(1,(p-3)):p>=4.8?1-(p-4.8)/.4:0;disc(z.x,z.y,z.r*.62,'#2b1520',.55);for(let i=0;i<7;i++){const a=i/7*TAU+z.s,r=z.r*(.35+H(i,z.s,2311)*.5);line(z.x,z.y,z.x+cos(a)*r,z.y+sin(a)*r/1.4,hot>.5?2:1,hot>.6?'#ffe08a':hot>.1?'#ff8a3a':'#a03a28')}if(hot>.05){disc(z.x,z.y,z.r*hot,'#ff7a3a',.3*hot);lamps.push({x:z.x,y:z.y,s:null})}}
     else if(z.k==='bones'){const c=wlSpr('bones');ctx.drawImage(c,X(z.x-(c.width>>1)),Y(z.y-(c.height>>1)),c.width*K,c.height*K);if(dn.next<3){ctx.globalAlpha=.6*(1-dn.next/3);oval(z.x,z.y,9,5,'#c9b8ff',1,26,time*4,3);ctx.globalAlpha=1}}
