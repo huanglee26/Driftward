@@ -22,7 +22,7 @@ PLAY=r"""window.PLAY=(goal,secs,until)=>{let t=0,falls=0,kills=0,low=1,rest=0,fi
    tmL={o:{x:T.x,y:T.y,m:MONS.wolf},t:9,cd:{}};tmBrain(1/30);tmL=null;if(window.PAR)for(const f of mad)if(f.air>0&&f.lunge&&hypot(f.x-hero.x,f.y-hero.y)<44&&f.parN!==f.wmax+f.cd){f.parN=f.wmax+f.cd;if(random()<window.PAR){hero.act=null;act('parry')}}for(const[f,q]of hid)f.wind=q;aim.x=tmGoal.x;aim.y=tmGoal.y}
   const hp=G.hp;let fell=false;step(1/30);aim.x=aim.y=0;t+=1/30;if((tick+=1/30)>.2){tick=0;slow()}low=min(low,G.hp/maxHp());if(window.FELL){falls++;window.FELL=0;if(until)return{t,falls,low};hero.x=X0;hero.y=Y0;clearLife();buildMates()}if(until&&until())return{t,falls,low}}
   return{t,falls,low,kills:G.wins-w0,xp:(window.XPS||0)-x0,rest,fightT}}"""
-T=frozen(D);q=open(T+'/rpg.js').read();a='const faint=()=>{if(mkRing())return;';assert q.count(a)==1;open(T+'/rpg.js','w').write(q.replace(a,a+'window.FELL=1;'))
+T=frozen(D);q=open(T+'/rpg.js').read();a='const faint=()=>{if(arFaint()||mkRing())return;';assert q.count(a)==1;open(T+'/rpg.js','w').write(q.replace(a,a+'window.FELL=1;'))
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':360,'height':640});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(f'file://{T}/index.html');g.wait_for_function("document.getElementById('loading').hidden",timeout=60000)
     g.evaluate("()=>{"+PLAY+";cancelAnimationFrame(raf);closeSheets();cfg.weather=false;"+PRE+"}")

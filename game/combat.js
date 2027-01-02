@@ -44,14 +44,14 @@ const SHOTC={ghost:ELEM[3].c,winged:['#ffffff','#d8f5e4','#7fc4a5'],dragon:ELEM[
 const shotCol=m=>SHOTC[m.shape]||['#fff6d0','#ffb84d','#c96a2c'];
 const pickMove=(s,dx,dy,d,reach)=>{s.basic=0;const T=tpPrey(s),busy=()=>!s.rival&&wwCrowd();if(!wwIs(T)){const x=hero.x-s.x,y=hero.y-s.y,l=hypot(x,y)||1;if(!busy()&&l<150&&pwTry(s,x,y,l))return true}if(!busy()&&random()<.5&&foeCast(s,dx,dy,d))return true;const near=d<reach+18,l=s.ail?.silence>0?['lunge']:[...(MOVES[s.m.shape]||MOVES.beast)];if(s.ail?.silence>0);else if(s.m.tier>=4){l.push('nova','volley');if(s.m.tier===5)l.push('slam','quake')}
   const a=l.filter(k=>FAR[k]?d<FAR[k]+s.r*.5&&(k==='nova'||k==='slam'||d>26||!near):near);if(!a.length||busy())return false;
-  const k=pickFrom(a),W={lunge:.5,double:.45,charge:.7,orb:.5,volley:.6,breath:.75,spit:.8,quake:.85,nova:.8,slam:.85}[k];s.mk=k;s.anAct=anAct(s,k);s.wind=W;s.wmax=W;s.cd=W+(s.m.area==='boss'?BOSS.pause:1.15)+random()*.9;s.ax=dx/d;s.ay=dy/d;s.again=k==='double'?1:0;
+  const k=miPick(s,T,a,d),W={lunge:.5,double:.45,charge:.7,orb:.5,volley:.6,breath:.75,spit:.8,quake:.85,nova:.8,slam:.85}[k];s.mk=k;s.anAct=anAct(s,k);s.wind=W;s.wmax=W;s.cd=W+(s.m.area==='boss'?BOSS.pause:1.15)+random()*.9;s.ax=dx/d;s.ay=dy/d;s.again=k==='double'?1:0;
   const ak=auMark(s.m),z=(x,y,r,mul)=>zones.push({x,y,r:k==='nova'||k==='slam'?s.r+(r-s.r)*ak:r*ak,t:0,l:W,s,mul,k});
-  if(k==='spit')z(T.x,T.y,14,.95);if(k==='quake')z(T.x,T.y,21,1.2);if(k==='nova')z(s.x,s.y,s.r+27,1.15);
-  if(k==='slam'){z(T.x,T.y,s.r+13,1.3);s.wind=0;s.air=s.airT=W;s.jump=34;s.sv=8;s.vx=(T.x-s.x)/W;s.vy=(T.y-s.y)/W}
+  const A=/spit|quake|slam/.test(k)?miAhead(s,T,W):T;if(k==='spit')z(A.x,A.y,14,.95);if(k==='quake')z(A.x,A.y,21,1.2);if(k==='nova')z(s.x,s.y,s.r+27,1.15);
+  if(k==='slam'){z(A.x,A.y,s.r+13,1.3);s.wind=0;s.air=s.airT=W;s.jump=34;s.sv=8;s.vx=(A.x-s.x)/W;s.vy=(A.y-s.y)/W}
   return true};
 const shoot=(s,a,v,mul,l)=>shots.push({x:s.x+cos(a)*s.r,y:s.y+sin(a)*s.r*.7,z:9,dx:cos(a),dy:sin(a),v,mul,t:0,l,c:shotCol(s.m),m:s.m,lv:s.lv,sh:s});
 const releaseMove=(s,dx,dy,d)=>{s.rel=.36;if(s.mk==='power')return pwGo(s,d);if(s.mk==='skill')return foeRelease(s,dx,dy,d);const a=atan2(dy,dx),go=(v,t,ax,ay)=>{s.air=s.airT=t;s.sv=6;s.vx=ax*v;s.vy=ay*v;s.lunge=1};
-  switch(s.mk){case'charge':go(230,.44,s.ax,s.ay);s.lunge=1.25;break;case'orb':shoot(s,a,92,.85*(s.basic?.45:1),1.9);s.sv=5;break;case'volley':for(const o of[-.32,0,.32])shoot(s,a+o,100,.8,1.8);s.sv=5;break;
+  switch(s.mk){case'charge':go(230,.44,s.ax,s.ay);s.lunge=1.25;break;case'orb':shoot(s,miAim(s,dx,dy,d,92),92,.85*(s.basic?.45:1),1.9);s.sv=5;break;case'volley':for(const o of[-.32,0,.32])shoot(s,a+o,100,.8,1.8);s.sv=5;break;
     case'breath':{const b=atan2(s.ay,s.ax);for(let i=-3;i<=3;i++)shoot(s,b+i*.15,150+random()*30,1,.55);s.sv=6;break}
     case'spit':case'quake':case'nova':s.sv=6;break;default:go(min(d+6,s.r+46)/.26,.26,dx/d,dy/d);if(s.mk==='double')s.lunge=.75}};
 const landMove=s=>{wwLand(s);if(s.mk==='slam')s.rel=.36;if(s.again>0&&s.broke<=0){s.again--;s.wind=s.wmax=.24}};

@@ -131,15 +131,15 @@ const foeCols=q=>elemOf(q.el)?.c||(q.el?skCols({el:'arcane'}):['#fff0dc','#ff8a5
 const WARN={line:.85,fan:.75,rush:.7,bite:.5,bolt:.6,barrage:.7,spot:.85,nova:.85,field:.9,slam:.9,self:.7};
 const REACH={line:125,fan:88,rush:96,bite:46,bolt:140,barrage:150,spot:130,nova:0,field:120,slam:80,self:170};
 const foeCast=(s,dx,dy,d)=>{const T=tpPrey(s);if(s.skcd>time||s.ail?.silence>0)return false;const l=(FOESK[s.m.id]||[]).filter(q=>!pwOwn(s,q)).filter(q=>q.form==='nova'?d<s.r+34:q.form==='self'?q.self!=='heal'||s.hp<s.mhp*.6:d<REACH[q.form]+s.r*.5&&(q.form!=='bite'||d<s.r+34));if(!l.length)return false;
-  const q=pickFrom(l),W=WARN[q.form];s.sk=q;s.mk='skill';s.anAct=anAct(s,'',q);s.wind=s.wmax=W;s.cd=W+1.1+random()*.8;s.skcd=time+3.6+random()*2.6;s.ax=dx/d;s.ay=dy/d;s.again=0;const col=foeCols(q);
+  const q=miPick(s,T,l,d),W=WARN[q.form],A=/spot|field|slam/.test(q.form)?miAhead(s,T,W):T;s.sk=q;s.mk='skill';s.anAct=anAct(s,'',q);s.wind=s.wmax=W;s.cd=W+1.1+random()*.8;s.skcd=time+3.6+random()*2.6;s.ax=dx/d;s.ay=dy/d;s.again=0;const col=foeCols(q);
   fx.push({k:'num',x:s.x,y:s.y-s.z-dpH(s.m)-10,t:0,l:1.15,n:q.name,c:q.el==='dark'?'#d6b8ff':q.el?col[1]:'#ffb49a'});
   const ak=auMark(s.m),z=(x,y,r,o={})=>zones.push({x,y,r:/nova|slam/.test(q.form)?s.r+(r-s.r)*ak:r*ak,t:0,l:W,s,mul:q.pow*.8,k:'skill',q,c:col,...o});
-  if(q.form==='spot')z(T.x,T.y,23);if(q.form==='nova')z(s.x,s.y,s.r+31,{on:1});if(q.form==='field')z(T.x,T.y,31,{stay:3});
-  if(q.form==='slam'){z(T.x,T.y,s.r+15);s.wind=0;s.air=s.airT=W;s.jump=40;s.sv=8;s.vx=(T.x-s.x)/W;s.vy=(T.y-s.y)/W}
+  if(q.form==='spot')z(A.x,A.y,23);if(q.form==='nova')z(s.x,s.y,s.r+31,{on:1});if(q.form==='field')z(A.x,A.y,31,{stay:3});
+  if(q.form==='slam'){z(A.x,A.y,s.r+15);s.wind=0;s.air=s.airT=W;s.jump=40;s.sv=8;s.vx=(A.x-s.x)/W;s.vy=(A.y-s.y)/W}
   return true};
 const foeShot=(s,q,a,v,mul,l)=>shots.push({x:s.x+cos(a)*s.r,y:s.y+sin(a)*s.r*.7,z:9,dx:cos(a),dy:sin(a),v,mul:q.pow*mul,t:0,l,c:foeCols(q),m:s.m,lv:s.lv,sh:s,q});
 const foeRelease=(s,dx,dy,d)=>{const q=s.sk,a=atan2(dy,dx),c=foeCols(q),rush=(v,t,ax,ay)=>{s.air=s.airT=t;s.sv=6;s.vx=ax*v;s.vy=ay*v;s.lunge=q.pow*.85;s.lungeQ=q};s.sv=6;
-  switch(q.form){case'bolt':foeShot(s,q,a,125,.8,1.6);break;case'barrage':s.volley={n:5,t:0,q};break;case'fan':{const b=atan2(s.ay,s.ax);for(let i=-3;i<=3;i++)foeShot(s,q,b+i*.14,155+random()*30,.75,.6);break}
+  switch(q.form){case'bolt':foeShot(s,q,miAim(s,dx,dy,d,125),125,.8,1.6);break;case'barrage':s.volley={n:5,t:0,q};break;case'fan':{const b=atan2(s.ay,s.ax);for(let i=-3;i<=3;i++)foeShot(s,q,b+i*.14,155+random()*30,.75,.6);break}
     case'rush':rush(240,.42,s.ax,s.ay);break;case'bite':rush(min(d+6,s.r+48)/.24,.24,dx/d,dy/d);break;
     case'line':{ntBeam(s,q);fx.push({k:'beam',x:s.x,y:s.y,a:atan2(s.ay,s.ax),len:125,w:11,t:0,l:.45,c,el:q.el});const px=hero.x-s.x,py=hero.y-s.y,al=px*s.ax+py*s.ay,of=abs(px*s.ay-py*s.ax);if(al>-4&&al<130&&of<15)hitHero(s,q.pow*.8,q);for(const o of tpAll()){const x=o.x-s.x,y=o.y-s.y,al=x*s.ax+y*s.ay;if(al>-4&&al<130&&abs(x*s.ay-y*s.ax)<15)tpHurt(o,s,q.pow*.8,q)}wwLine(s,q.pow*.8);break}
     case'self':if(q.self==='heal'){const n=round(s.mhp*.16);s.hp=min(s.mhp,s.hp+n);fx.push({k:'num',x:s.x,y:s.y-dpH(s.m)*.5,t:0,l:.9,n:'+'+n,c:'#a8f0a0'});puff(s.x,s.y,16,'#a8f0a0',30,60)}else{s.up=s.up||{};s.up[q.self==='mag'?'atk':q.self||'atk']=8;puff(s.x,s.y,16,q.self==='def'?'#9fd8f7':q.self==='spd'?'#bdf5d3':'#ff9a7a',30,60)}}};

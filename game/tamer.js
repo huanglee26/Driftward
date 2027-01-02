@@ -63,7 +63,7 @@ const tmMate=(o,i,dt)=>{o.mode??=o.m.fly?3:1;o.cd-=dt;o.up=max(0,(o.up||0)-dt);o
   /* walk up, or keep a distance; those side by side spread around the enemy */
   const side=(rest?gfRound(o,f):i%2?1:-1)*(d<want+30?rest?40:26:8);let mx=0,my=0;if(d>want){mx=dx/d*96;my=dy/d*96}else if(far&&d<want-26){mx=-dx/d*60;my=-dy/d*60}for(const q of mates)if(q!==o&&q.m){const x=o.x-q.x,y=o.y-q.y,l=hypot(x,y);const r=max(24,(((o.ev?.bw*o.m.z)||dpW(o.m))+((q.ev?.bw*q.m.z)||dpW(q.m)))*.42);if(l<r&&l>.1){const k=70*(1-l/r)+20;mx+=x/l*k;my+=y/l*k}}if(d>want*.8&&d<want+44){mx-=dy/d*side;my+=dx/d*side}
   if(hypot(mx,my)>14)tmGo(o,mx,my,dt);else tmGo(o,0,0,dt);if(abs(dx)>4&&!o.moving)o.flip=dx<0?-1:1;
-  if(o.skcd<=0||o.calls>0){const l=tmSkills(o).filter(q=>q.form==='self'?q.self==='heal'?G.hp<maxHp()*.7||mates.some(m=>m.m&&tpLive(m)&&m.hp<m.mhp*.5):!(o.up>0):(q.form!=='power'||tpCan(o,q))&&d<TMREACH[q.form]+f.r);if(l.length){if(o.calls>0)o.calls--;o.sn=(o.sn||0)+1;o.skcd=tmWait(o)*(.9+random()*.2);tmCast(o,l[o.sn%l.length],f);return true}o.skcd=max(o.skcd,.3)}
+  if(o.skcd<=0||o.calls>0){const l=tmSkills(o).filter(q=>q.form==='self'?q.self==='heal'?G.hp<maxHp()*.7||mates.some(m=>m.m&&tpLive(m)&&m.hp<m.mhp*.5):!(o.up>0):(q.form!=='power'||tpCan(o,q))&&d<TMREACH[q.form]+f.r);if(l.length){if(o.calls>0)o.calls--;o.sn=(o.sn||0)+1;o.skcd=tmWait(o)*(.9+random()*.2);tmCast(o,miSkill(o,l,f),f);return true}o.skcd=max(o.skcd,.3)}
   if(o.cd<=0&&(far?d<130:d<near+10)){const c=o.cbo=time-(o.cboT||-9)<1.6?((o.cbo||0)+1)%3:0;o.cboT=time;o.cd=(far?1.5:WWCOMBO[c][1])*(own==='fierce'?.92:1);if(far)tmBasic(o,f);else{o.nip=.2;o.nipX=dx/d;o.nipY=dy/d;o.nipF=f;tmBasic(o,f,undefined,WWCOMBO[c][0])}}return true};
 
 /* ---------- Soul Link: the player's hand on one monster ---------- */

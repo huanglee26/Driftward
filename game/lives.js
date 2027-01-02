@@ -108,9 +108,10 @@ const NLWALL=/^(forge|stall|cook|weave|sit|lean|herbs|write|read|shelter|count|m
 const nlPlace=(o,k)=>{for(let i=0;i<16;i++){const a=random()*TAU,r=14+random()*(k==='run'?150:NLWALL.test(k)?90:66),x=round(o.hx+cos(a)*r),y=round(o.hy+sin(a)*r);if(!nlFree(x,y)||folk.some(q=>q!==o&&q.at&&hypot(q.at.x-x,q.at.y-y)<22))continue;if(k==='fish'){if(height(x,y+20)<cfg.sea-.005)return[x,y,0];if(height(x+20,y)<cfg.sea-.005)return[x,y,2,1];if(height(x-20,y)<cfg.sea-.005)return[x,y,2,-1];continue}if(NLWALL.test(k)&&i<13&&!blocked(x,y-15,3,0))continue;return[x,y]}return null};
 const NLLONG={forge:26,stall:60,fish:40,sit:24,play:26,cook:26,weave:34,read:22,write:22,hoe:18,sweep:14,patrol:3,stroll:2,run:1,carry:2,watch:14,drill:14,dance:18,lean:26,shelter:20,pray:16,ball:12};
 /* what to do now: the hour and the weather first, then the job */
-const nlNext=o=>{const h=hourNow(),wet=nlFire(),J=NLJOB[o.job][5];let k=pickFrom(J);if(wet&&!/guard|knight|ranger|sailor|fisher/.test(o.job)&&!o.look.s.hat&&random()<.75)k='shelter';else if(h>=12&&h<13.5&&random()<.5)k='sit';else if(h>=18&&random()<.4&&o.age!=='child')k=pickFrom(['sit','stroll','dance','read']);if(isNight()&&/guard|knight|ranger/.test(o.job))k='patrol';if(isNight()&&o.job==='lamplighter')k='lamp';
+const nlNext=o=>{const h=miHour(),wet=nlFire(),J=NLJOB[o.job][5];let k=miTask(o,J);if(k==='bed'){o.mind={k,t:1,go:22};return}if(wet&&!/guard|knight|ranger|sailor|fisher/.test(o.job)&&!o.look.s.hat&&random()<.75)k='shelter';else if(h>=12&&h<13.5&&random()<.5)k='sit';else if(h>=18&&h<22&&random()<.4&&o.age!=='child')k=pickFrom(['sit','stroll','dance','read']);if(isNight()&&/guard|knight|ranger/.test(o.job))k='patrol';if(isNight()&&o.job==='lamplighter')k='lamp';
   if(o.age==='child'&&k==='play tag'){const f=folk.find(q=>q!==o&&q.age==='child'&&nlLive(q));k=f?'tag':'ball'}
-  let p=nlPlace(o,k);if(!p&&k==='fish'){k='mend';p=nlPlace(o,k)}if(!p){k='stroll';p=nlPlace(o,k)}if(!p){o.mind={k:'idle',t:3};return}o.mind={k,x:p[0],y:p[1],d:p[2],f:p[3],t:(NLLONG[k]||14)*(.7+random()*.6),go:9+random()*4}};
+  const g=miGather(o);if(g){o.mind=g;return}
+  let p=miPlace(o,k);if(!p&&k==='fish'){k='mend';p=nlPlace(o,k)}if(!p){k='stroll';p=nlPlace(o,k)}if(!p){o.mind={k:'idle',t:3};return}o.mind={k,x:p[0],y:p[1],d:p[2],f:p[3],t:(NLLONG[k]||14)*(.7+random()*.6),go:9+random()*4}};
 /* walk towards a point. Returns true when there; gives up when a wall holds him */
 const nlWalk=(o,x,y,v,dt,near=3)=>{const dx=x-o.x,dy=y-o.y,d=hypot(dx,dy);if(d<near)return true;let ux=dx/d,uy=dy/d;if(o.side>0){o.side-=dt;const q=ux;ux=-uy*o.turn;uy=q*o.turn}o.vx+=(ux*v-o.vx)*ease(8,dt);o.vy+=(uy*v-o.vy)*ease(8,dt);const ox=o.x,oy=o.y;tryMove(o,o.vx*dt,o.vy*dt,4);const mv=hypot(o.x-ox,o.y-oy);if(mv<v*dt*.3&&!(o.side>0)){o.side=.5;o.turn=random()<.5?1:-1}o.moving=mv/(dt||1)>4;o.ph+=mv/30*TAU;o.still=0;if(o.moving){if(abs(o.vx)>abs(o.vy)*.9){o.dir=2;o.flip=o.vx<0?-1:1}else o.dir=o.vy<0?1:0}return false};
 const nlFace=(o,x,y)=>{const a=x-o.x,b=y-o.y;if(abs(a)>abs(b)*.9){o.dir=2;o.flip=a<0?-1:1}else o.dir=b<0?1:0};
@@ -120,7 +121,7 @@ const nlStep=(o,dt)=>{if(o.hp===undefined){o.hp=nlFull(o);o.lv=LV;o.cd=random()}
   if(o.say&&(o.say[1]-=dt)<=0)o.say=null;if(o.dead){o.fall=min(1,(o.fall||0)+dt*4);return}if(o.home)return;if(o.nlp){o.nlp.t+=dt;if(o.nlp.l&&o.nlp.t>o.nlp.l)o.nlp=null}o.cd-=dt;o.hid=max(0,(o.hid||0)-dt);if(o.flT>0)o.flT-=dt;if(time-(o.hurtAt||-99)>8&&o.hp<nlFull(o))o.hp=min(nlFull(o),o.hp+nlFull(o)*.04*dt);
   const v=nlSpeed(o),[,part,,far]=NLJOB[o.job],grown=o.age==='adult'||o.age==='elder'&&/cast|heal/.test(part)&&o.job!=='elder';
   /* danger: the nearest enemy that is awake or close */
-  o.look2=(o.look2||0)-dt;if(o.look2<=0){o.look2=.35+random()*.2;o.foe=wwFolkPick(o,part==='fight'||part==='bow'?210:part==='spy'?170:135)}
+  o.look2=(o.look2||0)-dt;if(o.look2<=0){o.look2=.35+random()*.2;o.foe=wwFolkPick(o,part==='fight'||part==='bow'?210:part==='spy'?170:135)||miHeard(o)}
   const f=o.foe&&o.foe.hp>0&&!o.foe.gone?o.foe:null,d=f?hypot(f.x-o.x,f.y-o.y):0;
   if(part==='heal'&&grown&&nlMercy(o,dt,v))return;
   if(f){o.at=null;if(o.mind){o.mind=null;if(!(o.say&&o.say[0]==='!'))o.say=['!',1.2]}if(nlTalkTo===o)nlTalkTo=null;const low=o.hp<nlFull(o)*.3&&o.trait!=='brave';
@@ -130,12 +131,13 @@ const nlStep=(o,dt)=>{if(o.hp===undefined){o.hp=nlFull(o);o.lv=LV;o.cd=random()}
       if(part==='spy'&&d>30)o.hid=.4;
       if(far>40){if(d<44){nlAway(o,f,v*1.9,dt);if(o.cd<=0)nlStrike(o,f)}else if(d>far)nlWalk(o,f.x,f.y,v*2.1,dt);else{nlStop(o,dt);nlFace(o,f.x,f.y);if(o.cd<=0)nlStrike(o,f)}return}
       if(d>far+f.r*.7){if(part==='arms'&&d>80&&o.trait!=='brave'){nlStop(o,dt);nlFace(o,f.x,f.y);if(!o.nlp)o.nlp={k:'guard',t:0,l:.6}}else nlWalk(o,f.x,f.y,v*2.4,dt)}else{nlStop(o,dt);nlFace(o,f.x,f.y);if(o.cd<=0)nlStrike(o,f)}return}
-    nlAway(o,f,v*2.2,dt);if(o.age!=='adult'&&d>90&&random()<dt*.5)nlHome(o);return}
+    if(!miFlee(o,f,v*2.2,dt))nlAway(o,f,v*2.2,dt);if(o.age!=='adult'&&d>90&&random()<dt*.5)nlHome(o);return}
   /* a word with the hero */
   if(nlTalkTo===o){const q=hypot(hero.x-o.x,hero.y-o.y);o.at=null;o.near=(o.near||0)+dt;if(o.near>14||q>230||hero.fly||hero.boat||dn||time-foughtAt<3){if(o.near>14&&bdOf(o)>0)nlBond(o,-1);nlTalkTo=null;nlTalkAt=time+45;o.near=0;o.mind=null}else if(q>21)nlWalk(o,hero.x,hero.y,min(80,max(v*1.8,q>70?70:0)),dt,20);else{nlStop(o,dt);nlFace(o,hero.x,hero.y);if(!o.nlp)o.nlp={k:'wave',t:0,l:1.4}}if(!o.say)o.say=['…',1];return}
   if(!SHEETS.every(s=>$(s).hidden)&&nlWith===o){nlStop(o,dt);nlFace(o,hero.x,hero.y);o.nlp=null;return}
   if(cbNow&&cbHold(o,dt,v))return;
   if(o.wf){wfStep(o,dt,v);return}
+  if(miFolk(o,dt,v))return;
   if(!o.mind)nlNext(o);const m=o.mind;m.t-=m.on?dt:0;
   if(m.k==='tag'){const q=folk.filter(q=>q!==o&&q.age==='child'&&nlLive(q)).sort((a,b)=>hypot(a.x-o.x,a.y-o.y)-hypot(b.x-o.x,b.y-o.y))[0];m.t-=dt;if(!q||m.t<=0){o.mind=null;return}if(o.it){if(nlWalk(o,q.x,q.y,v*1.7,dt,9)){o.it=false;q.it=true;q.mind={k:'tag',t:12};q.say=['!',.6]}}else if(q.it){if(hypot(q.x-o.x,q.y-o.y)<70)nlAway(o,q,v*1.5,dt);else nlStop(o,dt)}else{if(!folk.some(q=>q.it&&nlLive(q)))o.it=true;const c=o.t0??=random()*TAU;nlWalk(o,o.hx+cos(c+time*.35)*30,o.hy+sin(c+time*.35)*22,v,dt)}return}
   if(m.k==='idle'){nlStop(o,dt);if((m.t-=dt)<=0)o.mind=null;return}
@@ -221,7 +223,7 @@ const nlOver=()=>{for(const o of folk)if(o.vil&&!o.home){const h=34*peSize(o)[1]
 
 /* ---------- a town as a whole ---------- */
 let nlRaidAt=0,nlWith=null;
-const nlSlow=()=>{if(dn||hero.fly||!here){nlTalkTo=null;return}const t=here.t,inT=here.d<t.rad;
+const nlSlow=()=>{miDawn();if(dn||hero.fly||!here){nlTalkTo=null;return}const t=here.t,inT=here.d<t.rad;
   for(const o of folk)if(o.vil&&o.home&&time-o.home>40&&!foes.some(f=>f.mad&&hypot(f.x-o.x,f.y-o.y)<220)){o.home=0;o.hp=nlFull(o);o.mind=null}
   /* nobody left to heal? one comes from the next street */
   const dead=folk.filter(o=>o.vil&&o.dead&&time-o.dead>7);if(dead.length&&!folk.some(o=>nlLive(o)&&NLJOB[o.job][1]==='heal')){const s=pwSpot(dead[0].x,dead[0].y,70,150);if(s)nlPut(t,nlFind(t,'heal'),s[0],s[1])}
@@ -233,7 +235,7 @@ const nlRaid=(t,n=2+min(3,t.size>>1),still=false)=>{const a=random()*TAU,far=hyp
 const nlFind=(t,part)=>{for(let n=0;n<nlCount(t);n++){const w=nlWho(t,n);if(NLJOB[w.job][1]===part&&w.age==='adult'&&!folk.some(o=>o.key===w.key))return n}return 0};
 const nlPut=(t,n,x,y)=>{const w=nlWho(t,n);if(folk.some(o=>o.key===w.key))return null;const o=actor({vil:1,...w,f:{id:''},x,y,hx:x,hy:y,t:0,mode:0,walk:0,slot:n});folk.push(o);return o};
 /* people come into view from the streets around, those a town cannot do without first. Fewer at night */
-const nlPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,60);if(!n)return;const t=n.t,night=isNight(),want=round((t.size>=5?11:t.size>=3?8:t.size>=1?6:4)*(night?.5:1)),R=nlCount(t);let c=0;for(const f of folk)if(f.vil&&!f.wf&&!f.tl&&!f.nb)c++;
-  for(let k=0;k<4&&c<want;k++){const a=random()*TAU,r=stock.on?30+random()*150:far*(.72+random()*.2),x=round(hero.x+cos(a)*r),y=round(hero.y+sin(a)*r);if(!PEP[cityPart(t,townQ(t,x,y),x,y)]&&townQ(t,x,y)>.5||townQ(t,x,y)>1||!nlFree(x,y))continue;let s=NLBASIC.findIndex((j,i)=>i<3&&!folk.some(f=>f.vil&&!f.wf&&f.job===j));if(s<0&&!night&&random()<.4)s=mkSlots(t).find(n=>!folk.some(f=>f.key===t.i+':'+n))??-1;if(s<0||c<2&&random()<.5)s=floor(random()*R);const w=nlWho(t,s);if(night&&(w.age==='child'||w.age==='elder'&&random()<.7))continue;if(nlPut(t,s,x,y))c++}};
+const nlPopulate=far=>{if(dn||hero.fly||hero.boat||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,60);if(!n)return;const t=n.t,night=isNight(),want=round((t.size>=5?11:t.size>=3?8:t.size>=1?6:4)*(night?.5:1));let c=0;for(const f of folk)if(f.vil&&!f.wf&&!f.tl&&!f.nb)c++;
+  for(let k=0;k<4&&c<want;k++){const a=random()*TAU,r=stock.on?30+random()*150:far*(.72+random()*.2),x=round(hero.x+cos(a)*r),y=round(hero.y+sin(a)*r);if(townQ(t,x,y)<=1&&miSpawn(t,x,y,far,night))c++}};
 const nlTick=dt=>{nlArrows=nlArrows.filter(a=>{a.t+=dt;if(a.f.hp<=0)return false;if(a.t<max(.12,hypot(a.f.x-a.x,a.f.y-a.y)/260))return true;nlHit(a.o,a.f,a.p,a.el);return false})};
 const nlShift=o=>{for(const q of folk){if(q.mind&&q.mind.x!==undefined)q.mind.x+=o;if(q.at)q.at.x+=o}for(const a of nlArrows)a.x+=o};
