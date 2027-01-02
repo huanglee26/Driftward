@@ -9,7 +9,7 @@
 /* ---------- where ---------- */
 const SVK={guild:{n:'Adventurers’ hall',who:70,min:60,max:74},market:{n:'Market hall',who:71,min:52,max:62},smith:{n:'Smithy',who:72,min:42,max:52},inn:{n:'Inn',who:73,min:42,max:52},tavern:{n:'Magic tavern',who:74,min:42,max:52}};
 /* who keeps them: persons 70 to 75 of a town (nlWho asks here) */
-const SVJOB={70:'knight',71:'merchant',72:'smith',73:'innkeeper',74:'mage_npc',75:'spy'};
+const SVJOB={64:'guard',65:'guard',66:'guard',70:'knight',71:'merchant',72:'smith',73:'innkeeper',74:'mage_npc',75:'spy'};
 /* a village has an inn and a smithy, a town a market and a tavern too, a large city also the adventurers' hall */
 const svHas=t=>t.size>=5?['guild','market','inn','smith','tavern']:t.size>=3?['inn','smith','tavern']:t.size>=1?['inn','smith']:[];
 const svMemo=new Map();let svBusy=false;

@@ -65,12 +65,12 @@ const miFlee=(o,f,v,dt)=>{if(!o.vil||f.arn||o.hp<nlFull(o)*.3)return false;if(!(
 /* ---------- townsfolk: the day ---------- */
 const MISTAY=/^(forge|stall|cook|weave|hoe|water|herbs|fish|drill|mend)$/,MIOPEN=/^(stroll|idle|sit|lean|read|watch|count|play|shelter)$/;
 /* who works keeps to his place: the smith's anvil does not wander */
-const miPlace=(o,k)=>{const P=o.miPl,w=P&&MISTAY.test(k)&&P[k];if(w&&nlFree(w[0],w[1])&&!folk.some(q=>q!==o&&q.at&&hypot(q.at.x-w[0],q.at.y-w[1])<22))return w;const p=nlPlace(o,k);if(p&&MISTAY.test(k))(o.miPl||={})[k]=p;return p};
+const miPlace=(o,k)=>{const at=wdWork(o,k);if(at)return at;const P=o.miPl,w=P&&MISTAY.test(k)&&P[k];if(w&&nlFree(w[0],w[1])&&!folk.some(q=>q!==o&&q.at&&hypot(q.at.x-w[0],q.at.y-w[1])<22))return w;const p=nlPlace(o,k);if(p&&MISTAY.test(k))(o.miPl||={})[k]=p;return p};
 /* at noon and in the evening they sit down with others, best of all where somebody plays */
 const miGather=o=>{const h=miHour(),eve=h>=18&&h<22;if(!(eve||h>=12&&h<13.5)||o.age==='child'||/guard|knight|ranger|lamplighter/.test(o.job)||nlFire()||random()>(eve?.6:.4))return null;let b=null,bs=1e9;for(const q of folk){if(q===o||!nlLive(q)||!q.at||!/^(play|sit|dance)$/.test(q.at.k))continue;const d=hypot(q.x-o.x,q.y-o.y)-(q.at.k==='play'?60:0);if(d<bs&&d<130){bs=d;b=q}}if(!b)return null;
   for(let i=0;i<8;i++){const a=random()*TAU,x=round(b.at.x+cos(a)*25),y=round(b.at.y+sin(a)*21);if(!nlFree(x,y)||folk.some(q=>q!==o&&q.at&&hypot(q.at.x-x,q.at.y-y)<20))continue;const dx=b.at.x-x,dy=b.at.y-y,side=abs(dx)>abs(dy);return{k:b.at.k==='play'&&random()<.35?'dance':'sit',x,y,d:side?2:dy<0?1:0,f:side?dx<0?-1:1:undefined,t:18+random()*14,go:10,miG:1}}return null};
 /* small things between the tasks: a cheer, a greeting, a chat. True while it lasts */
-const miFolk=(o,dt,v)=>{if(o.wf)return false;if(o.mind?.k==='bed')return miBed(o,dt,v);
+const miFolk=(o,dt,v)=>{if(o.wf)return false;if(o.mind?.k==='bed')return miBed(o,dt,v);if(o.mind?.k==='trip')return wdTrip(o,dt,v);
   if(o.miJoy){if(time>o.miJoy+2.4){o.miJoy=0;o.nlp=null}else if(time>o.miJoy){o.miC=null;nlStop(o,dt);nlFace(o,hero.x,hero.y);const k=o.age==='child'?'dance':'wave2';if(o.nlp?.k!==k){o.nlp={k,t:random(),tool:''};o.say=[random()<.5?'♥':'!',1.6]}return true}}
   const hd=hypot(hero.x-o.x,hero.y-o.y),b=bdOf(o);
   if(o.miHi>0){o.miHi-=dt;nlStop(o,dt);nlFace(o,hero.x,hero.y);if(o.miHi<=0)o.nlp=null;return true}
@@ -96,15 +96,15 @@ const miHome=(t,n,i,j,far)=>{const M=t.miH||(t.miH=new Map()),key=n+':'+i+':'+j;
   const S=min(MIQ,t.rad*1.9);for(let k=0;k<30;k++){const x=round(t.x+i*MIQ+(H(t.i*3+n,k*2+i*7,2963)-.5)*S),y=round(t.y+j*MIQ+(H(t.i*3+n,k*2+j*7,2964)-.5)*S),q=townQ(t,x,y);if(q>1||!PEP[cityPart(t,q,x,y)]&&q>.5)continue;if(hypot(x-hero.x,y-hero.y)>=far)return null;if(!nlFree(x,y))continue;if(M.size>400)M.clear();M.set(key,h=[x,y]);return h}M.set(key,0);return null};
 /* puts one person in the streets. A home in view would let him pop up before one's eyes: then he comes from round the corner and walks home */
 const miSpawn=(t,x,y,far,night)=>{const u=random()*TAU,w0=random()*150,[i,j]=miQuarter(t,hero.x+cos(u)*w0,hero.y+sin(u)*w0),has=n=>folk.some(f=>f.key===t.i+':'+n);let n=NLBASIC.findIndex((b,q)=>q<3&&!folk.some(f=>f.vil&&!f.wf&&f.job===b)),a=i,b=j;if(n<0&&!night&&random()<.4)n=mkSlots(t).find(q=>!has(q))??-1;
-  if(n<0&&!has(3)&&random()<.1)n=3;if(n>=0)[a,b]=miQuarter(t,hero.x,hero.y);else{const l=miLiveIn(t,i,j).filter(q=>!has(q));if(!l.length)return false;n=pickFrom(l);const w=nlWho(t,n);if(night&&(w.age==='child'||miSleeps(w)))return false}
+  if(n<0&&!has(3)&&random()<.1)n=3;if(n>=0)[a,b]=miQuarter(t,hero.x,hero.y);else{const l=miLiveIn(t,i,j).filter(q=>!has(q));if(!l.length)return false;n=pickFrom(l);const w=nlWho(t,n);if(night&&miSleeps(w)&&!(wdLate(w)&&random()<.6))return false}
   /* no room for a home in this quarter: those nobody can do without stand where they come from, as before */
-  let h=miHome(t,n,a,b,far);if(!h){if(!miDuty(n)||!nlFree(x,y))return false;h=[x,y]}const seen=!stock.on&&abs(h[0]-cam.x)<VW/2+14&&h[1]>cam.y-VH/2-6&&h[1]<cam.y+VH/2+36;if(seen&&!nlFree(x,y))return false;const o=nlPut(t,n,seen?x:h[0],seen?y:h[1]);if(!o)return false;o.hx=h[0];o.hy=h[1];if(seen)o.mind={k:'stroll',x:h[0],y:h[1],t:2,go:14};return true};
+  let h=miHome(t,n,a,b,far);if(!h){if(!miDuty(n)||!nlFree(x,y))return false;h=[x,y]}const seen=!stock.on&&abs(h[0]-cam.x)<VW/2+14&&h[1]>cam.y-VH/2-6&&h[1]<cam.y+VH/2+36;if(seen&&!nlFree(x,y))return false;const o=nlPut(t,n,seen?x:h[0],seen?y:h[1]);if(!o)return false;o.hx=h[0];o.hy=h[1];if(seen){const D=wdDoor(o);if(D){o.x=D.x;o.y=D.y;o.wdA=0;o.dir=0}else o.mind={k:'stroll',x:h[0],y:h[1],t:2,go:14}}return true};
 
 /* ---------- townsfolk: the hours ---------- work in the morning, the lighter tasks after the meal, company in the evening, then home to bed */
 const miHour=()=>cfg.time==='day'&&ntHour()==null?10:hourNow(); // a day fixed in Setup would be one long midday meal
-const MIWAKE=/^(guard|knight|ranger|lamplighter|healer|priest|merchant|innkeeper|spy|witch)$/;
-const miSleeps=w=>{const h=hourNow();return(h>=22||h<5)&&!(MIWAKE.test(w.job)&&w.age==='adult')};
+const MIWAKE=/^(guard|lamplighter|healer|merchant|innkeeper|spy|witch)$/;
+const miSleeps=w=>wdAsleep(w)&&!(MIWAKE.test(w.job)&&w.age==='adult');
 const miTask=(o,J)=>{const h=miHour(),r=random();if(miSleeps(o)&&!o.tl&&!o.nb&&!o.f?.name&&!/^op:/.test(o.key||''))return'bed';if(J.length<2||h>=17.5||h<5)return pickFrom(J);return h<12?J[r<.78?0:1]:J[r<.45?0:r<.8?1:J.length-1]};
 /* he goes in, and comes out in the morning */
-const MIBED=1e12,miBed=(o,dt,v)=>{const m=o.mind;m.go-=dt;if(nlWalk(o,o.hx,o.hy,v,dt,5)||m.go<=0){nlHome(o);o.home=MIBED;o.mind=null;o.at=null;o.nlp=null}return true};
-const miDawn=()=>{for(const o of folk)if(o.home===MIBED&&!miSleeps(o)){o.home=0;o.mind=null}};
+const MIBED=1e12,miBed=(o,dt,v)=>{const m=o.mind,D=wdDoor(o);if(D){if(!m.wd){m.wd=1;m.go+=14}m.go-=dt;const r=m.in||(m.go<=0?null:wdGo(o,D.x,D.y,v,dt));if(r){m.in=1;return wdEnter(o,dt,0)}if(r===false)return true}m.go-=dt;if(nlWalk(o,o.hx,o.hy,v,dt,5)||m.go<=0){nlHome(o);o.home=MIBED;o.mind=null;o.at=null;o.nlp=null}return true};
+const miDawn=()=>{for(const o of folk)if(o.home===MIBED&&!o.wdU&&!miSleeps(o))wdOut(o)};
