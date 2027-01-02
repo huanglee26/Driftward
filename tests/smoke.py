@@ -1317,6 +1317,10 @@ for(const L of CML){const T=L.g?settle(PLACES.filter(p=>p.name===RT[L.g]&&loreRe
     for vw,vh in[(360,740),(740,360)]:
         g.set_viewport_size({'width':vw,'height':vh});J("()=>{closeSheets();open('heroSheet')}");time.sleep(.3);J("()=>document.querySelector('.srow').scrollIntoView()");time.sleep(.1);shot(f'09-stats-{vw}')
         ok(f'the stat rows fit at {vw}x{vh}',J("()=>[...document.querySelectorAll('.srow')].every(d=>d.scrollWidth<=d.clientWidth+1&&d.querySelector('button').getBoundingClientRect().right<=innerWidth)"))
+        # phone on its side: no words of one part of the Hero page reach the next, and a place's name leaves the messages free
+        if vw>vh:
+            q=J("""()=>{const B=[...document.querySelectorAll('.uxht button')],R=B.map(b=>{const r=document.createRange();r.selectNodeContents(b);const q=r.getBoundingClientRect();return[q.left,q.right]});let gap=99;for(let i=1;i<R.length;i++)gap=min(gap,R[i][0]-R[i-1][1]);closeSheets();const F=foes;foes=[];$('uxFoe').hidden=true;say('Welcome to Manila, Philippines. First visit: 22 Lumens.');uxBanner('Manila','Philippines');const a=uxPlace.lastChild.getBoundingClientRect(),b=$('toast').getBoundingClientRect(),o={gap:round(gap),name:round(a.bottom),message:round(b.top)};uxPlace.hidden=true;foes=F;open('heroSheet');return o}""")
+            ok('phone on its side: the names of pages and places run into nothing',q['gap']>=6 and 0<q['name']<=q['message'],q)
     g.set_viewport_size({'width':390,'height':760});J("()=>{G.pts={};closeSheets();open('heroSheet');document.querySelector('.srow').scrollIntoView()}");q=g.locator('.srow button').nth(3);q.click();n=J("ptsIn('atk')");bb=q.bounding_box();g.mouse.move(bb['x']+20,bb['y']+20);g.mouse.down();J("()=>new Promise(r=>{const t=performance.now(),w=()=>ptsIn('atk')>4||performance.now()-t>4000?r():setTimeout(w,50);w()})");g.mouse.up();time.sleep(.1);ok('tap adds one point and holding adds many',n==1 and J("ptsIn('atk')")>4,J("ptsIn('atk')"));g.click('#uxShut')
     J("()=>{skillTabTop='tree';treeSel='h:W|M:b3';open('skillSheet')}")
     for vw,vh in[(360,740),(390,760),(892,412),(740,360)]:

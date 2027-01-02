@@ -518,3 +518,5 @@ body.uxopen .sheet.umopen>div:first-child{padding-bottom:calc(47vh/var(--ts))}
 @media(orientation:landscape) and (max-width:800px){.umopen .umslots{gap:2px}#gearBox .umslots .ums small{font-size:min(11px,12px/var(--ts))}.umtray{width:calc(43vw/var(--ts))}body.uxopen .sheet.umopen{padding-right:calc(43vw + 12px + var(--sar))}}
 @media(orientation:landscape) and (max-width:800px){.smbook{left:calc(50% - 215px)}}
 .rfp .rfg{color:var(--up)}.rfn{display:grid;grid-template-columns:22px auto 1fr;gap:6px;align-items:baseline;padding:5px 0;font-size:14px;line-height:1.35;color:var(--tx)}.rfn i{font-style:normal;color:var(--up);font-weight:700}.rfn.no i{color:var(--dn)}.sheet .rfn small{text-align:right}#gearSheet #gearInfo .rfp .up{border:0;padding:6px 0}
+/* phone on its side: a place's name stands above the messages, and the parts of the Hero page share the row by the length of their words */
+@media(orientation:landscape) and (max-height:520px){.uxplace.uxplace:not(.boss){top:calc(6px + var(--sat))}.uxplace:not(.boss) b{font-size:32px;max-width:calc(100vw - 400px);padding:0}.sheet .seg.uxht button{flex:1 1 auto}}
