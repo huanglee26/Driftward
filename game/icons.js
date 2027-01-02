@@ -288,12 +288,12 @@ const ikPaint=(s,o={})=>{const N=IKN,c=ikCols(s),pal=ikPal(c),seed=hashStr(s.id|
   if(s.ult)for(const[a,b]of[[0,0],[N-1,0],[0,N-1],[N-1,N-1]])for(let i=0;i<5;i++)for(let j=0;j<5-i;j++)if(i+j<4)D[(b?b-j:j)*N+(a?a-i:i)]=i+j<1?null:i+j<3?g:ikMix(g,[90,40,10],.5);
   if(e)for(let i=2;i<N-2;i+=1)for(const[x,y]of[[i,1],[1,i],[i,N-2],[N-2,i]])D[y*N+x]=i%4===0?[255,255,255]:ikMix(f,[255,255,255],.6);
   for(const[x,y]of[[0,0],[N-1,0],[0,N-1],[N-1,N-1]])D[y*N+x]=null;return D};
-const ikCanvas=D=>{const c=document.createElement('canvas');c.width=c.height=IKN;const g=c.getContext('2d'),I=g.createImageData(IKN,IKN);D.forEach((q,i)=>{if(q){I.data[i*4]=q[0];I.data[i*4+1]=q[1];I.data[i*4+2]=q[2];I.data[i*4+3]=255}});g.putImageData(I,0,0);return c};
+const ikCanvas=D=>{const[c,g]=cv(IKN,IKN),I=g.createImageData(IKN,IKN);D.forEach((q,i)=>{if(q){I.data[i*4]=q[0];I.data[i*4+1]=q[1];I.data[i*4+2]=q[2];I.data[i*4+3]=255}});g.putImageData(I,0,0);return c};
 const IKMEM=new Map();
 /* a joined skill shows the motifs of the two it was made from */
 const ikJoined=s=>{const q=/^fz(\d+)$/.exec(s.id||''),f=q&&G.fused.find(z=>z.k===+q[1]);return f&&SKILLS[f.a]&&SKILLS[f.b]?[ikMotifs(SKILLS[f.a])[0],ikMotifs(SKILLS[f.b])[0]]:null};
 const ikPic=s=>{const k=(s.id||'')+'|'+(s.name||'')+'|'+s.shape+'|'+s.el;let c=IKMEM.get(k);if(!c){const m=ikJoined(s);c=ikCanvas(ikPaint(s,{m:m||undefined,ev:!!(s.id&&G.evo[s.id])}));if(IKMEM.size>1400)IKMEM.clear();IKMEM.set(k,c)}return c};
-const ikIcon=(s,px)=>{const c=document.createElement('canvas');c.width=c.height=IKN;c.className='ik';c.getContext('2d').drawImage(ikPic(s),0,0);c.style.width=c.style.height=px+'px';return c};
+const ikIcon=(s,px)=>{const c=cvShow(ikPic(s));c.className='ik';c.style.width=c.style.height=px+'px';return c};
 
 /* ---------- things ---------- the same pen for goods, books and materials: no ground, only the thing and its outline */
 const ikThing=(c,f,line=true)=>{const D=Array(IKN*IKN).fill(null),L=new Uint8Array(IKN*IKN);f(ikPen(L));ikLay(D,L,ikPal(c),line?[36,26,54]:null);return D};

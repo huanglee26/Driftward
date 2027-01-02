@@ -143,7 +143,9 @@ new MutationObserver(()=>$('pickName').classList.toggle('uxlat',!UXJER.test($('p
 if(/^http/.test(location.protocol)){const l=E('link');l.rel='manifest';l.href='driftward.webmanifest';l.onerror=()=>l.remove();document.head.append(l)}
 
 /* the Summon button: a card with the Mark, where Fly was */
-{const b=$('summon');b.textContent='';const c=ucBack(17,23),k=E('canvas');k.width=17;k.height=23;k.getContext('2d').drawImage(c,0,0);k.style.cssText='width:26px!important;height:35px!important;image-rendering:pixelated';k.setAttribute('aria-hidden','true');b.append(k,E('span','tx','Summon'));b.setAttribute('aria-expanded',false)}
+{const b=$('summon');b.textContent='';const k=cvShow(ucBack(17,23));k.style.cssText='width:26px!important;height:35px!important;image-rendering:pixelated';k.setAttribute('aria-hidden','true');b.append(k,E('span','tx','Summon'));b.setAttribute('aria-expanded',false)}
+/* the graphics chip started anew (often while the phone showed another app): the screen forgot its settings, and two button pictures are gone (the others are made with cvShow) */
+$('view').addEventListener('contextrestored',()=>{size();const m=$('bMenu').querySelector('canvas');if(m)m.replaceWith(uxIcon('menu'));wpShown='';delete $('strikePic').dataset.w;delete $('swap').dataset.w;wpBadge();if(!$('mapSheet').hidden)drawMap()});
 
 /* two lines on the changing button: the upper one sits where the arc is slanted, so it moves in a little (checked letter by letter in tests/smoke.py) */
 const uxCtx=()=>{const w=$('ctx').textContent.trim().split(/\s+/);$('ctx').classList.toggle('uxtwo',w.length>1&&w[0].length>3)};new MutationObserver(uxCtx).observe($('ctx'),{childList:true,characterData:true,subtree:true});

@@ -38,6 +38,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 ## Done
 - The land between towns: small scenes, people, animals, meadows; large cities that end properly at the sea (Claude, places thread, 2 Jan 2027)
 - Six layouts for large cities, eight for medium ones, walls in the stone of each land (Claude, places thread, 2 Jan 2027)
+- Empty pieces of ground with trails on a phone: pictures live off the page, two checks (Claude, guest chat, 2 Jan 2027). Fine so far on the owner's phone
 - The app stuck on its first screen: cause, rescue screen, checks (Claude, guest chat, 2 Jan 2027)
 - Two players in one window on the PC (Claude, PC port chat, 31 Dec 2026)
 - The Windows app: window, save file, updates, hosting for phones and computers (Claude, PC port chat, 31 Dec 2026)

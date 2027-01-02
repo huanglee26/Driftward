@@ -72,7 +72,11 @@ const SAND=['#e3c98d','#efd9a0'].map(rgb),WET=rgb('#c9aa74'),SEA=['#5cc0bd','#43
 const solidGround=(x,y)=>{const e=height(x,y),p=peakAt();return e>p||height(x,y-FACE*.5)>p||height(x,y-FACE+1)>p};
 
 /* ---------- sprites, all drawn in code ---------- */
-const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]};
+/* Pictures live in plain memory, off the page. A canvas of the page lives on the graphics chip, and when that runs short or starts anew it comes back
+   empty for good: pieces of ground went missing on a phone, and rain and people left trails there (2 Jan 2027). So what cv gives can be drawn, but
+   not appended to the page: cvShow makes a copy for the page, which paints itself again when that happens. */
+const cv=(w,h)=>{let c;if(typeof OffscreenCanvas==='function')c=new OffscreenCanvas(w,h);else{c=document.createElement('canvas');c.width=w;c.height=h}const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;return[c,g]};
+const cvShow=s=>{const c=document.createElement('canvas'),f=()=>c.getContext('2d').drawImage(s,0,0);c.width=s.width;c.height=s.height;f();c.addEventListener('contextrestored',f);return c};
 const blob=(w,h,circles,pal,ol,speck)=>{const[c,g]=cv(w,h),m=new Uint8Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=-1;for(const[cx,cy,r]of circles){const dx=(x+.5-cx)/r,dy=(y+.5-cy)/r;if(dx*dx+dy*dy<1)s=.5-dx*.28-dy*.42}
     if(s>=0){m[y*w+x]=1;const n=((x*7+y*13)%5)/5*.16+((x+y)&1)*.06;g.fillStyle=pal[clamp(floor((s+n-.08)*pal.length),0,pal.length-1)];g.fillRect(x,y,1,1);
@@ -155,6 +159,8 @@ function*chunkWork(cx,cy){if(cfg.mode==='earth'&&cy*C>DNY-C)return yield*dnChunk
   if(LD.T&&LD.T.d)dlStones(LD.T.d.q,props);if(VC)mtLamps(VC,ox,oy,C,props);dkLamps(ox,oy,C,props);
   arClean(props,sites);return{base,foam:wet?foam:null,props,solid:props.filter(p=>p.r),used:0}}
 let budget=0,frame=0,lamps=[];
+/* has this piece of ground lost its picture? Ground is never see-through. Looks when it is first drawn and then at every 30th frame */
+const groundGone=c=>(c.seen=(c.seen||0)+1)%30===1&&!c.base.getContext('2d').getImageData(64,64,1,1).data[3];
 /* budget: milliseconds left this frame for building ground. work: chunks begun but not finished. */
 const work=new Map();
 const chunk=(cx,cy,force)=>{const k=cx+','+cy;let c=chunks.get(k);if(!c&&(force||budget>0)){let g=work.get(k);if(!g){g=chunkWork(cx,cy);work.set(k,g);if(work.size>24)work.delete(work.keys().next().value)}
@@ -284,7 +290,7 @@ let lastDt=.016;
 const draw=()=>{frame++;anMs=0;budget=hero.fly?9:5;lamps=[];const sh=cam.shake>.1?cam.shake:0;OX=cam.x-VW/2+sin(time*70)*sh;OY=cam.y-VH/2+cos(time*83)*sh;
   const x0=floor((OX-20)/C),x1=floor((OX+VW+20)/C),y0=floor((OY-8)/C),y1=floor((OY+VH+36)/C),list=[],fr=floor(time*4.2)%FR;
   if(sky>=1){const g=auto&&goal();if(g&&g.d<9000)for(let j=-2;j<=2&&budget>0;j++)for(let i=-1;i<=1&&budget>0;i++)chunk(floor(g.x/C)+i,floor(g.y/C)+j);drawSky();return}
-  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const c=chunk(i,j,frame<3),x=X(i*C),y=Y(j*C);if(!c){ctx.fillStyle='#43a9b3';ctx.fillRect(x,y,C*K,C*K);continue}
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){let c=chunk(i,j,frame<3);const x=X(i*C),y=Y(j*C);if(c&&groundGone(c)){chunks.delete(i+','+j);c=null}if(!c){ctx.fillStyle='#43a9b3';ctx.fillRect(x,y,C*K,C*K);continue}
     ctx.drawImage(c.base,x,y,C*K,C*K);if(c.foam)ctx.drawImage(c.foam[fr],x,y,C*K,C*K);
     for(const p of c.props)if(p.x>OX-20&&p.x<OX+VW+20&&p.y>OY-4&&p.y<OY+VH+40){list.push(p);if(p.lamp||p.win||p.glow)lamps.push(p)}}
   /* a large building stands in the picture as long as any part of it does, though its middle lies outside: on a narrow phone it vanished before */

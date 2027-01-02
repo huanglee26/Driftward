@@ -64,7 +64,7 @@ const grPix={
  disc:['..HMMMm..','.HMMMMMm.','HMEMMMEMm','MMM...MMm','MMM...MMm','MMM...MMm','MMEMMMEmm','.MMMMMmm.','..mmmmm..']};
 const grIcons=new Map();
 /* helmets and armor are shown as the hero wears them; trinkets have a picture of their own */
-const grIcon=(id,px=32)=>{const w=grGet(id),key=w.base,c=document.createElement('canvas');let m=grIcons.get(key);if(!m){const g0=document.createElement('canvas'),g=g0.getContext('2d');
+const grIcon=(id,px=32)=>{const w=grGet(id),key=w.base,c=document.createElement('canvas');let m=grIcons.get(key);if(!m){const[g0,g]=cv(18,18);
     if(w.slot==='trinket'){const[sh,a,e]=w.look,A=hrRamp(a),B=hrRamp(e),P={M:A.B,m:A.S,H:A.H,E:B.B,e:B.H,d:B.S,w:'#f8f4ec',k:'#231c3a'},R=grPix[sh],wd=max(...R.map(r=>r.length)),at=(x,y)=>{const q=R[y]?.[x];return q&&q!=='.'?q:''},n=max(wd,R.length)+2,ox=(n-wd)>>1,oy=(n-R.length)>>1;g0.width=g0.height=n;for(let y=-1;y<=R.length;y++)for(let x=-1;x<=wd;x++){const q=at(x,y)?P[at(x,y)]:at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)?HP.o:'';if(q){g.fillStyle=q;g.fillRect(x+ox,y+oy,1,1)}}}
     else{const s=w.slot==='head'?{...CTHERO,...w.look,hair:'short',extras:[]}:{...CTHERO,hat:undefined,...w.look,extras:[]},P=hrPose(grGhost),p=hrPaint(P,ctLook(s,'icon'+key)).c;if(w.slot==='head'){g0.width=g0.height=22;g.drawImage(p,-13,-14)}else{g0.width=g0.height=18;g.drawImage(p,-15,-28);g.clearRect(0,0,18,5)}}
     m=g0;if(grIcons.size>200)grIcons.clear();grIcons.set(key,m)}
