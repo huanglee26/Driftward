@@ -826,6 +826,29 @@ for(const L of CML){const T=L.g?settle(PLACES.filter(p=>p.name===RT[L.g]&&loreRe
         G1.x=w1.x+40;G1.y=w1.y;G1.job='villager';G1.mind={k:'sit',t:99,on:1,x:G1.x,y:G1.y};let chat=0;for(let i=0;i<900&&!chat;i++){w1.mind={k:'stroll',t:9,on:1,x:w1.x,y:w1.y};miFolk(w1,1/30,30);if(w1.miC)chat=1}for(let i=0;i<30*20&&w1.miC;i++){time+=1/30;miFolk(w1,1/30,30);miFolk(G1,1/30,30)}o.chat=chat===1&&!w1.miC&&!G1.miC}
       clearLife();[G.cards,G.mon,G.team,G.bonds]=K;cfg.time=k0[0];G.xp=k0[1];LV=level();[nlRaidAt,nlTalkAt,cfg.weather]=k0.slice(3);hero.ward=0;hero.might=1;hero.mightT=0;refill();buildMates();arrive(...HOMEXY());foes=[];return o}""")
     ok('characters think: packs, aim and ways round; skills that fit, recruits with a part; homes, hours and alarms',all(v is True for v in r.values()),{k:v for k,v in r.items() if v is not True})
+    # enemies' ways with their skills, learning from what they eat, evolving (game/hunger.js)
+    r=J("""()=>{"""+FIELD+"""const o={},X0=G.xp,k0=cfg.time;closeSheets();cfg.time='day';G.xp=need(29);LV=level();refill();field();const X=hero.x,Y=hero.y,wild=Object.keys(FOESK).filter(i=>!isBoss(MONS[i])),clean=()=>{clearLife();hero.x=X;hero.y=Y;hero.vx=hero.vy=0;hero.act=null;hero.flash=0;for(const k in hail)hail[k]=0;G.hp=maxHp()},
+      put=(id,x,lv=LV)=>{const f=addFoe(MONS[id],X+x,Y,lv,{shiny:false});f.mode=0;f.T=1;return f};
+      o.many=new Set(wild.flatMap(i=>FOESK[i].map(q=>q.form+q.way))).size>=45;o.named=!wild.some(i=>FOESK[i].some(q=>/undefined/.test(q.name)||q.way===undefined));o.boss=Object.keys(FOESK).filter(i=>isBoss(MONS[i])).every(i=>FOESK[i].every(q=>!q.way));
+      // every way: no error, and nothing hurts before it could be seen for half a second, at 30 and at 60 fps
+      const seen=new Set(),bad=[],miss={30:[],60:[]};for(const id of wild)for(const q of FOESK[id]){const k=q.form+q.way;if(!q.way||seen.has(k)||pwOwn({m:MONS[id]},q))continue;seen.add(k);const K=FOESK[id];for(const fps of[30,60]){let n=0;/* some blows are aimed by chance: five tries to land one on who stands still */for(let u=0;u<5&&!n;u++){clean();const f=put(id,/nova|bite/.test(q.form)?MONS[id].box[2]*.32+16:55);f.mad=true;f.hp=f.mhp*.5;FOESK[id]=[q];try{if(!foeCast(f,hero.x-f.x,0,abs(hero.x-f.x)))bad.push(k+' not cast');for(let i=0;i<2.6*fps;i++){f.cd=max(f.cd,2);f.bcd=9;f.ring=0;f.skcd=time+9;const h=G.hp;step(1/fps);if(G.hp<h-.5){if(!n&&i/fps<.5)bad.push(k+' early '+i/fps);n=1}G.hp=maxHp()}draw()}catch(e){bad.push(k+' '+e.message)}FOESK[id]=K}if(!n)miss[fps].push(k)}}
+      o.ways=!bad.length&&seen.size>34&&miss[30].concat(miss[60]).every(k=>/^self/.test(k))||[bad.slice(0,5),seen.size,miss];
+      // near other players shots that turn fly straight; beginners meet the plain forms
+      {clean();const f=put('wolf',50),q={way:'rally',form:'self'},L=LV;o.easy=hgWay(f,q)==='rally';LV=3;o.easy&&=hgWay(f,q)==='';LV=L}
+      // the meal: at its end one skill of the prey is its own; disturbed, it learns nothing
+      const eat=(s,stop)=>{const t=put('frostjelly',s.x-X+6,LV);t.hp=1;t.hitT=0;t.slip=0;s.rival=t;s.rivalT=time+20;for(let i=0;i<9&&t.hp>0;i++){t.hitT=t.slip=0;wwHurt(t,s,3)}for(let i=0;i<240&&s.eatT>0;i++){if(stop&&i===20)s.mad=true;hero.x=X;hero.y=Y;G.hp=maxHp();folk=[];foes=foes.filter(f=>f.T);step(1/30)}};
+      {clean();hero.flash=99;const s=put('wolf',90);eat(s,true);const no=!s.hgL&&!s.hgN;s.mad=false;eat(s);const l=s.hgL||[];o.learn=no&&l.length===1&&FOESK.frostjelly.some(q=>q.name===l[0].name)||[no,l.map(q=>q.name),s.eatT,s.hp];
+        // and uses it against the hero
+        const W=FOESK.wolf;FOESK.wolf=[];s.mad=true;s.skcd=0;s.ail=null;s.hp=s.mhp*.5;o.use=!!l[0]&&foeCast(s,-(s.r+20),0,s.r+20)&&s.sk===l[0];FOESK.wolf=W;for(let i=0;i<4;i++)hgLearn(s,FOESK[wild[i*9]]);o.few=s.hgL.length<=HGMAX}
+      // enough meals: the next look, once and again; stronger and worth more, never further than its kind goes; bosses not at all
+      {clean();hero.flash=99;const s=put('wolf',90),m0=s.mhp,l0=s.lv,p0=pwMight(s),y0=hgPay(s);s.hgN=HGNEED[1]-1;eat(s);const a=hgSt(s)===2&&s.ev.st===2&&s.lv>l0&&s.mhp>m0*1.15&&pwMight(s)>p0&&hgPay(s)>y0&&s.hp<=s.mhp,m1=s.mhp;s.hgN=HGNEED[2]-1;eat(s);draw();const b=hgSt(s)===3&&s.mhp>m1&&s.lv<=l0+4;hgGrow(s,4);o.evolve=a&&b&&hgSt(s)===3||[a,b,hgSt(s),s.lv,l0,s.hgN];
+        const B=put(Object.keys(MONS).find(i=>isBoss(MONS[i])),120);hgGrow(B,2);hgTook(B,s);o.boss&&=hgSt(B)===1&&!B.hgM;
+        // a friend's screen shows the same look
+        o.net=(()=>{const n=NT;try{NT=n||{me:1,peers:new Map(),graves:new Map()};return ntRow(s)[22]===3}finally{NT=n}})()}
+      // a strong hero meets grown ones out in the wild, seldom near a town, and a young one none
+      {const born=(lv,z)=>{clean();LV=lv;let n=0;for(let i=0;i<120;i++){const f=hgBorn(addFoe(MONS.goblin,X,Y,8,{shiny:false}),X,Y,z);if(f.lv>lv-13&&f.lv<=lv+3&&hgSt(f)>1)n++;foes=[]}LV=level();return n};const a=[born(60,'wild'),born(60,'open'),born(60,'rural'),born(7,'wild')];o.grown=a[0]>90&&a[1]>55&&a[1]<a[0]&&a[2]<a[1]&&!a[3]||a}
+      clean();G.xp=X0;LV=level();cfg.time=k0;refill();arrive(...HOMEXY());foes=[];return o}""")
+    ok('enemies use their skills in many ways, learn from what they eat, and evolve',all(v is True for v in r.values()),{k:v for k,v in r.items() if v is not True})
     # monsters keep out of towns by day; a few dare to follow; the night brings raids (game/bounds.js)
     r=J("""()=>{const o={},k0=[cfg.time,cfg.weather,G.team,nlRaidAt,nlTalkAt,G.xp];closeSheets();cfg.weather=false;G.team=[];buildMates();G.xp=need(24);LV=level();const P=PLACES.find(q=>q.name==='Lyon');settle(P);
       const at=(a,r)=>[P.x+cos(a)*(P.rad+r),P.y+sin(a)*(P.rad+r)/1.12],tm=(d)=>{cfg.time=d;arrive(P.x,P.y);clearLife();nlRaidAt=nlTalkAt=1e9;cam.x=hero.x;cam.y=hero.y;slow();foes=[];folk=[]};
