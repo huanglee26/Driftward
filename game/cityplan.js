@@ -83,7 +83,7 @@ const PNM=150,PNSHOP=['#e0563f','#3f7fb5','#4f9a57','#e0a53a'];
 const PNLOT={old:h=>[h(1)<.35?30:24,h(2)<.35?3:2,0,h(3)<.22,.96],market:h=>[h(1)<.6?30:24,2,0,h(3)<.55,.92],craft:h=>[h(1)<.5?32:28,h(2)<.5?1:2,h(4)<.55,0,.8],scholar:h=>[h(1)<.25?52:28,h(1)<.25?3:2,0,0,.72],garden:h=>[h(1)<.4?46:28,h(1)<.4?2:1,0,0,.5],temple:h=>[h(1)<.5?36:24,h(1)<.5?2:1,0,0,.62],rest:h=>[h(1)<.45?38:26,h(2)<.7?2:1,h(4)<.2,h(3)<.12,.76],harbour:h=>[h(1)<.5?40:28,h(2)<.5?1:2,0,h(3)<.1,.74]};
 const PNBIT={old:['barrels','tree','well','barrels'],market:['crates','barrels','tree','hedge'],craft:['anvil','crates','barrels','tree'],scholar:['tree','bench','tree','hedge'],garden:['tree','hedge','tree','hedge'],temple:['lantern','tree','tree','hedge'],rest:['hay','barrels','tree','well'],harbour:['crates','barrels','crates','tree']};
 /* one place beside the square stays free for the carriage stand (tvFindStand in voyage.js looks here first): between packed houses it found none */
-const PNCAR=[66,92],pnCar=(u,v,w)=>abs(u-PNCAR[0]-12)<56+w/2&&v>PNCAR[1]-42&&v<PNCAR[1]+46;
+const PNCAR=[66,92],pnCar=(u,v,w)=>abs(u-PNCAR[0]-12)<56+w/2&&v>PNCAR[1]-47&&v<PNCAR[1]+46;
 const pnBlock=(t,p,i,j)=>{const key=i+','+j;let L=p.blocks.get(key);if(L)return L;L=[];if(p.blocks.size>160)p.blocks.clear();p.blocks.set(key,L);const U=i*PNM,V=j*PNM,h=(k,a,b=0)=>H(t.i*131+a,b,1710+k),part=(u,v)=>bigPart(t,.5,round(t.x+u),round(t.y+v)),street=z=>z===1||z===2||z===3||z===7||z===10,yard=z=>z===4||z===6;
   if(hypot(max(0,abs(U+PNM/2)-PNM/2),max(0,abs(V+PNM/2)-PNM/2)*1.12)>p.R2*1.35)return L;
   const clash=(u,v,w,g)=>L.some(o=>abs(u-o.u)<w+(o.w?o.w/2:9)+2&&abs(v-o.v)<g),kq=(u,v)=>pnIn(p,u,v)<p.R1?'old':waterNear(t.x+u,t.y+v)?'harbour':p.lay==='garden'?pnQuarter(p,u,v):quarterOf(p,u,v);
