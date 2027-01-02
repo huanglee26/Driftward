@@ -1222,7 +1222,7 @@ for(const L of CML){const T=L.g?settle(PLACES.filter(p=>p.name===RT[L.g]&&loreRe
       for(const id of[...DWK[k].ids,DWK[k].ruler])if(!MONS[id])bad.push('no '+id);
       hero.fly=hero.boat=false;arrive(q.x,q.y+96);foes=[];siteSlow();if(!siteHere?.dl)bad.push('no landmark');delete G.sites['dw'+q.s.key];
       for(let n=0;n<2;n++){wlUse(q.s);if(dn?.th!=='dl_'+k||dn.ruler!==DWK[k].ruler||dn.law!==DWK[k].law||dn.of!==3||dnTitle()!==DWK[k].name){bad.push('dungeon '+[dn?.th,dn?.ruler,dn?.law,dn?.of]);break}
-        for(let fl=1;fl<=3;fl++){dn.fl=fl;dnFloor();if(!dn.posts.length||!dn.props.some(p=>p.glow))bad.push('bare floor '+fl);if(dn.props.some(p=>!p.s))bad.push('blank')}
+        for(let fl=1;fl<=3;fl++){dn.fl=fl;dnFloor();if(!dn.posts.length||!dn.props.some(p=>p.glow||p.lamp&&p.s===dlK(DWK[k].lamp).c))bad.push('bare floor '+fl);if(dn.props.some(p=>!p.s))bad.push('blank')}
         const[x,y]=dnXY(dn.rooms[0].cx,dn.rooms[0].cy);hero.x=x;hero.y=y+40;dnPopulate();const f=foes.find(f=>f.dn?.boss);if(!f){bad.push('no guardian');break}f.slain=true;f.hp=0;dnFell(f);const rare=dn.chests.filter(c=>c.kind==='relic').length;if(!dn.won||!n&&rare!==1)bad.push('prize '+n+' '+rare);if(n&&dwSure())bad.push('twice a week');
         dnLeave();if(dn||blocked(hero.x,hero.y,5)||hypot(hero.x-q.x,hero.y-q.y)>160)bad.push('way out')}
       o[k]=bad.length?bad:true}G.sites=JSON.parse(k0);G.lum=lum;arrive(...HOMEXY());foes=[];return o}""")
