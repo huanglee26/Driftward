@@ -48,13 +48,13 @@ const wfMake=(k,x,y,path,who='')=>{const g={k,ppl:[],path:path||null,i:0,t:0,x,y
   if(path&&random()<.2+.2*dkNight()&&/caravan|pilgrims|family|courier/.test(k))g.amb=true;if(k==='caravan'&&isNight())g.camp=true;for(const o of g.ppl)o.hunt=g.hunt;wfAll.push(g);return g};
 /* things to gather lie about where the person looks for them */
 const wfPatch=(g,n,a,b,hero2=false)=>{g.spots=(g.spots||[]).filter(s=>!s.done);const c=g.ppl[0];for(let i=0;i<n*14&&g.spots.length<n;i++){const q=random()*TAU,r=a+random()*(b-a),x=round(c.x+cos(q)*r),y=round(c.y+sin(q)*r*.8);if(nlFree(x,y)&&roadAt(x,y)>4&&!g.spots.some(s=>hypot(s.x-x,s.y-y)<16))g.spots.push({x,y,v:floor(random()*3)})}g.need=hero2?g.spots.length:0;g.got=0};
-const wfPopulate=far=>{wfAll=wfAll.filter(g=>g.ppl.some(o=>folk.includes(o)));if(dn||hero.fly||hero.boat||cfg.mode!=='earth'||inRealm(hero.y))return;const near=wfAll.length;if(near>=3||random()>(stock.on?.05:near?.02:.07))return;
+const wfPopulate=far=>{wfAll=wfAll.filter(g=>g.ppl.some(o=>folk.includes(o)));if(dn||hero.fly||hero.boat||cfg.mode!=='earth'||inRealm(hero.y))return;const near=wfAll.filter(g=>!g.stay).length;if(near>=3||random()>(stock.on?.05:near?.035:.1))return;
   const night=isNight(),far2=stock.on?60+random()*130:far*(.8+random()*.15);let a=random()*TAU,road=random()<.62;
   if(road)for(let i=0;i<16;i++,a+=TAU/16){const p=wfSnap(hero.x+cos(a)*far2,hero.y+sin(a)*far2);if(!p||!nlFree(p.x,p.y))continue;const t=nearTown(p.x,p.y,60);if(t&&townQ(t.t,p.x,p.y)<.9)continue;if(wfAll.some(g=>hypot(g.ppl[0].x-p.x,g.ppl[0].y-p.y)<150))continue;const s=(hero.x-p.x)*p.tx+(hero.y-p.y)*p.ty>0?1:-1,w=wfTrace(p,s);if(w.length<12)continue;wfMake(wfKindAt(true,night),p.x,p.y,w);return}
   const x=hero.x+cos(a)*far2,y=hero.y+sin(a)*far2,t=nearTown(x,y,60);if(!nlFree(x,y)||t&&townQ(t.t,x,y)<1.05||sitesNear(x,y,150).some(s=>/camp|tale/.test(s.kind))||wfAll.some(g=>hypot(g.ppl[0].x-x,g.ppl[0].y-y)<190))return;wfMake(wfKindAt(false,night),x,y)};
 
 /* ---------- walking, gathering, hunting ---------- called by nlStep when there is no danger and nobody to talk to */
-const wfStep=(o,dt,v)=>{const g=o.wf,k=g.ppl.indexOf(o),lead=g.ppl.find(q=>nlLive(q))||o,pace=WFK[g.k][2]*(o.trait==='swift'?1.1:1);
+const wfStep=(o,dt,v)=>{if(o.stay){ruStay(o,dt);return}const g=o.wf,k=g.ppl.indexOf(o),lead=g.ppl.find(q=>nlLive(q))||o,pace=WFK[g.k][2]*(o.trait==='swift'?1.1:1);
   if(g.camp){if(k===0&&!o.at){o.at={k:'cook',x:o.x,y:o.y}}nlStop(o,dt);if(!o.nlp)o.nlp={k:k?'guard':'sit',t:0,...(k?{tool:'spear'}:{})};if(!isNight()){g.camp=false;for(const q of g.ppl){q.at=null;q.nlp=null}}return}
   if(g.k==='gather'){const s=g.spots.find(s=>s.by===o&&!s.done)||(g.need?null:g.spots.filter(s=>!s.done&&!s.by).sort((a,b)=>hypot(a.x-o.x,a.y-o.y)-hypot(b.x-o.x,b.y-o.y))[0]);
     if(!s){if(g.need){nlStop(o,dt);nlFace(o,hero.x,hero.y);if(!o.nlp)o.nlp={k:'write',t:0,tool:'herb',l:4};return}nlStop(o,dt);g.t-=dt;if(!o.nlp)o.nlp={k:'sit',t:0,l:9};if(g.t<=0){o.nlp=null;wfPatch(g,5,24,80);g.t=14+random()*10}return}
@@ -72,7 +72,7 @@ const wfTick=dt=>{for(const g of wfAll){const a=g.ppl[0];if(g.pack&&!g.camp){con
     /* the hero helps to gather by walking over what lies there */
     if(g.need&&!hero.fly)for(const s of g.spots)if(!s.done&&hypot(s.x-hero.x,(s.y-hero.y)*1.2)<12){s.done=1;g.got++;puff(s.x,s.y-3,8,'#c8f0a0',22,30);fx.push({k:'num',x:s.x,y:s.y-12,t:0,l:.9,n:g.got+' / '+g.need,c:'#e8ffd0'});if(g.got>=g.need)wfDone(g)}}};
 const wfDone=g=>{const o=g.ppl[0],l=bdSum(4);g.need=0;g.t=30;g.full=1;nlBond(o,9);bdMem(o).f.gat=1;o.say=['♥',3];gain(xpPart(.12),l);let t='';if(random()<.4){G.items={...G.items,antidote:hdLeft()+1};t=' and an antidote'}save();say('The basket is full. '+o.name+' gives you '+l+' Lumens'+t+'.',4200)};
-const wfShift=o=>{for(const g of wfAll){if(g.path)for(const p of g.path)p[0]+=o;if(g.to)g.to[0]+=o;if(g.pack)g.pack.x+=o;if(g.spots)for(const s of g.spots)s.x+=o}};
+const wfShift=o=>{for(const g of wfAll){if(g.path)for(const p of g.path)p[0]+=o;if(g.to)g.to[0]+=o;for(const q of g.ppl)if(q.stay)q.stay.x+=o;if(g.pack)g.pack.x+=o;if(g.spots)for(const s of g.spots)s.x+=o}};
 
 /* ---------- talking on the road ---------- called first by bdTalk. True when it took the word */
 const wfTalk=o=>{const g=o.wf,m=bdMem(o);if(!g||bdOf(o)<-9)return false;
