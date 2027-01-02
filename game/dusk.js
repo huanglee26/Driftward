@@ -43,7 +43,7 @@ const dkLight=d=>{const w=ceil2(VW)+2,h=ceil2(VH)+2;if(dkMap.width!==w||dkMap.he
   const put=(x,y,r,b,c=DKWARM,k=.36)=>{const u=x-OX,v=y-OY;if(u<-r||v<-r||u>w+r||v>h+r||b<=0)return;g.globalAlpha=min(1,b*min(1,d*1.5));g.drawImage(dkRad(c,k),u-r,v-r*.86,r*2,r*1.72)},fl=(p,s)=>cfg.calm?1:1+.035*sin(time*s+p.x)+.02*sin(time*s*2.3+p.y);
   if(!hero.fly)put(hero.x,hero.y-4,dn?lrGlow()*(hero.oil>time?1.35:1):hero.oil>time?112:54,dn?.95:hero.oil>time?1:.8,dn?DKWARM:DKSELF,.3);
   for(const p of lamps)if(p.lamp){const c=p.s===SPR.cry?DKCOLD:p.fire?DKFIRE:DKWARM;put(p.x,p.y-2,(p.fire?74:62)*fl(p,p.fire?9:4),1,c)}else if(p.win)put(p.x,p.y+3,34,.75,DKFIRE);else if(p.glow)put(p.x,p.y-p.gh*.6,p.gr,.8,p.glow,.2);else put(p.x,p.y-3,p.dim?42:32,min(1,(p.dim||.8)*1.6),DKFIRE);
-  for(const[x,y,r]of arLights())put(x,y,r,.62,DKWARM,.5);for(const b of bolts)put(b.x,b.y-b.z*.5,30,.9,DKCOLD);for(const f of folk)if(!f.dead&&!f.home)put(f.x,f.y-3,f.wf?38:wdLamp(f)?46:22,f.wf?.75:wdLamp(f)?.9:.4);for(const q of shots)put(q.x,q.y-q.z*.5,26,.9,DKRED);
+  for(const[x,y,r]of arLights())put(x,y,r,.62,DKWARM,.5);for(const b of bolts)put(b.x,b.y-b.z*.5,30,.9,b.str?DKCOLD:vfGlow(b.c));for(const l of vfLights())put(...l);for(const f of folk)if(!f.dead&&!f.home)put(f.x,f.y-3,f.wf?38:wdLamp(f)?46:22,f.wf?.75:wdLamp(f)?.9:.4);for(const q of shots)put(q.x,q.y-q.z*.5,26,.9,DKRED);
   /* what is about to strike can be seen */
   for(const z of zones)put(z.x,z.y,max(18,(z.r||12)*1.7),.75,DKRED,.5);for(const s of foes)if(s.wind>0)put(s.x,s.y-4,34,.7,DKRED);
   ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(dkMap,0,0,w,h,X(OX),Y(OY),w*K,h*K);

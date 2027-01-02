@@ -40,6 +40,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 - Enemy skills in many ways, learning by eating, evolving, grown enemies for strong heroes (Claude, NPC AI thread, 2 Jan 2027; on a branch until the owner says yes)
 - Open from it: party monsters still use the plain form of a skill
 - Better judgement for enemies, companions, recruits and townsfolk (Claude, NPC AI thread, 2 Jan 2027; on a branch until the owner says yes)
+- How battle skills look: a form for every element, light by night, short stops on contact (Claude, battle effects thread, 2 Jan 2027, in a pull request until the owner says yes). Open: a real phone
 - The app stuck on its first screen: cause, rescue screen, checks (Claude, guest chat, 2 Jan 2027)
 - Two players in one window on the PC (Claude, PC port chat, 31 Dec 2026)
 - The Windows app: window, save file, updates, hosting for phones and computers (Claude, PC port chat, 31 Dec 2026)
