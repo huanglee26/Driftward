@@ -36,6 +36,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 - Two players, more like It Takes Two: moves for two, dungeon rooms that need both, a screen that joins when they are close
 
 ## Done
+- The four updates of 2 Jan together in one test game; a free place for the carriage in packed cities (Claude, combined test thread, 2 Jan 2027; waits for the owner's yes)
 - Daily life of townsfolk: errands, own doors, sleep, night watch (Claude, NPC AI thread, 2 Jan 2027; on a branch until the owner says yes)
 - Enemy skills in many ways, learning by eating, evolving, grown enemies for strong heroes (Claude, NPC AI thread, 2 Jan 2027; on a branch until the owner says yes)
 - Open from it: party monsters still use the plain form of a skill
