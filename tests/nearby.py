@@ -78,6 +78,31 @@ try:
         ok('the host is asked',until(lambda:'Ben' in A.inner_text('#netBox') and A.evaluate("/Ben: let in/.test($('netHud').textContent)")));look(A,'door');ok('nobody is in before that',A.evaluate('NT.peers.size')==0);A.evaluate("()=>closeSheets()");A.click('#netHud .go');ok('and lets him in',until(lambda:B.evaluate('ntOn()') and A.evaluate('NT.peers.size')==1))
         jo(C,'Cem');until(lambda:A.evaluate("!!NT.ask"));A.click('#netHud .nta button:not(.go)');ok('or not',until(lambda:C.evaluate("NT.over&&/Not now, says Ana/.test(NT.why)")) and A.evaluate('NT.peers.size')==1);C.evaluate("()=>ntQuit(true)")
         C.evaluate("()=>{NTx=nhMark;nhMark='other'}");jo(C,'Cem');until(lambda:A.evaluate("!!NT.ask"));A.click('#netHud .go');ok('another version of the game stays outside, and is told',until(lambda:C.evaluate("NT.over&&/another version/.test(NT.why)")));C.evaluate("()=>{nhMark=NTx;ntQuit(true)}");jo(C,'Cem');ok('who was let in once needs no second word',until(lambda:C.evaluate('ntOn()')) and A.evaluate('NT.peers.size')==2)
+        # one device cannot fill the door, and who says no word is sent away
+        def knock(ip):s=socket.create_connection((ip,port),5);s.sendall(('GET /play HTTP/1.1\r\nHost: x\r\n'+UPG+'\r\n').encode());return s
+        def shut(s,t=.3):
+            s.settimeout(t);b=b''
+            try:
+                while True:
+                    d=s.recv(4096)
+                    if not d:return True
+                    b+=d
+            except ConnectionError:return True
+            except OSError:return False
+        mute=knock('127.0.0.1');muteAt=time.time()
+        try:
+            u=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);u.connect(('192.0.2.1',9));lan=u.getsockname()[0];u.close()
+        except OSError:lan='127.0.0.1'
+        if lan.startswith('127.'):print('SKIP one device at the door: this computer is in no network')
+        else:
+            l=[knock(lan) for _ in range(6)];time.sleep(.6);n=sum(not shut(s) for s in l);ok('one device has three places at the door, not all',n==3,n)
+            for s in l:s.close()
+            more=[]
+            for _ in range(30):
+                try:more.append(socket.create_connection((lan,port),5))
+                except OSError:pass
+            time.sleep(.5);n=sum(not shut(s,.05) for s in more);ok('and not every line',n<=16 and b'200 OK' in get('/'),n)
+            for s in more:s.close()
         # they play
         x,y=A.evaluate("()=>{const t=PLACES.find(q=>q.name==='Laoag');settle(t);for(let r=t.rad+190;r<t.rad+900;r+=20)for(let i=0;i<40;i++){const x=t.x+Math.cos(i*.157)*r,y=t.y+Math.sin(i*.157)*r;let n=0;for(let q=0;q<8;q++)for(const d of[25,60,95])n+=blocked(x+Math.cos(q*.8)*d,y+Math.sin(q*.8)*d,8)?1:0;if(!n)return[Math.round(x),Math.round(y)]}}")
         for g,dx in((A,0),(B,40),(C,-40)):g.evaluate("([x,y])=>{arrive(x,y);folk=[];foes=[];wfAll=[];hero.x=x;hero.y=y;setInterval(()=>{folk=[];for(const s of foes)if(!s.mir&&s!==window.F)s.gone=true;G.hp=Math.max(G.hp,maxHp()*.5)},50)}",[x+dx,y])
@@ -94,6 +119,7 @@ try:
         cd=A.context.new_cdp_session(A);A.evaluate("()=>closeSheets()")
         cd.send('Emulation.setScriptExecutionDisabled',{'value':False});cd.send('Debugger.enable');cd.send('Debugger.pause')
         ok('while the host is away the world waits, and friends know it',until(lambda:B.evaluate("NT.rest===true&&/stepped away/.test($('toast').textContent)"),6));time.sleep(1);cd.send('Debugger.resume');cd.send('Debugger.disable');ok('and goes on when he is back',until(lambda:B.evaluate("NT.rest===false") and B.evaluate('ntPeers().length')==2 and A.evaluate('ntPeers().length')==2,8))
+        time.sleep(max(0,13-(time.time()-muteAt)));ok('who says no word is sent away',shut(mute))
         # Wi-Fi drops for a moment
         C.evaluate("()=>NT.ws.close()");ok('who drops out comes back by himself',until(lambda:C.evaluate('NT.tries>0||ntOn()')) and until(lambda:C.evaluate('ntOn()') and C.evaluate('ntPeers().length')==2,12),C.evaluate("[NT.why,NT.tries,NT.up]"))
         ok('and nobody is there twice',A.evaluate('NT.peers.size')==2,A.evaluate('NT.peers.size'))

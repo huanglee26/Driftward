@@ -19,7 +19,7 @@ One phone hosts, up to seven friends on the same Wi-Fi or on its hotspot join. N
 6. Up to target SDK 36 that is all. From target SDK 37 on, Android asks for `ACCESS_LOCAL_NETWORK` while the app runs.
 
 ## Who gets in
-Every friend waits until the host says yes, once per evening. The page of the host is known by a word that changes each time, and only from the same phone. What is said travels unencrypted over the Wi-Fi, so this is for a network you trust.
+Every friend waits until the host says yes, once per evening. One device can take three places at most, and who says nothing for ten seconds is sent away. The page of the host is known by a word that changes each time, and only from the same phone. What is said travels unencrypted over the Wi-Fi, so this is for a network you trust.
 
 ## Still to be tried on real phones
 Whether phones find each other on a hotspot, how warm the host gets, how many friends one phone carries.

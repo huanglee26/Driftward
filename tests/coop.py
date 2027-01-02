@@ -105,6 +105,8 @@ try:
             A.evaluate("()=>closeSheets()");time.sleep(.3);dim+=[(w,"play",x) for x in A.evaluate(SW)]
             if w>h:A.screenshot(path=os.path.join(SHOTS,'45-side-play.png'))
         A.set_viewport_size({'width':360,'height':740});ok('its pages can be read at both sizes',not dim,dim)
+        # names that no table holds, though every table answers to them, and a bill for a guild nobody asked for
+        r=A.evaluate('''()=>{const o=[...NT.peers.keys()][0],n=foes.length,l=G.lum,row=['zz:9','constructor',hero.x+20,hero.y,5,10,10,0,0,0,0,0,1,0,.3,6,0,1,0,1,0,-1,1],c=NT.peers.get(o);ntGot({k:'e',o,e:'take',r:row});ntGot({k:'f',o,l:[row]});ntTake(c,[hero.x,hero.y,0,1,'',0,0,1,0,0,1,'constructor',[['c','constructor',0,0],['f','toString',0,0]],'valueOf']);ntGot({k:'founded'});ntGot({k:'founded'});return[foes.length-n,c.mates.length,typeof c.wep==='string'&&c.wep!=='constructor',ntSkillOf({st:'constructor',el:'constructor'}).st,l-G.lum]}''');q=A.evaluate('''()=>{const o=[...NT.peers.keys()][0],e=[];for(const[i,f]of[[1,4],[2,8]]){ntGot({k:'e',o,e:'take',r:['zz:'+i,'troll',hero.x+20,hero.y,5,10,10,0,0,0,f,0,1,0,.3,6,0,1,0,1,0,-1,1]});try{for(let k=0;k<30;k++)step(1/30)}catch(x){e.push(f+' '+x.message)}}foes=foes.filter(f=>!/^zz/.test(f.nid));return e}''');ok('a false image or one that lies down can be handed over',not q,q);ok('odd names and false bills from others do nothing',r==[0,0,True,'',0],r)
         # the server goes away and comes back: alone meanwhile, together again, the guild is still there
         time.sleep(5.2);sv.terminate();sv.wait();ok('without the server one goes on alone',until(lambda:A.evaluate("!ntOn()&&!ntPeers().length&&!!hero")));A.evaluate("()=>{for(let i=0;i<30;i++)step(1/30)}");sv=serve();ok('and is back when it returns',until(lambda:A.evaluate("ntOn()") and B.evaluate("ntOn()"),25));ok('with the guild',until(lambda:A.evaluate("NT.guild&&NT.guild.name")=='The Lamplighters' and A.evaluate("NT.guild.members.length")==2))
         A.evaluate("()=>ntQuit()");ok('leaving leaves nothing behind',until(lambda:A.evaluate("()=>NT===null&&!foes.some(f=>f.mir)&&dyPeers===0&&$('bNet').hidden")) and until(lambda:B.evaluate("NT.peers.size")==0))
@@ -119,5 +121,19 @@ const cl=(on)=>new Promise(ok=>{const s=net.connect(P,'127.0.0.1',()=>s.write('G
     f=os.path.join(tempfile.mkdtemp(),'crowd.js');open(f,'w').write(js);r=json.loads(subprocess.run(['node',f,str(PORT)],capture_output=True,text=True,timeout=60).stdout or '{}');st=json.loads(urllib.request.urlopen(f'http://127.0.0.1:{PORT}/status').read())
     ok('fifty at once, the rest wait outside, nonsense does no harm',r.get('full')==2 and r.get('seen',0)>=16 and sv.poll() is None,r)
     ok('and it stays light',r.get('kb',9e9)<1500,r)
+    # somebody who means harm: broken messages before and after the password, a member sent away while his deeds wait, silent lines, guessing
+    js=r"""
+const P=process.argv[2],wait=ms=>new Promise(r=>setTimeout(r,ms)),odd={toString:1,valueOf:1},o={};
+const open=()=>new Promise(y=>{const w=new WebSocket('ws://127.0.0.1:'+P+'/play');w.log=[];w.tell=m=>w.send(JSON.stringify(m));w.onmessage=e=>w.log.push(JSON.parse(e.data));w.onerror=()=>{};w.onclose=()=>{w.shut=1;y(w)};w.onopen=()=>y(w)});
+const join=async(n,key='moon')=>{const w=await open();w.tell({k:'hello',v:2,id:'somebody-called-'+n+'-here',name:n,key,lv:5,cls:'W'});await wait(150);return w};
+(async()=>{const a=await join('Zoe'),b=await join('Yan');for(const m of[{k:'hello',v:2,key:odd},{k:'hello',v:2,key:'moon',name:odd},{k:'hello',v:2,key:'moon',name:'Odd',look:odd,cls:odd,c:odd}]){const w=await open();w.tell(m)}
+ for(const m of[{k:'say',t:odd},{k:'guild',do:'found',name:odd,tag:odd},{k:'who',cls:odd},{k:'p',w:odd,s:[1,1]},{k:'e',e:odd},{k:'party',do:'invite',who:odd},{k:'deeds',wins:odd}])b.tell(m);await wait(300);o.stays=!b.shut;
+ a.tell({k:'guild',do:'found',name:'Night Owls',tag:'OWL'});await wait(150);a.tell({k:'guild',do:'invite',who:b.log.find(m=>m.k==='hi').id});await wait(150);b.tell({k:'guild',do:'join'});await wait(150);b.tell({k:'deeds',wins:1});b.tell({k:'deeds',wins:1});await wait(150);b.close();await wait(150);
+ const g=()=>a.log.filter(m=>m.k==='guild').at(-1);a.tell({k:'guild',do:'kick',h:g().members.find(m=>m.n==='Yan').h});await wait(4300);o.kicked=g().members.length===1&&!a.shut;
+ const l=await Promise.all([...Array(90)].map(open));await wait(500);o.silent=l.filter(w=>!w.shut).length;const c=await join('Xia');o.comes=c.log.some(m=>m.k==='hi');
+ let n=0;for(let i=0;i<14;i++)if((await join('Guess'+i,'no'+i)).log.some(m=>/Too many/.test(m.t)))n++;o.slowed=n;o.inside=!a.shut;console.log(JSON.stringify(o));process.exit()})()"""
+    until(lambda:json.loads(urllib.request.urlopen(f'http://127.0.0.1:{PORT}/status').read())['players']==0)
+    f=os.path.join(tempfile.mkdtemp(),'rude.js');open(f,'w').write(js);q=subprocess.run(['node',f,str(PORT)],capture_output=True,text=True,timeout=60);r=json.loads(q.stdout or '{}') or {'why':q.stderr[-400:]}
+    ok('broken messages and a member sent away do not bring it down',r.get('stays') and r.get('kicked') and sv.poll() is None,r);ok('silent lines keep nobody out',r.get('silent',99)<=60 and r.get('comes'),r);ok('guessing the password is slowed down, and who is inside stays',r.get('slowed',0)>=3 and r.get('inside'),r)
 finally:sv.terminate()
 print('\nAll good' if not bad else '\nFAILED: '+'; '.join(bad));sys.exit(bool(bad))

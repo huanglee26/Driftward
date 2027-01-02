@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -34,6 +35,8 @@ public final class Door {
     public interface Files { InputStream open(String name) throws IOException; }
 
     static final int LIMIT = 65536, QUEUE = 600;
+    /** Lines beyond the friends who fit in, for those who still wait at the door; lines and friends from one device, so that none fills the door alone. */
+    static final int WAIT = 9, LINES = 16, SAME = 3;
     /** Milliseconds: silence of the host until the world rests, rest until friends are let go, silence of a friend until he counts as gone. */
     public int quiet = 3000, rest = 30000, lost = 20000, ping = 5000;
 
@@ -43,6 +46,7 @@ public final class Door {
     private final Map<Integer, Line> guests = new ConcurrentHashMap<>();
     private final AtomicInteger next = new AtomicInteger(1);
     private final Semaphore seats = new Semaphore(48);
+    private final Map<InetAddress, Integer> from = new HashMap<>();
     private volatile ServerSocket door;
     private volatile Line host;
     private volatile long heard;
@@ -67,7 +71,9 @@ public final class Door {
                 final Socket c;
                 try { c = s.accept(); } catch (IOException e) { if (s.isClosed()) return; pause(50); continue; }
                 if (!seats.tryAcquire()) { shut(c); continue; }
-                run("door-line", () -> { try { greet(c); } catch (IOException | RuntimeException e) { /* he hung up */ } finally { shut(c); seats.release(); } });
+                final InetAddress a = c.getInetAddress();
+                if (!enter(a)) { shut(c); seats.release(); continue; }
+                run("door-line", () -> { try { greet(c); } catch (IOException | RuntimeException e) { /* he hung up */ } finally { shut(c); leave(a); seats.release(); } });
             }
         });
         run("door-clock", () -> { while (!s.isClosed()) { pause(250); clock(); } });
@@ -82,6 +88,21 @@ public final class Door {
         Line h = host;
         host = null;
         if (h != null) h.end();
+    }
+
+    private boolean enter(InetAddress a) {
+        if (a == null || a.isLoopbackAddress()) return true;
+        synchronized (from) { Integer n = from.get(a); if (n != null && n >= LINES) return false; from.put(a, n == null ? 1 : n + 1); return true; }
+    }
+    private void leave(InetAddress a) {
+        if (a == null || a.isLoopbackAddress()) return;
+        synchronized (from) { Integer n = from.get(a); if (n == null || n <= 1) from.remove(a); else from.put(a, n - 1); }
+    }
+    /** Friends, and those who wait, from the same device. */
+    private int same(InetAddress a) {
+        int n = 0;
+        if (a != null && !a.isLoopbackAddress()) for (Line g : guests.values()) if (a.equals(g.socket.getInetAddress())) n++;
+        return n;
     }
 
     public boolean open() { return door != null; }
@@ -152,7 +173,7 @@ public final class Door {
     private void guest(Line l) throws IOException {
         int id;
         synchronized (this) {
-            if (host == null || guests.size() >= max) { l.say("{\"k\":\"no\",\"t\":\"" + (host == null ? "Nobody is hosting here right now." : "This world is full.") + "\"}"); l.end(); l.drain(); return; }
+            if (host == null || guests.size() >= max + WAIT || same(l.socket.getInetAddress()) >= SAME) { l.say("{\"k\":\"no\",\"t\":\"" + (host == null ? "Nobody is hosting here right now." : "This world is full.") + "\"}"); l.end(); l.drain(); return; }
             id = next.getAndIncrement();
             guests.put(id, l);
         }

@@ -22,5 +22,6 @@ node server/server.js --key OURWORD --name "Our world"
 ## Good to know
 - Each player's hero is saved in his own browser, for that address. To bring one from elsewhere: Settings, Your hero, "Take your hero along" there and "Bring a hero here" here.
 - The server keeps guilds and nothing else about players. It does not write down what is said.
+- After ten wrong passwords in a minute an address has to wait a minute. Behind a tunnel everybody has the same address, so then newcomers wait too. Who is inside stays inside.
 - It trusts its players: made for friends. Do not run it as a public server.
 - Stop it with Ctrl+C. Players go on alone, and join again when it is back.
