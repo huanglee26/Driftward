@@ -37,6 +37,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Done
 - How battle skills look: a form for every element, light by night, short stops on contact (Claude, battle effects thread, 2 Jan 2027, in a pull request until the owner says yes). Open: a real phone
+- The app stuck on its first screen: cause, rescue screen, checks (Claude, guest chat, 2 Jan 2027)
 - Two players in one window on the PC (Claude, PC port chat, 31 Dec 2026)
 - The Windows app: window, save file, updates, hosting for phones and computers (Claude, PC port chat, 31 Dec 2026)
 - Arena, 1v1 against the computer (Claude, Vibecoding chat, 30 Dec 2026). Next: online 1v1, then teams
