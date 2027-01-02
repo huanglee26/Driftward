@@ -10,8 +10,6 @@ To claim one, write your name and the date after it and push. When it is done, m
 4. The Ma Da of Vietnam is the ghost of someone who drowned, but its picture is a horse. The text now says so (`describe.js`); a new picture is the owner's call.
 
 
-5. **[Claude, places thread, 2 Jan 2027, by the owner]** More different designs for the places that already exist: new layouts for large cities first (`city.js`, `depth.js`), then medium ones (`midtown.js`). No new towns.
-
 ## Bring over, in this order
 0. **[Claude, NPC chat, 30 Dec 2026, done, in main]** Named neighbours: ten people with pictures, histories and talks (`game/neighbors.js`), every line checked by the words chat.
 1. **[Claude, release chat, 30 Dec 2026, by the owner]** Android app that wraps `game/`, built by GitHub Actions, with an updater. Written, not built yet: it waits for the owner. Releases are run by the release chat only (`RELEASE.md`)
@@ -38,6 +36,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 - Two players, more like It Takes Two: moves for two, dungeon rooms that need both, a screen that joins when they are close
 
 ## Done
+- Six layouts for large cities, eight for medium ones, walls in the stone of each land (Claude, places thread, 2 Jan 2027)
 - Two players in one window on the PC (Claude, PC port chat, 31 Dec 2026)
 - The Windows app: window, save file, updates, hosting for phones and computers (Claude, PC port chat, 31 Dec 2026)
 - Arena, 1v1 against the computer (Claude, Vibecoding chat, 30 Dec 2026). Next: online 1v1, then teams

@@ -95,10 +95,12 @@ const TRAD=[84,110,160,240,390,620,940,1400,2000,2000],BX=104,BY=92;
 /* the part of a town at a spot: city.js for large cities, midtown.js for medium ones, hamlet.js for small ones. 0 is outside */
 const cityPart=(t,q,x,y)=>mdPlanned(t)?mdPart(t,q,x,y):bigPart(t,q,x,y);
 /* the houses, lamps and so on that touch a square of ground */
-const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);fdProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--){const p=out[i];if(p.win&&!p.wet&&!footOk(t,p)||!p.win&&p.r&&!p.wet&&hypot(p.x-t.x,p.y-t.y)>(mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20)&&roadAt(p.x,p.y)<4)out.splice(i,1)}
+const cityProps=(t,x0,y0,x1,y1,out)=>{const n=out.length;if(mdPlanned(t))mdProps(t,x0,y0,x1,y1,out);else bigProps(t,x0,y0,x1,y1,out);fdProps(t,x0,y0,x1,y1,out);for(let i=out.length-1;i>=n;i--){const p=out[i];if(p.win&&!p.wet&&!footOk(t,p)||!p.win&&p.r&&!p.wet&&townEnd(t,p.x-t.x,p.y-t.y)>0&&roadAt(p.x,p.y)<4)out.splice(i,1)}
   svPut(t,out,n,x0,y0,x1,y1);
   // a tree in front of a house or on the near side of a street would hide it: a shrub grows there instead
   for(let i=n;i<out.length;i++){const p=out[i];if(p.k!=='tree'||p.x===round(t.x)&&p.y===round(t.y))continue;const w=p.s.width*.42,hides=out.some(o=>o.win&&p.y>o.y&&p.y<o.y+p.s.height+4&&abs(o.x-p.x)<w+(o.r||8))||[14,24].some(d=>{const z=cityPart(t,min(.99,townQ(t,p.x,p.y-d)),p.x,p.y-d);return z>0&&z<4});if(hides)out[i]={k:'bush',x:p.x,y:p.y,s:flBush(biomeAt(p.x,p.y),p.x,p.y),ph:p.ph}}
   return out};
 /* the foot of a building never covers water or a country road (check 18a). Country roads run in as far as a town's own streets */
-const footOk=(t,p)=>{const re=mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+20;for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a*1.25,y=p.y+b+(b?0:4);if(height(x,y)<cfg.sea+.004||re&&hypot(x-t.x,y-t.y)>re-6&&roadAt(x,y)<2)return false}return true};
+/* how far a spot is past the end of a town's own streets */
+const townEnd=(t,u,v)=>mdPlanned(t)?hypot(u,v)-mdPlan(t).Re:cityPlan(t).lay==='ring'?hypot(u,v)-cityPlan(t).R2-20:pnOut(cityPlan(t),u,v)-cityPlan(t).R2-20;
+const footOk=(t,p)=>{for(const a of[-p.r,-p.r/2,0,p.r/2,p.r])for(const b of[0,-(p.dep||6)*.5]){const x=p.x+a*1.25,y=p.y+b+(b?0:4);if(height(x,y)<cfg.sea+.004||townEnd(t,x-t.x,y-t.y)>-6&&roadAt(x,y)<2)return false}return true};

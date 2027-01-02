@@ -40,7 +40,7 @@ const rxStone=(x,y,lay,memo)=>{const i=floor(x/RXS),j=floor(y/RXS);let A=1e9,B=1
 /* ---------- streets ---------- */
 const _rb=[0,0];
 /* the streets of large cities bend: moves a spot (offset from the town's middle) into the straight plan. Nothing bends near the square, the old town or the ring road. */
-const rxBend=(t,u,v)=>{const p=cityPlan(t),r=hypot(u,v*1.12),k=clamp(min(r-p.R1-64,p.R2-10-r)/70,0,1);
+const rxBend=(t,u,v)=>{const p=cityPlan(t);if(p.lay!=='ring'){_rb[0]=u;_rb[1]=v;return _rb}const r=hypot(u,v*1.12),k=clamp(min(r-p.R1-64,p.R2-10-r)/70,0,1);
   _rb[0]=u;_rb[1]=v;if(k){_rb[0]+=noise(u/230+t.i,v/230,1411)*34*k;_rb[1]+=noise(u/230+t.i,v/230,1412)*28*k}return _rb};
 /* where a spot of the straight plan really is (the bend is gentle, so one step back is close enough) */
 const rxUnbend=(t,u,v)=>{const b=rxBend(t,u,v),a=u*2-b[0],c=v*2-b[1],e=rxBend(t,a,c);return[a+u-e[0],c+v-e[1]]};
@@ -61,7 +61,7 @@ function*rxGround(ox,oy,towns,sites,C){const N=RXN(C),n=(N>>2)+2,K=new Uint8Arra
   const RG=sites.filter(q=>q.kind==='ring'),lay=(x,y,h)=>rxPath(x,y,br)<(h-.72)*6;
   if(road||side||path||any||sites.length)for(let y=0;y<N;y++){if(y%10===9)yield;for(let x=0;x<N;x++){const wx=x0+x,wy=y0+y,o=y*N+x;let c=null,k=0,z=0,sz=null,r=-1;
     if(any)for(let q=0;q<towns.length;q++)if(TX[q]){const p=cityPart(towns[q],at(TQ[q],x,y),wx,wy);if(p&&(!z||p<z)){z=p;sz=towns[q]}}
-    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re||road&&T0&&!mdPlanned(T0)&&(z===4||z===8||z===9)&&at(R,x,y)<0&&hypot(wx-T0.x,(wy-T0.y)*1.12)>cityPlan(T0).R2+20)z=0;if(z&&RG.length&&RG.some(q=>hypot(wx-q.x,(wy-q.y)*ARFLAT)<ARR+5))z=0; // sand of an arena lies over a field
+    const T0=sz;if(z===11)plank[o]=1;if(z===4&&mdPlanned(T0)&&hypot(wx-T0.x,wy-T0.y)>mdPlan(T0).Re||road&&T0&&!mdPlanned(T0)&&(z===4||z===8||z===9)&&at(R,x,y)<0&&pnOut(cityPlan(T0),wx-T0.x,wy-T0.y)>cityPlan(T0).R2+20)z=0;if(z&&RG.length&&RG.some(q=>hypot(wx-q.x,(wy-q.y)*ARFLAT)<ARR+5))z=0; // sand of an arena lies over a field
     if(z===10){const T=sz,s=rxStone(wx,wy,(a,b,h)=>h<.93&&cityPart(T,min(.99,townQ(T,a,b)),a,b)===10,memoT);if(s===1)k=7;else if(s){c=s;k=6}}
     else if(z){r=H(wx,wy,20);c=cityGround(sz,z,wx,wy,r);if(c)k=z===8?4:z===3||z===6||z===9||z===12?3:2}
     else{if(sites.length){r=H(wx,wy,20);for(const s of sites)if(c=siteGround(s,wx,wy,r)){k=5;break}}
