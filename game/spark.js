@@ -7,7 +7,12 @@
 
 const vfEls={};for(const e of ELEM)vfEls[e.c[1]]=e.k;
 const vfEl=c=>vfEls[c?.[1]]||'';
-const vfForm=c=>vfEl(c)||(c?.[1]==='#d8c0a8'?'earth':'steel'); // a hammer breaks the ground
+const vfForm=c=>vfEl(c)||(c?.[1]==='#d8c0a8'?'earth':c?.[1]==='#c9b8ff'?'arcane':'steel'); // a hammer breaks the ground
+/* the colours of a skill with more than one element (combinations, joined and evolved skills, many hybrids): those of the first, with the others in `more`.
+   Everything below shows them all. vfIn says which of two forms is the heart of a blow and which one surrounds it */
+const vfCols=s=>{const c=skCols(s);if(!s.els||s.els.length<2)return c;const L=[];for(const e of s.els){const d=skCols({el:e});if(d[1]!==c[1]&&!L.some(q=>q[1]===d[1]))L.push(d)}if(!L.length)return c;const o=[...c];o.more=L;return o};
+const VFCORE={dark:6,light:5,fire:4,thunder:3,water:2,arcane:1},vfIn=(a,b)=>(VFCORE[vfForm(a)]||0)>(VFCORE[vfForm(b)]||0)?[b,a]:[a,b];
+const vfBoth=c=>c.more?[c[0],c[1],c.more[0][1]]:c; // one blade in two colours
 /* the darkest tone: smoke, depth, the far side of a crystal */
 const VFDEEP={fire:'#6b2f38',ice:'#3a74b0',thunder:'#a8741a',dark:'#25124a',wind:'#2f7d66',water:'#1d4f8c',earth:'#54352a',light:'#c98a2a'};
 const vfN=12; // steps of a burst
@@ -62,9 +67,16 @@ const VFBURST={
    if(q>.15)for(let i=0;i<8+R/5;i++){const a=vfH(i,5)*TAU,d=R*vfH(i,6),y=sin(a)*d*VFY-q*(14+R*.3)*(.4+vfH(i,7));if(vfH(i,8)>q-.1){const x=cos(a)*d;g.p(x,y,5);if(i%3===0){g.p(x-1,y,4);g.p(x+1,y,4);g.p(x,y-1,4);g.p(x,y+1,4)}}}},
  /* weapons, and magic without an element: cut rings and splinters that fly outward */
  steel(g,R,q,out){for(let k=0;k<2;k++){const r=R*out*(1-k*.34),n=k?3:5;for(let j=0;j<n;j++){const a0=j/n*TAU+k*.7+q*.6,sp=TAU/n*.78;for(let t=0;t<1;t+=.5/max(6,r)){const a=a0+t*sp,w=sin(t*Math.PI)*(2+R*.085)*(1-q)**1.2;for(let v=-1;v<=w;v+=.7)g.p(cos(a)*(r-v*1.2),sin(a)*(r-v*1.2)*VFY,v<0?3:v<w*.35?4:5)}}}
-   const m=8+round(R/8);for(let i=0;i<m;i++){const a=i/m*TAU+vfH(i,1)*.4,r0=R*(.2+.75*clamp(q*1.4,0,1)),l=(6+R*.22)*(1-q);for(let j=0;j<l;j++)g.dot(cos(a)*(r0+j),sin(a)*(r0+j)*VFY-4*q,max(1,round((1-j/l)*2.4)),j<l*.5?5:4)}vfEat(g,(q-.7)*1.4)}};
+   const m=8+round(R/8);for(let i=0;i<m;i++){const a=i/m*TAU+vfH(i,1)*.4,r0=R*(.2+.75*clamp(q*1.4,0,1)),l=(6+R*.22)*(1-q);for(let j=0;j<l;j++)g.dot(cos(a)*(r0+j),sin(a)*(r0+j)*VFY-4*q,max(1,round((1-j/l)*2.4)),j<l*.5?5:4)}vfEat(g,(q-.7)*1.4)},
+ /* pure magic: a star of lines on the ground that turns, and cut stones of light that rise from its points */
+ arcane(g,R,q,out){const r=R*(.3+.65*out),t=q*2.2,w=q<.45?2:1;if(q<.85)for(let k=0;k<6;k++){const a=k/6*TAU+t,b=(k+2)/6*TAU+t,x=cos(a)*r,y=sin(a)*r*VFY,u=cos(b)*r,v=sin(b)*r*VFY,n=round(hypot(u-x,v-y));for(let j=0;j<=n;j++)g.dot(x+(u-x)*j/n,y+(v-y)*j/n,w,k%2?4:3)}
+   for(let i=0;i<r*5;i++)if(vfH(i>>2,4)>q*.9){const a=i/(r*5)*TAU;g.p(cos(a)*r*1.04,sin(a)*r*1.04*VFY,5)}
+   const s=min(1,q*7)*(q>.6?1-(q-.6)/.4:1);for(let k=0;k<6;k++){const a=k/6*TAU+t,z=round((3+R*.09)*s),x=cos(a)*r,y=sin(a)*r*VFY-q*(14+R*.35);if(z>1)for(const[m,i]of[[z+1,1],[z,3],[z-1,4]])for(let j=-m*1.6;j<=m*1.6;j++){const e=m*(1-abs(j)/(m*1.6+.1));for(let v=-e;v<=e;v++)g.p(x+v,y+j,i===4&&v<0?5:i)}}
+   const c=(4+R*.13)*(1-q)**1.3;for(let j=-c*2;j<=c*2;j++){const e=c*(1-abs(j)/(c*2+.1))**1.6;for(let v=-e;v<=e;v++)g.p(v,j-4,abs(v)<e*.5?5:4)}}};
 const out2=q=>1-(1-min(1,q*2.2))**3;
-const vfBurst=(f,q)=>{const R=clamp(round(f.r/3)*3,6,210),n=min(vfN-1,floor(q*vfN)),el=vfForm(f.c),up=round(34+R*.95)+(el==='thunder'?30:0),w=round(R*1.15)+14,s=vfPic('b'+el+f.c[1]+R+'.'+n,w*2+1,up+round(R*VFY)+18,w,up,f.c,g=>VFBURST[el](g,R,(n+.35)/vfN,out2((n+.35)/vfN)));vfPut(s,f.x,f.y)};
+/* more than one element: the one that opens wide first, the heart of it a breath later and smaller; the rest stand round it */
+const vfBurst=(f,q)=>{const m=f.c.more;if(!m){vfBurst1(f,q);return}const[a,b]=vfIn(f.c,m[0]);vfBurst1({...f,c:a},q);for(let i=1;i<m.length;i++){const w=i/(m.length-1)*TAU+.5,d=f.r*.66,u=(q-.03*i)/(1-.03*i);if(u>=0)vfBurst1({x:f.x+cos(w)*d,y:f.y+sin(w)*d*VFY,r:f.r*.36,c:m[i]},u)}const u=(q-.07)/.93;if(u>=0)vfBurst1({...f,r:f.r*(f.r<20?.8:.62),c:b},u)};
+const vfBurst1=(f,q)=>{const R=clamp(round(f.r/3)*3,6,210),n=min(vfN-1,floor(q*vfN)),el=vfForm(f.c),up=round(34+R*.95)+(el==='thunder'?30:0),w=round(R*1.15)+14,s=vfPic('b'+el+f.c[1]+R+'.'+n,w*2+1,up+round(R*VFY)+18,w,up,f.c,g=>VFBURST[el](g,R,(n+.35)/vfN,out2((n+.35)/vfN)));vfPut(s,f.x,f.y)};
 
 /* ---------- shots ---------- painted for 16 directions and three steps */
 const VFSHOT={
@@ -76,14 +88,19 @@ const VFSHOT={
  water:(u,v,n)=>{const w=u>0?sqrt(max(0,1-(u/5)**2))*4:4*(1+u/11)**1.2;if(u>5||u<-11)return hypot(u+14,v-(n-1)*2)<1.2?4:0;return abs(v)>w?0:abs(v)>w-1?3:u>0&&v<-.5&&v>-2.5?5:4},
  earth:(u,v,n)=>{const a=atan2(v,u)+n*.7,r=hypot(u,v),R=4.6+cos(a*5)*.7;return r>R+1?0:r>R?1:u+v*1.2<-2?5:u+v<2?4:3},
  light:(u,v)=>{const a=abs(u),b=abs(v);if(a+b<2.6)return 5;if(b<1.1*(1-a/9)||a<1.1*(1-b/7))return 5;if(a+b<5)return 4;return u<0&&u>-16&&b<1.6*(1+u/16)?4:0},
+ arcane:(u,v,n)=>{const a=abs(u),b=abs(v);if(a/7+b/4<1)return a/7+b/4<.5?5:4;if(a/8.3+b/5.3<1)return 3;const t=-u-9;return t>0&&t<9&&mod(t+n*2,4)<2&&b<1.3?4:0},
  steel:(u,v)=>{const w=u>0?3*(1-u/8):3*(1+u/14);return u>8||u<-14||abs(v)>w+.5?0:abs(v)>w-.9?3:abs(v)>w*.45?4:5}};
-const vfShot=b=>{const el=vfEl(b.c)||'steel',z=b.big?1.3:b.o?.sk?1.05:.8,a=mod(round(atan2(b.dy,b.dx)/TAU*16),16),n=floor(b.t*16)%3,A=a/16*TAU,c=cos(A),s=sin(A),R=round(17*z);
+const vfShot=b=>{const m=b.c.more;if(m)m.forEach((c,i)=>{const w=b.t*17+i*TAU/m.length,o=sin(w)*8,l=hypot(b.dx,b.dy)||1;if(i<3)vfShot({...b,o:0,big:0,c,x:b.x-b.dx/l*5-b.dy/l*o,y:b.y-b.dy/l*5+b.dx/l*o})});
+  const el=vfForm(b.c),z=b.big?1.3:b.o?.sk?1.05:.8,a=mod(round(atan2(b.dy,b.dx)/TAU*16),16),n=floor(b.t*16)%3,A=a/16*TAU,c=cos(A),s=sin(A),R=round(17*z);
   vfPut(vfPic('s'+el+b.c[1]+z+'.'+a+'.'+n,R*2+1,R*2+1,R,R,b.c,g=>{for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const t=VFSHOT[el]((x*c+y*s)/z,(y*c-x*s)/z,n);if(t)g.p(x,y,t)}}),b.x,b.y-b.z)};
 
 /* ---------- rays ---------- long ones are drawn along their line, so any direction stays sharp */
 const vfSpikes=(f,q)=>{const key='k'+vfEl(f.c)+f.c[1],n=max(4,round(f.len/8)),cx=cos(f.a),sy=sin(f.a),L=[];for(let i=0;i<n;i++)for(const side of f.w>9?[-1,1]:[0]){const u=(i+.5)/n,on=q*6-u*1.6;if(on<0)continue;const o=side*f.w*.45+(vfH(i,side+2)-.5)*f.w*.6;L.push([f.x+cx*(8+u*(f.len-8))-sy*o,f.y+sy*(8+u*(f.len-8))+cx*o*.7,min(1,on*1.6)*(q>.72?1-(q-.72)/.28:1),i*3+side])}L.sort((a,b)=>a[1]-b[1]);
   const T4=vfEl(f.c)==='ice'?[1,3,4,5]:[1,2,3,4];for(const[x,y,s,i]of L){const h=round((9+9*vfH(i,5))*s/2)*2,l=round((cx*.45+(vfH(i,6)-.5)*.4)*5)/5;if(h>2)vfPut(vfPic(key+h+'.'+l,30,30,15,26,f.c,g=>g.spike(0,0,-Math.PI/2+l,h,2.2+h/9,T4)),x,y)}};
-const vfRay=(f,q)=>{const el=f.el==='earth'||f.el==='ice'?f.el:vfEl(f.c);if(el==='earth'||el==='ice'){vfSpikes(f,q);return}
+const vfRay=(f,q)=>{const m=f.c.more;if(!m){vfRay1(f,q);return}const[a,b]=vfIn(f.c,m[0]),one=(c,w)=>vfRay1({...f,c,w,el:vfForm(c)==='earth'||vfEl(c)==='ice'?vfForm(c):''},q);one(a,f.w);one(b,max(3,f.w*(vfEl(b)==='thunder'?.9:.5)));
+  /* the others run along it as sparks */
+  for(let k=1;k<m.length;k++)for(let i=0;i<4;i++){const u=mod(i/4+k*.13+q*1.1,1),o=(k%2?1:-1)*f.w*(.7+.3*sin(q*20+i+k));if(u<min(1,q*5))dot(f.x+cos(f.a)*f.len*u-sin(f.a)*o-1,f.y-5+sin(f.a)*f.len*u+cos(f.a)*o-1,3,m[k][1])}};
+const vfRay1=(f,q)=>{const el=f.el==='earth'||f.el==='ice'?f.el:vfEl(f.c);if(el==='earth'||el==='ice'){vfSpikes(f,q);return}
   const cx=cos(f.a),sy=sin(f.a),c=f.c,y0=f.y-(el==='water'?2:6),head=f.len*min(1,q*(el==='water'?2.6:5.5)+.2),tail=el==='water'?clamp(head-f.len*.62,0,f.len)+f.len*clamp((q-.3)/.7,0,1)*.6:f.len*clamp((q-.45)/.55,0,1)**1.3,w=f.w*(q<.1?.75:1-q*.45),D=VFDEEP[el]||c[2],fr=floor(q*14);
   if(el==='thunder'){for(let k=0;k<3;k++){const n=max(4,round(f.len/11));let x=f.x+cx*6,y=y0+sy*6;if(k&&(fr+k)%2)continue;for(let i=1;i<=n;i++){const u=i/n*f.len,o=i<n?(vfH(i+k*20,fr)-.5)*w*(k?2.4:1.2):0;if(u>head+12)break;const X1=f.x+cx*u-sy*o,Y1=y0+sy*u+cx*o*.8;if(u>tail){const t=k?1:q<.5?3:2;line(x,y,X1,Y1,t+2,c[2]);line(x,y,X1,Y1,t,c[1]);line(x,y,X1,Y1,max(1,t-1),c[0])}x=X1;y=Y1}}return}
   /* across the ray: each layer has its own edge, round at the front, thin at the back */
@@ -96,7 +113,8 @@ const vfRay=(f,q)=>{const el=f.el==='earth'||f.el==='ice'?f.el:vfEl(f.c);if(el==
   else{const L=el==='light';lay(L?1.15:1,c[2]);lay(L?.9:.78,c[1],L?i=>sin(i*.2-time*50)*1.5:0);if(q<.8)lay(L?.52:.42,c[0]);if(L&&q<.7)for(let k=0;k<9;k++){const i=(vfH(k,1)*f.len+q*70)%f.len,o=(vfH(k,2)-.5)*w*3*(.6+q);if(i<head&&i>tail){const x=f.x+cx*i-sy*o,y=y0+sy*i+cx*o;dot(x,y,1,c[0]);dot(x-1,y,3,k%2?c[1]:c[0])}}}
   if(q<.3){const t=round((w*.9+5)*(1-q/.3)),x=f.x+cx*7,y=y0+sy*7;for(let i=-t;i<=t;i++){dot(x+i,y,max(1,round(2-abs(i)/t*2)),c[0]);dot(x,y+i,max(1,round(2-abs(i)/t*2)),c[0])}}};
 /* lightning between two points: it jumps to a new path every few frames */
-const vfZap=(f,q)=>{const n=max(5,round(hypot(f.x1-f.x,f.y1-f.y)/9)),s=f.s+floor(q*7)*31,a=atan2(f.y1-f.y,f.x1-f.x),nx=-sin(a),ny=cos(a);let P=[[f.x,f.y]];for(let i=1;i<=n;i++){const u=i/n,o=i<n?(H(i,s,741)-.5)*15*sin(u*Math.PI)**.4:0;P.push([f.x+(f.x1-f.x)*u+nx*o,f.y+(f.y1-f.y)*u+ny*o])}
+const vfZap=(f,q)=>{const m=f.c.more;if(!m){vfZap1(f,q);return}vfZap1({...f,c:m[0],s:f.s+500},min(1,q*.8+.3));vfZap1(f,q)};
+const vfZap1=(f,q)=>{const n=max(5,round(hypot(f.x1-f.x,f.y1-f.y)/9)),s=f.s+floor(q*7)*31,a=atan2(f.y1-f.y,f.x1-f.x),nx=-sin(a),ny=cos(a);let P=[[f.x,f.y]];for(let i=1;i<=n;i++){const u=i/n,o=i<n?(H(i,s,741)-.5)*15*sin(u*Math.PI)**.4:0;P.push([f.x+(f.x1-f.x)*u+nx*o,f.y+(f.y1-f.y)*u+ny*o])}
   const t=q<.3?3:q<.6?2:1;for(const[w,c]of[[t+2,f.c[2]||f.c[1]],[t,f.c[1]],[max(1,t-1),f.c[0]]])for(let i=0;i<n;i++)line(...P[i],...P[i+1],w,c);
   if(q<.6)for(let i=2;i<n-1;i+=3){const b=a+(H(i,s,743)<.5?-1:1)*.9,l=6+H(i,s,744)*8;line(...P[i],P[i][0]+cos(b)*l,P[i][1]+sin(b)*l,1,f.c[1])}if(q<.5)for(let i=0;i<4;i++){const b=i/4*TAU+.78+s,l=5*(1-q);line(f.x1,f.y1,f.x1+cos(b)*l,f.y1+sin(b)*l,1,f.c[0])}};
 
@@ -113,7 +131,7 @@ const vfDrop=(f,q)=>{const el=f.el==='bow'||f.el==='sword'?f.el:vfEl(f.c)||f.el,
   if(el==='wind'){for(let k=0;k<7;k++){const a=q*9+x+k*.35,r=(5+q*9)*(1+k*.03);dot(x+cos(a)*r,y-q*34+sin(a)*r*.4,k>4?3:k>1?2:1,k>4?c[0]:c[1])}return}
   const s=5*(1-abs(q-.4));dot(x-s/2-1,y-h-s-1,round(s)+2,c[2]);dot(x-s/2,y-h-s,round(s),c[1]);dot(x-1,y-h-s*.7,2,c[0])};
 /* a field keeps its own ground while it lasts: small flames, frost, sparks, blades of light standing here and there */
-const vfField=z=>{const el=vfEl(z.c)||'steel';if(el==='steel')return;const n=min(16,4+round(z.r/5)),a=min(1,z.t*5,(z.l-z.t)*4),c=z.c;for(let i=0;i<n;i++){const b=i*2.4,d=z.r*sqrt((i+.6)/n)*.93,x=z.x+cos(b)*d,y=z.y+sin(b)*d*VFY,s=floor(z.t*9+i*1.7)%4;
+const vfField=z=>{const n=min(16,4+round(z.r/5)),a=min(1,z.t*5,(z.l-z.t)*4),C=[z.c,...(z.c.more||[])];for(let i=0;i<n;i++){const c=C[i%C.length],el=vfEl(c);if(!el)continue;const b=i*2.4,d=z.r*sqrt((i+.6)/n)*.93,x=z.x+cos(b)*d,y=z.y+sin(b)*d*VFY,s=floor(z.t*9+i*1.7)%4;
   if(el==='ice'||el==='earth'){const h=round((5+vfH(i,4)*6)*a);if(h>2)vfPut(vfPic('k'+el+c[1]+h+'.'+(i%2?.2:-.2),30,30,15,26,c,g=>g.spike(0,0,-Math.PI/2+(i%2?.2:-.2),h,2.2+h/9,el==='ice'?[1,3,4,5]:[1,2,3,4])),x,y);continue}
   if(a<.3)continue;
   if(el==='fire')vfPut(vfPic('ff'+s,13,18,6,15,c,g=>{const h=[9,12,10,13][s];for(const[k,t]of[[1,3],[.66,4],[.33,5]])for(let j=0;j<h*k;j++)g.dot(sin(j*.55+s*1.6)*1.4,-j,max(1,round((1-j/(h*k))*6*k)),t)}),x,y);
@@ -129,10 +147,12 @@ const vfFall=(z,p)=>{const el=vfEl(z.c),q=1-p,c=z.c,big=z.s.ult;if(el==='light'|
 
 /* ---------- at the one who casts ---------- */
 /* the ring under the feet. Ultimates get a second, wide one with points of light on it */
-const vfCircle=(f,q)=>{const a=min(1,q*5)*min(1,(1-q)*4),s=f.big?1.9:1,g=min(1,.55+q*3);ctx.globalAlpha=a;oval(f.x,f.y,12*s*g,4.8*s*g,f.c[1],1,round(48*s));oval(f.x,f.y,9*s*g,3.6*s*g,f.c[0],1,round(30*s),time*3,4);const n=f.big?6:3;for(let i=0;i<n;i++){const p=time*2.4+i*TAU/n,r=time*2.4+(i+(f.big?2:1))*TAU/n,k=9*s*g;line(f.x+cos(p)*k,f.y+sin(p)*k*.4,f.x+cos(r)*k,f.y+sin(r)*k*.4,1,f.c[2]);if(f.big){const x=f.x+cos(p)*12*s*g,y=f.y+sin(p)*4.8*s*g;dot(x-1,y-1,3,f.c[0]);line(x,y-3,x,y-3-10*q,1,f.c[1])}}ctx.globalAlpha=1};
+const vfCircle=(f,q)=>{const c2=f.c.more?.[0]||f.c;const a=min(1,q*5)*min(1,(1-q)*4),s=f.big?1.9:1,g=min(1,.55+q*3);ctx.globalAlpha=a;oval(f.x,f.y,12*s*g,4.8*s*g,f.c[1],1,round(48*s));oval(f.x,f.y,9*s*g,3.6*s*g,f.c.more?c2[1]:f.c[0],1,round(30*s),time*3,4);const n=f.big?6:3;for(let i=0;i<n;i++){const p=time*2.4+i*TAU/n,r=time*2.4+(i+(f.big?2:1))*TAU/n,k=9*s*g;line(f.x+cos(p)*k,f.y+sin(p)*k*.4,f.x+cos(r)*k,f.y+sin(r)*k*.4,1,f.c.more&&i%2?c2[1]:f.c[2]);if(f.big){const x=f.x+cos(p)*12*s*g,y=f.y+sin(p)*4.8*s*g;dot(x-1,y-1,3,f.c[0]);line(x,y-3,x,y-3-10*q,1,f.c[1])}}ctx.globalAlpha=1};
 /* a column of light: thin strands of different heights instead of one block */
 const vfPillar=(f,q)=>{const w=max(1,round((f.w||7)*(1-q**1.5))),h=(f.h||44)*min(1,q*6+.35),c=f.c;for(let i=-w;i<=w;i++){const e=1-abs(i)/(w+1),v=vfH(i+40,1),l=round(h*(.35+.65*e)*(.72+.28*v)),b=round(l*.3);ctx.fillStyle=e>.55?c[0]:c[1];const x=X(round(f.x+i)),y=Y(round(f.y+(1-abs(i)/(w+1))*2)),A=(1-q)*(.35+.5*e);ctx.globalAlpha=A;ctx.fillRect(x,y-(l-b)*K,K,(l-b)*K);ctx.globalAlpha=A*.45;ctx.fillRect(x,y-l*K,K,b*K)}ctx.globalAlpha=1-q;oval(f.x,f.y,8+q*9,3.2+q*3.6,c[0],1,50);ctx.globalAlpha=1;
   for(let i=0;i<5;i++){const u=mod(q*1.3+vfH(i,7),1);if(u<1-q*.5)dot(f.x+(vfH(i,8)-.5)*(w*2+10),f.y-u*h,u<.6?2:1,c[i%2])}};
+/* a combination: what the two skills left behind winds together over the target, until it goes off. Joined skills do the same at the hand */
+const vfMeet=(f,q)=>{const C=[f.c,f.c.more?.[0]||f.c],e=1-q*q;for(let k=0;k<2;k++)for(let i=0;i<9;i++){const a=k*Math.PI+q*7-i*.24,r=f.r*e*(1-i*.02),s=max(1,round((f.r>16?4:3)*(1-i/9)));dot(f.x+cos(a)*r-s/2,f.y+sin(a)*r*.55-s/2,s,C[k][i<2?0:i<6?1:2])}if(q>.75){const s=round((q-.75)*(f.r>16?36:20));for(let i=-s;i<=s;i++){dot(f.x+i,f.y,1,C[0][0]);dot(f.x,f.y+i,1,C[1][0])}}};
 /* the flare at the hand when a spell leaves it */
 const vfFlare=(f,q)=>{const L=(f.big?15:10)*(1-q);for(let k=0;k<4;k++){const a=f.a+k*TAU/4,l=k?L*.6:L*1.3;for(let i=0;i<l;i++)dot(f.x+cos(a)*i-.5,f.y+sin(a)*i-.5,max(1,round((1-i/l)*3)),i<l*.5?f.c[0]:f.c[1])}};
 /* help for oneself: a ring that rises, and small signs of what it gives. sign: heal, ward, might, haste, focus */
@@ -157,7 +177,7 @@ const vfLights=()=>{const L=[];for(const f of fx){if(L.length>23)break;if(f.t<0)
   for(const z of pz)if(z.flurry===undefined&&z.volley===undefined)L.push([z.x,z.y-6,18+z.r*1.35,min(1,z.t*5,(z.l-z.t)*4+(z.once||z.mark?1:0))*.85,vfGlow(z.c),.5]),z.once&&z.s.fall&&L.push([z.x+(1-z.t/z.l)*70,z.y-(1-z.t/z.l)*170,z.s.ult?60:40,1,vfGlow(z.c),.4]);return L};
 
 /* ---------- joined to the game ---------- */
-const drawSkillFx=(f,q)=>{if(q<0)return;if(f.k==='burst')vfBurst(f,q);else if(f.k==='beam')vfRay(f,q);else if(f.k==='zap')vfZap(f,q);else if(f.k==='fall')vfDrop(f,q);else if(f.k==='vfflare')vfFlare(f,q);else if(f.k==='vfboon')vfBoon(f,q)};
+const drawSkillFx=(f,q)=>{if(q<0)return;if(f.k==='burst')vfBurst(f,q);else if(f.k==='beam')vfRay(f,q);else if(f.k==='zap')vfZap(f,q);else if(f.k==='fall')vfDrop(f,q);else if(f.k==='vfflare')vfFlare(f,q);else if(f.k==='vfmeet')vfMeet(f,q);else if(f.k==='vfboon')vfBoon(f,q)};
 /* a warning is never hidden: while something bursts, the edge of every marked place is drawn once more on top */
 const vfWarn=()=>{if(zones.length&&fx.some(f=>f.k==='burst'))for(const z of zones)oval(z.x,z.y,z.r,z.r/1.45,'#fff0dc',1,round(z.r*4),0,3)};
 /* one strong blow stops both sides for a moment, once for each cast: attacker and target together, longer for an ultimate */
