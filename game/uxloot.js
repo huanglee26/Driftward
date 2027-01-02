@@ -9,7 +9,7 @@ const ULC=[['#efe8da','#a79f94'],['#8ae88a','#3f9a52'],['#7cc4ff','#2f74c8'],['#
 const ULAIR=.55,ULREST=1.1,ULNEAR=24,ULFAR=400,ULKEEP=60,ULPULL=.4;
 let ulList=[];
 const ulGet=id=>wkGet(id)||ltGet(id)||grGet(id),ulTake=id=>wkGet(id)?wkTake(id):ltGet(id)?takeWeapon(id):grTake(id);
-const ulRoll=(rare,ruin)=>random()<.5?ruin?wsRuin():findWeapon(rare):grFind(rare,ruin);
+const ulRoll=(rare,ruin)=>{rare=rare||!ruin&&!!dn&&random()<PYDEEP;return random()<.5?ruin?wsRuin():findWeapon(rare):grFind(rare,ruin)};
 const ulDrops=()=>Array.isArray(G.drops)?G.drops:G.drops=[];
 /* puts one piece on the ground beside the monster, on the side away from the hero if it can, so that it is seen */
 const ulDrop=(s,id)=>{const w=ulGet(id);if(!w)return;const a0=atan2(s.y-hero.y,s.x-hero.x)+(random()-.5)*1.6;let x=s.x,y=s.y;
@@ -19,7 +19,7 @@ const ulGive=o=>{const l=ulDrops(),i=l.indexOf(o.id);if(i>=0)l.splice(i,1);const
 const ulStep=dt=>{if(!ulList.length)return;const done=[];for(const o of ulList){const was=o.t;o.t+=dt;if(was<ULAIR&&o.t>=ULAIR){puff(o.x,o.y,6+o.rar*4,ULC[o.rar][0],36+o.rar*6,40);if(o.rar>=3)fx.push({k:'ringfx',x:o.x,y:o.y,t:0,l:.45,c:ULC[o.rar][0]});if(o.rar>=4&&!cfg.calm)cam.shake=max(cam.shake,1.6)}
     if(!o.go){const d=hypot(o.x-hero.x,o.y-hero.y);if(d>ULFAR||hero.fly||o.t>ULKEEP&&!foes.some(f=>f.mad&&!f.gone&&f.hp>0)){done.push(o);continue}if(o.t>=ULREST&&d<ULNEAR&&G.hp>0)o.go=1e-6}
     if(o.go){o.go+=dt;if(o.go>=ULPULL)done.push(o)}}
-  if(done.length){ulList=ulList.filter(o=>!done.includes(o));say(done.map(ulGive).join(' '),4200);save()}};
+  if(done.length){ulList=ulList.filter(o=>!done.includes(o));const t=done.map(ulGive);say(t.length>2?'You picked up '+t.length+' things.':t.join(' '),4200);save()}};
 /* ---------- drawing ---------- */
 const ulPics=new Map(),ulPic=o=>{let c=ulPics.get(o.id);if(!c){const s=o.w.wk?wkSmall(o.w.wk):ltGet(o.id)?wpIcon(o.id,32):grIcon(o.id,32),n=20,z=min(1,(n-2)/max(s.width,s.height)),w=max(1,round(s.width*z)),h=max(1,round(s.height*z)),[k,g]=cv(w+2,h+2);g.imageSmoothingEnabled=false;const[t,q]=cv(w+2,h+2);q.imageSmoothingEnabled=false;q.drawImage(s,1,1,w,h);q.globalCompositeOperation='source-in';q.fillStyle=ULC[o.rar][0];q.fillRect(0,0,w+2,h+2);for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(t,x,y);g.drawImage(s,1,1,w,h);if(ulPics.size>80)ulPics.clear();ulPics.set(o.id,c=k)}return c};
 const ulGlows={},ulGlow=r=>ulGlows[r]??=(()=>{const[c,g]=cv(48,28);for(let y=0;y<28;y++)for(let x=0;x<48;x++){const d=hypot((x-23.5)/24,(y-13.5)/14);if(d<1){const v=(1-d)**1.5,q=floor(v*6+((x+y)%2)*.5)/6;if(q>0){g.globalAlpha=q*.85;g.fillStyle=v>.6?'#ffffff':ULC[r][v>.25?0:1];g.fillRect(x,y,1,1)}}}return c})();
