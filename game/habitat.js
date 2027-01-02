@@ -29,7 +29,9 @@ const HBWONDER={
  'Ember Garden':{like:[4,6],who:'emberfox emberimp lavapup lavagolem magmasalamander ashwraith ifrit obsidiandrake sunlion sunbird thornhog gleam firebird bulgae boitata santelmo',grow:['sulphur','wormwood','poppy']},
  'Sunken Reef':{like:[5,0],sea:1,who:'jelly frostjelly crab octo seahorse angler drowned serpent hydra zaratan tortoise slime mossling gleam beetle wisp kappa sirena',grow:['reed','seaholly','salt']}};
 const hbPlain=s=>s.toLowerCase().replace(/^the /,'').replace(/[^a-z]/g,''),_hbW={};for(const k in HBWONDER){const w=HBWONDER[k];w.set=new Set(w.who.split(' '));_hbW[hbPlain(k)]=w}
-const hbWonder=b=>b<8?null:_hbW[hbPlain(BIOMES[b]?.name||'')]||null;
+/* the fantasy lands are no rows of BIOMES: they answer with these numbers (dlB in dreamland.js) */
+const HBDL={cap:31,gem:32,star:33},_hbDL={31:'Glowcap Forest',32:'Crystal Fields',33:'Starfall Plain'};
+const hbWonder=b=>b<8?null:_hbW[hbPlain(_hbDL[b]||BIOMES[b]?.name||'')]||null;
 const hbLike=b=>b<8?[b]:BIOMES[b]?.like||hbWonder(b)?.like||[0],hbBase=b=>hbLike(b)[0],hbGrow=b=>hbWonder(b)?.grow||CRWILD[b]||CRWILD[hbBase(b)];
 const hbFits=(m,b)=>{const c=HBCLIME[m.id];if(b<8)return!c||c.includes(b);const w=hbWonder(b),near=()=>!c||c.includes(b.toString(36))||hbLike(b).some(i=>c.includes(i));return w?w.set.has(m.id)||(!c||m.land)&&near():near()};
 /* folk of the shore, and two great ones of the deep, stay by water */
@@ -49,12 +51,14 @@ const hbWide=(area,b,n)=>hbSet('w'+area+b+n,m=>m.area===area&&!m.land&&hbFits(m,
 const hbBoss=(la,lo,land,b,n,sh)=>{const near=land===null?null:hbKin(la,lo);return hbSet(['b',near?floor(la/2)+':'+floor(lo/2):'',land,b,n,sh].join(),m=>m.area==='boss'&&(sh||!hbShore(m))&&hbFits(m,b)&&hbHour(m,n,m.land===land)&&(!m.land||!near||m.land===land||near.has(m.land)))};
 /* shares: a land with four monsters or more of its own shows them in a third of all meetings, one with fewer less often */
 const HBOWN=.34,HBKIN=.24,HBFAR=.015;
+/* in a wondrous land three meetings in four are with those who belong there */
+const HBSELF=.75,hbSelf=(b,n)=>hbSet('self'+b+n,m=>hbWonder(b).set.has(m.id)&&m.area!=='boss'&&m.area!=='water'&&(hbWonder(b).sea||!hbShore(m))&&hbHour(m,n,true));
 const hbPick=(x,y,zone,e,b)=>{const earth=cfg.mode==='earth',la=earth?latOf(y):0,lo=earth?lonOf(x):0,land=earth?landAt(la,lo):null,n=isNight(),wt=e<cfg.sea-.05,W=hbWonder(b),sh=wt||!!W?.sea||hbWet(x,y,e);
   const own=land?hbList('own',la,lo,land,b,n,wt,sh):[],kin=earth?hbList('kin',la,lo,land,b,n,wt,sh):hbSet(['r',b,n,wt,sh].join(),m=>/c/.test(m.fl)&&m.land&&m.area!=='boss'&&(m.area==='water')===wt&&(sh||!hbShore(m))&&hbFits(m,b)&&hbHour(m,n,false)),pOwn=HBOWN*min(1,own.length/4),pKin=kin.length?HBKIN*min(1,kin.length/4)+(HBOWN-pOwn)*.7:0;
-  for(let i=0;i<24;i++){let r=random(),m=null;if((r-=pOwn)<0)m=pickFrom(own);else if((r-=pKin)<0)m=pickFrom(kin);else if((r-=HBFAR)<0&&earth)m=pickFrom(hbList('far',la,lo,land,b,n,wt,sh));
+  for(let i=0;i<24;i++){let r=random(),m=null;if(W&&!wt&&random()<HBSELF)m=pickFrom(hbSelf(b,n));else if((r-=pOwn)<0)m=pickFrom(own);else if((r-=pKin)<0)m=pickFrom(kin);else if((r-=HBFAR)<0&&earth)m=pickFrom(hbList('far',la,lo,land,b,n,wt,sh));
     if(!m){const q=random();m=!wt&&zone==='wild'&&q<.03?pickFrom(hbBoss(la,lo,land,b,n,sh)):pickFrom(hbWide(wt?'water':(W?.sea||e<cfg.sea+.05)&&q<.6?'sea':hbBase(b)===4&&q<.6?'dry':zone==='rural'&&q<.75?'town':q<(n?.45:.2)?'spirit':'wild',b,n))}
     if(m&&m.tier<=MAXT[zone]&&!(/r/.test(m.fl)&&random()<.6)&&!(m.tier===5&&random()<.65)&&!(m.tier>3&&random()>.1+LV/20))return m}};
 /* everyone who may turn up around a spot, at any hour of today: for the monster book */
-const hbAround=(x,y)=>{const earth=cfg.mode==='earth',la=earth?latOf(y):0,lo=earth?lonOf(x):0,land=earth?landAt(la,lo):'',e=height(x,y),near=earth?hbKin(la,lo):null,B=new Set([biomeAt(x,y)]);for(let i=0;i<8;i++)B.add(biomeAt(x+cos(i*.785)*300,y+sin(i*.785)*300));const wet=hbWet(x,y,e),sh=wet||[...B].some(b=>hbWonder(b)?.sea);return MON.filter(m=>!/s/.test(m.fl)&&inWindow(m.only)&&(m.area!=='water'||wet)&&(sh||!hbShore(m))&&(!m.land||!near||m.land===land||near.has(m.land))&&[...B].some(b=>hbFits(m,b)))};
+const hbAround=(x,y)=>{const earth=cfg.mode==='earth',la=earth?latOf(y):0,lo=earth?lonOf(x):0,land=earth?landAt(la,lo):'',e=height(x,y),near=earth?hbKin(la,lo):null,B=new Set([dlB(x,y,biomeAt(x,y))]);for(let i=0;i<8;i++)B.add(biomeAt(x+cos(i*.785)*300,y+sin(i*.785)*300));const wet=hbWet(x,y,e),sh=wet||[...B].some(b=>hbWonder(b)?.sea);return MON.filter(m=>!/s/.test(m.fl)&&inWindow(m.only)&&(m.area!=='water'||wet)&&(sh||!hbShore(m))&&(!m.land||!near||m.land===land||near.has(m.land))&&[...B].some(b=>hbFits(m,b)))};
 const HBSAY=['meadows','deep woods','steppe','snow','desert','jungle','savanna','tundra'];
-const hbName=i=>HBSAY[i]||BIOMES[i].name.toLowerCase(),hbSay=m=>{if(m.area==='water')return'open water';const c=HBCLIME[m.id],l=c?[...c].map(i=>hbName(parseInt(i,36))).concat(BIOMES.filter((q,b)=>hbWonder(b)?.set.has(m.id)).map(q=>q.name)):[],t=!c?'any climate':l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];return(m.area==='sea'?'shores':t)+(m.area==='sea'&&c?' in '+t:'')};
+const hbName=i=>HBSAY[i]||BIOMES[i].name.toLowerCase(),hbSay=m=>{if(m.area==='water')return'open water';const c=HBCLIME[m.id],l=c?[...c].map(i=>hbName(parseInt(i,36))).concat(BIOMES.filter((q,b)=>hbWonder(b)?.set.has(m.id)).map(q=>q.name),Object.values(HBDL).filter(b=>hbWonder(b).set.has(m.id)).map(b=>_hbDL[b])):[],t=!c?'any climate':l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];return(m.area==='sea'?'shores':t)+(m.area==='sea'&&c?' in '+t:'')};

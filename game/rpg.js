@@ -70,7 +70,7 @@ const levelFor=(m,zone,y)=>{const lr=random(),t=m.tier,b=BAND[t-1];if(inRealm(y)
   const lo=zone==='rural'?0:zone==='wild'?.5:.2,sp=zone==='wild'?.5:zone==='rural'?.25:.35,room=zone==='rural'?2:zone==='wild'?min(15,3+round(LV*.6)):min(6,3+round(LV*.25));  // how far above the hero: the wild grows with him
   let lv=round(b[0]+(b[1]-b[0])*min(1,lo+lr*sp));
   if(!(zone==='wild'&&t>=5))lv=max(1,min(lv,LV+room-(lr<.5?3:0)));return lv};
-const choose=(x,y,zone)=>{if(random()<.7){const v=mtVolc(x,y);if(v&&v.k==='a'&&mtAsh(v,x,y)>.3&&height(x,y)>cfg.sea){const m=MONS[mtFoes[floor(random()*mtFoes.length)]];if(m&&m.tier<=MAXT[zone])return m}}const e=height(x,y),b=biomeAt(x,y);
+const choose=(x,y,zone)=>{if(random()<.7){const v=mtVolc(x,y);if(v&&v.k==='a'&&mtAsh(v,x,y)>.3&&height(x,y)>cfg.sea){const m=MONS[mtFoes[floor(random()*mtFoes.length)]];if(m&&m.tier<=MAXT[zone])return m}}const e=height(x,y),b=dlB(x,y,biomeAt(x,y));
   if(inRealm(y))return pickFrom(MON.filter(m=>!/water|sea/.test(m.area)&&!/s/.test(m.fl)&&inWindow(m.only)&&(random()<.3||m.tier>=3)));
   if(random()<.004)return MONS[['cait','goldmimic','sagewisp'][floor(random()*3)]];
   return hbPick(x,y,zone,e,b)||null}; // who lives where: habitat.js
@@ -219,7 +219,7 @@ const context=()=>{let k='',o=null;if(!hero.fly){let bd=95;for(const s of foes)i
     if(!o&&hail.venom>0&&hdLeft()>0){k='Cure '+hdLeft();o={kind:'cure'}}
     if(!o&&!arD&&G.hp<maxHp()*.38&&G.hp>0&&mkHas('red')&&time>=mkRest){k='Drink '+mkHas('red');o={kind:'drink'}}
     if(!o&&!arD){const sv=svDoor();if(sv){k='Enter';o={kind:'sv',s:sv}}}
-    if(!o){const f=folk.find(f=>!f.dead&&!f.home&&!f.foe&&hypot(f.x-hero.x,f.y-hero.y)<(f.vil?nlTalkTo===f?28:19:30));if(f){k='Talk';o=f}else if(siteHere&&!arD&&SITE[siteHere.kind]?.[1]&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<46){k=siteHere.lab?'Enter':SITE[siteHere.kind][1];o=siteHere}else if(ntDoorHere()){k='Follow';o={kind:'ntFollow'}}else if(o=adWaits())k='Talk';else if(o=tvHere())k=o.tvs?'Travel':'Talk';else if(o=bnNear())k='Pet'}} // a fight comes before a chat
+    if(!o){const f=folk.find(f=>!f.dead&&!f.home&&!f.foe&&hypot(f.x-hero.x,f.y-hero.y)<(f.vil?nlTalkTo===f?28:19:30));if(f){k='Talk';o=f}else if(siteHere&&!arD&&SITE[siteHere.kind]?.[1]&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<46){k=siteHere.lab||siteHere.dl?'Enter':SITE[siteHere.kind][1];o=siteHere}else if(ntDoorHere()){k='Follow';o={kind:'ntFollow'}}else if(o=adWaits())k='Talk';else if(o=tvHere())k=o.tvs?'Travel':'Talk';else if(o=bnNear())k='Pet'}} // a fight comes before a chat
   ctxObj=o;const t=k==='Seal'?slText(o):k;if(t!==ctxKind){ctxKind=t;$('ctx').hidden=!k;$('ctx').textContent=t}$('ctx').classList.toggle('slcool',k==='Seal'&&slWait()>0)};
 const ui=()=>{$('fly').hidden=!hero.fly;$('summon').hidden=hero.fly;$('mapFly').hidden=!!dn||hero.fly||!tvWings();$('fly').textContent=tvTrip?'Get off':hero.fly?'Land':'Fly';tvBtn();for(const i of['strike','roll','s0','s1','s2','s3'])$(i).hidden=hero.fly;$('fly').setAttribute('aria-pressed',hero.fly);if(hero.fly)$('ctx').hidden=true,ctxKind=''};
 grSet();showWeapon();
@@ -299,7 +299,7 @@ $('seed').value=cfg.seed;$('seedRow').hidden=cfg.mode==='earth';
 
 /* ---------- one loop ---------- */
 let last=0,tick=0,raf=0,wasRealm=false;
-const slow=()=>{boSlow();populate();dySlow();ntSlow();dkSlow();tlSlow();nlSlow();cbSlow();lnSlow();crSlow();cmSlow();fgSlow();here=nearTown(hero.x,hero.y,200);tvSlow();const e=height(hero.x,hero.y),earth=cfg.mode==='earth',rl=inRealm(hero.y);
+const slow=()=>{boSlow();dwSlow();populate();dySlow();ntSlow();dkSlow();tlSlow();nlSlow();cbSlow();lnSlow();crSlow();cmSlow();fgSlow();here=nearTown(hero.x,hero.y,200);tvSlow();const e=height(hero.x,hero.y),earth=cfg.mode==='earth',rl=inRealm(hero.y);
   let n=dn?dnTitle():tvTrip?{coach:'On the road',ship:'At sea',bell:'Between two bells'}[tvTrip.by]:hero.fly?'In the sky':hero.boat?'At sea':hero.wade?'Shallows':e<cfg.sea+.05?'Shore':dlW(hero.x,hero.y)>.5?dlOf(hero.x,hero.y).D.name:BIOMES[biomeAt(hero.x,hero.y)].name;if(dn);else if(here&&here.e<0)n=here.t.name;else if(rl&&!hero.fly)n='Monster Realm';else if(siteHere&&!siteHere.name&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<80)n=siteHere.wl?wlName(siteHere):SITE[siteHere.kind][0];else if(overWindmere()){n='Over Windmere';if(!slow.w){slow.w=1;say('Bells ring under these waves. Windmere, the drowned land, lies below.',4200)}}$('biome').textContent=n;
   const g=goal(),wh=$('where');wh.textContent=g?G.stop.name+', '+round(kmTo(hero.y,hero.x,latOf(g.y),lonOf(g.x))).toLocaleString('en')+' km':here&&here.e<0&&!hero.fly?districtAt(here.t,hero.x,hero.y):dn?'Floor '+dn.fl+' of '+dn.of+(dn.deep?', depth '+(dn.deep+1):''):siteHere?.name&&hypot(siteHere.x-hero.x,siteHere.y-hero.y)<130?siteHere.name:earth?coord(hero.x,hero.y):'Seed: '+cfg.seed;wh.style.fontSize=wh.textContent.length>13?wh.textContent.length>17?wh.textContent.length>23?'12px':'14px':'16px':'';
   $('lv').textContent='Lv '+LV;$('hpb').style.width=clamp(G.hp/maxHp()*100,0,100)+'%';$('xpb').style.width=clamp((G.xp-(LV>1?need(LV-1):0))/(need(LV)-(LV>1?need(LV-1):0))*100,0,100)+'%';

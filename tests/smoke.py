@@ -1216,6 +1216,17 @@ for(const L of CML){const T=L.g?settle(PLACES.filter(p=>p.name===RT[L.g]&&loreRe
       const cx=floor(q.x/128),cy=floor(q.y/128);let a=null,seam=0,own=0,all=0;for(let i=-2;i<=2;i++){const c=makeChunk(cx+i,cy+3);for(const p of c.props)if(/tree|bush/.test(p.k)){all++;if(Object.values(_dlK).some(e=>e.c===p.s))own++}const u=pvTint((cx+i)*128,cy*128).d;if(a!==null)seam=max(seam,abs(a-u.w(0,64)));a=u.w(128,64)}
       const night=dlAmb([10,10,10]);return[own,all,seam,dlNow,night.length,G.stop===undefined?1:0,dlOf(q.x,q.y).D.name]}""")
     ok('the land plants its own kinds and has no seams between chunks',r[1]>5 and r[0]>=r[1]*.9 and r[2]<.01 and r[6]=='Glowcap Forest',r)
+    # what waits in a fantasy land (game/dreamdeep.js): its own monsters, and under the landmark a dungeon with its own look, guardian and prize
+    r=J("""()=>{const o={},k0=JSON.stringify(G.sites),lum=G.lum;closeSheets();for(const k in DLK){let q=null;for(let i=0;i<9000&&!q;i++){const x=H(i,1,9)*WW,y=yOf(60-H(i,2,9)*100);if(height(x,y)<cfg.sea+.05)continue;const z=dlAt(floor(x/DLG),floor(y/DLG));if(z&&z.D.k===k)q=z}const bad=[];
+      let own=0,all=0;const W=hbWonder(HBDL[k]).set;for(let i=0;i<200;i++){const m=choose(q.x+random()*400-200,q.y+random()*400-200,'wild');if(m){all++;if(W.has(m.id))own++}}if(own<all*.6)bad.push('own '+own+'/'+all);if(q.R<1400)bad.push('small '+q.R);
+      for(const id of[...DWK[k].ids,DWK[k].ruler])if(!MONS[id])bad.push('no '+id);
+      hero.fly=hero.boat=false;arrive(q.x,q.y+96);foes=[];siteSlow();if(!siteHere?.dl)bad.push('no landmark');delete G.sites['dw'+q.s.key];
+      for(let n=0;n<2;n++){wlUse(q.s);if(dn?.th!=='dl_'+k||dn.ruler!==DWK[k].ruler||dn.law!==DWK[k].law||dn.of!==3||dnTitle()!==DWK[k].name){bad.push('dungeon '+[dn?.th,dn?.ruler,dn?.law,dn?.of]);break}
+        for(let fl=1;fl<=3;fl++){dn.fl=fl;dnFloor();if(!dn.posts.length||!dn.props.some(p=>p.glow))bad.push('bare floor '+fl);if(dn.props.some(p=>!p.s))bad.push('blank')}
+        const[x,y]=dnXY(dn.rooms[0].cx,dn.rooms[0].cy);hero.x=x;hero.y=y+40;dnPopulate();const f=foes.find(f=>f.dn?.boss);if(!f){bad.push('no guardian');break}f.slain=true;f.hp=0;dnFell(f);const rare=dn.chests.filter(c=>c.kind==='relic').length;if(!dn.won||!n&&rare!==1)bad.push('prize '+n+' '+rare);if(n&&dwSure())bad.push('twice a week');
+        dnLeave();if(dn||blocked(hero.x,hero.y,5)||hypot(hero.x-q.x,hero.y-q.y)>160)bad.push('way out')}
+      o[k]=bad.length?bad:true}G.sites=JSON.parse(k0);G.lum=lum;arrive(...HOMEXY());foes=[];return o}""")
+    ok('each fantasy land has its own monsters, and a dungeon with its own look, guardian and prize',len(r)==3 and all(v is True for v in r.values()),r)
     r=J("""()=>{let n=0,linked=0;const bad=[],near=t=>{const w=roadBend(t.x,t.y),a=mod(w[0],WW),c=w[1],o=geo.road;let D=1e18;around(o,a,c,(k,q,off)=>{if(q>=0)D=min(D,segD(a,c,o.X[k]+off,o.Y[k],o.X[q]+off,o.Y[q]))});return sqrt(D)};
       for(let k=2;k<PLACES.length;k+=9){const t=settle(PLACES[k]);n++;if(roadLink(t))linked++;const R=mdPlanned(t)?mdPlan(t).Re:cityPlan(t).R2+40;let e=0;const m=max(90,round(R/2.5));for(let i=0;i<m&&!e;i++){const a=i/m*TAU;if(roadAt(t.x+cos(a)*R,t.y+sin(a)*R/(mdPlanned(t)?1.08:1.12))<0)e=1}if(!e&&near(t)<2500)bad.push(t.name)}return[n,linked,bad]}""")
     ok('a road leads into every town that has one within reach',r[0]>700 and r[1]>50 and len(r[2])<=r[0]*.01,r)
