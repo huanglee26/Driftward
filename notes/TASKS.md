@@ -4,6 +4,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 
 ## Improve what is there
 0. **[UI chat, 29 Dec 2026]** The new look is in. Open: a real phone; the arena's screens (task 12)
+0. **[Claude, battle effects thread, 2 Jan 2027, in progress, branch `claude/project-thread-f14hc8`]** How skills look and feel when they are used: gathering, flight, impact by element (new file `game/spark.js`). Looks only, no numbers
 1. Try it on a real phone: smoothness (night is the heaviest to draw), stick, button reach, text size.
 2. Names overlap when people and monsters stand together.
 3. Weapon balance on a real phone: see the fight times in HANDOVER section 4.
