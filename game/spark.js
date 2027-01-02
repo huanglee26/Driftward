@@ -23,14 +23,14 @@ let vfMemo=new Map(),vfArea=0;
 const vfHex=h=>{const n=parseInt(h.slice(1),16);return h.length===4?[(n>>8&15)*17,(n>>4&15)*17,(n&15)*17]:[n>>16&255,n>>8&255,n&255]};
 /* a picture w x h with its origin at (cx, cy). draw(g) paints with g.p(x, y, tone): 1 outline, 2 deep, 3 dark, 4 middle, 5 light */
 const vfPic=(key,w,h,cx,cy,c,draw)=>{let s=vfMemo.get(key);if(s)return s;if(vfArea>5e6){vfMemo.clear();vfArea=0}
-  s=E('canvas');s.width=w;s.height=h;s.cx=cx;s.cy=cy;const A=new Uint8Array(w*h),g={w,h,A,p(x,y,i){x=round(x)+cx;y=round(y)+cy;if(x>=0&&y>=0&&x<w&&y<h)A[y*w+x]=i},
+  let x;[s,x]=cv(w,h);s.cx=cx;s.cy=cy;const A=new Uint8Array(w*h),g={w,h,A,p(x,y,i){x=round(x)+cx;y=round(y)+cy;if(x>=0&&y>=0&&x<w&&y<h)A[y*w+x]=i},
     dot(x,y,s,i){const o=(s-1)/2;for(let v=0;v<s;v++)for(let u=0;u<s;u++)g.p(x-o+u,y-o+v,i)},
     ball(x,y,r,i,k=1){const b=max(.5,r*k);for(let v=-ceil2(b);v<=b;v++){const q=r*sqrt(max(0,1-(v/b)**2));for(let u=-round(q);u<=q;u++)g.p(x+u,y+v,i)}},
     /* a spike from a foot toward an angle: outline, a dark side, a light side */
     spike(x,y,a,l,t,tones=[1,3,4,5]){const ux=cos(a),uy=sin(a);for(const o of[1,0])for(let i=-o;i<=l+o*1.5;i+=.5){const q=clamp(i/l,0,1),m=max(0,t*(q<.22?.65+q*1.6:1-(q-.22)/.78))+o;for(let v=-m;v<=m;v+=.5)g.p(x+ux*i-uy*v,y+uy*i+ux*v,o?tones[0]:v*(ux||1)>m*.25?tones[1]:v*(ux||1)<-m*.3?tones[3]:tones[2])}},
     /* a forked line between two points */
     fork(x,y,x1,y1,s,t,jag=7){const n=max(3,round(hypot(x1-x,y1-y)/7)),P=[[x,y]];for(let i=1;i<=n;i++){const q=i/n,j=i<n?jag:0;P.push([x+(x1-x)*q+(vfH(i,s)-.5)*j*2,y+(y1-y)*q+(vfH(i,s+9)-.5)*j])}for(const[z,i]of[[t+2,3],[t,4],[max(1,t-2),5]])for(let k=0;k<n;k++){const[a,b]=P[k],[u,v]=P[k+1],m=max(1,round(hypot(u-a,v-b)));for(let j=0;j<=m;j++)g.dot(a+(u-a)*j/m,b+(v-b)*j/m,z,i)}return P}};
-  draw(g);const x=s.getContext('2d'),I=x.createImageData(w,h),T5=[,HP.o,VFDEEP[vfEl(c)]||c[2]||c[1],c[2]||c[1],c[1],c[0]].map(q=>q&&vfHex(q));for(let i=0;i<A.length;i++)if(A[i]){const q=T5[A[i]];I.data[i*4]=q[0];I.data[i*4+1]=q[1];I.data[i*4+2]=q[2];I.data[i*4+3]=255}x.putImageData(I,0,0);vfMemo.set(key,s);vfArea+=w*h;return s};
+  draw(g);const I=x.createImageData(w,h),T5=[,HP.o,VFDEEP[vfEl(c)]||c[2]||c[1],c[2]||c[1],c[1],c[0]].map(q=>q&&vfHex(q));for(let i=0;i<A.length;i++)if(A[i]){const q=T5[A[i]];I.data[i*4]=q[0];I.data[i*4+1]=q[1];I.data[i*4+2]=q[2];I.data[i*4+3]=255}x.putImageData(I,0,0);vfMemo.set(key,s);vfArea+=w*h;return s};
 const vfPut=(s,x,y)=>spr(s,round(x)-s.cx,round(y)-s.cy);
 /* eats holes into a picture, more with q */
 const vfEat=(g,q)=>{if(q<=0)return;for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(g.A[y*g.w+x]&&vfH((x>>1)+(y>>1)*61,3)<q)g.A[y*g.w+x]=0};
