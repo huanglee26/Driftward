@@ -176,6 +176,6 @@ const tvStep=dt=>{tvTeleStep(dt);cmStep(dt);for(const f of foes)if(f.m.id==='peg
 const tvSlow=()=>{tvFindStand();tvWild();tvBtn()};
 const tvHere=()=>{if(dn||hero.fly||hero.boat||hero.ride)return null;if(tvFay&&hypot(tvFay.x-hero.x,tvFay.y-hero.y)<30&&!foes.some(s=>s.m.id==='pegadog'&&!s.gone))return tvFay;if(tvStand&&hypot(tvStand.x-6-hero.x,tvStand.y+11-hero.y)<30)return tvStand;return null};
 const tvShift=o=>{if(tvStand)tvStand.x+=o;if(tvFay)tvFay.x+=o;for(const f of tvFeathers)f.x+=o;if(tvTrip)for(const p of tvTrip.L)p[0]+=o};
-{const b=$('ride'),c=tvPix(16,16,(P,R)=>{for(let i=0;i<=60;i++){const a=(.72+i/60*1.56)*Math.PI,x=cos(a),y=sin(a);for(let r=4;r<6.6;r+=.5)P(round(7.5+x*r),round(7+y*r*1.05),r>5.4?'#c8964a':'#e8c870')}for(const[x,y]of[[2,8],[13,8],[4,3],[11,3]])P(x,y,'#5a3a24')});c.style.cssText='width:28px;height:28px;image-rendering:pixelated';c.setAttribute('aria-hidden','true');b.textContent='';b.append(c,E('span','tx','Ride'));press('ride',tvTap)}
+{const b=$('ride'),c=cvShow(tvPix(16,16,(P,R)=>{for(let i=0;i<=60;i++){const a=(.72+i/60*1.56)*Math.PI,x=cos(a),y=sin(a);for(let r=4;r<6.6;r+=.5)P(round(7.5+x*r),round(7+y*r*1.05),r>5.4?'#c8964a':'#e8c870')}for(const[x,y]of[[2,8],[13,8],[4,3],[11,3]])P(x,y,'#5a3a24')}));c.style.cssText='width:28px;height:28px;image-rendering:pixelated';c.setAttribute('aria-hidden','true');b.textContent='';b.append(c,E('span','tx','Ride'));press('ride',tvTap)}
 addEventListener('keydown',e=>{if(typing(e)||e.repeat)return;if(e.key==='t')tvTap()});
 tvG();tvBtn();
