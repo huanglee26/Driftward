@@ -62,4 +62,33 @@ with sync_playwright() as p:
             for k in('','out','in'):
                 g.evaluate("t=>{cfg.uxtheme=t;uxTheme()}",th);g.evaluate(tab,k);g.wait_for_timeout(300);dim+=[(th,k,x) for x in g.evaluate(SW)]
     ok('all of it can be read, dark and light, upright and sideways',not dim,dim);ok('no errors on the page',not er,er[:4])
+    # every start reads the save again (2 Jan 2027: one answer to a tavern keeper's question, and the game stayed on its first screen for ever)
+    D=b.new_context(viewport={'width':360,'height':740},device_scale_factor=2,accept_downloads=True);D.route('**/fonts.g*',lambda r:r.abort());er.clear();live="document.getElementById('loading').hidden&&typeof cmTidy==='function'"
+    def start(stub=None):
+        g=D.new_page();g.on('pageerror',lambda e:er.append(str(e)[:200]))
+        if stub:g.add_init_script(stub)
+        g.goto('http://127.0.0.1:8941/#steady');return g
+    g=start();g.wait_for_function(live,timeout=60000);J=g.evaluate
+    r=J("""()=>{setClass('W');closeSheets();G.op=0;G.xp=need(20);LV=level();G.lum=5000;const t=PLACES.find(p=>p.name==='Manila');settle(t);arrive(t.x,t.y+30);
+      svAsk({t,kind:'tavern'},{key:'k:1',name:'Ana',id:'merchant'});[...$('talkRep').querySelectorAll('button')][0].click();const q=Object.keys(G.town.q).length;closeSheets();
+      for(const j of cmBoard(t))cmTake(j);const n=cmG().l.length;for(let i=0;i<2;i++)svTake(svOffer(t,i),'',t.i+':'+i);G.dream={a:['minotaur',PERIOD()]};G.picked={a:PERIOD()};save();return[q,n>0&&n===CMMAX,G.hunts.length]}""")
+    ok('a tavern quiz, guild work and quests are in the save',r==[1,True,2],r);g.close()
+    g=start();g.wait_for_function(live,timeout=60000);r=g.evaluate("[LV,G.lum,Object.keys(G.town.q).length,G.guild.l.length===CMMAX,G.hunts.length]");ok('and the game starts with them',r==[21,5000,1,True,2] and not er,[r,er[:2]]);g.close()
+    g=D.new_page();g.on('pageerror',lambda e:er.append(str(e)[:200]))
+    def late(r):time.sleep(4);r.continue_()
+    g.route('**/commission.js',late);g.goto('http://127.0.0.1:8941/#steady');g.wait_for_timeout(300);ok('a slow phone waits for the last file, then starts',not g.evaluate("!!document.getElementById('sosRow')"));g.wait_for_function(live,timeout=60000);ok('with the same hero',g.evaluate("LV")==21 and not er,er[:2]);g.close()
+    g=start();g.wait_for_function(live,timeout=60000);g.evaluate("()=>{const s=JSON.parse(JSON.stringify(state()));for(const k of['team','pts','cards','toil','mats'])s.G[k]=null;localStorage.setItem(KEY,JSON.stringify(s));Storage.prototype.setItem=()=>{}}");g.close()
+    g=start();g.wait_for_function(live,timeout=60000);ok('empty places in a save do not stop it',g.evaluate("LV")==21 and not er,er[:2]);g.evaluate("()=>{G.lum=4242;save()}");g.goto('about:blank');g.close()
+    # whatever breaks: it is said, and the hero can be taken out. In the app the phone writes the file
+    def snap(r):r.fulfill(body="throw new Error('broken on purpose')",content_type='text/javascript')
+    D.route('**/services.js',snap)
+    for w,h in((360,740),(892,412)):
+        g=start();g.set_viewport_size({'width':w,'height':h});g.wait_for_selector('#sosRow',timeout=60000);t=g.evaluate("document.querySelector('#loading p').textContent");ok(f'a start that breaks off says so {w}',t=='Driftward could not start. Your hero is safe.',t)
+        g.screenshot(path=os.path.join(SHOTS,f'54-start-{w}.png'));box=g.evaluate("[...document.querySelectorAll('#sosRow button')].map(b=>{const r=b.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&q===b})");ok(f'both buttons can be pressed {w}',box==[True,True],box)
+        if w==360:
+            with g.expect_download() as d:g.click('text=Save your hero as a file')
+            d.value.save_as(os.path.join(SHOTS,'hero2.txt'))
+        g.close()
+    g=start("window.DriftNative={write(n,t){window.wrote=[n,t];apSaved('yes')},state(){return''}}");g.wait_for_selector('#sosRow',timeout=60000);g.click('text=Save your hero as a file');r=g.evaluate("[wrote[0],wrote[1].startsWith('DRIFT1.p.'),document.querySelector('#loading p').textContent]");ok('the phone writes the file',r[:2]==['driftward-hero.txt',True] and r[2].startswith('Saved.'),r);g.close()
+    D.unroute('**/services.js',snap);er.clear();g=start();g.wait_for_function(live,timeout=60000);ok('the hero is still there when the game is well again',g.evaluate("[LV,G.lum]")==[21,4242]);r=g.evaluate("async t=>{const o=await cyRead(t);return[o.why||'',o.lv,o.s?.G.lum]}",open(os.path.join(SHOTS,'hero2.txt')).read());ok('and the file brings him back as well',r==['',21,4242],r);ok('no errors at any start',not er,er[:3]);D.close()
 print('\nAll good' if not bad else '\nFAILED: '+'; '.join(bad));sys.exit(bool(bad))

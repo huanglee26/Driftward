@@ -36,6 +36,7 @@ To claim one, write your name and the date after it and push. When it is done, m
 - Two players, more like It Takes Two: moves for two, dungeon rooms that need both, a screen that joins when they are close
 
 ## Done
+- The app stuck on its first screen: cause, rescue screen, checks (Claude, guest chat, 2 Jan 2027)
 - Two players in one window on the PC (Claude, PC port chat, 31 Dec 2026)
 - The Windows app: window, save file, updates, hosting for phones and computers (Claude, PC port chat, 31 Dec 2026)
 - Arena, 1v1 against the computer (Claude, Vibecoding chat, 30 Dec 2026). Next: online 1v1, then teams
