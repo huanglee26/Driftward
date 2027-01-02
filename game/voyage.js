@@ -40,11 +40,14 @@ const tvRow=(m,txt,btn,f,go,off)=>{const r=E('div','up tvrow'),d=E('div');d.appe
 const tvStable=()=>{const b=$('rideBox'),l=tvAll(),f=tvG().fav;b.textContent='';$('rideName').textContent='Ride';if(l.includes(f)){l.splice(l.indexOf(f),1);l.unshift(f)}for(const k of l){const m=tvMount(k);b.append(tvRow(m,tvSpeed(m),'Ride',()=>{closeSheets();tvUp(k)},k===f))}open('rideSheet')};
 
 /* ---------- the carriage stand ---------- one in each town: a carriage, its horse and a driver. Animals are sold here */
-const tvStandMemo=new Map();let tvStand=null;
+const tvStandMemo=new Map(),tvStandNo=new Map();let tvStand=null;
 const tvStock=t=>[...new Set([...bnKinds(t).filter(k=>TVM[k]),'horse'])].sort((a,b)=>TVM[a].cost-TVM[b].cost);
 const tvFindStand=()=>{tvStand=null;if(dn||hero.fly||cfg.mode!=='earth')return;const n=nearTown(hero.x,hero.y,260);if(!n)return;const t=n.t,ox=-round((t.x-hero.x)/WW)*WW;let p=tvStandMemo.get(t.i);
-  if(p===undefined){if(!bnThere(t.x+ox,t.y))return;if(tvStandMemo.size>200)tvStandMemo.clear();let gap=false;const doors=svPlan(t).sites,ok=(x,y)=>{if(townQ(t,x-ox,y)>1.1||doors.some(q=>{let u=q.x-x+6;u-=round(u/WW)*WW;return abs(u)<78&&q.y-y>-24&&q.y-y<96||hypot(u,q.y-y)<44}))return false;for(const b of[0,10,-12,-24,-36])for(let a=-38;a<=62;a+=10){if(!bnThere(x+a,y+b)){gap=true;return false}if(blocked(x+a,y+b,5,0)||height(x+a,y+b)<cfg.sea+.02)return false}return true};
-    p=null;for(let i=0;i<420&&!p;i++){const a=4+i*2.4,r=(t.size>3?60:36)+i*1.1,x=round(t.x+cos(a)*r),y=round(t.y+sin(a)*r*.85);if(ok(x+ox,y)&&!bnCrop(t,x,y))p=[x,y]}if(!p&&gap)return;tvStandMemo.set(t.i,p)}
+  if(p===undefined){if(!bnThere(t.x+ox,t.y))return;if(tvStandMemo.size>200)tvStandMemo.clear();let gap=false;
+    /* spots looked at on finished ground that were no good: where houses stand close, the search comes back again and again, and must not weigh them anew */
+    let no=tvStandNo.get(t.i);if(!no){if(tvStandNo.size>20)tvStandNo.clear();tvStandNo.set(t.i,no=new Set())}const doors=svPlan(t).sites,ok=(x,y)=>{if(townQ(t,x-ox,y)>1.1||doors.some(q=>{let u=q.x-x+6;u-=round(u/WW)*WW;return abs(u)<78&&q.y-y>-24&&q.y-y<96||hypot(u,q.y-y)<44}))return false;for(const b of[-36,10])for(const a of[-38,62])if(!bnThere(x+a,y+b)){gap=true;return null}
+      for(const b of[0,10,-12,-24,-36])for(let a=-38;a<=62;a+=10){if(blocked(x+a,y+b,5,0)||height(x+a,y+b)<cfg.sea+.02)return false}return true};
+    const car=isBig(t)&&cityPlan(t).pack;let n=0;p=null;for(let i=car?-1:0;i<420&&!p;i++){if(no.has(i))continue;if(n>40){/* the rest next time: a long search at once is a hitch */gap=true;break}const a=4+i*2.4,r=(t.size>3?60:36)+i*1.1,x=round(t.x+(i<0?PNCAR[0]:cos(a)*r)),y=round(t.y+(i<0?PNCAR[1]:sin(a)*r*.85)),g=ok(x+ox,y);if(g&&!bnCrop(t,x,y))p=[x,y];else if(g!==null){no.add(i);n++}}if(!p&&gap)return;tvStandMemo.set(t.i,p);tvStandNo.delete(t.i)}
   if(p)tvStand={tvs:1,kind:'tvStand',t,x:p[0]+ox,y:p[1]}};
 let tvCrew=null;const tvDriver=()=>tvCrew??=ctLook({skin:'#d9a070',hair:'short',fringe:'part',haircol:'#4a3424',eyes:'#5a7a3a',outfit:'coat',cloth:'#3f5a4a',trim:'#e8c870',pants:'#4a3f5c',boots:'#4a3428',hat:'tophat',hatc:'#4a3a34',band:'#c8503f'},'tv-driver');
 const tvMini=n=>{const[c,g]=cv(n,72);return{c,g}},tvParked=()=>tvParked.s??=(()=>{const{c,g}=tvMini(120),q=tvCoach(1,0),m=tvMount('horse'),s=tvSpr('horse',{...m.d,rug:''},1,-1);g.drawImage(q[0],0,12);g.drawImage(q[1],0,12);g.drawImage(s.c,80-s.ox,65-s.oy);return{c,ox:52,oy:64}})();
